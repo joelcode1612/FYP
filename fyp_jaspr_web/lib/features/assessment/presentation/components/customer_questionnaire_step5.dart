@@ -10,15 +10,12 @@ import 'package:jaspr/jaspr.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
-import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_collection_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_questionnaire.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_publication_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_objective_mapping.dart';
-import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
-import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_routing_card.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
 /// Step 5 of the location-assessment workspace: the composed questionnaire.
@@ -132,7 +129,6 @@ class _CustomerQuestionnaireStep5State
   int _objectiveFilter = 0;
 
   List<Map<String, dynamic>> _objectiveScope = const [];
-  String? _objectiveScopeNote;
 
   /// Respondent preview dialog.
   bool _previewOpen = false;
@@ -144,261 +140,11 @@ class _CustomerQuestionnaireStep5State
   // Kept so the publish control does not have to re-resolve the link.
   String? _m2Id;
   int? _confirmedDesignRevision;
-  Future<void> _confirmIndependent(AdaptiveDesign design) async {
-    final id = _m2Id;
-    final revision = _confirmedDesignRevision;
-    if (id == null || revision == null) return;
-    try {
-      await AppLocator.routingDesign.confirmIndependent(id, design, revision);
-      if (!mounted) return;
-      _announce('stage5-independent-adopted');
-      // Adopting one design moves the routing summary and the publication
-      // readiness that depends on it — and nothing else. The composed document,
-      // the collection state and the execution contract are unchanged, and
-      // re-reading them replaced verified content (and the reader's unsaved
-      // respondent-target draft) for no new information.
-      await _loadDesigns(id, _loadRequest);
-      if (!mounted) return;
-      await _loadRouting(id, _loadRequest);
-      if (!mounted) return;
-      await _loadPublication(id, _loadRequest);
-    } catch (error) {
-      if (mounted) setState(() => _designsNote = 'Adoption refused: $error');
-    }
-  }
 
   // The server's own answer to "what would publishing do", read as the
   // publication principal. Null means "not asked yet", which is different from
   // "asked and refused" and is never rendered as the latter.
   PublicationReport? _publication;
-  Map<String, dynamic>? _fielding;
-  bool _fieldingAcknowledged = false, _fieldingBusy = false;
-  String? _fieldingError;
-  String _privacyDraftText = '{}';
-  String? _privacyDraftNote;
-  Future<void> _privacyDraft({bool save = false}) async {
-    final id = _m2Id, cid = _publication?.campaignId;
-    if (id == null || cid == null) return;
-    try {
-      final r = await WebAuth.requestDetailed(
-        '/api/v1/cq/assessments/$id/campaigns/$cid/privacy-draft',
-        method: save ? 'POST' : 'GET',
-        body: save ? {'terms': jsonDecode(_privacyDraftText)} : null,
-      );
-      if (!mounted) return;
-      setState(() {
-        if (r['ok'] == true) {
-          _privacyDraftText = const JsonEncoder.withIndent(
-            '  ',
-          ).convert((r['body'] as Map)['terms']);
-          _privacyDraftNote =
-              'Proposed terms saved. Pending institutional approval; response collection is not authorized.';
-        } else {
-          _privacyDraftNote = 'Draft operation refused: ${r['code']}';
-        }
-      });
-      if (save) await _loadFielding();
-    } catch (_) {
-      if (mounted)
-        setState(
-          () => _privacyDraftNote =
-              'Enter valid JSON policy terms. Draft was not saved.',
-        );
-    }
-  }
-
-  Future<void> _loadFielding() async {
-    final id = _m2Id, cid = _publication?.campaignId;
-    if (id == null || cid == null) return;
-    await _privacyDraft();
-    final r = await const Stage5FieldingApi().read(id, cid);
-    if (!mounted || id != _m2Id || cid != _publication?.campaignId) return;
-    setState(() {
-      _fielding = r.ok ? r.value : null;
-      _fieldingAcknowledged = false;
-      _fieldingError = r.ok
-          ? null
-          : '${r.failure?.code}: ${r.failure?.message}';
-    });
-  }
-
-  Future<void> _decideFielding(bool authorize) async {
-    final id = _m2Id, report = _publication;
-    if (id == null || report?.campaignId == null || _fieldingBusy) return;
-    if (authorize &&
-        (!_fieldingAcknowledged ||
-            _fielding?['fielding_ready_for_owner_approval'] != true))
-      return;
-    setState(() {
-      _fieldingBusy = true;
-      _fieldingError = null;
-    });
-    try {
-      final r = await const Stage5FieldingApi().decide(
-        id,
-        report!.campaignId!,
-        manifestHash: report.manifestHash,
-        noticeHash:
-            (_fielding?['privacy_notice'] as Map?)?['notice_hash'] as String?,
-        authorize: authorize,
-      );
-      if (!mounted) return;
-      if (!r.ok) {
-        setState(
-          () => _fieldingError = '${r.failure?.code}: ${r.failure?.message}',
-        );
-        return;
-      }
-      await _loadFielding();
-      _announce(
-        authorize ? 'stage5-fielding-authorized' : 'stage5-fielding-revoked',
-      );
-    } finally {
-      if (mounted) setState(() => _fieldingBusy = false);
-    }
-  }
-
-  Component _fieldingPanel() {
-    final notice = (_fielding?['privacy_notice'] as Map?) ?? const {};
-    final disclosures = (notice['disclosures'] as List?) ?? const [];
-    final enabled = _fielding?['fielding_authorized'] == true;
-    final ready = _fielding?['fielding_ready_for_owner_approval'] == true;
-    final revoked =
-        (_fielding?['latest_fielding_decision'] as Map?)?['action'] == 'REVOKE';
-    return section(classes: 'cq-detail-box', [
-      h3([Component.text('Customer participation authorization')]),
-      details([
-        summary([
-          Component.text(
-            'Configure proposed OD-08 privacy and retention terms',
-          ),
-        ]),
-        p([
-          Component.text(
-            'Draft only — pending institutional approval. Edit the policy fields below. No decision reference or institutional approval is granted by saving.',
-          ),
-        ]),
-        textarea(
-          attributes: {
-            'rows': '18',
-            'aria-label': 'Proposed privacy policy terms',
-          },
-          events: events(
-            onInput: (value) => _privacyDraftText = value?.toString() ?? '',
-          ),
-          [Component.text(_privacyDraftText)],
-        ),
-        button(
-          attributes: {'type': 'button'},
-          events: events(onClick: () => _privacyDraft(save: true)),
-          [Component.text('Save proposed policy terms')],
-        ),
-        if (_privacyDraftNote != null) p([Component.text(_privacyDraftNote!)]),
-        p([
-          Component.text(
-            'Collection duration is separate from retention. Optional collection_duration and collection_duration_unit (DAYS or MONTHS) must be explicitly supplied; no duration is inferred.',
-          ),
-        ]),
-      ]),
-      p([
-        Component.text(
-          _publication?.campaignId == null
-              ? 'A published campaign is required.'
-              : enabled
-              ? 'Response collection enabled'
-              : revoked
-              ? 'Customer collection revoked. The published release is preserved.'
-              : 'Response collection blocked',
-        ),
-      ]),
-      if (_fieldingError != null)
-        p(classes: 'cq-code', [Component.text(_fieldingError!)]),
-      details([
-        summary([Component.text('Review privacy and consent notice')]),
-        p([
-          Component.text(
-            'Notice status: ${notice['approval_state'] ?? 'Not loaded'}. Policy version: ${notice['notice_hash'] ?? 'Unavailable'}',
-          ),
-        ]),
-        for (final d in disclosures) ...[
-          h4([Component.text('${d['id']} — ${d['status']}')]),
-          p([
-            Component.text(
-              '${d['statement'] ?? 'Authorized wording is required.'}',
-            ),
-          ]),
-        ],
-        p([
-          Component.text(
-            'Retention must be configured and authorized by the privacy authority. This control does not author retention terms or approve the notice.',
-          ),
-        ]),
-      ]),
-      for (final code in (_fielding?['fielding_blockers'] as List?) ?? [])
-        p(classes: 'cq-code', [Component.text('$code')]),
-      if (!enabled) ...[
-        label([
-          input(
-            type: InputType.checkbox,
-            attributes: {
-              if (_fieldingAcknowledged) 'checked': '',
-              if (!ready || _fieldingBusy) 'disabled': '',
-            },
-            events: events(
-              onChange: (_) => setState(
-                () => _fieldingAcknowledged = !_fieldingAcknowledged,
-              ),
-            ),
-          ),
-          Component.text(
-            'I approve releasing this exact questionnaire to eligible customers under the displayed authorized privacy and consent policy.',
-          ),
-        ]),
-        button(
-          attributes: {
-            'type': 'button',
-            if (!ready || !_fieldingAcknowledged || _fieldingBusy)
-              'disabled': '',
-          },
-          events: events(onClick: () => _decideFielding(true)),
-          [Component.text('Approve & Enable Customer Collection')],
-        ),
-        if (!ready)
-          p(classes: 'cq-code', [
-            Component.text(
-              'Cannot enable collection: ${((_fielding?['fielding_blockers'] as List?) ?? ['Readiness not loaded']).join(', ')}. '
-              'OD-08 requires authorized privacy wording, retention period and withdrawal/deletion rules from the designated privacy authority. '
-              'Publishing or checking this box cannot approve those terms.',
-            ),
-          ])
-        else if (!_fieldingAcknowledged)
-          p([
-            Component.text(
-              'Check the owner approval box to enable this action.',
-            ),
-          ]),
-        if (_fieldingBusy)
-          p([Component.text('An authorization request is in progress.')]),
-      ],
-      if (enabled)
-        button(
-          attributes: {'type': 'button', if (_fieldingBusy) 'disabled': ''},
-          events: events(onClick: () => _decideFielding(false)),
-          [Component.text('Revoke Customer Collection')],
-        ),
-      button(
-        attributes: {'type': 'button', if (_fieldingBusy) 'disabled': ''},
-        events: events(onClick: _loadFielding),
-        [Component.text('Refresh authorization status')],
-      ),
-      p([
-        Component.text(
-          'Respondents must give their own consent before answering. Approval to collect responses does not authorize customer response analysis or report inclusion.',
-        ),
-      ]),
-    ]);
-  }
-
   /// True while a publish request is in flight.
   bool _publishing = false;
 
@@ -416,12 +162,54 @@ class _CustomerQuestionnaireStep5State
   /// it. Derived from the server's code and status, never asserted locally.
   PublicationBlock _publishBlock = PublicationBlock.unknown;
 
-  /// Whether the excluded candidates are listed with their rejected wording.
-  ///
-  /// Starts true: the owner asked to see which questions were rejected, so the
-  /// detail is on screen until they put it away. Purely presentational — it
-  /// changes no verdict and no request.
-  bool _showExcluded = true;
+  // -- customer participation (CP-02) ---------------------------------------
+  //
+  // Publication and customer fielding are two separate authorities. The server
+  // has always exposed the fielding decision, but nothing in this screen could
+  // reach it, so every campaign stayed on the isolated development path. These
+  // fields hold the read-back of that authority and the owner's own decision.
+  // Nothing here grants authority locally: every value is the server's answer.
+  Map<String, dynamic>? _participation;
+  String? _participationNote;
+  String? _participationCode;
+  bool _participationBusy = false;
+
+  /// The owner's explicit approval of the displayed privacy notice. The
+  /// authorize control stays disabled until this is true.
+  bool _fieldingAck = false;
+
+  String _inviteEmail = '';
+  String? _inviteNote;
+
+  // CP-01: measurement and report mapping are two further owner decisions in
+  // the same authority ledger. None of them grants report admission.
+  bool _measurementAck = false;
+  bool _mappingAck = false;
+  String? _scientificNote;
+  Map<String, List<String>> _reportSections = const <String, List<String>>{};
+  static const List<String> _canonicalSections = <String>[
+    'R01', 'R02', 'R03', 'R04', 'R05', 'R06',
+    'R07', 'R08', 'R09', 'R10', 'R11', 'R12',
+  ];
+
+  /// Release-bound privacy terms. These are the owner's configuration, not a
+  /// research decision, and they are saved before any fielding authority exists.
+  final Map<String, String> _privacyTerms = <String, String>{
+    'retention_period': '24',
+    'retention_unit': 'MONTHS',
+    'retention_start': 'When the response is submitted',
+    'purpose': 'To measure customer demand for the assessed property use.',
+    'withdrawal':
+        'A respondent may withdraw before submission from the questionnaire screen.',
+    'deletion': 'Responses are deleted when the retention period ends.',
+    'aggregates':
+        'Only aggregate figures are reported; individual responses are not published.',
+    'access':
+        'Only the assessment owner and authorised research staff can read responses.',
+    'disclosure': 'Responses are not sold or disclosed to third parties.',
+  };
+  /// True while the on-screen terms differ from what the server has stored.
+  bool _privacyEdited = true;
 
   // -- candidate target (fielding plan) --------------------------------------
   //
@@ -473,74 +261,8 @@ class _CustomerQuestionnaireStep5State
     }
   }
 
-  /// Reads the individual design cards.
-  ///
-  /// A separate read from the summary, and a separate failure: the card list can
-  /// be unreadable while the counts are fine, and the section then states the
-  /// reason rather than showing an empty list that reads as "no design exists".
-  Future<void> _loadDesigns(String m2Id, int request) async {
-    try {
-      final designs = await AppLocator.routingDesign.designs(m2Id);
-      if (!mounted || request != _loadRequest) return;
-      setState(() {
-        _designs = designs;
-        _designsNote = null;
-      });
-    } on Object catch (error) {
-      if (!mounted || request != _loadRequest) return;
-      setState(() {
-        _designs = const [];
-        _designsNote = 'Adaptive design could not be read: $error';
-      });
-    }
-  }
-
   Map<String, dynamic>? _executionContract;
   String? _executionContractError;
-  bool _executionApproval = false;
-  bool _executionSaving = false;
-
-  Future<void> _adoptExecutionPolicy() async {
-    final draft = _executionContract?['prepared_policy'];
-    final revision = _confirmedDesignRevision;
-    final id = _m2Id;
-    if (!_executionApproval ||
-        _executionSaving ||
-        draft is! Map ||
-        revision == null ||
-        id == null)
-      return;
-    setState(() => _executionSaving = true);
-    try {
-      await AppLocator.routingDesign.adoptExecutionPolicy(
-        id,
-        revision,
-        draft['manifest_sha256'] as String,
-      );
-      _announce('execution_policy_adopted');
-      if (!mounted) return;
-      // Same reasoning as the independent-design adoption: only the routing
-      // view and the readiness that reads it moved.
-      await _loadDesigns(id, _loadRequest);
-      if (!mounted) return;
-      await _loadRouting(id, _loadRequest);
-      if (!mounted) return;
-      await _loadPublication(id, _loadRequest);
-    } on Object catch (error) {
-      if (mounted)
-        setState(
-          () => _executionContractError =
-              'Execution policy was not adopted: $error',
-        );
-    } finally {
-      if (mounted)
-        setState(() {
-          _executionSaving = false;
-          _executionApproval = false;
-        });
-    }
-  }
-
   Future<void> _loadExecutionContract(
     String m2Id,
     int revision,
@@ -553,10 +275,6 @@ class _CustomerQuestionnaireStep5State
       );
       if (!mounted || request != _loadRequest) return;
       setState(() {
-        if ((_executionContract?['prepared_policy']
-                as Map?)?['manifest_sha256'] !=
-            (status['prepared_policy'] as Map?)?['manifest_sha256'])
-          _executionApproval = false;
         _executionContract = status;
         _executionContractError = null;
       });
@@ -585,25 +303,14 @@ class _CustomerQuestionnaireStep5State
   RoutingDesignSummary _routing = RoutingDesignSummary.unread;
   String? _routingNote;
 
-  /// The individual design cards. Separate from [_routing] because they answer a
-  /// different question — "what are the designs and why" rather than "how many
-  /// are in force" — and either read may fail without the other being wrong.
-  List<AdaptiveDesign> _designs = const [];
-  String? _designsNote;
-
   bool _collectionBusy = false;
 
   // -- business context (BCB) ------------------------------------------------
   //
-  // Resolved because the questionnaire is composed against a *confirmed*
-  // declaration whose business context is what the research questions are
-  // supposed to describe. It is reported, not enforced: the composed route
-  // itself gates on the confirmation, so a BCB read failure must degrade the
-  // provenance line rather than blank a document the server already composed.
+  // Only the context id is retained: it scopes the additional-objective read.
+  // The composed route itself gates on the confirmation, so a BCB status read
+  // failure does not blank a document the server already composed.
   String _contextId = '';
-  String _contextStatus = 'UNRESOLVED';
-  bool _contextSourceCurrent = false;
-  String? _contextError;
 
   /// Guards the asynchronous read against a newer one. Switching assessment
   /// while a request is in flight must not paint the previous assessment's
@@ -655,24 +362,19 @@ class _CustomerQuestionnaireStep5State
       );
       if (!mounted || request != _loadRequest || id != _m2Id) return;
       final body = result['body'];
+      if (result['ok'] != true || body is! Map || body['objectives'] is! List) {
+        return;
+      }
       setState(() {
-        if (result['ok'] == true && body is Map && body['objectives'] is List) {
-          _objectiveScope = (body['objectives'] as List)
-              .whereType<Map>()
-              .map((r) => Map<String, dynamic>.from(r))
-              .toList();
-          _objectiveScopeNote = null;
-        } else {
-          _objectiveScopeNote =
-              'Additional objective scope could not be verified. Question mappings remain visible; no scientific coverage is inferred.';
-        }
+        _objectiveScope = (body['objectives'] as List)
+            .whereType<Map>()
+            .map((r) => Map<String, dynamic>.from(r))
+            .toList();
       });
     } catch (_) {
-      if (mounted && request == _loadRequest)
-        setState(
-          () => _objectiveScopeNote =
-              'Additional objective scope could not be verified.',
-        );
+      // The composed mappings remain visible. A failed scope read must not be
+      // rendered as a lower objective count or as a publication blocker.
+      return;
     }
   }
 
@@ -684,19 +386,12 @@ class _CustomerQuestionnaireStep5State
       _message = null;
       _code = null;
       _objectiveScope = const [];
-      _objectiveScopeNote = 'Additional objective scope has not been verified.';
       _contextId = '';
-      _contextStatus = 'UNRESOLVED';
-      _contextSourceCurrent = false;
-      _contextError = null;
       // Publication readiness belongs to the previous assessment until the new
       // one is read; keeping it would show one assessment's release id under
       // another assessment's heading.
       _m2Id = null;
       _publication = null;
-      _fielding = null;
-      _fieldingAcknowledged = false;
-      _fieldingError = null;
       _publishNote = null;
       _publishCode = null;
       // Same reasoning for the collection: a target and a progress count belong
@@ -713,8 +408,6 @@ class _CustomerQuestionnaireStep5State
       // show one assessment's adopted rules under another assessment's heading.
       _routing = RoutingDesignSummary.unread;
       _routingNote = null;
-      _designs = const [];
-      _designsNote = null;
       _candidateTarget = null;
     });
 
@@ -756,9 +449,8 @@ class _CustomerQuestionnaireStep5State
       // reading before the composition gate: a stale declaration must not
       // hide what is in force.
       unawaited(_loadRouting(m2Id, request));
-      // The design cards are a third independent read. They are the section the
-      // report is actually about, so they must not wait on composition either.
-      unawaited(_loadDesigns(m2Id, request));
+      // The execution contract is the third independent read: it describes the
+      // adopted policy and its blockers, not the composed document's readiness.
       _executionContract = null;
       _executionContractError = null;
       unawaited(_loadExecutionContract(m2Id, draft.revision, request));
@@ -792,12 +484,10 @@ class _CustomerQuestionnaireStep5State
         if (!mounted || request != _loadRequest) return;
         final contextId = status['context_id'];
         _contextId = contextId is String ? contextId : '';
-        _contextStatus = status['status'] as String? ?? 'UNKNOWN';
-        _contextSourceCurrent = status['source_is_current'] == true;
-      } on Object catch (error) {
+      } on Object catch (_) {
+        // The composed route does not require this read. Keeping the empty
+        // context id degrades only the additional-objective scope lookup.
         if (!mounted || request != _loadRequest) return;
-        _contextStatus = 'UNRESOLVED';
-        _contextError = '$error';
       }
 
       final result = await component.api.read(
@@ -853,6 +543,11 @@ class _CustomerQuestionnaireStep5State
       // recorded on the publish card only.
       await _loadPublication(m2Id, request);
 
+      // CP-02: customer participation is a separate authority from publication,
+      // so it is read after the campaign is known and never inferred from a
+      // successful publish.
+      unawaited(_loadParticipation(m2Id, request));
+
       // Collection state was already requested before the composition gate (see
       // above), so there is nothing to do here. Re-reading it would only risk
       // overwriting a newer answer with an older one.
@@ -896,19 +591,16 @@ class _CustomerQuestionnaireStep5State
 
   @override
   Component build(BuildContext context) {
-    // Initial loading renders the page title and skeletons only. Everything
-    // else on this page is a statement about a document: the summary counts,
-    // the publication gate, the respondent-target form, the fielding controls.
-    // Rendering them before the questionnaire has been read produced "—" where
-    // a count belongs, "not composed yet" where a verdict belongs, and a
-    // Publish button above a document that did not exist yet.
+    // The title is stable across all phases. Counts, verdicts and controls are
+    // claims about a document, so they are not rendered until that document has
+    // actually been read and bound to this assessment.
     final loading = _phase == _Phase.loading;
     return div(classes: 'cq5', [
       section(
         attributes: const {'aria-label': 'Customer questionnaire review'},
         [
-          _heading(),
-          if (!loading) _metaStrip(),
+          _heading(showSubtitle: !loading),
+          if (!loading && _document != null) _metaStrip(),
           div(classes: 'cqr-layout', [
             div(classes: 'cqr-main', [_mainCard()]),
             if (loading) _asideLoading() else _aside(),
@@ -919,60 +611,41 @@ class _CustomerQuestionnaireStep5State
     ]);
   }
 
-  /// The rail's shape before anything is known: same containers, skeletons.
-  ///
-  /// No publication control, no respondent-target input and no fielding panel —
-  /// each of those writes, and none of them can be offered for a questionnaire
-  /// the page has not read.
+  /// The publication column before anything is known. It is hidden from the
+  /// accessibility tree because the main card already owns the single live
+  /// loading announcement; this is only a visual placeholder of the final rail.
   Component _asideLoading() => aside(
-    classes: 'cqr-rail',
-    attributes: const {'aria-busy': 'true', 'aria-label': 'Publication requirements'},
+    classes: 'cqr-rail cqr-rail--loading',
+    attributes: const {'aria-hidden': 'true'},
     [
-      div(classes: 'stack stack--md', [
+      div(classes: 'cqr-card cqr-loading-card', [
         const Skeleton(variant: 'title'),
-        const Skeleton(variant: 'row', count: 3),
-        const Skeleton(variant: 'block'),
-        p(classes: 'small asw-muted', [
-          Component.text('Loading the questionnaire…'),
-        ]),
+        const Skeleton(variant: 'row', count: 4),
       ]),
     ],
   );
 
   /// One header: the stage, the object, and the one thing this page cannot do.
-  ///
-  /// The previous layout opened with an icon block, an eyebrow, an `h2` and a
-  /// paragraph, and then repeated all four in the panel head underneath. The
-  /// second copy is gone; nothing it said was lost, because the composition
-  /// facts it described now live in the meta strip and the footer.
-  Component _heading() => div(classes: 'cqr-head', [
+  Component _heading({bool showSubtitle = true}) => div(classes: 'cqr-head', [
     div(classes: 'cqr-head__main', [
       span(classes: 'cqr-head__icon', [Icon('assignment', size: 'lg')]),
       div([
         div(classes: 'cqr-head__eyebrow', [Component.text('Step 5 of 5')]),
         h2([Component.text('Review & Publish Questionnaire')]),
-        p(classes: 'cqr-head__sub', [Component.text(_headerLine())]),
+        if (showSubtitle)
+          p(classes: 'cqr-head__sub', [Component.text(_headerLine())]),
       ]),
     ]),
   ]);
 
-  /// One stable subtitle. Counts, readiness and revision belong to the summary
-  /// and the publication card, not to the page heading.
   String _headerLine() =>
       'Review your finalized customer questionnaire before publishing.';
 
-  /// The five composition facts, as one strip beside the document they describe.
-  ///
-  /// This replaces the seven-row summary list that used to sit in the rail. A
-  /// summary of the document is a property of the document, not a decision, so
-  /// it belongs next to the questions rather than in the column that holds the
-  /// publication gate.
+  /// Exactly three equal summary cards. The description sits below the value,
+  /// so a card reads icon/label → number → explanation in one vertical pass.
   Component _metaStrip() {
-    final document = _document;
-    final mapping = Stage5ObjectiveMapping(
-      document?.items ?? const <ComposedItem>[],
-      _objectiveScope,
-    );
+    final document = _document!;
+    final mapping = Stage5ObjectiveMapping(document.items, _objectiveScope);
     final permanent = mapping.rows
         .where(
           (row) =>
@@ -989,18 +662,18 @@ class _CustomerQuestionnaireStep5State
       [
         _metaCell(
           'Included questions',
-          document == null ? '—' : '${document.items.length}',
+          '${document.items.length}',
           sub: 'In the finalized questionnaire',
         ),
         _metaCell(
           'Permanent objectives represented',
           '$permanent',
-          sub: 'Distinct objectives with an included question',
+          sub: 'Questions mapped to fixed objectives',
         ),
         _metaCell(
           'Additional objectives represented',
           '$additional',
-          sub: 'Distinct objectives with an included question',
+          sub: 'Questions mapped to additional objectives',
         ),
       ],
     );
@@ -1019,8 +692,8 @@ class _CustomerQuestionnaireStep5State
     if (sub != null) div(classes: 'cqr-meta__sub', [Component.text(sub)]),
   ]);
 
-  /// One questionnaire card: its title, its single preview action, the finalized
-  /// list, and the one way back when the owner came here from Stage 4.
+  /// One questionnaire card: one heading, one count, one preview action, the
+  /// finalized list, the read-only flow beneath it, and one way back.
   Component _mainCard() => section(classes: 'cqr-card', [
     div(classes: 'cqr-card__head', [
       h3([Component.text('Customer Questionnaire')]),
@@ -1061,19 +734,15 @@ class _CustomerQuestionnaireStep5State
     switch (_phase) {
       case _Phase.loading:
         return [
-          div(
-            classes: 'cqr-pad stack stack--md',
-            attributes: const {'aria-busy': 'true'},
-            [
-              const Skeleton(variant: 'title'),
-              const Skeleton(variant: 'text', count: 2),
-              const Skeleton(variant: 'row', count: 4),
-              const Skeleton(variant: 'block'),
-              p(classes: 'small asw-muted', [
-                Component.text('Composing the questionnaire…'),
-              ]),
-            ],
-          ),
+          div(classes: 'cqr-pad', [
+            loadingState(
+              'Loading the questionnaire…',
+              mode: LoadingMode.skeleton,
+              skeletonVariant: 'row',
+              skeletonCount: 6,
+              classes: 'cqr-loading',
+            ),
+          ]),
         ];
       case _Phase.stale:
         return [
@@ -1116,23 +785,26 @@ class _CustomerQuestionnaireStep5State
     }
   }
 
-  /// One preparation line, read from the backend verdict on the composed
-  /// document. The existence of a questionnaire object is never enough.
+  /// One preparation line, read only from the composed document and its server
+  /// binding. A publication-service refusal is never allowed to change this.
   Component _preparationStatus() {
     final document = _document;
     if (document == null) return const Component.empty();
     final requirements = document.questionnaireReadiness.requirements;
     final satisfied = requirements.isNotEmpty &&
         requirements.every((requirement) => requirement.isSatisfied);
-    final outdated = _phase == _Phase.stale || _readinessOutdated;
+    final staleBinding = _preparationIdentityStale;
     return div(
       classes: 'cqr-prep',
       attributes: const {'role': 'status', 'aria-live': 'polite'},
       [
-        Icon(satisfied && !outdated ? 'check_circle' : 'report_problem', size: 'sm'),
+        Icon(
+          satisfied && !staleBinding ? 'check_circle' : 'report_problem',
+          size: 'sm',
+        ),
         span([
           Component.text(
-            outdated
+            staleBinding
                 ? 'Questionnaire preparation is outdated for this revision.'
                 : satisfied
                 ? 'Questionnaire preparation completed.'
@@ -1145,7 +817,18 @@ class _CustomerQuestionnaireStep5State
     );
   }
 
-  bool get _readinessOutdated => _publishCode != null || _publishNote != null;
+  /// True only when the rendered document's identity no longer matches the
+  /// assessment and confirmed revision this page resolved. The check is local
+  /// identity verification against authoritative bindings, not a publication
+  /// status inference.
+  bool get _preparationIdentityStale {
+    final document = _document;
+    if (document == null) return false;
+    final m2Id = _m2Id;
+    if (m2Id != null && document.assessmentId != m2Id) return true;
+    final revision = _confirmedDesignRevision;
+    return revision != null && document.assessmentRevision != revision;
+  }
 
   Component _notice({
     required String title,
@@ -1185,45 +868,56 @@ class _CustomerQuestionnaireStep5State
     ]);
   }
 
-  /// One authoritative list, in the server's finalized order. A dynamic
-  /// composition may contain zero historical fixed-core questions, so there is
-  /// no empty "Core questions" section and no legacy catalogue to insert.
+  /// One authoritative list, in the server's finalized order. The filter is a
+  /// read-only view: it never changes membership, numbering or the payload that
+  /// was composed and published.
   List<Component> _listView(ComposedQuestionnaire document) {
     final all = document.items;
     final mapping = Stage5ObjectiveMapping(all, _objectiveScope);
     final names = <String, String>{
       for (final row in mapping.rows) row.id: row.name,
     };
-    bool isPermanent(ComposedItem item) => RegExp(r'^O0?[1-6]$').hasMatch(
-      canonicalMappingId(item.objectiveId ?? ''),
-    );
+
     final visible = all.where((item) => switch (_objectiveFilter) {
-      1 => isPermanent(item),
-      2 => !isPermanent(item),
+      1 => _isPermanentObjectiveItem(item),
+      2 => _isAdditionalObjectiveItem(item),
       _ => true,
     }).toList();
 
     return [
-      _sectionHead('Customer Questionnaire', '${all.length}', 'Finalized order'),
+      div(classes: 'cqr-list__bar', [
+        // Accessible name for the list region, not a second visible heading.
+        span(classes: 'sr-only', [Component.text('Customer Questionnaire')]),
+        span(classes: 'cqr-list__count', [
+          Component.text('${all.length} included'),
+        ]),
+        span(classes: 'cqr-list__note', [Component.text('Finalized order')]),
+      ]),
       div(classes: 'cqr-filter', attributes: const {
         'role': 'group',
         'aria-label': 'Filter by objective category',
       }, [
         for (final entry in const [
-          (0, 'All objectives'),
-          (1, 'Permanent objectives'),
-          (2, 'Additional objectives'),
+          (0, 'All', 'All objectives'),
+          (1, 'Permanent', 'Permanent objectives'),
+          (2, 'Additional', 'Additional objectives'),
         ])
           button(
             classes: 'cq-secondary${_objectiveFilter == entry.$1 ? ' is-active' : ''}',
             attributes: {
               'type': 'button',
               'aria-pressed': (_objectiveFilter == entry.$1).toString(),
+              'aria-label': 'Filter: ${entry.$3}',
             },
             events: events(
               onClick: () => setState(() => _objectiveFilter = entry.$1),
             ),
-            [Component.text(entry.$2)],
+            [
+              span(classes: 'cqr-filter__short', [
+                Component.text(entry.$2),
+              ]),
+              span(classes: 'sr-only', [Component.text(entry.$3)]),
+            ],
           ),
       ]),
       if (visible.isEmpty)
@@ -1245,7 +939,24 @@ class _CustomerQuestionnaireStep5State
                   'Objective not recorded',
             ),
         ]),
+      _flowSection(),
     ];
+  }
+
+  /// A permanent-objective item must carry a canonical fixed objective id. An
+  /// unknown id is not silently promoted to "permanent".
+  static bool _isPermanentObjectiveItem(ComposedItem item) =>
+      RegExp(r'^O0?[1-6]$').hasMatch(
+        canonicalMappingId(item.objectiveId ?? ''),
+      );
+
+  /// Additional means either the composed document itself placed the item in
+  /// Section B, or its recorded objective id is an approved additional id.
+  /// A fixed-core item with no objective is neither permanent nor additional;
+  /// it remains available under "All" only.
+  static bool _isAdditionalObjectiveItem(ComposedItem item) {
+    final id = canonicalMappingId(item.objectiveId ?? '');
+    return item.isAdditional || RegExp(r'^AO0[1-7]$').hasMatch(id);
   }
 
   /// One card for every included question, whatever its historical class.
@@ -1360,21 +1071,11 @@ class _CustomerQuestionnaireStep5State
     return 'Single choice';
   }
 
-  /// A quiet group header: the title, its count, and at most one qualifier.
-  ///
-  /// The paragraph that used to follow each of these repeated copy that is
-  /// already in the tab, the footer and the section itself.
-  Component _sectionHead(String title, String count, String note) =>
-      div(classes: 'cqr-sec', [
-        h3([Component.text(title)]),
-        span(classes: 'cqr-sec__n', [Component.text(count)]),
-        span(classes: 'cqr-sec__note', [Component.text(note)]),
-      ]);
-
   // ----------------------------------------------------------------- aside
 
-  /// The sidebar is one read-only flow section and one publication card.
-  /// Preparation, collection and fielding controls are not mounted here.
+  /// One compact publication card. The questionnaire stays visible while a
+  /// targeted status check is in flight, and no stale verdict, error or action
+  /// is shown for the check that is still pending.
   Component _aside() {
     final document = _document;
     final report = _publication;
@@ -1382,96 +1083,174 @@ class _CustomerQuestionnaireStep5State
         (report.isAlreadyPublished || report.receiptVerified);
     final checking = _checkingPublication;
     final publishing = _publishing;
+    final pending = checking || publishing;
 
     return aside(
       classes: 'cqr-rail',
       attributes: const {'aria-label': 'Publication readiness'},
       [
-        _flowSection(),
-        section(classes: 'cqr-card', [
+        section(classes: 'cqr-card cqr-pub', [
           div(classes: 'cqr-card__head', [
             h3([Component.text('Publication Readiness')]),
             span(classes: 'cqr-card__state', [
               Component.text(_publishStateLabel()),
             ]),
           ]),
-          _readinessDetails(document),
           if (checking)
-            p(classes: 'cqr-pad',
-              attributes: const {'role': 'status', 'aria-live': 'polite'},
-              [Component.text('Checking publication status…')])
+            loadingState(
+              'Checking publication status…',
+              mode: LoadingMode.inline,
+              classes: 'cqr-status-loading',
+            )
           else if (publishing)
-            p(classes: 'cqr-pad',
-              attributes: const {'role': 'status', 'aria-live': 'polite'},
-              [Component.text('Publishing questionnaire…')])
-          else if (published)
-            div(classes: 'cqr-pad', [
-              p([Component.text(
-                'This questionnaire version is published. Publication does '
-                'not enable customer collection.')]),
-              p(classes: 'small asw-muted', [Component.text(
-                'Collection management is a separate post-publication surface '
-                'and is not offered here.')]),
-            ])
-          else if (_publishAvailable)
-            div(classes: 'cqr-gate__act', [
-              p([Component.text(
-                'Publishing finalizes the reviewed questionnaire version.')]),
+            loadingState(
+              'Publishing questionnaire…',
+              mode: LoadingMode.inline,
+              classes: 'cqr-status-loading',
+            )
+          else ...[
+            if (_publishAvailable)
+              div(classes: 'cqr-gate__act', [
+                p([Component.text(_publishCaption(document))]),
+                button(
+                  classes: 'cq-publish',
+                  attributes: const {'type': 'button'},
+                  events: events(onClick: _publish),
+                  [Component.text('Publish Questionnaire')],
+                ),
+              ])
+            else
+              div(classes: 'cqr-pad', [
+                p([Component.text(_publishCaption(document))]),
+              ]),
+            if (_m2Id != null)
               button(
-                classes: 'cq-publish',
+                classes: 'cq-secondary cqr-status-refresh',
                 attributes: const {'type': 'button'},
-                events: events(onClick: _publish),
-                [Component.text('Publish Questionnaire')],
+                events: events(
+                  onClick: () => _loadPublication(_m2Id!, _loadRequest),
+                ),
+                [Component.text('Refresh Status')],
               ),
-            ])
-          else
-            div(classes: 'cqr-pad', [p([Component.text(_publishCaption(document))])]),
-          if (!checking && !publishing && _m2Id != null)
-            button(
-              classes: 'cq-secondary cqr-status-refresh',
-              attributes: const {'type': 'button'},
-              events: events(
-                onClick: () => _loadPublication(_m2Id!, _loadRequest),
-              ),
-              [Component.text('Refresh Status')],
-            ),
-          _publishDetails(),
+          ],
+          if (!pending) _readinessDetails(document),
+          if (!pending) _collectionSection(published),
+          if (!pending) _participationSection(published),
+          if (!pending && _hasPublicationDiagnostics) _publishDetails(),
         ]),
       ],
     );
   }
 
-  /// Read-only description of the adopted execution policy. No diagram, no
-  /// preparation action, no independent routing algorithm.
+  /// Read-only description of what the routing summary and the execution
+  /// contract actually report. It sits beneath the questionnaire list, not in
+  /// the publication column, because it describes the document the owner just
+  /// reviewed. No start question, no linear-flow claim and no branching claim
+  /// is invented here.
   Component _flowSection() => details(classes: 'cqr-card cqr-flow', [
-    summary(classes: 'cqr-card__head', [Component.text('Questionnaire Flow')]),
-    if (_routing.unknown)
-      p(classes: 'cqr-pad', [Component.text(
-        'The adopted flow could not be verified'
-        '${_routingNote == null ? '' : ': $_routingNote'}.')])
-    else ...[
-      if (_items.isNotEmpty)
-        p(classes: 'cqr-pad', [
-          Component.text('Start question: ${_items.first.stem}'),
+    summary(classes: 'cqr-flow__summary', [
+      span(classes: 'cqr-flow__icon', [Icon('workflow', size: 'sm')]),
+      div(classes: 'cqr-flow__copy', [
+        strong([Component.text('Questionnaire Flow')]),
+        p([
+          Component.text(
+            'Read-only routing and execution-contract state for this '
+            'finalized questionnaire.',
+          ),
         ]),
-      p(classes: 'cqr-pad', [Component.text(
-        _routing.hasAdoptedRule
-            ? '${_routing.adoptedInForce} adopted rule(s) apply to '
-                '${_routing.questionsAffected.length} question(s). '
-                'Conditional branching, question skipping, screen-outs and '
-                'early completion follow the adopted policy.'
-            : 'No adaptive rule is in force. The questionnaire is read in '
-                'finalized order and ends with normal completion.')]),
-    ],
+      ]),
+      span(classes: 'cqr-flow__chev', [Icon('expand_more', size: 'sm')]),
+    ]),
+    div(classes: 'cqr-flow__body', [
+      ..._flowFacts(),
+      p(classes: 'cqr-flow__foot', [
+        Component.text(
+          'This summary does not execute routing or change the finalized order.',
+        ),
+      ]),
+    ]),
   ]);
 
-  /// Read-only readiness details, collapsed by default.
-  ///
-  /// The four QR rows were removed from the visible rail at the owner's
-  /// request. This keeps the same server-derived facts available without
-  /// restoring four red rows above the publication control. It grants nothing:
-  /// the publish button still reads [_publishAvailable] and the backend
-  /// publication report.
+  List<Component> _flowFacts() {
+    final facts = <Component>[];
+    if (_routing.unknown) {
+      facts.add(_flowRow(
+        'Adopted routing',
+        _routingNote == null
+            ? 'Not verified'
+            : 'Not verified: $_routingNote',
+      ));
+    } else {
+      facts.add(_flowRow(
+        'Adopted rules in force',
+        '${_routing.adoptedInForce}',
+      ));
+      final affected = _routing.questionsAffected;
+      facts.add(_flowRow(
+        'Questions affected',
+        affected.isEmpty ? 'None reported' : affected.join(', '),
+      ));
+    }
+
+    if (_executionContractError != null) {
+      facts.add(_flowRow(
+        'Execution contract',
+        'Not verified: $_executionContractError',
+      ));
+    } else {
+      final contract = _executionContract;
+      if (contract == null) {
+        facts.add(_flowRow('Execution contract', 'Not read yet'));
+      } else {
+        final mode = contract['future_compilation_mode'];
+        if (mode != null) {
+          facts.add(_flowRow('Execution mode', _flowValue(mode)));
+        }
+        facts.add(_flowRow(
+          'Ready-set policy',
+          contract['ready_set_policy_adopted'] == true
+              ? 'Adopted'
+              : 'Not adopted',
+        ));
+        final blockers = contract['blockers'];
+        if (blockers is List && blockers.isNotEmpty) {
+          facts.add(_flowRow(
+            'Contract blockers',
+            blockers.map(_flowValue).join(', '),
+          ));
+        }
+        final bindings = contract['question_bindings'];
+        if (bindings is List) {
+          facts.add(_flowRow('Question bindings', '${bindings.length}'));
+        }
+        facts.add(_flowRow(
+          'Cloud execution',
+          contract['cloud_execution_required'] == true
+              ? 'Required'
+              : 'Not required',
+        ));
+      }
+    }
+    return facts;
+  }
+
+  Component _flowRow(String label, String value) => div(classes: 'cqr-flow__row', [
+    span(classes: 'cqr-flow__k', [Component.text(label)]),
+    span(classes: 'cqr-flow__v', [Component.text(value)]),
+  ]);
+
+  static String _flowValue(Object? raw) => switch (raw) {
+    null => '—',
+    final String value => value.isEmpty ? '—' : value,
+    final num value => '$value',
+    final bool value => value ? 'Yes' : 'No',
+    final List value => value.map(_flowValue).join(', '),
+    final Map value => '${value['code'] ?? value['message'] ?? value}',
+    _ => '$raw',
+  };
+
+  /// Verified questionnaire requirements, collapsed by default. These are the
+  /// composed document's own states; they never grant publication authority.
   Component _readinessDetails(ComposedQuestionnaire? document) {
     final readiness = document?.questionnaireReadiness;
     if (readiness == null || readiness.requirements.isEmpty) {
@@ -1508,16 +1287,369 @@ class _CustomerQuestionnaireStep5State
     ]);
   }
 
+  /// The only post-publication management path this screen owns is the
+  /// server-backed respondent target. It is mounted only when the publication
+  /// report says a release exists and the collection service answered. Closing
+  /// a collection remains a separate, explicitly authorized operation.
+  Component _collectionSection(bool published) {
+    if (!published) return const Component.empty();
+    if (_collectionLoading) {
+      return div(classes: 'cqr-collection cqr-pad', [
+        loadingState(
+          'Checking collection state…',
+          mode: LoadingMode.inline,
+        ),
+      ]);
+    }
+    final collection = _collection;
+    if (collection == null) {
+      return div(classes: 'cqr-collection cqr-pad', [
+        p([
+          Component.text(
+            'Collection state could not be checked. The published release is '
+            'unchanged.',
+          ),
+        ]),
+      ]);
+    }
+    return details(classes: 'cqr-collection', [
+      summary(classes: 'cqr-ready__summary', [
+        Component.text('Collection management'),
+        span(classes: 'cqr-ready__count', [
+          Component.text(collection.isEnded ? 'Ended' : 'Open'),
+        ]),
+      ]),
+      if (collection.isEnded)
+        p(classes: 'cqr-pad', [
+          Component.text(
+            'Collection has ended. The saved target cannot be changed.',
+          ),
+        ])
+      else
+        _candidateTargetBlock(),
+    ]);
+  }
+
+  /// CP-02: the customer-participation authority, and the controls that reach it.
+  ///
+  /// Publication writes a release. Fielding authority is a second, separate
+  /// owner decision recorded against that release. This card is the only place
+  /// in the application that can make it, so without it every campaign stayed on
+  /// the isolated development path no matter how many times it was published.
+  Component _participationSection(bool published) {
+    if (!published) return const Component.empty();
+    final campaignId = _publication?.campaignId;
+    if (campaignId == null) return const Component.empty();
+    final state = _participation;
+    final authorized = state?['fielding_authorized'] == true;
+    final notice = state?['privacy_notice'];
+    final blockers = state?['fielding_blockers'];
+    return details(classes: 'cqr-participation', [
+      summary(classes: 'cqr-ready__summary', [
+        Component.text('Customer participation'),
+        span(classes: 'cqr-ready__count', [
+          Component.text(authorized ? 'Authorised' : 'Not authorised'),
+        ]),
+      ]),
+      div(classes: 'cqr-pad cqr-participation__body', [
+        p([
+          Component.text(
+            authorized
+                ? 'Invited customers can answer this published questionnaire. '
+                      'Responses are collected under the privacy notice below.'
+                : 'Publishing the questionnaire does not authorise customer '
+                      'participation. Review the privacy notice, save the terms, '
+                      'then authorise fielding.',
+          ),
+        ]),
+        if (blockers is List && blockers.isNotEmpty)
+          p(classes: 'cqr-participation__blockers', [
+            Component.text('Remaining requirements: ${blockers.join(', ')}'),
+          ]),
+        if (_participationNote != null)
+          p(classes: 'cqr-participation__note', [
+            Component.text(_participationNote!),
+          ]),
+        if (_participationCode != null)
+          p(classes: 'cqr-participation__code', [
+            Component.text(_participationCode!),
+          ]),
+        if (!authorized) ...[
+          h4([Component.text('Privacy notice terms')]),
+          for (final entry in _privacyTerms.entries)
+            label(classes: 'cqr-participation__field', [
+              span([Component.text(_privacyLabel(entry.key))]),
+              input(
+                attributes: {
+                  'type': 'text',
+                  'value': entry.value,
+                  'aria-label': _privacyLabel(entry.key),
+                },
+                events: events<String>(
+                  onInput: (value) => setState(() {
+                    _privacyTerms[entry.key] = value;
+                    _privacyEdited = true;
+                  }),
+                ),
+              ),
+            ]),
+          button(
+            classes: 'cq-secondary',
+            attributes: {
+              'type': 'button',
+              if (_participationBusy) 'disabled': '',
+            },
+            events: events(
+              onClick: _participationBusy
+                  ? null
+                  : () => _savePrivacyTerms(campaignId),
+            ),
+            [
+              Component.text(
+                _participationBusy
+                    ? 'Saving…'
+                    : _privacyEdited
+                    ? 'Save privacy terms'
+                    : 'Update privacy terms',
+              ),
+            ],
+          ),
+          if (notice is Map) ...[
+            h4([Component.text('Authorisation')]),
+            label(classes: 'cqr-participation__ack', [
+              input(
+                attributes: {
+                  'type': 'checkbox',
+                  if (_fieldingAck) 'checked': '',
+                },
+                events: events(
+                  onChange: (_) => setState(() => _fieldingAck = !_fieldingAck),
+                ),
+              ),
+              span([
+                Component.text(
+                  'I have read the privacy notice above and authorise customer '
+                  'participation for this published release.',
+                ),
+              ]),
+            ]),
+            button(
+              classes: 'cq-publish',
+              attributes: {
+                'type': 'button',
+                if (!_fieldingAck || _participationBusy) 'disabled': '',
+              },
+              events: events(
+                onClick: !_fieldingAck || _participationBusy
+                    ? null
+                    : () => _decideFielding(campaignId, authorize: true),
+              ),
+              [
+                Component.text(
+                  _participationBusy
+                      ? 'Authorising…'
+                      : 'Authorise customer participation',
+                ),
+              ],
+            ),
+          ],
+        ] else ...[
+          h4([Component.text('Invite a customer')]),
+          div(classes: 'cqr-participation__invite', [
+            input(
+              attributes: {
+                'type': 'email',
+                'value': _inviteEmail,
+                'aria-label': 'Customer email address',
+                'placeholder': 'customer@example.com',
+              },
+              events: events<String>(
+                onInput: (value) => setState(() => _inviteEmail = value),
+              ),
+            ),
+            button(
+              classes: 'cq-secondary',
+              attributes: {
+                'type': 'button',
+                if (_participationBusy) 'disabled': '',
+              },
+              events: events(
+                onClick: _participationBusy
+                    ? null
+                    : () => _inviteRespondent(campaignId),
+              ),
+              [Component.text('Invite')],
+            ),
+          ]),
+          if (_inviteNote != null)
+            p(classes: 'cqr-participation__note', [
+              Component.text(_inviteNote!),
+            ]),
+          button(
+            classes: 'cq-secondary',
+            attributes: {
+              'type': 'button',
+              if (_participationBusy) 'disabled': '',
+            },
+            events: events(
+              onClick: _participationBusy
+                  ? null
+                  : () => _decideFielding(campaignId, authorize: false),
+            ),
+            [Component.text('Revoke customer participation')],
+          ),
+        ],
+        // CP-01: scientific acceptance and report mapping are separate
+        // authorizations. They are shown even while fielding is held, because
+        // their absence is a legitimate blocker rather than a UI error.
+        h4([Component.text('Scientific acceptance and report mapping')]),
+        for (final scope in const ['MEASUREMENT', 'REPORT_MAPPING'])
+          _scopeStatusRow(scope),
+        if (_scientificNote != null)
+          p(classes: 'cqr-participation__note', [
+            Component.text(_scientificNote!),
+          ]),
+        if (!_scopeAuthorized('MEASUREMENT')) ...[
+          label(classes: 'cqr-participation__ack', [
+            input(
+              attributes: {
+                'type': 'checkbox',
+                if (_measurementAck) 'checked': '',
+              },
+              events: events(
+                onChange: (_) =>
+                    setState(() => _measurementAck = !_measurementAck),
+              ),
+            ),
+            span([
+              Component.text(
+                'I have reviewed the measurement policy computed from this '
+                'release and authorize it for evidence processing.',
+              ),
+            ]),
+          ]),
+          button(
+            classes: 'cq-secondary',
+            attributes: {
+              'type': 'button',
+              if (!_measurementAck || _participationBusy) 'disabled': '',
+            },
+            events: events(
+              onClick: !_measurementAck || _participationBusy
+                  ? null
+                  : () => _authorizeScientificScope(
+                      campaignId,
+                      scope: 'MEASUREMENT',
+                    ),
+            ),
+            [Component.text('Authorize measurement policy')],
+          ),
+        ],
+        if (!_scopeAuthorized('REPORT_MAPPING')) ...[
+          for (final qid in _publication?.authorizedQuestionIds ?? const [])
+            div(classes: 'cqr-participation__map', [
+              span([Component.text(qid)]),
+              div(classes: 'cqr-participation__sections', [
+                for (final section in _canonicalSections)
+                  label(classes: 'cqr-participation__chip', [
+                    input(
+                      attributes: {
+                        'type': 'checkbox',
+                        if ((_reportSections[qid] ?? const []).contains(section))
+                          'checked': '',
+                      },
+                      events: events(
+                        onChange: (_) => _toggleSection(qid, section),
+                      ),
+                    ),
+                    span([Component.text(section)]),
+                  ]),
+              ]),
+            ]),
+          label(classes: 'cqr-participation__ack', [
+            input(
+              attributes: {
+                'type': 'checkbox',
+                if (_mappingAck) 'checked': '',
+              },
+              events: events(
+                onChange: (_) => setState(() => _mappingAck = !_mappingAck),
+              ),
+            ),
+            span([
+              Component.text(
+                'I confirm these canonical report sections for the selected '
+                'questions. This does not grant report admission.',
+              ),
+            ]),
+          ]),
+          button(
+            classes: 'cq-secondary',
+            attributes: {
+              'type': 'button',
+              if (!_mappingAck || _participationBusy || !_mappingComplete)
+                'disabled': '',
+            },
+            events: events(
+              onClick: !_mappingAck || _participationBusy || !_mappingComplete
+                  ? null
+                  : () => _authorizeScientificScope(
+                      campaignId,
+                      scope: 'REPORT_MAPPING',
+                      mappings: _reportSections,
+                    ),
+            ),
+            [Component.text('Authorize report mapping')],
+          ),
+        ],
+      ]),
+    ]);
+  }
+
+  bool _scopeAuthorized(String scope) =>
+      ((_participation?['scopes'] as Map?)?[scope] as Map?)?['authorized'] ==
+      true;
+
+  Component _scopeStatusRow(String scope) {
+    final row = ((_participation?['scopes'] as Map?)?[scope] as Map?) ?? const {};
+    final ok = row['authorized'] == true;
+    return div(classes: 'cqr-participation__scope', [
+      span([Component.text(scope)]),
+      span([
+        Component.text(
+          ok ? 'Authorized' : (row['code'] as String?) ?? 'Not authorized',
+        ),
+      ]),
+    ]);
+  }
+
+  bool get _mappingComplete {
+    final ids = _publication?.authorizedQuestionIds ?? const <String>[];
+    return ids.isNotEmpty && ids.every((id) => (_reportSections[id] ?? const []).isNotEmpty);
+  }
+
+  void _toggleSection(String qid, String section) {
+    setState(() {
+      final current = List<String>.from(_reportSections[qid] ?? const []);
+      if (current.contains(section)) {
+        current.remove(section);
+      } else {
+        current.add(section);
+      }
+      _reportSections = {..._reportSections, qid: current};
+    });
+  }
+
+  bool get _hasPublicationDiagnostics =>
+      _publishCode != null ||
+      _publishNote != null ||
+      _publishStatus != null ||
+      (_publication?.publicationBlockers.isNotEmpty ?? false);
+
   // --------------------------------------------------------------- helpers
 
-  /// The single state label the publish card and its caption both read.
-  ///
-  /// These are the states the page must be able to be in, and they are
-  /// deliberately distinct: "publication blocked" is a property of *this
-  /// questionnaire* and the owner can clear it, while "publication service
-  /// unavailable" is a property of the *deployment* and they cannot. Collapsing
-  /// the two into "Not publishable" is what made a missing database principal
-  /// look like an unfinished questionnaire (Stage 5 §9).
+  /// The single state label the publish card reads. Publication-service
+  /// availability and questionnaire preparation are deliberately separate.
   String _publishStateLabel() {
     if (_publishing) return 'Publishing…';
     if (_checkingPublication) return 'Checking publication status…';
@@ -1538,11 +1670,8 @@ class _CustomerQuestionnaireStep5State
     return 'Questionnaire requirements unresolved';
   }
 
-  /// The server's refusal, with its code, behind a disclosure.
-  ///
-  /// The caption carries the actionable sentence; this carries the machine code
-  /// and the category, for a reader who is reporting the problem rather than
-  /// fixing it. Nothing here is invented: an absent refusal renders nothing.
+  /// The server's refusal, with its code, behind a disclosure. It is rendered
+  /// only when there is a verified diagnostic and no check is pending.
   String _publicationDiagnostics() =>
       const JsonEncoder.withIndent('  ').convert({
         'code': _publishCode,
@@ -1889,15 +2018,204 @@ class _CustomerQuestionnaireStep5State
       if (mounted && request == _loadRequest && ticket == _publicationTicket)
         setState(() => _checkingPublication = false);
     }
-    if (!mounted || request != _loadRequest) return;
-    try {
-      await _loadFielding();
-    } on Object catch (_) {
+  }
+
+  // -- customer participation (CP-02) ---------------------------------------
+
+  /// Reads the owner-scoped fielding authority for the published campaign.
+  ///
+  /// `CQ_PRIVACY_CONFIGURATION_REQUIRED` is not a failure of this screen: it
+  /// means the release-bound privacy terms have not been configured yet, which
+  /// is exactly the step the participation card asks the owner to take first.
+  Future<void> _loadParticipation(String m2Id, int request) async {
+    final campaignId = _publication?.campaignId;
+    if (campaignId == null) {
       if (mounted && request == _loadRequest)
-        setState(
-          () => _fieldingError =
-              'Collection authorization status could not be checked.',
-        );
+        setState(() {
+          _participation = null;
+          _participationCode = null;
+          _participationNote = null;
+        });
+      return;
+    }
+    try {
+      final result = await const Stage5FieldingApi().read(m2Id, campaignId);
+      if (!mounted || request != _loadRequest) return;
+      setState(() {
+        _participation = result.ok ? result.value : null;
+        _participationCode = result.ok ? null : result.failure?.code;
+        _participationNote = result.ok
+            ? null
+            : result.failure?.code == 'CQ_PRIVACY_CONFIGURATION_REQUIRED'
+            ? 'No release-bound privacy notice is configured for this campaign '
+                  'yet. Review the terms below and save them before authorising '
+                  'customer participation.'
+            : result.failure?.message ??
+                  'Customer participation authority could not be read.';
+      });
+    } on Object catch (error) {
+      if (!mounted || request != _loadRequest) return;
+      setState(() {
+        _participation = null;
+        _participationCode = null;
+        _participationNote =
+            'Customer participation authority could not be read: $error';
+      });
+    }
+  }
+
+  static String _privacyLabel(String key) => switch (key) {
+    'retention_period' => 'Retention period',
+    'retention_unit' => 'Retention unit (DAYS, MONTHS, YEARS)',
+    'retention_start' => 'Retention starts',
+    'purpose' => 'Purpose',
+    'withdrawal' => 'Withdrawal',
+    'deletion' => 'Deletion',
+    'aggregates' => 'Reporting / aggregates',
+    'access' => 'Who can access responses',
+    'disclosure' => 'Disclosure to third parties',
+    _ => key,
+  };
+
+  Future<void> _savePrivacyTerms(String campaignId) async {
+    final m2Id = _m2Id;
+    if (m2Id == null || _participationBusy) return;
+    setState(() {
+      _participationBusy = true;
+      _participationNote = null;
+    });
+    try {
+      // `retention_period` is validated as an integer server-side, so the text
+      // field is converted here rather than sent as a string.
+      final terms = <String, dynamic>{
+        for (final entry in _privacyTerms.entries)
+          entry.key: entry.key == 'retention_period'
+              ? int.tryParse(entry.value.trim()) ?? 0
+              : entry.value,
+      };
+      final result = await const Stage5FieldingApi().savePrivacyTerms(
+        m2Id,
+        campaignId,
+        terms,
+      );
+      if (!mounted) return;
+      if (!result.ok) {
+        setState(() {
+          _participationNote =
+              result.failure?.message ?? 'The privacy terms were refused.';
+          _participationCode = result.failure?.code;
+        });
+        return;
+      }
+      setState(() => _privacyEdited = false);
+      await _loadParticipation(m2Id, _loadRequest);
+    } finally {
+      if (mounted) setState(() => _participationBusy = false);
+    }
+  }
+
+  Future<void> _decideFielding(
+    String campaignId, {
+    required bool authorize,
+  }) async {
+    final m2Id = _m2Id;
+    if (m2Id == null || _participationBusy) return;
+    final notice = _participation?['privacy_notice'];
+    final manifestHash =
+        _participation?['manifest_hash'] as String? ??
+        _publication?.manifestHash;
+    if (authorize && (!_fieldingAck || notice is! Map || manifestHash == null))
+      return;
+    setState(() {
+      _participationBusy = true;
+      _participationNote = null;
+    });
+    try {
+      final result = await const Stage5FieldingApi().decide(
+        m2Id,
+        campaignId,
+        manifestHash: manifestHash ?? '',
+        authorize: authorize,
+        noticeHash: notice is Map ? notice['notice_hash'] as String? : null,
+      );
+      if (!mounted) return;
+      if (!result.ok) {
+        setState(() {
+          _participationNote =
+              result.failure?.message ?? 'The fielding decision was refused.';
+          _participationCode = result.failure?.code;
+        });
+        return;
+      }
+      setState(() => _fieldingAck = false);
+      _announce('customer-participation-changed');
+      await _loadParticipation(m2Id, _loadRequest);
+    } finally {
+      if (mounted) setState(() => _participationBusy = false);
+    }
+  }
+
+  /// CP-01: MEASUREMENT and REPORT_MAPPING use the same ledger and the same
+  /// manifest binding as FIELDING, but neither grants report admission.
+  Future<void> _authorizeScientificScope(
+    String campaignId, {
+    required String scope,
+    Map<String, List<String>>? mappings,
+  }) async {
+    final m2Id = _m2Id;
+    if (m2Id == null || _participationBusy) return;
+    final manifestHash = _participation?['manifest_hash'] as String?;
+    if (manifestHash == null) return;
+    setState(() {
+      _participationBusy = true;
+      _scientificNote = null;
+    });
+    try {
+      final result = await const Stage5FieldingApi().decide(
+        m2Id,
+        campaignId,
+        thisScope: scope,
+        manifestHash: manifestHash,
+        authorize: true,
+        reportMappings: mappings,
+      );
+      if (!mounted) return;
+      setState(() {
+        _scientificNote = result.ok
+            ? '$scope authorized for this release.'
+            : result.failure?.message ?? '$scope was refused.';
+        _measurementAck = false;
+        _mappingAck = false;
+      });
+      if (result.ok) _announce('scientific-authority-changed');
+      await _loadParticipation(m2Id, _loadRequest);
+    } finally {
+      if (mounted) setState(() => _participationBusy = false);
+    }
+  }
+
+  Future<void> _inviteRespondent(String campaignId) async {
+    final email = _inviteEmail.trim();
+    if (email.isEmpty || _participationBusy) return;
+    setState(() {
+      _participationBusy = true;
+      _inviteNote = null;
+    });
+    try {
+      final result = await const Stage5FieldingApi().inviteByEmail(
+        campaignId,
+        email,
+      );
+      if (!mounted) return;
+      setState(() {
+        _inviteNote = result.ok
+            ? 'Invited $email. They will see this questionnaire in Surveys on '
+                  'their next refresh.'
+            : result.failure?.message ?? 'The invitation was refused.';
+        if (result.ok) _inviteEmail = '';
+      });
+    } finally {
+      if (mounted) setState(() => _participationBusy = false);
     }
   }
 
@@ -2121,29 +2439,6 @@ class _CustomerQuestionnaireStep5State
 
   // -------------------------------------------------------- respondent view
 
-  /// What the preview can honestly say about adaptive routing.
-  ///
-  /// The server's routing-design read tells us whether rules are adopted and
-  /// which questions they affect. It does not expose an executable respondent
-  /// route to the browser, so the preview stays in composed order and says so.
-  /// Inventing a branch here would turn a preview into a claim about fielding
-  /// that the document does not support.
-  String _previewRoutingNote(List<ComposedItem> items) {
-    if (_routing.unknown) {
-      return 'Adaptive routing could not be read'
-          '${_routingNote == null ? '' : ': $_routingNote'}. '
-          'The preview shows the composed question order.';
-    }
-    if (!_routing.hasAdoptedRule) {
-      return 'No adopted adaptive rule is in force. The preview shows all '
-          '${items.length} composed question(s) in order.';
-    }
-    final affected = _routing.questionsAffected.join(', ');
-    return '${_routing.adoptedInForce} adopted routing rule(s) are in force'
-        '${affected.isEmpty ? '' : ' affecting $affected'}. The preview shows '
-        'composed order and does not execute those conditions.';
-  }
-
   Component _previewDialog() {
     final items = _items;
     final item = items[_previewIndex];
@@ -2204,9 +2499,6 @@ class _CustomerQuestionnaireStep5State
               ),
             ],
           ),
-          p(classes: 'cq-preview-routing', [
-            Component.text(_previewRoutingNote(items)),
-          ]),
           h3(classes: 'respondent-question-title', [Component.text(item.stem)]),
           fieldset([
             legend(classes: 'sr-only', [

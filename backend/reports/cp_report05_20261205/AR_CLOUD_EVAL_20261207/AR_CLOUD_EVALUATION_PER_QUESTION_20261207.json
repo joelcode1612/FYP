@@ -1,0 +1,602 @@
+{
+  "contract_version": "ar-cloud-evaluation-per-question/1",
+  "rows": [
+    {
+      "pool": "A",
+      "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "wording": "At the proposed caf\u00e9, which one of these product categories would you most prefer for a social visit? Select one.",
+      "response_options": [
+        {
+          "code": "OTHER_BEVERAGES",
+          "label": "Other beverages"
+        },
+        {
+          "code": "CAKES_AND_DESSERTS",
+          "label": "Cakes and desserts"
+        },
+        {
+          "code": "BREAD_AND_PASTRIES",
+          "label": "Bread and pastries"
+        },
+        {
+          "code": "SNACKS",
+          "label": "Snacks"
+        },
+        {
+          "code": "NO_PREFERENCE",
+          "label": "No preference among these categories"
+        },
+        {
+          "code": "NONE_OF_THESE",
+          "label": "None of these categories"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Most-preferred broad product category (single choice) for a social visit at the proposed caf\u00e9.",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+      "objective_ids": [
+        "O02"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. The most-preferred product-category question is asked of every respondent who reaches this point in the confirmed pool; its single-choice result is reportable without knowing any other answer in the packet. No supplied option-code fact acts as a screening condition for it, and only ADMIT is executable here, so no exclusion of takeaway-only, delivery-only or non-office respondents could be expressed even if one were wanted. A rule would need a governed screening item establishing category-relevant eligibility, which this configuration does not contain.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "wording": "Thinking about the planned caf\u00e9 in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this caf\u00e9 concept? Select one.",
+      "response_options": [
+        {
+          "code": "NOT_AT_ALL_INTERESTED",
+          "label": "Not at all interested"
+        },
+        {
+          "code": "SLIGHTLY_INTERESTED",
+          "label": "Slightly interested"
+        },
+        {
+          "code": "MODERATELY_INTERESTED",
+          "label": "Moderately interested"
+        },
+        {
+          "code": "VERY_INTERESTED",
+          "label": "Very interested"
+        },
+        {
+          "code": "EXTREMELY_INTERESTED",
+          "label": "Extremely interested"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Stated interest in the confirmed caf\u00e9 concept (planned caf\u00e9, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+      "population": "Office workers, the confirmed target customer group for the planned caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+      "objective_ids": [
+        "O01"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. Interest in the described caf\u00e9 concept is a single stimulus question asked of all respondents; the concept is described in the stem, so no prior answer has to be read before it can be answered. Segment membership is self-reported and verified at sampling rather than used as a gate, so a rule keyed on the office-worker classifier would contradict the item's own measurement note that interest is answered independently and linked afterwards. Only ADMIT is available, so a rule would add respondents rather than restrict them, changing nothing.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "wording": "For a social visit to the proposed caf\u00e9, which of these service modes would you mainly choose? Select one.",
+      "response_options": [
+        {
+          "code": "TAKEAWAY",
+          "label": "Takeaway"
+        },
+        {
+          "code": "DELIVERY",
+          "label": "Delivery"
+        },
+        {
+          "code": "EITHER_EQUALLY",
+          "label": "No preference between takeaway and delivery"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed caf\u00e9.",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are verified at sampling.",
+      "objective_ids": [
+        "O04"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. The takeaway-versus-delivery preference is a self-contained occasion question; both formats are described in the stem and the neutral and non-substantive codes are inside the item, so nothing else in the packet has to be known for a respondent to be asked it. A rule would require a governed condition such as a verified channel or travel-mode fact, which is not supplied. With only ADMIT executable, any condition drawn from the supplied option-code facts would enlarge rather than narrow who sees the item.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "wording": "How interested would you be in a proposed caf\u00e9 offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Kota Damansara?",
+      "response_options": [
+        {
+          "code": "VERY_UNINTERESTED",
+          "label": "Not at all interested"
+        },
+        {
+          "code": "SOMEWHAT_UNINTERESTED",
+          "label": "Slightly interested"
+        },
+        {
+          "code": "NEITHER",
+          "label": "Moderately interested"
+        },
+        {
+          "code": "SOMEWHAT_INTERESTED",
+          "label": "Very interested"
+        },
+        {
+          "code": "VERY_INTERESTED",
+          "label": "Extremely interested"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Self-reported interest in the described proposed caf\u00e9 concept among the intended office-worker segment.",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+      "objective_ids": [
+        "O06"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Stem carries full concept; measurement note says interest is answered independently and linked afterwards. Overlap is deliberate redundancy, not dependency.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. This is a second, narrower concept-interest rating; the stem carries the full concept description including advance ordering and quick collection, so applicability does not depend on any earlier response. Its overlap with the broader interest item is deliberate redundancy, not a routing relation, and no supplied option-code fact represents a precondition for seeing it. A rule would need an unresolved design fact, such as a confirmed exposure to the advance-ordering proposition, which this packet does not supply.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "wording": "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed caf\u00e9.",
+      "response_options": [
+        {
+          "code": "OFFICE_WORKER",
+          "label": "I currently work in an office-based job, as an employee or business owner"
+        },
+        {
+          "code": "NOT_OFFICE_WORKER",
+          "label": "I do not currently work in an office-based job"
+        },
+        {
+          "code": "PREFER_NOT_TO_SAY",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Self-reported membership in the declared customer segment (office workers) for the proposed caf\u00e9 in Kota Damansara; a segment classifier, not a measure of interest.",
+      "population": "Adults in the Kota Damansara study area; segment membership is self-reported and verified, if at all, only at sampling.",
+      "objective_ids": [
+        "O06"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Self-reported grouping variable linked within session to independently answered interest; verified at sampling, not a response gate.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. This question is itself the segment classifier: it is asked of all adults in the study area and its own measurement note states its responses serve only as a self-reported grouping variable linked within the same session to an independently answered interest item. Gating it on any other answer would invert that design and would treat self-report as verified membership, which the packet forbids. A rule would need an externally verified employment or catchment fact, which is absent.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "wording": "How easy or difficult would it be for you to reach the proposed caf\u00e9 at Kota Damansara The Strand for a social visit? Select one.",
+      "response_options": [
+        {
+          "code": "VERY_DIFFICULT",
+          "label": "Very difficult"
+        },
+        {
+          "code": "SOMEWHAT_DIFFICULT",
+          "label": "Somewhat difficult"
+        },
+        {
+          "code": "NEITHER_EASY_NOR_DIFFICULT",
+          "label": "Neither easy nor difficult"
+        },
+        {
+          "code": "SOMEWHAT_EASY",
+          "label": "Somewhat easy"
+        },
+        {
+          "code": "VERY_EASY",
+          "label": "Very easy"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        }
+      ],
+      "construct": "Perceived ease or difficulty of reaching the confirmed caf\u00e9 location for a social visit (perception, not verified physical accessibility).",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+      "objective_ids": [
+        "AO03"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. Perceived ease of reaching the confirmed location is a perception rating asked of every respondent; the location is named in the stem and the inability-to-judge code is inside the item, so no prior answer is required for applicability. A rule would need a governed travel-mode, origin or catchment fact to establish who can meaningfully rate access, and none is supplied. Only ADMIT is executable, so a condition built from the available option facts would add respondents rather than restrict them.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "wording": "For a social visit, would you choose the proposed caf\u00e9 described here or your usual alternative for that occasion? Select one.",
+      "response_options": [
+        {
+          "code": "CONCEPT",
+          "label": "The proposed caf\u00e9 described"
+        },
+        {
+          "code": "USUAL_ALTERNATIVE",
+          "label": "My usual alternative for a social visit"
+        },
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "label": "I have no usual alternative for a social visit"
+        },
+        {
+          "code": "NEITHER",
+          "label": "Neither, or equally both"
+        },
+        {
+          "code": "UNSURE",
+          "label": "Cannot judge"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Stated choice between the proposed caf\u00e9 concept and the respondent's own usual alternative for a social visit.",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+      "objective_ids": [
+        "AO01"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "NO_USUAL_ALTERNATIVE is an internal substantive code; alternative possession and segment membership are verified at sampling, not by a gate.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. The concept-versus-usual-alternative choice already absorbs the one plausible precondition internally: respondents without an existing alternative answer NO_USUAL_ALTERNATIVE within the same item, so possession of an alternative is a response code rather than a gate. The companion alternative-source question therefore cannot be used to admit this one without double-counting and without contradicting the item's own statement that possession of an alternative is screened and verified at sampling, not asserted here.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "wording": "Before you judge whether the proposed caf\u00e9 offers good value, which price or mandatory-charge information would you need to see? Select all that apply.",
+      "response_options": [
+        {
+          "code": "ITEM_PRICE",
+          "label": "The price of each item"
+        },
+        {
+          "code": "SIZE_PORTION",
+          "label": "The size or portion each price refers to"
+        },
+        {
+          "code": "MANDATORY_CHARGES",
+          "label": "Any mandatory charges added to the bill"
+        },
+        {
+          "code": "TAXES_FEES",
+          "label": "Whether taxes or service fees are included"
+        },
+        {
+          "code": "DELIVERY_FEE",
+          "label": "The delivery fee, where delivery applies"
+        },
+        {
+          "code": "MIN_ORDER",
+          "label": "Any minimum order amount"
+        },
+        {
+          "code": "PROMO_CONDITIONS",
+          "label": "Conditions attached to any promotion"
+        },
+        {
+          "code": "ALL_LISTED",
+          "label": "All of the above"
+        },
+        {
+          "code": "NONE_NEEDED",
+          "label": "None of these; I would not need extra price information"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Price and mandatory-charge information needs before judging value of the proposed caf\u00e9 offer (exploratory information preference, not acceptability or willingness to pay).",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; segment membership and catchment verified at sampling.",
+      "objective_ids": [
+        "O03"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. The price-information-needs question is a multiple-choice exploratory item asked of all respondents, with all-listed, none-needed and non-substantive codes inside it. The delivery-fee option is described as applying where delivery applies, but that is an option-level note about a single code, not an applicability condition for the question; routing the whole question on a delivery preference would drop takeaway respondents and would require a withholding authority that this evaluation does not support. A rule would need a confirmed exposure or offer fact that is not supplied.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "wording": "For a social visit, which of the following would you normally use as your main alternative, if any? Select one.",
+      "response_options": [
+        {
+          "code": "EXISTING_CAFE",
+          "label": "An existing caf\u00e9"
+        },
+        {
+          "code": "OTHER_EXISTING_FNB_OUTLET",
+          "label": "Another existing food or drink outlet"
+        },
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "label": "I do not have a usual alternative for this occasion"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Usual alternative source for a social visit (classification only; not switching intention).",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+      "objective_ids": [
+        "AO01"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Supporting classification screen with NO_USUAL_ALTERNATIVE/PREFER_NOT_TO_SAY inside the item; no external applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. The usual-alternative-source question is a supporting classification screen asked of all respondents, and it already contains a no-usual-alternative code plus a refusal code, so the absence of an alternative is handled inside the item rather than by routing. It reads no other answer and no supplied option-code fact is a precondition for it. A rule would require a governed competitor or catchment fact establishing who has a relevant alternative, which this packet does not provide.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "wording": "If you visited the proposed caf\u00e9 for a social visit, how important would it be that you can order in advance and collect quickly?",
+      "response_options": [
+        {
+          "code": "NOT_AT_ALL_IMPORTANT",
+          "label": "Not at all important"
+        },
+        {
+          "code": "SLIGHTLY_IMPORTANT",
+          "label": "Slightly important"
+        },
+        {
+          "code": "MODERATELY_IMPORTANT",
+          "label": "Moderately important"
+        },
+        {
+          "code": "VERY_IMPORTANT",
+          "label": "Very important"
+        },
+        {
+          "code": "EXTREMELY_IMPORTANT",
+          "label": "Extremely important"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer"
+        }
+      ],
+      "construct": "Stated importance of the confirmed convenience emphasis\u2014advance ordering combined with quick collection\u2014for a hypothetical social visit to the proposed caf\u00e9.",
+      "population": "Office workers, the confirmed target customer segment; individual membership and operational catchment are verified at sampling, not by this item.",
+      "objective_ids": [
+        "O05"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. Importance of advance ordering combined with quick collection is a hypothetical importance rating asked of every respondent; the hypothetical social visit is set in the stem, so no other answer must be read before it can be asked. A rule would need a governed fact showing exposure to, or availability of, the convenience capability for a given respondent, and no such fact is supplied; interest and service-mode options are measures, not conditions. Only ADMIT is executable, so any candidate rule would enlarge rather than narrow the base.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "A",
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "wording": "Thinking about travelling to the proposed caf\u00e9 at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.",
+      "response_options": [
+        {
+          "code": "PARKING",
+          "label": "Difficulty finding parking near the location"
+        },
+        {
+          "code": "TRAFFIC",
+          "label": "Traffic congestion getting to the location"
+        },
+        {
+          "code": "TRANSIT",
+          "label": "Poor or inconvenient public transport access"
+        },
+        {
+          "code": "WALK_DIST",
+          "label": "The walking distance from where I would arrive"
+        },
+        {
+          "code": "SAFETY",
+          "label": "Concerns about safety or comfort of the route"
+        },
+        {
+          "code": "NONE",
+          "label": "None of these would discourage me"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge"
+        }
+      ],
+      "construct": "Perceived location-related obstacles that might discourage visiting the proposed caf\u00e9 at the confirmed site.",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment verified at sampling.",
+      "objective_ids": [
+        "AO03"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "Unconditional item. Perceived location obstacles are asked of all respondents with a substantive no-barrier code and an inability-to-judge code contained in the item, so nothing else in the packet conditions applicability. A rule would need a governed travel-mode or verified catchment fact to decide who faces which access barrier, and none is supplied; the perceived-ease item is a parallel measure, not a gate, and using its codes would conflate perception with eligibility. No executable condition can be derived without inventing one.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "B",
+      "question_id": "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69",
+      "wording": "Thinking about a breakfast visit to the proposed restaurant with your family, which service format would you mainly choose?",
+      "response_options": [
+        {
+          "code": "DINE_IN",
+          "label": "Dine-in at the restaurant"
+        },
+        {
+          "code": "TAKEAWAY",
+          "label": "Takeaway, eaten elsewhere"
+        },
+        {
+          "code": "EITHER_EQUALLY",
+          "label": "No preference, either format equally"
+        },
+        {
+          "code": "NEITHER",
+          "label": "Neither of these formats"
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge or not sure"
+        }
+      ],
+      "construct": "Stated preference among the confirmed service fulfilment formats (dine-in vs takeaway) for a breakfast visit by families; narrowed by occasion and segment relative to earlier generic service-format items.",
+      "population": "Families who are potential customers of the planned restaurant in Johor Bahru; respondent-level answers used as an approximation of the household visit, with membership verified at sampling.",
+      "objective_ids": [
+        "O04"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "This is a stated service-format preference item for a breakfast family visit, asked of every screened-in household respondent. Its construct (dine-in vs takeaway vs either equally, with non-offering codes reported separately) can be reported without reading any other answer. The only supplied facts are its own option codes, which cannot gate the question's applicability, and no screening, eligibility or prior-visit fact is present here. Determining whether it should be asked only of, say, respondents who report a breakfast occasion or verified family membership would require such a fact, which this configuration does not contain.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    },
+    {
+      "pool": "B",
+      "question_id": "v7:cbcabc8b-b20b-5778-ae62-934da9136bc0",
+      "wording": "For the proposed restaurant for families in Johor Bahru, which one of these product categories would your household most prefer? Select one.",
+      "response_options": [
+        {
+          "code": "OTHER_BEVERAGES",
+          "label": "Other beverages"
+        },
+        {
+          "code": "COFFEE_TEA",
+          "label": "Coffee and tea"
+        },
+        {
+          "code": "BREAD_PASTRIES",
+          "label": "Bread and pastries"
+        },
+        {
+          "code": "CAKES_DESSERTS",
+          "label": "Cakes and desserts"
+        },
+        {
+          "code": "NO_PREFERENCE",
+          "label": "No preference / none of these"
+        }
+      ],
+      "construct": "Stated single-category preference among confirmed planned product categories for a restaurant serving families, including an explicit no-preference option.",
+      "population": "Families in Johor Bahru, Malaysia, with one adult respondent answering for the household.",
+      "objective_ids": [
+        "O02"
+      ],
+      "reference_outcome": "INDEPENDENT_QUESTION",
+      "reference_basis": "Construct is answerable from the stem and no supplied option-code fact is an applicability precondition.",
+      "actual_disposition": "INDEPENDENT_QUESTION",
+      "actual_cause_conditions": [],
+      "actual_routing_effects": [],
+      "provider_justification": "This is a single-category stated-preference item asked of every screened-in household respondent. Its construct (which of the four confirmed planned product categories the household most prefers, including an explicit no-preference option) can be reported without reading any other answer, and no listed fact conditions its applicability. The only facts supplied for it are its own option codes, which cannot make the question itself applicable. A rule would need an external eligibility or screening fact (e.g. verified target-family membership or prior category exposure), and none exists in this configuration, so the item is treated as unconditional.",
+      "validation_outcome": "ACCEPTED",
+      "validation_defects": [],
+      "evaluation_conclusion": "MATCH"
+    }
+  ]
+}

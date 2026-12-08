@@ -293,6 +293,293 @@ class QuestionChartExplanation {
   }
 }
 
+/// Typed, server-produced expectation comparison and structured explanation.
+/// It is accepted by this report only for the exact synthetic chart binding;
+/// report admission remains false by contract.
+class ContextAwareDemonstration {
+  const ContextAwareDemonstration({
+    required this.contractVersion,
+    required this.sourceLabel,
+    required this.llmExecution,
+    required this.admitted,
+    required this.realReportable,
+    required this.contextHash,
+    required this.contextVersion,
+    required this.bindings,
+    required this.comparison,
+    required this.sections,
+    this.execution = const {},
+  });
+
+  final String contractVersion;
+  final String sourceLabel;
+  final String llmExecution;
+  final bool admitted;
+  final bool realReportable;
+  final String contextHash;
+  final String contextVersion;
+  final Map<String, dynamic> bindings;
+  final Map<String, dynamic> comparison;
+  final Map<String, dynamic> sections;
+  final Map<String, dynamic> execution;
+
+  bool get isGenuineLlm => llmExecution == 'RETURNED_VALIDATED' &&
+      execution['execution_kind'] == 'AI_ATTEMPTED' &&
+      execution['outcome'] == 'AI_VALIDATED' &&
+      execution['validation_status'] == 'valid' &&
+      execution['prompt_version'] == 'EE01-CONTEXT-AWARE-1-CAND' &&
+      execution['model_requested'] == 'deepseek-v4.1-flash-1017' &&
+      execution['model_returned'] == execution['model_requested'] &&
+      '${execution['result_id'] ?? ''}'.isNotEmpty &&
+      '${execution['run_id'] ?? ''}'.isNotEmpty &&
+      execution['attempt_no'] is int && (execution['attempt_no'] as int) > 0 &&
+      RegExp(r'^[a-f0-9]{64}$').hasMatch('${execution['request_sha256'] ?? ''}');
+
+  bool get hasExpectationComparison =>
+      comparison['expected_codes'] is List &&
+      (comparison['expected_codes'] as List).isNotEmpty &&
+      comparison['state'] != 'EXPECTATION_UNAVAILABLE' &&
+      comparison['state'] != 'EXPECTATION_BINDING_INVALID';
+
+  bool boundTo(QuestionChartRow row) {
+    final chart = row.spec;
+    if (chart == null || !chart.isSyntheticPreview || !row.isDrawable) return false;
+    final measurement = comparison['measurement'];
+    final rawItems = comparison['items'];
+    final expectedCodes = comparison['expected_codes'];
+    if (measurement is! Map || rawItems is! List ||
+        expectedCodes is! List || rawItems.length != expectedCodes.length ||
+        measurement['Q'] != chart.measurement.qualified ||
+        measurement['S'] != chart.measurement.shown ||
+        measurement['A'] != chart.measurement.answered ||
+        measurement['V'] != chart.measurement.substantive) {
+      return false;
+    }
+    final observedCodes = <String>{};
+    for (final rawItem in rawItems) {
+      if (rawItem is! Map) {
+        return false;
+      }
+      final code = rawItem['code']?.toString();
+      if (code == null || !expectedCodes.map((v) => '$v').contains(code) ||
+          !observedCodes.add(code)) {
+        return false;
+      }
+      ChartOptionModel? option;
+      for (final candidate in chart.options) {
+        if (candidate.code == code) option = candidate;
+      }
+      if (option == null || rawItem['count'] != option.count ||
+          rawItem['denominator'] != chart.measurement.substantive ||
+          rawItem['percentage']?.toString() != option.percentageText) {
+        return false;
+      }
+    }
+    if (observedCodes.length != expectedCodes.length) return false;
+    return sourceLabel == 'SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION' &&
+        contractVersion == 'ee01-context-explanation/1' &&
+        contextVersion == 'EE01-CONTEXT-AWARE/1' &&
+        (llmExecution == 'NOT_ATTEMPTED' || isGenuineLlm) && !admitted && !realReportable &&
+        bindings['question_id'] == row.questionId &&
+        bindings['assessment_id'] == row.reportAssessmentId &&
+        bindings['release_id'] == row.reportReleaseId &&
+        bindings['release_manifest_hash'] == row.reportManifestHash &&
+        bindings['campaign_id'] == chart.campaignId &&
+        bindings['question_version'] == chart.questionVersion &&
+        bindings['snapshot_id'] == row.snapshot?.snapshotId &&
+        bindings['evidence_context_hash'] == chart.evidenceContextHash &&
+        contextHash.isNotEmpty && comparison['measurement'] is Map &&
+        comparison['items'] is List;
+  }
+
+  static ContextAwareDemonstration? tryParse(Object? raw) {
+    if (raw is! Map || raw['state'] == 'UNAVAILABLE' ||
+        raw['contract_version'] != 'ee01-context-explanation/1' ||
+        raw['source_label'] != 'SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION' ||
+        !const ['NOT_ATTEMPTED', 'RETURNED_VALIDATED'].contains(raw['llm_execution']) || raw['admitted'] != false ||
+        raw['real_reportable'] != false || raw['bindings'] is! Map ||
+        raw['comparison'] is! Map || raw['sections'] is! Map) {
+      return null;
+    }
+    final contextHash = raw['context_hash']?.toString() ?? '';
+    final contextVersion = raw['context_version']?.toString() ?? '';
+    if (contextHash.isEmpty || contextVersion != 'EE01-CONTEXT-AWARE/1') return null;
+    return ContextAwareDemonstration(
+      contractVersion: raw['contract_version'].toString(),
+      sourceLabel: raw['source_label'].toString(),
+      llmExecution: raw['llm_execution'].toString(),
+      admitted: raw['admitted'] == true,
+      realReportable: raw['real_reportable'] == true,
+      contextHash: contextHash,
+      contextVersion: contextVersion,
+      bindings: Map<String, dynamic>.from(raw['bindings'] as Map),
+      comparison: Map<String, dynamic>.from(raw['comparison'] as Map),
+      sections: Map<String, dynamic>.from(raw['sections'] as Map),
+      execution: raw['execution'] is Map ? Map<String, dynamic>.from(raw['execution'] as Map) : const {},
+    );
+  }
+}
+
+/// The reader-facing narrative for one measured question.
+///
+/// Produced by the additive `EE01-ENTREPRENEUR-REPORT-1` prompt and returned by
+/// the server only for a live, validated, context-bound result. The sections
+/// are the model's own sentences; this client formats them and never rewrites
+/// them. Report admission stays false: the narrative interprets a synthetic
+/// measurement and cannot license a customer-demand finding.
+class EntrepreneurNarrative {
+  const EntrepreneurNarrative({
+    required this.contractVersion,
+    required this.sourceLabel,
+    required this.llmExecution,
+    required this.admitted,
+    required this.realReportable,
+    required this.contextHash,
+    required this.bindings,
+    required this.comparison,
+    required this.sections,
+    this.concept = const {},
+    this.objective = const {},
+    this.execution = const {},
+  });
+
+  final String contractVersion;
+  final String sourceLabel;
+  final String llmExecution;
+  final bool admitted;
+  final bool realReportable;
+  final String contextHash;
+  final Map<String, dynamic> bindings;
+  final Map<String, dynamic> comparison;
+  final Map<String, dynamic> sections;
+  final Map<String, dynamic> concept;
+  final Map<String, dynamic> objective;
+  final Map<String, dynamic> execution;
+
+  static const String promptVersion = 'EE01-ENTREPRENEUR-REPORT-1';
+
+  /// Reader-facing prompt versions this client can render.
+  ///
+  /// Version 2 corrects the disclosure, multi-select and segment defects of
+  /// version 1; version 1 rows stay readable because their text is still
+  /// genuine model output for the same measurement. Anything not listed here is
+  /// not printed under a chart, because the client cannot vouch for its
+  /// contract.
+  static const Set<String> supportedPromptVersions = {
+    'EE01-ENTREPRENEUR-REPORT-1',
+    'EE01-ENTREPRENEUR-REPORT-2',
+  };
+  static const String contractVersionId = 'ee01-entrepreneur-explanation/1';
+  static const String sourceLabelId = 'SYNTHETIC_ENTREPRENEUR_REPORT';
+
+  /// A validated live model call, not a template and not a mock.
+  bool get isGenuineLlm => llmExecution == 'RETURNED_VALIDATED' &&
+      execution['execution_kind'] == 'AI_ATTEMPTED' &&
+      execution['outcome'] == 'AI_VALIDATED' &&
+      execution['validation_status'] == 'valid' &&
+      execution['prompt_version'] is String &&
+      supportedPromptVersions.contains(execution['prompt_version']) &&
+      execution['model_requested'] == 'deepseek-v4.1-flash-1017' &&
+      execution['model_returned'] == execution['model_requested'] &&
+      '${execution['result_id'] ?? ''}'.isNotEmpty &&
+      '${execution['run_id'] ?? ''}'.isNotEmpty &&
+      execution['attempt_no'] is int && (execution['attempt_no'] as int) > 0 &&
+      RegExp(r'^[a-f0-9]{64}$').hasMatch('${execution['request_sha256'] ?? ''}');
+
+  String get finding => '${sections['finding'] ?? ''}'.trim();
+  String get observation => '${sections['observation'] ?? ''}'.trim();
+  String get expectation => '${sections['expectation'] ?? ''}'.trim();
+  String get implication => '${sections['implication'] ?? ''}'.trim();
+  String get summary => '${sections['summary'] ?? ''}'.trim();
+  List<String> get limitations => sections['limitations'] is List
+      ? (sections['limitations'] as List)
+          .map((v) => '$v'.trim())
+          .where((v) => v.isNotEmpty)
+          .toList(growable: false)
+      : const [];
+
+  /// The narrative is shown only when it names this exact measurement.
+  ///
+  /// Every check here is an equality against server-held identity: the same
+  /// snapshot, question version, campaign, release and evidence hash the drawn
+  /// chart uses, plus the measured counts. A narrative that fails one of them is
+  /// not printed under this chart.
+  bool boundTo(QuestionChartRow row) {
+    final chart = row.spec;
+    if (chart == null || !chart.isSyntheticPreview || !row.isDrawable) return false;
+    final measurement = comparison['measurement'];
+    final rawItems = comparison['items'];
+    if (measurement is! Map || rawItems is! List ||
+        measurement['Q'] != chart.measurement.qualified ||
+        measurement['S'] != chart.measurement.shown ||
+        measurement['A'] != chart.measurement.answered ||
+        measurement['V'] != chart.measurement.substantive) {
+      return false;
+    }
+    final seen = <String>{};
+    for (final rawItem in rawItems) {
+      if (rawItem is! Map) return false;
+      final code = rawItem['code']?.toString();
+      if (code == null || !seen.add(code)) return false;
+      ChartOptionModel? option;
+      for (final candidate in chart.options) {
+        if (candidate.code == code) option = candidate;
+      }
+      if (option == null || rawItem['count'] != option.count ||
+          rawItem['denominator'] != chart.measurement.substantive ||
+          rawItem['percentage']?.toString() != option.percentageText) {
+        return false;
+      }
+    }
+    return sourceLabel == sourceLabelId &&
+        contractVersion == contractVersionId &&
+        (llmExecution == 'NOT_ATTEMPTED' || isGenuineLlm) &&
+        !admitted && !realReportable &&
+        bindings['question_id'] == row.questionId &&
+        bindings['assessment_id'] == row.reportAssessmentId &&
+        bindings['release_id'] == row.reportReleaseId &&
+        bindings['release_manifest_hash'] == row.reportManifestHash &&
+        bindings['campaign_id'] == chart.campaignId &&
+        bindings['question_version'] == chart.questionVersion &&
+        bindings['snapshot_id'] == row.snapshot?.snapshotId &&
+        bindings['evidence_context_hash'] == chart.evidenceContextHash &&
+        contextHash.isNotEmpty;
+  }
+
+  static EntrepreneurNarrative? tryParse(Object? raw) {
+    if (raw is! Map || raw['state'] == 'UNAVAILABLE' ||
+        raw['contract_version'] != contractVersionId ||
+        raw['source_label'] != sourceLabelId ||
+        !const ['NOT_ATTEMPTED', 'RETURNED_VALIDATED'].contains(raw['llm_execution']) ||
+        raw['admitted'] != false || raw['real_reportable'] != false ||
+        raw['bindings'] is! Map || raw['comparison'] is! Map || raw['sections'] is! Map) {
+      return null;
+    }
+    final contextHash = raw['context_hash']?.toString() ?? '';
+    if (contextHash.isEmpty) return null;
+    return EntrepreneurNarrative(
+      contractVersion: raw['contract_version'].toString(),
+      sourceLabel: raw['source_label'].toString(),
+      llmExecution: raw['llm_execution'].toString(),
+      admitted: raw['admitted'] == true,
+      realReportable: raw['real_reportable'] == true,
+      contextHash: contextHash,
+      bindings: Map<String, dynamic>.from(raw['bindings'] as Map),
+      comparison: Map<String, dynamic>.from(raw['comparison'] as Map),
+      sections: Map<String, dynamic>.from(raw['sections'] as Map),
+      concept: raw['concept'] is Map
+          ? Map<String, dynamic>.from(raw['concept'] as Map)
+          : const {},
+      objective: raw['objective'] is Map
+          ? Map<String, dynamic>.from(raw['objective'] as Map)
+          : const {},
+      execution: raw['execution'] is Map
+          ? Map<String, dynamic>.from(raw['execution'] as Map)
+          : const {},
+    );
+  }
+}
+
 /// One fixed question and everything the report may say about it.
 class QuestionChartRow {
   const QuestionChartRow({
@@ -315,10 +602,15 @@ class QuestionChartRow {
     required this.specRefusalCode,
     required this.explanation,
     this.offlineExplanation=const {},
+    this.contextAwareExplanation,
+    this.entrepreneurExplanation,
     this.objectiveId,
     this.measurementIntentId,
     this.questionPurpose,
     this.questionVersion,
+    this.reportAssessmentId,
+    this.reportReleaseId,
+    this.reportManifestHash,
   });
 
   final String questionId;
@@ -326,6 +618,9 @@ class QuestionChartRow {
   final String? measurementIntentId;
   final String? questionPurpose;
   final String? questionVersion;
+  final String? reportAssessmentId;
+  final String? reportReleaseId;
+  final String? reportManifestHash;
 
   /// The frozen item's own stem. Empty when the contract carried none.
   final String title;
@@ -366,6 +661,11 @@ class QuestionChartRow {
   /// server" rather than as "no explanation exists".
   final QuestionChartExplanation? explanation;
   final Map<String,dynamic> offlineExplanation;
+  final ContextAwareDemonstration? contextAwareExplanation;
+
+  /// The reader-facing narrative for this question, when the server holds a
+  /// live validated result bound to this exact measurement.
+  final EntrepreneurNarrative? entrepreneurExplanation;
 
   /// Whether this row may be drawn as a chart.
   ///
@@ -496,7 +796,9 @@ class QuestionChartRow {
     }
   }
 
-  static QuestionChartRow? tryParse(Object? raw) {
+  static QuestionChartRow? tryParse(Object? raw, {
+    String? assessmentId, String? releaseId, String? manifestHash,
+  }) {
     if (raw is! Map) return null;
     final questionId = raw['question_id']?.toString();
     if (questionId == null || questionId.isEmpty) return null;
@@ -543,6 +845,11 @@ class QuestionChartRow {
       specRefusalCode: refusal,
       explanation: QuestionChartExplanation.tryParse(raw['explanation']),
       offlineExplanation:raw['offline_explanation'] is Map ? Map<String,dynamic>.from(raw['offline_explanation'] as Map) : const {},
+      contextAwareExplanation: ContextAwareDemonstration.tryParse(raw['context_aware_explanation']),
+      entrepreneurExplanation: EntrepreneurNarrative.tryParse(raw['entrepreneur_explanation']),
+      reportAssessmentId: assessmentId,
+      reportReleaseId: releaseId,
+      reportManifestHash: manifestHash,
     );
   }
 }
@@ -642,8 +949,15 @@ class QuestionCharts {
     final release = raw['dynamic_question_binding'];
     final rows = <QuestionChartRow>[];
     final identities = <String>{};
+    final releaseId = release is Map ? release['release_id']?.toString() : null;
+    final manifestHash = release is Map ? release['manifest_hash']?.toString() : null;
+    // The outer assessment is the marketplace record; released evidence binds
+    // to its owner-verified M2 assessment. Preserve both identity checks.
+    final evidenceAssessmentId = release is Map
+        ? release['assessment_id']?.toString() ?? described : described;
     for (final entry in rawQuestions) {
-      final row = QuestionChartRow.tryParse(entry);
+      final row = QuestionChartRow.tryParse(entry, assessmentId: evidenceAssessmentId,
+          releaseId: releaseId, manifestHash: manifestHash);
       if (row == null || !identities.add(row.questionId)) return null;
       rows.add(row);
     }

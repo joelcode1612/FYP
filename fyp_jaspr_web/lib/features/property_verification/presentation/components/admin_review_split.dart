@@ -755,7 +755,7 @@ class _ReviewSplitState extends State<ReviewSplit> {
         'warning',
       ),
       PropertyVerificationStatus.notSubmitted => switch (item.agentStage) {
-        'requested' || 'accepted' => ('Awaiting inspection', 'warning'),
+        'requested' || 'accepted' => ('Awaiting verification', 'warning'),
         _ when item.lifecycle == 'draft' => ('Draft', 'neutral'),
         _ => ('Not submitted', 'neutral'),
       },

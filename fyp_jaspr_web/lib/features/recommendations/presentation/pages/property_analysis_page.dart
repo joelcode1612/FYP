@@ -1,4 +1,3 @@
-import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:shared_logic/shared_logic.dart';
 
@@ -207,9 +206,7 @@ class _PropertyAnalysisPageState extends State<PropertyAnalysisPage> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return div(classes: 'loading', [
-            Component.text('Loading property analysis…'),
-          ]);
+          return loadingState('Loading property analysis…');
         }
         if (snap.hasError || snap.data == null) {
           return EmptyState(

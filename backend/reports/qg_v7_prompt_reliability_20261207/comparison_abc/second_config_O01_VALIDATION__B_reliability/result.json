@@ -1,0 +1,122 @@
+{
+  "case": "second_config/O01_VALIDATION",
+  "artifact_directory_slot": 1,
+  "objective": "O01",
+  "purpose": "VALIDATION",
+  "order_in_case": 2,
+  "version": "B_reliability",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+  "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "460ec42b0c3491a627b1d1f7ecac011d5e47aa8251fb60488fafce9eeb97037c",
+  "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\1\\request.json",
+  "facts_fingerprint": "af3c900d4f8ce06aea25e263d541b031e3518c54a9a6f8750dd7815b30f343fc",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "The proposed café would offer coffee and tea, bread and pastries, cakes and desserts, and snacks, with dine-in, takeaway and delivery. How appealing would this café concept be to you?",
+    "justification": "Distinct from prior visit-likelihood item Q05 by measuring overall evaluative appeal of the confirmed café concept, not first-three-month visit intention. Uses confirmed concept, planned categories and service formats.",
+    "denominator_specification": "Codes VERY_UNAPPEALING, SOMEWHAT_UNAPPEALING, NEITHER_APPEALING_NOR_UNAPPEALING, SOMEWHAT_APPEALING and VERY_APPEALING are included in the appeal denominator; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are excluded and reported separately.",
+    "used_confirmed_facts": [
+      "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38",
+      "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+      "bcb:V3_DETAILS@10c257c3-f6e3-4a60-952f-16d58153e464",
+      "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394"
+    ],
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Stated overall appeal of the confirmed café concept (evaluative interest), not first-three-month visit likelihood",
+      "population": "Nearby residents of the area around the selected property MD-03156; segment membership verified at sampling",
+      "reference_period": "",
+      "options": [
+        {
+          "code": "VERY_UNAPPEALING",
+          "label": "Very unappealing",
+          "order": 0
+        },
+        {
+          "code": "SOMEWHAT_UNAPPEALING",
+          "label": "Somewhat unappealing",
+          "order": 1
+        },
+        {
+          "code": "NEITHER_APPEALING_NOR_UNAPPEALING",
+          "label": "Neither appealing nor unappealing",
+          "order": 2
+        },
+        {
+          "code": "SOMEWHAT_APPEALING",
+          "label": "Somewhat appealing",
+          "order": 3
+        },
+        {
+          "code": "VERY_APPEALING",
+          "label": "Very appealing",
+          "order": 4
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge",
+          "order": 5
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 6
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Higher options indicate greater evaluative appeal of the café concept; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive.",
+      "limitations": "Evaluative appeal is not demand or visit intention; concept-card framing and sampling verification affect interpretation; no price or exact product is specified.",
+      "unit": ""
+    }
+  },
+  "validation": {
+    "status": "REJECTED",
+    "code": "QG_CITED_FACT_NOT_CONFIRMED"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 7645,
+      "completion_tokens": 3928,
+      "total_tokens": 11573
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "29b660f73bece40bbccc86884998643e7ba3fed5c1ea79ee02de7f516108b9ac"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2252,
+    "reasoning_chars": 13832,
+    "usage": {
+      "prompt_tokens": 7645,
+      "completion_tokens": 3928,
+      "total_tokens": 11573,
+      "prompt_tokens_details": {
+        "cached_tokens": 7552
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7552
+    }
+  },
+  "duration_seconds": 22.654
+}

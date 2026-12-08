@@ -1,0 +1,187 @@
+{
+  "contract_version": "cpf-stage4-pool-confirmation/1",
+  "observed_at": "2026-12-07T18:47:53.837057+00:00",
+  "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "confirmation_id": "448f6990-1b2b-4cf7-8dd4-ca5cd23349ba",
+  "expected_revision": 12,
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "before": {
+    "revision": 12,
+    "confirmation_id": "448f6990-1b2b-4cf7-8dd4-ca5cd23349ba",
+    "pool_fingerprint": "a9d855dd8cd33195e0151ab3c70d00af7a7c7ead0c41eb0df159885a62c2ed01",
+    "bcb_fingerprint": "4373b262af6779b8a4e6f392eb186a2004e40532323cce776257654b9c2f52d1",
+    "candidates": [
+      {
+        "question_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+        "objective_id": "O02",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "COFFEE_TEA"
+        ]
+      },
+      {
+        "question_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+        "objective_id": "O04",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "DINE_IN"
+        ]
+      },
+      {
+        "question_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+        "objective_id": "O05",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "SEATING"
+        ]
+      },
+      {
+        "question_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+        "objective_id": "O06",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "RESIDENT"
+        ]
+      },
+      {
+        "question_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+        "objective_id": "O01",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "DEF_YES"
+        ]
+      }
+    ]
+  },
+  "generated_by_candidate_c": true,
+  "no_manual_output_substitution": true,
+  "review_decisions": [
+    {
+      "question_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+      "state": "APPROVED",
+      "already_decided": true
+    },
+    {
+      "question_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+      "state": "APPROVED",
+      "already_decided": true
+    },
+    {
+      "question_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+      "state": "APPROVED",
+      "already_decided": true
+    },
+    {
+      "question_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+      "state": "APPROVED",
+      "already_decided": true
+    },
+    {
+      "question_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+      "state": "APPROVED",
+      "already_decided": true
+    }
+  ],
+  "confirmation": {
+    "requested_count": 5,
+    "compatible_count": 5,
+    "confirmed_count": 5,
+    "unresolved_count": 0,
+    "question_ids": [
+      "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+      "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+      "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+      "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+      "v7:bc90bb4e-9696-5131-9cb0-44073d02085f"
+    ],
+    "pool_fingerprint": "a9d855dd8cd33195e0151ab3c70d00af7a7c7ead0c41eb0df159885a62c2ed01",
+    "development_policy": "S4-DEFERRED-RESEARCH-REVIEW/1",
+    "publication_authorized": false,
+    "fielding_authorized": false,
+    "scientifically_accepted": false
+  },
+  "after": {
+    "revision": 12,
+    "confirmation_id": "448f6990-1b2b-4cf7-8dd4-ca5cd23349ba",
+    "pool_fingerprint": "a9d855dd8cd33195e0151ab3c70d00af7a7c7ead0c41eb0df159885a62c2ed01",
+    "bcb_fingerprint": "4373b262af6779b8a4e6f392eb186a2004e40532323cce776257654b9c2f52d1",
+    "candidates": [
+      {
+        "question_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+        "objective_id": "O02",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "COFFEE_TEA"
+        ]
+      },
+      {
+        "question_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+        "objective_id": "O04",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "DINE_IN"
+        ]
+      },
+      {
+        "question_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+        "objective_id": "O05",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "SEATING"
+        ]
+      },
+      {
+        "question_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+        "objective_id": "O06",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "RESIDENT"
+        ]
+      },
+      {
+        "question_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+        "objective_id": "O01",
+        "review_state": "APPROVE_FOR_REVIEW",
+        "blockers": [],
+        "selected": true,
+        "selection_confirmed": true,
+        "expected_option_codes": [
+          "DEF_YES"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "all_five_approved": true,
+    "all_five_selection_confirmed": true,
+    "confirmed_count_is_five": true,
+    "revision_unchanged": true
+  }
+}

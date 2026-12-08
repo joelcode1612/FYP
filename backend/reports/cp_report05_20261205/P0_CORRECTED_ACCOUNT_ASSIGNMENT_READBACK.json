@@ -1,0 +1,222 @@
+{
+  "classification": "READ_ONLY_ACCOUNT_ASSIGNMENT_VERIFICATION",
+  "users": [
+    {
+      "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "email": "jedthj-wm23@student.tarc.edu.my",
+      "role": "entrepreneur",
+      "account_status": "active"
+    },
+    {
+      "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "email": "tabhello1612@gmail.com",
+      "role": "entrepreneur",
+      "account_status": "active"
+    }
+  ],
+  "campaigns": [
+    {
+      "campaign_id": "93cb5433-f94b-5fe3-a4e3-77eb1b09911f",
+      "assessment_id": "728b6bd0-4124-5c4b-addd-c13fed1df981",
+      "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "owner_email": "jedthj-wm23@student.tarc.edu.my",
+      "release_id": "819f0c53-9c08-50c5-bc16-a0d1f1481d03",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "fcf52e9e0a091b84502b8dd2de3e9f63568e40b2cb4ee60043fe44ed680a0d4a"
+    },
+    {
+      "campaign_id": "6a0fbcc5-3cbe-56a3-be00-57209baa4d97",
+      "assessment_id": "fb72f528-f3f4-549d-9cc7-59c4bb3c2154",
+      "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "owner_email": "jedthj-wm23@student.tarc.edu.my",
+      "release_id": "03921116-df50-54c5-8352-a545064bf560",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "abd2e6c650561a962a86688c3ff5056d77dd635a2a83bdb91f0ddd7233144edb"
+    },
+    {
+      "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+      "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "owner_email": "jedthj-wm23@student.tarc.edu.my",
+      "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a"
+    },
+    {
+      "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "f42e19f0e034406a3b1509a7aa391907041258ddc6bebb40fa231d285243931c"
+    },
+    {
+      "campaign_id": "c7e47323-fcce-4f7c-b477-53f3a33c24e9",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+      "source_class": "ADOPTED",
+      "manifest_hash": "a3a46a52b285af3cd66c1b1b06457e93f6f04bb1bd4a78b90d20f1747866c53e"
+    },
+    {
+      "campaign_id": "79f673c2-143c-454e-ad8d-06212b257ea4",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "183f5ea8-5ca3-52e0-93c4-54ce4865987f",
+      "source_class": "ADOPTED",
+      "manifest_hash": "74f6e94ba4904669bb2a27f63754710e97248a4aa1171929a9b8d64d6085cf19"
+    },
+    {
+      "campaign_id": "bd6239bf-c66e-4105-9d83-d99297c547ac",
+      "assessment_id": "8244699e-36d1-4274-abde-45a6f89c94bc",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "41acf346-bcab-5133-999f-e7478acd9b14",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "56af9e2fe6ebaff0eb61a619d932d9042e1c2dcfb7f0b6b22442db1f26e73866"
+    },
+    {
+      "campaign_id": "ac67e298-e9d6-4abd-a424-f778757a2290",
+      "assessment_id": "8244699e-36d1-4274-abde-45a6f89c94bc",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "50d22698-e983-5206-9abd-4625d41bd3e3",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "7f3ea52b3d66c4d10c8f392d35f261e837552321dcdc0097f1d8ed3853b70d47"
+    },
+    {
+      "campaign_id": "3df540f3-819a-416b-ac43-0db46198f58a",
+      "assessment_id": "8244699e-36d1-4274-abde-45a6f89c94bc",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "c67d51b9-58e2-567d-8e11-dab36fa8bbb9",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "90cee55a64e36e349a9638b9ed403640841dbbd10ab4d9bceb2781b70c4a3fdf"
+    },
+    {
+      "campaign_id": "64fe7e93-7fcd-43e7-beee-3895c2e1597a",
+      "assessment_id": "8244699e-36d1-4274-abde-45a6f89c94bc",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "cc5b52f0-995a-5626-a658-ccaae1f339e5",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "d404aa33d08cb0c4f62c9caa86bf58f3daedfc75714ba7ca9410c39b12e476fb"
+    },
+    {
+      "campaign_id": "5f9e38ee-90c9-41dd-99b8-5e6ecc314316",
+      "assessment_id": "df15adf3-be2c-4751-86aa-78fda663cf93",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "afabdd0c-2266-52c4-9c16-73820f68dee5",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "39fbd983bd5a5483873eb548fa674ca712b78bef19e7ecaf6f59dfd92fee4956"
+    },
+    {
+      "campaign_id": "c51c3fee-18d6-454a-a1aa-54f4d426ca92",
+      "assessment_id": "8244699e-36d1-4274-abde-45a6f89c94bc",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "bc9cbf55-b791-5016-8850-446184277945",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "37767d7357fcdba9ca727cf5e1811a15b8d352da0b55289d48bf4e06aca446a3"
+    },
+    {
+      "campaign_id": "854beed3-124d-4543-848b-d768939d263d",
+      "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "4ea00b5c-7c3f-5e9c-8f68-a8dfd563f3e6",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "f92fe214de2040bcff997c24f8566e07c64f9f0fca06112b49c377d1595bfa53"
+    },
+    {
+      "campaign_id": "8c5d7e45-89d5-4668-b25c-3d81ddf8edca",
+      "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "0c7124d0-50cb-579d-a8f6-6c15797e0ecc",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "adb701987088e25242de8cec7537737f4f6f62abbdea8b25bf598a465eee0880"
+    },
+    {
+      "campaign_id": "f4902d2c-1588-4fb7-a082-ec9529f5d138",
+      "assessment_id": "53ca2f95-004f-4c83-937c-bfb0ddb6d6a3",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "owner_email": "tabhello1612@gmail.com",
+      "release_id": "7fef0e69-ccb8-57fc-a513-74d8399bb204",
+      "source_class": "SYNTHETIC_FIXTURE",
+      "manifest_hash": "3922fcb67f77f3d4b85e08b126ac950b59caf02c001bbbf516f77efc0509b7e8"
+    }
+  ],
+  "marketplace_assessments": [
+    {
+      "assessment_id": "01043558-8e1e-47bd-a349-1ec564374282",
+      "property_id": "EP-02346",
+      "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "email": "jedthj-wm23@student.tarc.edu.my"
+    },
+    {
+      "assessment_id": "1963d0a0-9942-401c-b9a8-c63975454a7c",
+      "property_id": "EP-02178",
+      "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "email": "jedthj-wm23@student.tarc.edu.my"
+    },
+    {
+      "assessment_id": "8a1b24f8-68fd-4113-aca2-7fc5542c52d2",
+      "property_id": "EP-01875",
+      "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "email": "jedthj-wm23@student.tarc.edu.my"
+    },
+    {
+      "assessment_id": "25f6e217-4b00-476c-85ef-69ac2eb5c523",
+      "property_id": "MD-01755",
+      "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "email": "jedthj-wm23@student.tarc.edu.my"
+    },
+    {
+      "assessment_id": "4689fc4f-a121-4f27-abf9-9f232e8b37c6",
+      "property_id": "MD-01755",
+      "user_id": "c6eada22-857b-49bd-8a1c-c6b77f879345",
+      "email": "joel.food01@example.com"
+    },
+    {
+      "assessment_id": "656f4bfc-d090-4fe9-b576-6bb068c3271f",
+      "property_id": "MD-01755",
+      "user_id": "8a31a206-320a-4baa-91df-b1030c2f3877",
+      "email": "joel.food05@example.com"
+    },
+    {
+      "assessment_id": "2b7c0f1a-9842-4c46-962f-cead30788497",
+      "property_id": "MD-01755",
+      "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "email": "tabhello1612@gmail.com"
+    },
+    {
+      "assessment_id": "ce6a2e15-8c0f-40dd-8fa6-5bc2481bb137",
+      "property_id": "MD-03578",
+      "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "email": "tabhello1612@gmail.com"
+    },
+    {
+      "assessment_id": "7807c154-c945-442e-8c18-b59af65e0be4",
+      "property_id": "MD-03209",
+      "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "email": "tabhello1612@gmail.com"
+    },
+    {
+      "assessment_id": "9af8000e-7eef-4597-a0c8-d7f88ad1381f",
+      "property_id": "EP-02638",
+      "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "email": "tabhello1612@gmail.com"
+    },
+    {
+      "assessment_id": "8c30a934-c800-4250-9872-bdf6637ab85b",
+      "property_id": "EP-02087",
+      "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "email": "tabhello1612@gmail.com"
+    }
+  ]
+}

@@ -90,7 +90,7 @@ class ReadinessTests(unittest.TestCase):
     def test_readiness_and_record_share_one_progress_number(self):
         """The stepper and the dashboard must not derive the count themselves."""
         result = self.run_read()
-        self.assertEqual(result["contract_version"], "sitewise-assessment-workflow/3")
+        self.assertEqual(result["contract_version"], "sitewise-assessment-workflow/4")
         self.assertEqual(result["progress"]["completed_stages"], 2)
         self.assertEqual(result["progress"]["total_stages"], 5)
         self.assertEqual(result["progress"]["progress_percent"], 40)
@@ -132,6 +132,15 @@ class ReadinessTests(unittest.TestCase):
             "coverage": {"complete": True, "reason": None},
             "readiness": {"ready": False},
             "report": {"sections": 0},
+            "publication": {
+                "state": "PUBLISHED",
+                "release_complete": True,
+                "is_current_for_revision": True,
+                "release_id": str(uuid4()),
+                "manifest_hash": "a" * 64,
+                "release_created_at": "2026-12-08T00:00:00+00:00",
+                "question_count": 5,
+            },
             "stage5": {},
             "preview": {"status": "DRAFT_AVAILABLE", "reason": None},
         }
@@ -146,10 +155,11 @@ class ReadinessTests(unittest.TestCase):
         # before the fix it reported QUESTIONNAIRE_COMPOSITION_NOT_VALID here.
         self.assertTrue(result["stage_4"]["complete"],
                         result["stage_4"]["reason"])
-        # Stage 5 completes on S5-01..S5-04 (publication readiness is deliberately
-        # *not* a completion predicate), so this record is now fully assembled.
+        # Stage 5 completes on S5-01..S5-05. Readiness alone is not enough; the
+        # loaded fixture also carries a persisted, current, verified release.
         self.assertTrue(result["stage_5"]["complete"],
                         result["stage_5"]["reason"])
+        self.assertEqual(result["progress"]["progress_percent"], 100)
 
         # Pin the propagation directly, including the four keys that were dropped.
         from sitewise.services import assessment_workflow_readiness as readiness_mod
@@ -163,8 +173,9 @@ class ReadinessTests(unittest.TestCase):
             readiness_mod._read_objectives(evidence, self.assessment, self.actor, self.m2)
 
         for key in ("composition", "coverage", "readiness", "report",
-                    "stage3", "candidates", "objectives", "instrument_version",
-                    "store_readable", "m2_assessment_id", "preview"):
+                    "publication", "stage3", "candidates", "objectives",
+                    "instrument_version", "store_readable", "m2_assessment_id",
+                    "preview"):
             self.assertEqual(evidence[key], loaded[key], key)
         # The provenance-validated declaration is authoritative and must not be
         # replaced by the loader's plain link query.
@@ -173,6 +184,51 @@ class ReadinessTests(unittest.TestCase):
         completed = sum(1 for key in ("stage_1", "stage_2", "stage_3", "stage_4", "stage_5")
                         if result[key]["complete"])
         self.assertEqual(completed, result["progress"]["completed_stages"])
+
+    def test_ready_but_unpublished_stays_at_four_of_five(self):
+        """An assembled draft is 80%, never 100%, until S5-05 sees a release."""
+        from sitewise.services import assessment_progress
+
+        loaded = {
+            "property_selected_at": "set",
+            "requirements_saved_at": None,
+            "linked": True,
+            "declaration": {"confirmation_id": str(self.receipt),
+                            "assessment_revision": 7,
+                            "snapshot_digest": "fixture-digest"},
+            "declaration_reason": None,
+            "store_readable": True,
+            "instrument_version": "M2V1-20261114-1",
+            "m2_assessment_id": str(self.m2_id),
+            "objectives": {"total": 1, "verified": 1, "completed_at": None},
+            "candidates": {"current": 1, "approved": 1, "rejected": 0,
+                           "pending": 0, "completed_at": None},
+            "stage3": {"complete": True, "reason": None, "completed_at": None},
+            "composition": {"status": assessment_progress.COMPOSITION_VALID,
+                            "reason": None},
+            "coverage": {"complete": True, "reason": None},
+            "readiness": {"ready_for_publication": True,
+                          "questionnaire_available": True},
+            "report": {"section_count": 9},
+            "publication": {"state": "NOT_PUBLISHED"},
+            "stage5": {},
+            "preview": {"status": "DRAFT_AVAILABLE", "reason": None},
+        }
+        self.m2.repo.session = object()
+        with patch.object(assessment_progress, "load_evidence",
+                          return_value={str(self.assessment.assessment_id): loaded}):
+            result = self.run_read()
+
+        self.assertTrue(result["stage_4"]["complete"])
+        self.assertFalse(result["stage_5"]["complete"])
+        self.assertEqual(result["stage_5"]["reason"],
+                         "QUESTIONNAIRE_PUBLICATION_NOT_PERSISTED")
+        self.assertEqual(result["progress"]["completed_stages"], 4)
+        self.assertEqual(result["progress"]["remaining_stages"], 1)
+        self.assertEqual(result["progress"]["progress_percent"], 80)
+        self.assertEqual(result["progress"]["current_stage"], 5)
+        self.assertIn("sitewise-stage5-completion/2",
+                      result["applied_completion_rules"]["stage_5"])
 
     def test_blocked_stages_name_their_reason(self):
         result = self.run_read()

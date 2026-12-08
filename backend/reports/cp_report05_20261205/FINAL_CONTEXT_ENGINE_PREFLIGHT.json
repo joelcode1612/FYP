@@ -1,0 +1,49 @@
+{
+  "mode": "READ_ONLY_PREFLIGHT",
+  "cloud_calls": 0,
+  "database_writes": 0,
+  "model": "deepseek-v4.1-flash-1017",
+  "maximum_output_tokens": 1600,
+  "maximum_request_bytes": 15000,
+  "conservative_token_bound": "One token per serialized input byte; no cache/pass discount assumed.",
+  "maximum_three_call_usage_usd": "0.01926",
+  "hard_total_cap_usd": "0.02",
+  "requests": [
+    {
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "snapshot_id": "b9e0fb8e-05c0-4b22-8bb9-9b6cbb5e72af",
+      "context_hash": "b481ee7a4c1f05e115dbe791b09ff45dac0708b3d4b9e9495d846a7bcf61d279",
+      "source_fingerprint": "4cdd3e4612660ac47355fec174565080eaeda4251e5f7943e3f9cebee54e5c7c",
+      "comparison": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+      "request_payload_sha256": "06a615e94f324f455d37402fb65656eeaae637330528c4cf9763e0e440a7fa82",
+      "prompt_sha256": "481ff0a054fc85b5afe674a44414f6dddcbf067ed61bf11df950261c77388b83",
+      "request_bytes": 14227,
+      "baseline_validation": "PASS_V01_V10",
+      "expectation_binding": "CONFIRMED_EXACT_REVISION"
+    },
+    {
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "snapshot_id": "030d443b-c809-4971-ad68-efa9d50af605",
+      "context_hash": "dc88ce74136d5d90126046d98e3c10d55ff8b1fb2ae0a6f8fd2b6b82897b229c",
+      "source_fingerprint": "d47ab3e35edb10062bd868d0f10a1f2d3eaab79a3c28547ba2ac8ec3a0c77891",
+      "comparison": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+      "request_payload_sha256": "956ab02eadf4a9e26888a876bf21b2f2fcbe6147b3e2c1346f5bd620d48eda26",
+      "prompt_sha256": "481ff0a054fc85b5afe674a44414f6dddcbf067ed61bf11df950261c77388b83",
+      "request_bytes": 14829,
+      "baseline_validation": "PASS_V01_V10",
+      "expectation_binding": "CONFIRMED_EXACT_REVISION"
+    },
+    {
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "snapshot_id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+      "context_hash": "db3b025ca8822bb2dd5ce10ad04a47f81e7cba48245d0027b5c20db1c718f30b",
+      "source_fingerprint": "d647f4b9c6a72799f1b1dfc62054936967918eb69a284c9e0f81295346aa471f",
+      "comparison": "EXPECTED_CODE_NOT_HIGHEST",
+      "request_payload_sha256": "c3d142184e314ffe897d484731796e128a6631b0a213ca00a8c8fe2eba567f71",
+      "prompt_sha256": "481ff0a054fc85b5afe674a44414f6dddcbf067ed61bf11df950261c77388b83",
+      "request_bytes": 13319,
+      "baseline_validation": "PASS_V01_V10",
+      "expectation_binding": "CONFIRMED_EXACT_REVISION"
+    }
+  ]
+}

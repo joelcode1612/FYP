@@ -80,7 +80,7 @@ class _ForgotPasswordMobilePageState
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'We will email a link to the address on your Sitewise '
+                      'We will email a link to the address on your SiteWise '
                       'account.',
                       style: TextStyle(
                         fontSize: 13,

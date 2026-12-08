@@ -6,8 +6,8 @@ Verified field mappings (research workbook name -> production column)
 ============================  ==================================================
 Canonical field               Source
 ============================  ==================================================
-canonical_property_id         ``fyp.catalogue_properties.id`` (TEXT, EP-/MD- ids;
-                              canonical column ``fyp.rental_properties.catalogue_id``)
+canonical_property_id         ``fyp.catalogue_properties.id`` (TEXT: MD-/EP- ids
+                              or numeric operational identity).
 property_type                 ``fyp.catalogue_properties.property_type``
 monthly_rental_myr            ``fyp.catalogue_properties.rental_rm``  (NOT price)
 built_up_sqft                 ``fyp.catalogue_properties.size_sqft``
@@ -33,11 +33,10 @@ Two deliberate data-integrity decisions:
   (verified against the supplied ``example_property_47.json`` for MD-00510);
   the previous alphabetical ``ORDER BY source_record_type`` picked the
   ``PROPERTY_UNLABELED`` twin, which differs in the 4th significant digit.
-* Only the published **research catalogue** (the ``fyp.catalogue_properties``
-  view, 955 U-class rows) is read here. Those rows are the SAME canonical
-  ``fyp.rental_properties`` records with ``is_published = false`` and are
-  deliberately NOT mixed into the owner-listing flows: the approved+published
-  verification policy for entrepreneur-facing listings is untouched.
+* The published entrepreneur-facing catalogue (``fyp.catalogue_properties``)
+  is read here. Since the unified view, it is one row per approved and
+  published operational property, using ``COALESCE(catalogue_id, id::text)``.
+  Draft, pending, rejected and unpublished rows are deliberately excluded.
   ``UNKNOWN_NOT_VERIFIED`` availability is surfaced as a caution and
   never as confirmed availability.
 
@@ -58,6 +57,7 @@ fail closed when features cannot be resolved. No score is fabricated here.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from collections.abc import Mapping
 from typing import Any
@@ -118,7 +118,8 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
     SELECT f.*
     FROM fyp.property_inference_features f
-    WHERE f.canonical_property_id = coalesce(lk.sitewise_property_id, rp.catalogue_id)
+    WHERE f.canonical_property_id =
+          coalesce(lk.sitewise_property_id, rp.catalogue_id, rp.id::text)
 
     ORDER BY f.imported_at DESC NULLS LAST
     LIMIT 1
@@ -126,7 +127,8 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
     SELECT q.*
     FROM fyp_features.property_population_spatial q
-    WHERE q.source_record_id = coalesce(lk.sitewise_property_id, rp.catalogue_id)
+    WHERE q.source_record_id =
+          coalesce(lk.sitewise_property_id, rp.catalogue_id, rp.id::text)
     ORDER BY (q.source_record_type <> 'SITEWISE_U_PROPERTY'), q.source_record_type
     LIMIT 1
 ) pop ON TRUE
@@ -157,12 +159,19 @@ SELECT
     link.detail_available        AS listing_detail_available
 FROM fyp.catalogue_properties p
 LEFT JOIN LATERAL (
-    SELECT l.property_id AS listing_id,
+    SELECT rp.id AS listing_id,
            (rp.is_published AND rp.verification_status = 'approved') AS detail_available
-    FROM fyp.property_subject_links l
-    JOIN fyp.rental_properties rp ON rp.id = l.property_id
-    WHERE l.sitewise_property_id = p.id
-      AND l.match_verified IS TRUE
+    FROM fyp.rental_properties rp
+    WHERE (
+            (p.id ~ '^[0-9]+$' AND rp.id::text = p.id)
+            OR EXISTS (
+                SELECT 1
+                FROM fyp.property_subject_links l
+                WHERE l.property_id = rp.id
+                  AND l.sitewise_property_id = p.id
+                  AND l.match_verified IS TRUE
+            )
+          )
     LIMIT 1
 ) link ON TRUE
 LEFT JOIN LATERAL (
@@ -225,6 +234,79 @@ class RecommendationCandidateRepository:
 
     def __init__(self, analytics_session: Session):
         self.session = analytics_session
+
+    def candidate_revision(self) -> str:
+        """Digest of every persisted change that can alter eligibility/ranking.
+
+        Recommendation batches are cached by input hash. That hash used to
+        cover only preferences, filters, engine version and model artifact, so
+        an administrator publishing a property — or a measurement arriving
+        afterwards — left an identical hash and the old batch was served
+        unchanged. This revision folds in:
+
+        * operational lifecycle and characteristic changes (publication,
+          rejection, rent, floor area, state, updated_at);
+        * the current published catalogue population;
+        * geospatial measurement snapshots and their provenance;
+        * feature freshness/inference snapshots.
+
+        Historical batches keep their original hash and remain readable; the
+        next request computes a different hash and creates a new batch.
+        """
+        statements = (
+            """
+            SELECT count(*), md5(coalesce(string_agg(
+                id::text || '|' || coalesce(is_published::text, '') || '|' ||
+                coalesce(verification_status, '') || '|' ||
+                coalesce(rental_price::text, '') || '|' ||
+                coalesce(size_sqft::text, '') || '|' ||
+                coalesce(state, '') || '|' || coalesce(updated_at::text, ''),
+                '|' ORDER BY id), ''))
+            FROM fyp.rental_properties
+            """,
+            """
+            SELECT count(*), md5(coalesce(string_agg(
+                id || '|' || coalesce(rental_rm::text, '') || '|' ||
+                coalesce(size_sqft::text, '') || '|' ||
+                coalesce(imported_at::text, ''), '|' ORDER BY id), ''))
+            FROM fyp.catalogue_properties
+            """,
+            """
+            SELECT count(*), md5(coalesce(string_agg(
+                property_id::text || '|' ||
+                coalesce(last_calculated_at::text, '') || '|' ||
+                coalesce(enrichment_status, '') || '|' ||
+                md5(coalesce(expanded64_measurements::text, '')),
+                '|' ORDER BY property_id), ''))
+            FROM fyp.property_geospatial_features
+            """,
+            """
+            SELECT count(*), md5(coalesce(string_agg(
+                property_id::text || '|' || coalesce(refresh_status, '') || '|' ||
+                coalesce(calculation_version, '') || '|' ||
+                coalesce(features_calculated_at::text, '') || '|' ||
+                coalesce(updated_at::text, ''), '|' ORDER BY property_id), ''))
+            FROM fyp.property_feature_freshness
+            """,
+            """
+            SELECT count(*), md5(coalesce(string_agg(
+                coalesce(canonical_property_id, '') || '|' ||
+                coalesce(analysis_status, '') || '|' ||
+                coalesce(feature_snapshot_at::text, '') || '|' ||
+                coalesce(imported_at::text, ''), '|' ORDER BY property_id), ''))
+            FROM fyp.property_inference_features
+            """,
+        )
+        parts: list[str] = []
+        for statement in statements:
+            try:
+                count, digest = self.session.execute(text(statement)).one()
+                parts.append(f"{count}:{digest}")
+            except Exception:
+                # A deployment without one optional measurement table must not
+                # break generation; the remaining parts still form a revision.
+                parts.append("unavailable")
+        return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
 
     def list_candidates(self, *, max_rent: float | None = None,
                         min_size: float | None = None,
@@ -474,7 +556,7 @@ class RecommendationCandidateRepository:
             "coordinate_quality": _first_text((source,), "coordinate_quality"),
             "reference_coverage": _first_text((source,), "reference_coverage"),
             "verification": {
-                "dataset": "fyp.catalogue_properties (955 U-class research catalogue rows)",
+                "dataset": "fyp.catalogue_properties (current approved+published operational catalogue)",
                 "source_schema": "fyp_catalogue",
                 "availability_status": availability,
                 "confirmed_available": confirmed,
@@ -482,7 +564,7 @@ class RecommendationCandidateRepository:
                 "policy": (
                     "Approved + published fyp.rental_properties are the only "
                     "listings the product treats as verified; this engine reads "
-                    "the separate research catalogue and never presents its "
+                    "the separate research projection and never presents its "
                     "UNKNOWN_NOT_VERIFIED availability as confirmed."
                 ),
                 "excludes": "fyp.rental_properties rows with verification_status='pending'",

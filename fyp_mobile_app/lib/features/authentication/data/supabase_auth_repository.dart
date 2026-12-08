@@ -195,11 +195,11 @@ class HttpIdentityProbe implements IdentityProbe {
       case 403:
         throw const AccountInactiveFailure(
           status: 'forbidden',
-          message: 'This account is not allowed to use Sitewise.',
+          message: 'This account is not allowed to use SiteWise.',
         );
       case 503:
         throw const AuthUnavailableFailure(
-          'Sitewise could not verify your credentials right now.',
+          'SiteWise could not verify your credentials right now.',
         );
       default:
         // Do not echo an HTTP status into the UI. The server-side log has the
@@ -663,7 +663,7 @@ class SupabaseAuthRepository implements AuthRepository {
       throw const AccountInactiveFailure(
         status: 'no_role',
         message:
-            'This account has no role assigned yet. Contact Sitewise support.',
+            'This account has no role assigned yet. Contact SiteWise support.',
       );
     }
     return switch (name) {
@@ -676,7 +676,7 @@ class SupabaseAuthRepository implements AuthRepository {
       _ => throw const AccountInactiveFailure(
         status: 'unknown_role',
         message:
-            'This account has an unsupported role. Contact Sitewise support.',
+            'This account has an unsupported role. Contact SiteWise support.',
       ),
     };
   }
@@ -725,7 +725,7 @@ class SupabaseAuthRepository implements AuthRepository {
         .split(RegExp(r'[._\-]+'))
         .where((p) => p.isNotEmpty)
         .toList();
-    if (parts.isEmpty) return 'Sitewise User';
+    if (parts.isEmpty) return 'SiteWise User';
     return parts.map((p) => p[0].toUpperCase() + p.substring(1)).join(' ');
   }
 }
@@ -777,7 +777,7 @@ AppFailure mapSupabaseError(AuthException error, {String? email}) {
   if (code == ErrorCode.userBanned.code) {
     return const AccountInactiveFailure(
       status: 'suspended',
-      message: 'This account has been suspended. Contact Sitewise support.',
+      message: 'This account has been suspended. Contact SiteWise support.',
     );
   }
   if (code == ErrorCode.weakPassword.code) {

@@ -99,22 +99,28 @@ REASON_PREVIEW_CONTRACT_UNADOPTED = "QUESTIONNAIRE_PREVIEW_CONTRACT_UNADOPTED"
 # until 2026-11-29, which could never be reached: it required a preview contract
 # to return ``READY``, and no implementation of that contract does.
 #
-# Implemented by ``sitewise-stage5-completion/1``. Completion is about assembly;
-# publication readiness and release authorization are reported beside it and are
-# never folded in.
+# Implemented by ``sitewise-stage5-completion/2``. Completion requires both a
+# consistent assembled questionnaire and a successful persisted release for the
+# current revision. Publication readiness and release authorization remain
+# separate: readiness alone never completes the stage, and completion never
+# grants fielding.
 STAGE_5_RULE = (
-    "Stage 5 completes when sitewise-stage5-completion/1 holds: S5-01 Stage 4 is "
+    "Stage 5 completes when sitewise-stage5-completion/2 holds: S5-01 Stage 4 is "
     "COMPLETE by its own verdict; S5-02 the composed questionnaire is VALID; "
     "S5-03 no blocking composition requirement remains, so every required "
     "population slot is declared; S5-04 every applicable research objective is "
-    "covered, per objective rather than by an aggregate count. The Assessment "
-    "Report skeleton is reported as evidence and never gated: its composer "
-    "degrades every missing input to a named state, so a predicate over it could "
-    "never fail. Completion is NOT publication: publication readiness is derived "
-    "separately from the same document, release authorization is always absent, "
-    "and fielding, publication and scientific acceptance stay false. "
-    "ADOPTED and APPLIED 2026-11-29 (CP-INT-07), replacing the unreachable "
-    "preview-contract rule."
+    "covered, per objective rather than by an aggregate count; and S5-05 an "
+    "owner-scoped, read-only publication projection reports a PUBLISHED release "
+    "whose manifest/policy integrity verifies, whose assignments cover the "
+    "released questions and which was built from the current confirmed revision. "
+    "A ready but unpublished questionnaire is 4/5 and 80%, never 100%. The "
+    "Assessment Report skeleton is reported as evidence and never gated: its "
+    "composer degrades every missing input to a named state, so a predicate over "
+    "it could never fail. Completion is NOT fielding authorization: release "
+    "authorization is always absent, and fielding and scientific acceptance stay "
+    "false. ADOPTED and APPLIED 2026-11-29 (CP-INT-07), replacing the unreachable "
+    "preview-contract rule; S5-05 AMENDED and APPLIED 2026-12-08 by owner "
+    "decision to require persisted, verified publication before 100%."
 )
 
 #: Stage 3's completion rule, recovered from the existing contracts rather than
@@ -240,6 +246,9 @@ def empty_evidence(property_selected_at: Any = None,
         "readiness": {},
         # Summary of the Assessment Report skeleton. Reported, never gated.
         "report": {},
+        # Owner-scoped, read-only publication projection. Stage 5's S5-05 reads
+        # this; absent means "not evaluated", which is a hold, never a pass.
+        "publication": {},
         # The Stage 5 contract's own verdict, when a caller has evaluated it.
         # Absent means "not evaluated", which is BLOCKED -- never COMPLETE.
         "stage5": {},
@@ -482,20 +491,22 @@ def evaluate(evidence: dict) -> dict:
 
     stage_4_done = stages[3]["complete"]
 
-    # -- stage 5: sitewise-stage5-completion/1 ----------------------------
+    # -- stage 5: sitewise-stage5-completion/2 ----------------------------
     #
     # The previous branch completed on ``preview["status"] == "READY"``, and
     # ``preview_status`` has no path that returns READY: the stage was blocked by
-    # a constant, not by evidence. The contract replaces that constant with four
-    # predicates over records that exist today, and keeps publication readiness
-    # and release authorization in their own blocks so completion can never be
-    # read as authority.
+    # a constant, not by evidence. The /1 contract replaced that constant with
+    # four assembly predicates; /2 adds S5-05 because an assembled but unpublished
+    # questionnaire is a draft, not a completed assessment. Publication readiness
+    # and release authorization stay in their own blocks so completion can never
+    # be read as fielding authority.
     from sitewise.services import stage5_completion
 
     stage5 = stage5_completion.decide(
         stage4_complete=stage_4_done,
         composition=composition,
         coverage=coverage,
+        publication=evidence.get("publication") or {},
         readiness=evidence.get("readiness") or {},
         report=evidence.get("report") or {},
     )
@@ -770,6 +781,7 @@ def load_evidence(session, actor_id, marketplace_ids: Iterable, *,
     # or resolved, because stage 4 never reads either before ``STAGE_3_INCOMPLETE``.
     _attach_composition(result, session, actor_id, linked)
     _attach_coverage(result, session, actor_id, linked)
+    _attach_publication(result, actor_id, linked)
 
     for evidence in result.values():
         evidence["preview"] = preview_status(evidence)
@@ -1242,6 +1254,40 @@ def _attach_composition(result: dict, session, actor_id, linked: list) -> None:
             }
             evidence["readiness"] = {}
             evidence["report"] = {}
+
+
+def _attach_publication(result: dict, actor_id, linked: list) -> None:
+    """Attach the owner-scoped read-only publication record for S5-05.
+
+    ``cq_publication_metadata`` opens its own restricted, read-only CQ connection
+    and applies RLS with this actor. It never raises: a refused read becomes an
+    explicit UNAVAILABLE record, so Stage 5 reports a stated hold rather than
+    inventing "not published". The marketplace and workspace progress payloads
+    therefore read the same release fact as the Activity History.
+    """
+    from sitewise.services import cq_publication_metadata
+
+    for mid in linked:
+        evidence = result.get(mid)
+        if evidence is None or evidence.get("declaration") is None:
+            continue
+        m2_id = evidence.get("m2_assessment_id")
+        if not m2_id:
+            continue
+        metadata = cq_publication_metadata.publication_metadata(actor_id, m2_id)
+        if metadata.get("state") != "AVAILABLE":
+            evidence["publication"] = {
+                "state": "UNAVAILABLE",
+                "reason": metadata.get("reason") or "CQ_METADATA_UNAVAILABLE",
+                "detail": metadata.get("detail"),
+                "assessment_id": str(m2_id),
+            }
+            continue
+        record = (metadata.get("assessments") or {}).get(str(m2_id)) or {
+            "state": "NOT_PUBLISHED",
+            "detail": "No publication record was returned for this assessment.",
+        }
+        evidence["publication"] = dict(record, assessment_id=str(m2_id))
 
 
 def _compose_evidence(session, *, m2_id, actor_id, revision: int,

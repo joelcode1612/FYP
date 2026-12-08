@@ -1,33 +1,37 @@
-/// Stage 4 — the generation result report.
-///
-/// The panel exists to answer, without leaving the page: how many questions did
-/// I ask for, how many were validated and saved, how many are still missing, how
-/// many rounds did that take, and why were the rest not saved.
+/// Stage 4 — integrated Question Generation panel and recovery popup.
 ///
 /// These tests mount the real surface against recorded server payloads. Nothing
-/// here calls a provider: the point is that the numbers on screen are the
-/// server's own, including after a reload, which is the path a status read takes.
+/// here calls a provider: the point is that counts, activity states, shortfall
+/// notices and the popup come from the server's own campaign report.
 library;
 
-import 'package:jaspr/jaspr.dart';
+import 'dart:async';
+
+import 'package:jaspr/jaspr.dart' show DomElement;
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 import 'package:jaspr_test/jaspr_test.dart';
 
-import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
-import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage_four_question_development.dart';
 
 // ---------------------------------------------------------------- fixtures
 
+Finder withClass(String name) => find.byElementPredicate(
+  (element) =>
+      element is DomElement &&
+      (element.component.classes ?? '').split(' ').contains(name),
+  description: 'an element with class $name',
+);
+
 Map<String, dynamic> _partialCampaign() => {
   'unresolved': false,
   'status': 'COMPLETED_WITH_ERRORS',
+  'campaign_id': 'campaign-1',
   'persisted_questions': 3,
   'accounting': {
     'requested_count': 5,
@@ -100,6 +104,336 @@ Map<String, dynamic> _partialCampaign() => {
   },
 };
 
+/// The isolated owner-verification fixture: 10 requested, 2 generated,
+/// 8 missing and only 3 objectives the server marked recoverable.
+Map<String, dynamic> _ownerObservationCampaign() {
+  final payload = _partialCampaign();
+  payload['campaign_id'] = 'campaign-owner-observation';
+  final accounting = payload['accounting'] as Map<String, dynamic>;
+  accounting['requested_count'] = 10;
+  accounting['persisted_count'] = 2;
+  accounting['shortfall'] = 8;
+  accounting['yield_percent'] = 20;
+  accounting['recovery_rounds_used'] = 2;
+  accounting['maximum_recovery_rounds'] = 2;
+  accounting['provider_calls_planned'] = 20;
+  accounting['failure_categories'] = {
+    'DUPLICATE': 3,
+    'CORRECTABLE_VALIDATION': 3,
+    'NON_CORRECTABLE': 2,
+  };
+  accounting['rounds'] = [
+    {
+      'round': 0,
+      'label': 'Initial',
+      'requested': 10,
+      'dispatched': 10,
+      'persisted': 1,
+      'held': 0,
+      'outcome_counts': {'SUCCESSFULLY_PERSISTED': 1},
+      'verdicts': [
+        {
+          'objective_id': 'O01',
+          'purpose': 'VALIDATION',
+          'category': 'DUPLICATE',
+          'label': 'Measurement already exists',
+          'disposition': 'RECOVERABLE',
+          'recoverable': true,
+          'reason': 'QG_DUPLICATE_EXISTING_QUESTION',
+        },
+        {
+          'objective_id': 'O04',
+          'purpose': 'VALIDATION',
+          'category': 'NON_CORRECTABLE',
+          'label': 'Measurement capacity reached',
+          'disposition': 'TERMINAL',
+          'recoverable': false,
+          'reason': 'NO_MEASUREMENT_CAPACITY',
+        },
+      ],
+    },
+    {
+      'round': 1,
+      'label': 'Recovery 1',
+      'requested': 9,
+      'dispatched': 9,
+      'persisted': 1,
+      'held': 0,
+      'stopped_because': 'MAXIMUM_RECOVERY_ROUNDS_REACHED',
+      'outcome_counts': {'SUCCESSFULLY_PERSISTED': 1},
+      'verdicts': [
+        {
+          'objective_id': 'O02',
+          'purpose': 'VALIDATION',
+          'category': 'CORRECTABLE_VALIDATION',
+          'label': 'Response did not meet the measurement contract',
+          'disposition': 'RECOVERABLE',
+          'recoverable': true,
+          'reason': 'QG_REFERENCE_PERIOD_REQUIRED',
+        },
+        {
+          'objective_id': 'O03',
+          'purpose': 'VALIDATION',
+          'category': 'CORRECTABLE_VALIDATION',
+          'label': 'Answer scale was incomplete',
+          'disposition': 'RECOVERABLE',
+          'recoverable': true,
+          'reason': 'QG_OPTIONS_INCOMPLETE',
+        },
+        {
+          'objective_id': 'O05',
+          'purpose': 'VALIDATION',
+          'category': 'NON_CORRECTABLE',
+          'label': 'Measurement capacity reached',
+          'disposition': 'TERMINAL',
+          'recoverable': false,
+          'reason': 'NO_MEASUREMENT_CAPACITY',
+        },
+      ],
+    },
+  ];
+  payload['yield'] = {
+    'requested': 10,
+    'persisted': 2,
+    'shortfall': 8,
+    'percent': 20,
+    'outcome': 'PARTIAL',
+    'by_objective': [
+      {'objective_id': 'O01', 'requested': 4, 'persisted': 1, 'shortfall': 3},
+      {'objective_id': 'O02', 'requested': 3, 'persisted': 1, 'shortfall': 2},
+      {'objective_id': 'O03', 'requested': 3, 'persisted': 0, 'shortfall': 3},
+    ],
+  };
+  (payload['execution'] as Map<String, dynamic>)['recovery_rounds_used'] = 2;
+  return payload;
+}
+
+/// The investigated campaign: initial stopped on unknown provider outcomes and
+/// no automatic recovery round was ever dispatched.
+Map<String, dynamic> _unresolvedInitialCampaign() {
+  final payload = _partialCampaign();
+  payload['campaign_id'] = 'campaign-unresolved-initial';
+  payload['unresolved'] = true;
+  payload['status'] = 'UNKNOWN';
+  final accounting = payload['accounting'] as Map<String, dynamic>;
+  accounting['requested_count'] = 10;
+  accounting['persisted_count'] = 2;
+  accounting['shortfall'] = 8;
+  accounting['yield_percent'] = 20;
+  accounting['recovery_rounds_used'] = 0;
+  accounting['maximum_recovery_rounds'] = 2;
+  accounting['failure_categories'] = {
+    'UNKNOWN_OUTCOME': 4,
+    'CORRECTABLE_VALIDATION': 3,
+    'STIMULUS_HELD': 1,
+  };
+  accounting['rounds'] = [
+    {
+      'round': 0,
+      'label': 'Initial',
+      'requested': 10,
+      'dispatched': 9,
+      'persisted': 2,
+      'held': 1,
+      'stopped_because': 'UNRESOLVED_EXECUTION',
+      'detail': 'A previous dispatch has no reconciled outcome.',
+      'outcome_counts': {
+        'SUCCESSFULLY_PERSISTED': 2,
+        'PROVIDER_EXECUTION_FAILED': 7,
+        'HELD_BEFORE_DISPATCH': 1,
+      },
+      'verdicts': [
+        {
+          'objective_id': 'O02',
+          'purpose': 'EXPLORATION',
+          'category': 'CORRECTABLE_VALIDATION',
+          'label': 'Response did not meet the measurement contract',
+          'disposition': 'RECOVERABLE',
+          'recoverable': true,
+          'reason': 'PROVIDER_INCOMPLETE_RESPONSE',
+        },
+      ],
+    },
+  ];
+  payload['yield'] = {
+    'requested': 10,
+    'persisted': 2,
+    'shortfall': 8,
+    'percent': 20,
+    'outcome': 'PARTIAL',
+    'by_objective': [
+      {'objective_id': 'O01', 'requested': 2, 'persisted': 0, 'shortfall': 2},
+      {'objective_id': 'O02', 'requested': 2, 'persisted': 1, 'shortfall': 1},
+    ],
+  };
+  (payload['execution'] as Map<String, dynamic>)['recovery_rounds_used'] = 0;
+  return payload;
+}
+
+Map<String, dynamic> _retrySuccessCampaign() {
+  final payload = _ownerObservationCampaign();
+  payload['campaign_id'] = 'campaign-retry';
+  final accounting = payload['accounting'] as Map<String, dynamic>;
+  accounting['requested_count'] = 3;
+  accounting['persisted_count'] = 3;
+  accounting['shortfall'] = 0;
+  accounting['yield_percent'] = 100;
+  accounting['recovery_rounds_used'] = 0;
+  accounting['rounds'] = [
+    {
+      'round': 0,
+      'label': 'Initial',
+      'requested': 3,
+      'dispatched': 3,
+      'persisted': 3,
+      'held': 0,
+      'stopped_because': 'TARGET_MET',
+      'verdicts': const [],
+      'outcome_counts': {'SUCCESSFULLY_PERSISTED': 3},
+    },
+  ];
+  payload['yield'] = {
+    'requested': 3,
+    'persisted': 3,
+    'shortfall': 0,
+    'percent': 100,
+    'outcome': 'COMPLETE',
+    'by_objective': [
+      {'objective_id': 'O01', 'requested': 1, 'persisted': 1, 'shortfall': 0},
+      {'objective_id': 'O02', 'requested': 1, 'persisted': 1, 'shortfall': 0},
+      {'objective_id': 'O03', 'requested': 1, 'persisted': 1, 'shortfall': 0},
+    ],
+  };
+  return payload;
+}
+
+QgV7Result _retrySuccessResult(Map<String, dynamic> payload) => QgV7Result(
+  runId: 'run-retry',
+  campaignId: 'campaign-retry',
+  objectiveIds: const ['O01', 'O02', 'O03'],
+  requestedCount: 3,
+  generatedCount: 3,
+  shortfall: 0,
+  modelRequested: 'fixture',
+  modelReturned: 'fixture',
+  questions: const [],
+  unresolvedRequirements: const [],
+  dispatches: 3,
+  recovery: QgRecoveryReport.fromJson(payload),
+);
+
+Map<String, dynamic> _completeCampaign() => {
+  'unresolved': false,
+  'status': 'COMPLETED',
+  'campaign_id': 'campaign-complete',
+  'persisted_questions': 4,
+  'accounting': {
+    'requested_count': 4,
+    'persisted_count': 4,
+    'shortfall': 0,
+    'maximum_recovery_rounds': 2,
+    'recovery_rounds_used': 0,
+    'provider_calls_planned': 4,
+    'yield_percent': 100,
+    'failure_categories': <String, int>{},
+    'rounds': [
+      {
+        'round': 0,
+        'label': 'Initial',
+        'requested': 4,
+        'dispatched': 4,
+        'persisted': 4,
+        'held': 0,
+        'verdicts': const [],
+      },
+    ],
+  },
+  'yield': {
+    'requested': 4,
+    'persisted': 4,
+    'shortfall': 0,
+    'percent': 100,
+    'outcome': 'COMPLETE',
+    'by_objective': [
+      {'objective_id': 'O01', 'requested': 4, 'persisted': 4, 'shortfall': 0},
+    ],
+  },
+  'execution': {'recovery_rounds_used': 0, 'automatic_recovery_rounds': 2},
+};
+
+Map<String, dynamic> _blockedCampaign() {
+  final payload = _partialCampaign();
+  final accounting = payload['accounting'] as Map<String, dynamic>;
+  final rounds = accounting['rounds'] as List;
+  for (final round in rounds) {
+    if (round is! Map<String, dynamic>) continue;
+    for (final verdict in (round['verdicts'] as List? ?? const [])) {
+      if (verdict is Map<String, dynamic>) verdict['recoverable'] = false;
+    }
+  }
+  return payload;
+}
+
+Map<String, dynamic> _processingRound(int roundIndex) {
+  final payload = _partialCampaign();
+  final accounting = payload['accounting'] as Map<String, dynamic>;
+  final terminalVerdict = {
+    'objective_id': 'O01',
+    'purpose': 'VALIDATION',
+    'category': 'DUPLICATE',
+    'label': 'Measurement already exists',
+    'disposition': 'TERMINAL',
+    'recoverable': false,
+    'reason': 'QG_DUPLICATE_EXISTING_QUESTION',
+  };
+  accounting['rounds'] = [
+    {
+      'round': 0,
+      'label': 'Initial',
+      'requested': 5,
+      'dispatched': 5,
+      'persisted': 2,
+      'held': 3,
+      'verdicts': const [],
+      // Earlier rounds must carry terminal evidence; only the current round
+      // is allowed to look in progress.
+      if (roundIndex >= 1) ...{
+        'stopped_because': 'NO_RECOVERABLE_FAILURE',
+        'verdicts': [terminalVerdict],
+        'outcome_counts': {'DUPLICATE_REJECTED': 1},
+      },
+    },
+    if (roundIndex >= 1)
+      {
+        'round': 1,
+        'label': 'Recovery 1',
+        'requested': 3,
+        'dispatched': 3,
+        'persisted': 0,
+        'held': 3,
+        'verdicts': const [],
+        if (roundIndex >= 2) ...{
+          'stopped_because': 'NO_RECOVERABLE_FAILURE',
+          'verdicts': [terminalVerdict],
+          'outcome_counts': {'DUPLICATE_REJECTED': 1},
+        },
+      },
+    if (roundIndex >= 2)
+      {
+        'round': 2,
+        'label': 'Recovery 2',
+        'requested': 3,
+        'dispatched': 3,
+        'persisted': 0,
+        'held': 3,
+        'verdicts': const [],
+      },
+  ];
+  payload['unresolved'] = true;
+  payload['status'] = 'RUNNING';
+  return payload;
+}
+
 // ------------------------------------------------------------------- fakes
 
 final class _Binding implements Stage4BindingPort {
@@ -142,8 +476,21 @@ final class _NoQuestions implements StageFourFivePort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A generation port that reports a finished campaign through the status read,
-/// which is the same path a browser reload takes.
+final class _CountingQuestions implements StageFourFivePort {
+  int reads = 0;
+
+  @override
+  Future<ApiResult<List<QgCandidate>>> candidates({
+    required String assessmentId,
+  }) async {
+    reads++;
+    return ApiResult.success(const []);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 final class _ReportingGeneration
     implements QgGenerationPort, QgExecutionStatusPort {
   _ReportingGeneration(this.payload);
@@ -161,10 +508,107 @@ final class _ReportingGeneration
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A controlled retry transport. The first two status reads are the original
+/// campaign (bind and retry preflight); a third read can be held open to prove
+/// a stale poll response cannot overwrite a newer terminal retry result.
+final class _ManualRetryGeneration
+    implements QgGenerationPort, QgExecutionStatusPort {
+  _ManualRetryGeneration(this.statuses, this.preview, this.dispatch);
+
+  final List<Map<String, dynamic>> statuses;
+  final Map<String, dynamic> preview;
+  final Future<ApiResult<QgV7Result>> Function() dispatch;
+  int statusCalls = 0;
+  Completer<Map<String, dynamic>>? heldStatus;
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> generationStatus({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+  }) async {
+    final index = statusCalls++;
+    if (index < statuses.length) return ApiResult.success(statuses[index]);
+    final held = heldStatus;
+    if (held != null) {
+      heldStatus = null;
+      return ApiResult.success(await held.future);
+    }
+    return ApiResult.success(statuses.last);
+  }
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> executionPreview({
+    required String assessmentId,
+    required List<String> objectiveIds,
+    required int quantity,
+    String? model,
+  }) async => ApiResult.success(preview);
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> grantExecutionConsent({
+    required String assessmentId,
+    required List<String> objectiveIds,
+    required int quantity,
+    required String manifestSha256,
+    required String requestId,
+    String? model,
+  }) async => ApiResult.success({
+    'granted': true,
+    'manifest_sha256': manifestSha256,
+  });
+
+  @override
+  Future<ApiResult<QgV7Result>> generateV7({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+    required List<String> objectiveIds,
+    required int quantity,
+    String? model,
+  }) => dispatch();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _RetryGeneration
+    implements QgGenerationPort, QgExecutionStatusPort {
+  _RetryGeneration(this.payload, this.preview);
+
+  final Map<String, dynamic> payload;
+  final Map<String, dynamic> preview;
+  List<String>? previewObjectives;
+  int? previewQuantity;
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> generationStatus({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+  }) async => ApiResult.success(payload);
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> executionPreview({
+    required String assessmentId,
+    required List<String> objectiveIds,
+    required int quantity,
+    String? model,
+  }) async {
+    previewObjectives = objectiveIds;
+    previewQuantity = quantity;
+    return ApiResult.success(preview);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Future<void> _mount(
   ComponentTester tester,
-  Map<String, dynamic> payload,
-) async {
+  Map<String, dynamic> payload, {
+  Map<String, dynamic>? workflowReadiness,
+}) async {
   final container = ProviderContainer(
     overrides: [
       stage4DevelopmentPortsProvider.overrideWithValue(
@@ -181,12 +625,13 @@ Future<void> _mount(
   tester.pumpComponent(
     UncontrolledProviderScope(
       container: container,
-      child: const StageFourQuestionDevelopment(
+      child: StageFourQuestionDevelopment(
         marketplaceAssessmentId: 'report-assessment',
+        workflowReadiness: workflowReadiness,
       ),
     ),
   );
-  for (var i = 0; i < 6; i++) {
+  for (var i = 0; i < 8; i++) {
     await tester.pump();
   }
 }
@@ -194,62 +639,203 @@ Future<void> _mount(
 // ------------------------------------------------------------------- tests
 
 void main() {
-  testComponents('the report states requested, saved, remaining and yield', (
+  testComponents('the integrated panel states server counts and yield', (
     tester,
   ) async {
-    await _mount(tester, _partialCampaign());
-    expect(find.text('Generation result'), findsOneComponent);
-    expect(find.text('Requested'), findsOneComponent);
-    expect(find.text('Validated and saved'), findsOneComponent);
+    await _mount(tester, _completeCampaign());
+    expect(find.text('Question Generation'), findsOneComponent);
+    expect(find.text('Requested'), findsComponents);
+    expect(find.text('Generated'), findsComponents);
     expect(find.text('Remaining'), findsOneComponent);
-    expect(find.text('Generation yield'), findsComponents);
-    // The same number can legitimately appear twice (a count and a rail row),
-    // so the assertion is that each is present, not that it is unique.
-    expect(find.text('5'), findsComponents);
-    expect(find.text('3'), findsComponents);
-    expect(find.text('2'), findsComponents);
-    expect(find.text('60%'), findsComponents);
+    expect(find.textContaining('4 of 4 questions generated'), findsOneComponent);
+    expect(find.text('100%'), findsComponents);
+    expect(find.textContaining('role: progressbar'), findsNothing);
   });
 
-  testComponents('the report names the round the campaign reached', (
+  testComponents('the three activities name authoritative execution states', (
+    tester,
+  ) async {
+    await _mount(tester, _partialCampaign());
+    expect(find.text('Initial generation'), findsOneComponent);
+    expect(
+      find.text('Automatic recovery — Round 1'),
+      findsOneComponent,
+    );
+    expect(
+      find.text('Automatic recovery — Round 2'),
+      findsOneComponent,
+    );
+    expect(find.text('Action required'), findsComponents);
+    // Round 2 was never entered because round 1 stopped; it is not a tick.
+    expect(find.text('Not required'), findsOneComponent);
+  });
+
+  testComponents(
+    'an unresolved initial campaign does not show unexecuted recovery as success',
+    (tester) async {
+      await _mount(tester, _unresolvedInitialCampaign());
+      expect(find.text('Initial generation'), findsOneComponent);
+      expect(
+        find.text('Automatic recovery — Round 1'),
+        findsOneComponent,
+      );
+      expect(
+        find.text('Automatic recovery — Round 2'),
+        findsOneComponent,
+      );
+      // One is the activity state; the other is the campaign yield badge.
+      expect(find.text('Partial'), findsNComponents(2));
+      expect(find.text('Blocked'), findsOneComponent);
+      expect(find.text('Not executed'), findsOneComponent);
+    },
+  );
+
+  testComponents('only the currently running activity is Processing', (
+    tester,
+  ) async {
+    for (final round in [0, 1, 2]) {
+      await _mount(tester, _processingRound(round));
+      expect(
+        find.text('Processing'),
+        findsOneComponent,
+        reason: 'round $round must be the only Processing activity',
+      );
+      expect(
+        withClass('s4d-gen__activity--active'),
+        findsOneComponent,
+        reason: 'round $round must be the only active row',
+      );
+    }
+    await _mount(tester, _processingRound(2));
+    expect(
+      find.textContaining('Automatic recovery round 2 is running'),
+      findsComponents,
+    );
+  });
+
+  testComponents('a partial shortfall offers one compact resolution action', (
+    tester,
+  ) async {
+    await _mount(tester, _partialCampaign());
+    expect(find.text('2 questions still missing'), findsOneComponent);
+    expect(
+      find.textContaining(
+        'Automatic recovery has ended. Your 3 generated questions are saved.',
+      ),
+      findsOneComponent,
+    );
+    expect(find.text('Generate questions'), findsNothing);
+    expect(find.text('Resolve generation shortfall'), findsOneComponent);
+  });
+
+  testComponents('the recovery popup uses the approved wording and actions', (
+    tester,
+  ) async {
+    await _mount(tester, _partialCampaign());
+    // One node is the shared dialog title that CSS hides; one is the visible
+    // title in the recovery header beside the close icon.
+    expect(
+      find.text('Complete your question generation'),
+      findsNComponents(2),
+    );
+    expect(
+      find.textContaining(
+        'You requested 5 questions. After automatic recovery, 3 questions '
+        'have been successfully generated and saved.',
+      ),
+      findsOneComponent,
+    );
+    expect(
+      find.textContaining('Your 3 saved questions will be preserved.'),
+      findsOneComponent,
+    );
+    // This fixture has two eligible slots for two missing questions, so the
+    // partial-retry scope note is correctly absent. The 10/2/8/3 fixture below
+    // covers the partial-scope wording.
+    expect(find.textContaining('available for retry'), findsNothing);
+    expect(find.text('Retry 2 missing questions'), findsOneComponent);
+    expect(find.text('Review generated questions'), findsComponents);
+    expect(find.text('Decide later'), findsOneComponent);
+    expect(find.text('Close recovery dialog'), findsComponents);
+    expect(find.textContaining("You've requested"), findsNothing);
+  });
+
+  testComponents('owner observation 10/2/8/3 renders the corrected popup', (
+    tester,
+  ) async {
+    await _mount(tester, _ownerObservationCampaign());
+    expect(
+      find.textContaining(
+        'You requested 10 questions. After automatic recovery, 2 questions '
+        'have been successfully generated and saved.',
+      ),
+      findsOneComponent,
+    );
+    expect(find.text('Recovery available'), findsOneComponent);
+    expect(withClass('s4d-recovery-dialog'), findsOneComponent);
+    expect(withClass('s4d-recovery__header'), findsOneComponent);
+    expect(withClass('s4d-recovery__close'), findsOneComponent);
+    expect(withClass('s4d-recovery__metrics'), findsOneComponent);
+    expect(find.text('3 questions available for retry.'), findsOneComponent);
+    expect(
+      find.text(
+        'The other 5 missing questions are not currently eligible for recovery.',
+      ),
+      findsOneComponent,
+    );
+    expect(find.text('Retry 3 missing questions'), findsOneComponent);
+    expect(
+      find.ancestor(
+        of: find.text('Retry 3 missing questions'),
+        matching: withClass('btn--accent'),
+      ),
+      findsOneComponent,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Decide later'),
+        matching: withClass('btn--ghost'),
+      ),
+      findsOneComponent,
+    );
+  });
+
+  testComponents('decide later closes the popup and it can be reopened', (
     tester,
   ) async {
     await _mount(tester, _partialCampaign());
     expect(
-      find.textContaining('Recovery 1 of 2'),
-      findsOneComponent,
+      find.text('Complete your question generation'),
+      findsNComponents(2),
     );
-    expect(
-      find.textContaining('1 of 2 automatic recovery round(s) used'),
-      findsOneComponent,
-    );
-  });
 
-  testComponents('a partial campaign is reported as partial, not complete', (
-    tester,
-  ) async {
-    await _mount(tester, _partialCampaign());
-    expect(find.text('Partial'), findsOneComponent);
-    expect(find.text('Complete'), findsNothing);
-    expect(
-      find.textContaining('3 of 5 questions were saved; 2 could not be produced'),
-      findsOneComponent,
+    await tester.click(
+      find.ancestor(
+        of: find.text('Decide later'),
+        matching: find.tag('button'),
+      ),
     );
-  });
+    await tester.pump();
+    expect(find.text('Complete your question generation'), findsNothing);
+    expect(find.text('2 questions still missing'), findsOneComponent);
 
-  testComponents('per-objective results name which objective fell short', (
-    tester,
-  ) async {
-    await _mount(tester, _partialCampaign());
-    expect(find.text('Per-objective results'), findsOneComponent);
-    expect(find.textContaining('2 of 3 saved'), findsOneComponent);
-    expect(find.textContaining('1 of 2 saved'), findsOneComponent);
+    await tester.click(
+      find.ancestor(
+        of: find.text('Resolve generation shortfall'),
+        matching: find.tag('button'),
+      ),
+    );
+    await tester.pump();
+    expect(
+      find.text('Complete your question generation'),
+      findsNComponents(2),
+    );
   });
 
   testComponents('failure categories carry the server reason', (tester) async {
     await _mount(tester, _partialCampaign());
     expect(
-      find.text('Why the remaining questions were not saved'),
+      find.text('Why these questions are missing'),
       findsOneComponent,
     );
     expect(find.textContaining('Measurement already exists'), findsOneComponent);
@@ -257,87 +843,194 @@ void main() {
       find.textContaining('Response did not meet the measurement contract'),
       findsOneComponent,
     );
-    // The actionable code, not a paraphrase of it.
     expect(find.text('QG_REFERENCE_PERIOD_REQUIRED'), findsOneComponent);
   });
 
-  testComponents('the report is a report: it offers no second generate control', (
-    tester,
-  ) async {
-    await _mount(tester, _partialCampaign());
-    // Exactly one Generate control exists on the page, in the settings panel.
+  testComponents('a complete campaign offers no failure section', (tester) async {
+    await _mount(tester, _completeCampaign());
+    expect(find.text('Why these questions are missing'), findsNothing);
+    expect(find.text('questions still missing'), findsNothing);
     expect(find.text('Generate questions'), findsOneComponent);
-    // And the report starts nothing of its own.
-    expect(find.text('Generate'), findsNothing);
-    expect(find.text('Recover now'), findsNothing);
-  });
-
-  testComponents('a complete campaign says so and offers no failure section', (
-    tester,
-  ) async {
-    await _mount(tester, {
-      'unresolved': false,
-      'status': 'COMPLETED',
-      'accounting': {
-        'requested_count': 4,
-        'persisted_count': 4,
-        'shortfall': 0,
-        'maximum_recovery_rounds': 2,
-        'recovery_rounds_used': 0,
-        'provider_calls_planned': 4,
-        'failure_categories': <String, int>{},
-      },
-      'yield': {
-        'requested': 4,
-        'persisted': 4,
-        'shortfall': 0,
-        'percent': 100,
-        'outcome': 'COMPLETE',
-        'by_objective': [
-          {'objective_id': 'O01', 'requested': 4, 'persisted': 4, 'shortfall': 0},
-        ],
-      },
-      'execution': {'recovery_rounds_used': 0, 'automatic_recovery_rounds': 2},
-    });
-    expect(find.text('Complete'), findsOneComponent);
-    expect(find.text('100%'), findsComponents);
     expect(
-      find.text('Why the remaining questions were not saved'),
-      findsNothing,
-    );
-    expect(
-      find.textContaining('Every requested question was validated and saved'),
-      findsOneComponent,
-    );
-  });
-
-  testComponents('generating them does not imply approval or fielding', (
-    tester,
-  ) async {
-    await _mount(tester, _partialCampaign());
-    expect(
-      find.textContaining(
-        'does not approve, publish or authorize them for fielding',
+      find.text(
+        'Automatic recovery — Round 1',
       ),
       findsOneComponent,
     );
   });
 
-  testComponents('a campaign granted no recovery says so instead of 0 of 0', (
+  testComponents('generated questions still need review and confirmation', (
     tester,
   ) async {
-    // Legacy campaigns were granted under the previous consent contract, which
-    // authorized no recovery round at all. Reporting "0 of 0 rounds used" reads
-    // as a failed recovery rather than as an authorization that never existed.
-    final payload = _partialCampaign();
-    (payload['accounting'] as Map<String, dynamic>)
-      ..['maximum_recovery_rounds'] = 0
-      ..['recovery_rounds_used'] = 0;
-    await _mount(tester, payload);
+    await _mount(tester, _partialCampaign());
     expect(
-      find.textContaining('No automatic recovery was authorized'),
+      find.textContaining(
+        'Generated questions still need your review and confirmation.',
+      ),
       findsOneComponent,
     );
-    expect(find.textContaining('0 of 0 automatic recovery'), findsNothing);
+  });
+
+  testComponents('a campaign granted no recovery says so', (tester) async {
+    final payload = _partialCampaign();
+    final accounting = payload['accounting'] as Map<String, dynamic>;
+    accounting['maximum_recovery_rounds'] = 0;
+    accounting['recovery_rounds_used'] = 0;
+    await _mount(tester, payload);
+    expect(
+      find.text('No automatic recovery was authorized for this campaign.'),
+      findsOneComponent,
+    );
+    expect(find.text('Not required'), findsComponents);
+  });
+
+  testComponents('a blocked shortfall opens no popup and names the reason', (
+    tester,
+  ) async {
+    await _mount(tester, _blockedCampaign());
+    expect(find.text('Complete your question generation'), findsNothing);
+    expect(
+      find.textContaining('cannot be retried under the current recovery rules'),
+      findsOneComponent,
+    );
+  });
+
+  testComponents('authoritative Stage 4 completion drives the rail tick', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      _completeCampaign(),
+      workflowReadiness: {'stage_4': {'complete': true}},
+    );
+    expect(find.text('Questionnaire preparation completed'), findsOneComponent);
+    expect(find.text('Question generation completed'), findsNothing);
+    expect(find.text('Intended answers completed'), findsNothing);
+  });
+
+  test('retry uses only the server-recoverable scope and actual quantity', () async {
+    final generation = _RetryGeneration(
+      _partialCampaign(),
+      {
+        'manifest': {
+          'calls': [
+            {'objective_id': 'O01'},
+          ],
+          'manifest_sha256': 'a' * 64,
+          'ready_for_consent': true,
+          'selected_objective_ids': ['O01', 'O02'],
+          'requested_question_count': 2,
+        },
+        'manifest_sha256': 'a' * 64,
+        'ready_for_consent': true,
+      },
+    );
+    final container = ProviderContainer(
+      overrides: [
+        stage4DevelopmentPortsProvider.overrideWithValue(
+          Stage4DevelopmentPorts(
+            binding: _Binding(),
+            proposals: _NoProposals(),
+            stageFourFive: _NoQuestions(),
+            generation: generation,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(stage4DevelopmentProvider.notifier);
+    await notifier.bind('retry-assessment');
+    await notifier.retryShortfall();
+
+    expect(generation.previewObjectives, ['O01', 'O02']);
+    expect(generation.previewQuantity, 2);
+    expect(notifier.state.consentRequired, isNotNull);
+    // One authorized call means one question, not the full missing count.
+    expect(notifier.state.consentQuantity, 1);
+  });
+
+  test('manual retry tracks only the new execution and rejects a stale status', () async {
+    final original = _ownerObservationCampaign();
+    final retryPayload = _retrySuccessCampaign();
+    final dispatch = Completer<ApiResult<QgV7Result>>();
+    final heldStatus = Completer<Map<String, dynamic>>();
+    final generation = _ManualRetryGeneration(
+      [original, original],
+      {
+        'ready_for_consent': true,
+        'manifest_sha256': 'a' * 64,
+        'manifest': {
+          'calls': [
+            {'objective_id': 'O01'},
+            {'objective_id': 'O02'},
+            {'objective_id': 'O03'},
+          ],
+          'manifest_sha256': 'a' * 64,
+          'ready_for_consent': true,
+          'selected_objective_ids': ['O01', 'O02', 'O03'],
+          'requested_question_count': 3,
+        },
+      },
+      () => dispatch.future,
+    );
+    generation.heldStatus = heldStatus;
+    final questions = _CountingQuestions();
+    final container = ProviderContainer(
+      overrides: [
+        stage4DevelopmentPortsProvider.overrideWithValue(
+          Stage4DevelopmentPorts(
+            binding: _Binding(),
+            proposals: _NoProposals(),
+            stageFourFive: questions,
+            generation: generation,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    // This test deliberately spans several polling cycles. Keep the
+    // auto-dispose notifier alive for the whole scenario; otherwise the
+    // awaited delays allow the provider to lose its only listener.
+    final subscription = container.listen(stage4DevelopmentProvider, (_, _) {});
+    addTearDown(subscription.close);
+    final notifier = container.read(stage4DevelopmentProvider.notifier);
+    await notifier.bind('retry-assessment');
+    expect(notifier.state.recovery!.requested, 10);
+    final readsBeforeRetry = questions.reads;
+
+    await notifier.retryShortfall();
+    expect(notifier.state.consentRequired, isNotNull);
+    expect(notifier.state.consentQuantity, 3);
+    notifier.setConsentAcknowledged(true);
+    final grant = notifier.grantExecutionConsent();
+    for (var i = 0; i < 6; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    // While the retry is in flight the old campaign keeps its terminal rounds.
+    expect(notifier.state.activeExecution?.isManual, isTrue);
+    expect(notifier.state.generating, isTrue);
+    expect(notifier.state.priorRecovery?.requested, 10);
+    expect(notifier.state.recovery!.requested, 10);
+    expect(notifier.state.recovery!.persisted, 2);
+
+    // Let the supported status poll place one old-campaign response in flight,
+    // then finish the retry and release that stale response afterwards.
+    await Future<void>.delayed(const Duration(milliseconds: 3250));
+    expect(generation.statusCalls, greaterThanOrEqualTo(3));
+    dispatch.complete(ApiResult.success(_retrySuccessResult(retryPayload)));
+    await grant;
+    heldStatus.complete(original);
+    for (var i = 0; i < 6; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    expect(notifier.state.activeExecution, isNull);
+    expect(notifier.state.generating, isFalse);
+    expect(notifier.state.batch?.campaignId, 'campaign-retry');
+    expect(notifier.state.recovery!.requested, 3);
+    expect(notifier.state.recovery!.persisted, 3);
+    expect(notifier.state.priorRecovery!.requested, 10);
+    expect(questions.reads, greaterThan(readsBeforeRetry));
   });
 }

@@ -111,7 +111,7 @@ class AccountStatusView extends StatelessWidget {
       title: 'Account not active',
       body: Text(
         message ??
-            'This account cannot be used on Sitewise yet. Contact support to '
+            'This account cannot be used on SiteWise yet. Contact support to '
                 'have it activated.',
         style: _bodyStyle,
       ),
@@ -144,7 +144,7 @@ class AuthUnavailableView extends ConsumerWidget {
         children: [
           Text(
             message ??
-                'Sitewise could not reach the sign-in service, so your account '
+                'SiteWise could not reach the sign-in service, so your account '
                     'has not been checked. No data is available until it is.',
             style: _bodyStyle,
           ),

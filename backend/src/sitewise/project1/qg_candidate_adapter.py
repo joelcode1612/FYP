@@ -254,6 +254,15 @@ def facts_from_objective(packet: dict, *, objective_id: str,
             amount = value['amount_myr'].strip()
             if amount:
                 currency.add('RM' + amount.replace(' ', '').upper())
+    # A Restored V3 confirmation records the exact offer as details.price, which
+    # the amount_myr branch above never sees. The field is labelled "Total price
+    # (RM)" in the instrument, so its bare decimal is a confirmed currency value;
+    # without this the confirmed price was unusable and O03 could never pass.
+    details = (packet.get('restored_v3') or {}).get('details') or {}
+    if isinstance(details, dict):
+        amount = details.get('price')
+        if isinstance(amount, str) and amount.strip():
+            currency.add('RM' + amount.strip().replace(' ', '').upper())
 
     return ConfirmedFacts(
         assessment_id=str(assessment_id),

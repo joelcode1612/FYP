@@ -1,0 +1,90 @@
+{
+  "source": "READ_ONLY_RELEASE_POLICY",
+  "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+  "objectives": {
+    "O02": [
+      {
+        "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+        "requirement_id": "O02.VALIDATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      }
+    ],
+    "O01": [
+      {
+        "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+        "requirement_id": "O01.VALIDATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      }
+    ],
+    "O04": [
+      {
+        "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+        "requirement_id": "O04.VALIDATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      }
+    ],
+    "O06": [
+      {
+        "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+        "requirement_id": "O06.VALIDATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      },
+      {
+        "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+        "requirement_id": "O06.EXPLORATION",
+        "mandatory": true,
+        "role": "RESPONDENT_QUALIFICATION"
+      }
+    ],
+    "AO03": [
+      {
+        "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+        "requirement_id": "AO03.VALIDATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      },
+      {
+        "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+        "requirement_id": "AO03.EXPLORATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      }
+    ],
+    "AO01": [
+      {
+        "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+        "requirement_id": "AO01.VALIDATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      },
+      {
+        "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+        "requirement_id": "AO01.EXPLORATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      }
+    ],
+    "O03": [
+      {
+        "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+        "requirement_id": "O03.EXPLORATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      }
+    ],
+    "O05": [
+      {
+        "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+        "requirement_id": "O05.VALIDATION",
+        "mandatory": true,
+        "role": "RESEARCH"
+      }
+    ]
+  },
+  "selected_objective_set_basis": "Existing verified permanent six plus approved AO01/AO03; not independently re-resolved from current registry by this audit",
+  "allow_incomplete_submission": false
+}

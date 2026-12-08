@@ -1,0 +1,90 @@
+{
+  "contract_version": "cpf-stage5-ee-production/1",
+  "observed_at": "2026-12-07T19:10:56.603365+00:00",
+  "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "campaign_id": "45d3f7c4-9485-4c41-8d53-fe292a44cbe2",
+  "results": [
+    {
+      "question_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+      "snapshot_id": "04a013d2-3b53-4281-b9c2-5eae956f1c36",
+      "fingerprint": "c6fb1bc2b4650372e80640a1b70740fb5922ba1b4f315d0a11f7ff0bf21003c6",
+      "result_id": "2ad06d12-63d9-564c-9527-a217574ed9dc",
+      "execution_kind": "DETERMINISTIC_ONLY",
+      "outcome": "DETERMINISTIC_ONLY",
+      "authority": "CANDIDATE_UNVERIFIED",
+      "admitted": false,
+      "validation_status": "valid",
+      "validation_failures": [],
+      "prompt_version": null,
+      "run_id": null
+    },
+    {
+      "question_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+      "snapshot_id": "2a200117-9809-4fdd-af3b-a20680be3aba",
+      "fingerprint": "edf4a21c120ba093fd4e70b896176e70d6be23da647e68e63ffcdd1bede81d7f",
+      "result_id": "0262a780-00e6-5f71-8235-0165e1fdcf85",
+      "execution_kind": "DETERMINISTIC_ONLY",
+      "outcome": "DETERMINISTIC_ONLY",
+      "authority": "CANDIDATE_UNVERIFIED",
+      "admitted": false,
+      "validation_status": "valid",
+      "validation_failures": [],
+      "prompt_version": null,
+      "run_id": null
+    },
+    {
+      "question_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+      "snapshot_id": "091cff96-0c19-44b9-ab5b-6116aaf7c280",
+      "fingerprint": "e984d88ba09a058b8b616d92d051ad891bad7dfc5c872e865c5158f420146087",
+      "result_id": "07a95cf9-a6a6-5d46-9c12-7564ee6c6086",
+      "execution_kind": "DETERMINISTIC_ONLY",
+      "outcome": "DETERMINISTIC_ONLY",
+      "authority": "CANDIDATE_UNVERIFIED",
+      "admitted": false,
+      "validation_status": "valid",
+      "validation_failures": [],
+      "prompt_version": null,
+      "run_id": null
+    },
+    {
+      "question_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+      "snapshot_id": "e6f5052d-8d7a-4af9-b11f-44e5c4631820",
+      "fingerprint": "7dff755b30a59c20ff021e40beaa4ac74bc0d05fac04a56cea659ca73a51538d",
+      "result_id": "d8899530-0e56-58ed-8809-5139bead3e6a",
+      "execution_kind": "DETERMINISTIC_ONLY",
+      "outcome": "DETERMINISTIC_ONLY",
+      "authority": "CANDIDATE_UNVERIFIED",
+      "admitted": false,
+      "validation_status": "valid",
+      "validation_failures": [],
+      "prompt_version": null,
+      "run_id": null
+    },
+    {
+      "question_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+      "snapshot_id": "396ebee3-1367-49a5-8c01-1f9f6e5151a9",
+      "fingerprint": "8f19083b3218a50aeb07c0582e8e06386da01c4c79310da04d5ff69c6078b67b",
+      "result_id": "02609583-276c-5e1a-8554-c101079fec4a",
+      "execution_kind": "DETERMINISTIC_ONLY",
+      "outcome": "DETERMINISTIC_ONLY",
+      "authority": "CANDIDATE_UNVERIFIED",
+      "admitted": false,
+      "validation_status": "valid",
+      "validation_failures": [],
+      "prompt_version": null,
+      "run_id": null
+    }
+  ],
+  "governance": {
+    "production_technical_prompt": "EXPLANATION_TECHNICAL_SYNTHETIC_SOURCE_REQUIRED — entrepreneur technical prompt is restricted to synthetic-test snapshots.",
+    "authentic_cloud_technical_evidence": "Historical Permas Avenue controlled CP02F run: AI_VALIDATED / LLM / EE01-ENTREPRENEUR-REPORT-2.",
+    "new_assessment_result": "DETERMINISTIC_ONLY candidate, not a finding."
+  },
+  "verification": {
+    "five_results": true,
+    "all_bound_to_snapshot_fingerprints": true,
+    "all_validated": true,
+    "none_admitted": true,
+    "all_candidate_unverified": true
+  }
+}

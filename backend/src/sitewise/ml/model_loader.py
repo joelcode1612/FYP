@@ -12,12 +12,13 @@ from functools import lru_cache
 from pathlib import Path
 
 from sitewise.core.exceptions import ModelUnavailableError
+from sitewise.ml.model_naming import LSPM
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent
 GENERAL_MODEL_NAME = "Expanded64_v2"
 #: Application-facing name for the general location model. Runtime artifact
 #: identities, metadata and checksums are unchanged by this label.
-GENERAL_MODEL_DESCRIPTIVE_NAME = "Location Suitability Prediction Model (LSPM)"
+GENERAL_MODEL_DESCRIPTIVE_NAME = f"{LSPM.descriptive_name} ({LSPM.abbreviation})"
 GENERAL_MODEL_VERSION = "Expanded64_v2_candidate"
 GENERAL_SCORE_MEANING = (
     "Uncalibrated association with observed F&B locations in the positive-unlabelled "

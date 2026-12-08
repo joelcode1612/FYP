@@ -1,0 +1,476 @@
+{
+  "audit": "LSPM Yihetang reliability audit - Phase A model artifact and prediction integrity",
+  "executed_at": "2026-12-07",
+  "mode": "READ_ONLY",
+  "environment": {
+    "branch": "merge_jed_branch_2",
+    "commit": "0baec68d4d57dd144553a492ddf5338172518c24",
+    "database": "PostgreSQL 18.4 / Final_Location_Analysis / localhost:5432",
+    "session_read_only": true,
+    "python": "3.13.0",
+    "sklearn": "1.8.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "shap": "0.50.0"
+  },
+  "artifact": {
+    "path": "src\\sitewise\\ml\\Expanded64_v2.joblib",
+    "bytes": 14142,
+    "sha256": "03873dd73242fa4b40ed76861d3376397d957152661a2baef8599d48a188a7b4",
+    "sha256_expected": "03873dd73242fa4b40ed76861d3376397d957152661a2baef8599d48a188a7b4",
+    "sha256_match": true,
+    "reference_copy_identical": true
+  },
+  "artifact_bundle": {
+    "top_level_keys": [
+      "estimators",
+      "model_info"
+    ],
+    "model_variant": "Expanded64_v2_candidate",
+    "algorithm": "Bagged LogisticRegression",
+    "model_family": "PU research P-vs-U proxy classifier",
+    "n_features": 64,
+    "feature_count_actual": 64,
+    "sample_counts": {
+      "P": 880,
+      "U": 916,
+      "total": 1796
+    },
+    "source_csv": "Expanded64_v2_training.csv",
+    "random_seed": 20261115,
+    "sklearn_version": "1.8.0",
+    "mean_cv_auc_P_vs_U": 0.7005254910501213,
+    "production_ready": false,
+    "research_only": true,
+    "activation_blockers": [
+      "18 retained features flagged unresolved",
+      "45 missing walkway values",
+      "no live backend acceptance or SHAP wire validation"
+    ],
+    "pu_method": "All P and 78% sampled U per bag; mean of 5 probabilities",
+    "prediction_semantics": "Association with P versus U; not success probability. U not confirmed negatives.",
+    "definition_version": "expanded64-feature-definitions-v1",
+    "n_ensemble_members": 5
+  },
+  "expected_model_version": "Expanded64_v2_candidate",
+  "observed_model_version": "Expanded64_v2_candidate",
+  "feature_manifest": {
+    "count": 64,
+    "ordered_manifest": [
+      "pop_500m",
+      "pop_1000m",
+      "pop_2000m",
+      "pop_3000m",
+      "office_pois_500m",
+      "office_pois_1000m",
+      "schools_count_500m",
+      "schools_count_1000m",
+      "universities_colleges_count_500m",
+      "universities_colleges_count_1000m",
+      "retail_pois_500m",
+      "retail_pois_1000m",
+      "malls_count_500m",
+      "malls_count_1000m",
+      "hospitals_count_500m",
+      "hospitals_count_1000m",
+      "supermarkets_count_500m",
+      "supermarkets_count_1000m",
+      "nearest_transit_walk_m",
+      "nearest_major_road_m",
+      "road_intersection_density_500m_km2",
+      "road_length_density_500m_km_km2",
+      "osm_walkway_length_density_500m_km_km2",
+      "transit_stops_500m_walk",
+      "transit_stops_1km_walk",
+      "weekday_transit_routes_1km_walk",
+      "weekday_departures_500m_walk_am",
+      "road_length_density_1km_km_km2",
+      "walk_isochrone_area_10min_km2",
+      "worldpop_walk_reachable_10min",
+      "drive_isochrone_area_10min_km2",
+      "parking_facilities_500m",
+      "parking_facilities_1km",
+      "nearest_parking_distance_m",
+      "fnb_competitors_500m",
+      "fnb_competitors_1000m",
+      "cafe_count_500m",
+      "cafe_count_1000m",
+      "restaurant_count_500m",
+      "restaurant_count_1000m",
+      "fast_food_count_500m",
+      "fast_food_count_1000m",
+      "bakery_dessert_beverage_count_500m",
+      "bakery_dessert_beverage_count_1000m",
+      "pop_age_0_14_500m",
+      "pop_age_15_24_500m",
+      "pop_age_25_34_500m",
+      "pop_age_35_49_500m",
+      "pop_age_50_64_500m",
+      "pop_age_65_plus_500m",
+      "pop_age_0_14_1km",
+      "pop_age_15_24_1km",
+      "pop_age_25_34_1km",
+      "pop_age_35_49_1km",
+      "pop_age_50_64_1km",
+      "pop_age_65_plus_1km",
+      "residential_building_count_500m",
+      "residential_building_count_1000m",
+      "residential_building_density_500m_km2",
+      "residential_building_density_1000m_km2",
+      "residential_footprint_coverage_500m_pct",
+      "residential_footprint_coverage_1000m_pct",
+      "residential_landuse_coverage_500m_pct",
+      "residential_landuse_coverage_1000m_pct"
+    ],
+    "order_verified_against_training_script": true,
+    "missing_in_persisted_vector": [],
+    "extra_in_persisted_vector": []
+  },
+  "preprocessing_pipeline": [
+    {
+      "index": 0,
+      "pipeline_steps": [
+        "imputer",
+        "scale",
+        "estimator"
+      ],
+      "imputer_strategy": "median",
+      "imputer_missing_value": "nan",
+      "imputer_indicator": true,
+      "imputer_indicator_columns": [
+        22,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "imputer_indicator_feature_names": [
+        "osm_walkway_length_density_500m_km_km2",
+        "residential_building_count_500m",
+        "residential_building_count_1000m",
+        "residential_building_density_500m_km2",
+        "residential_building_density_1000m_km2",
+        "residential_footprint_coverage_500m_pct",
+        "residential_footprint_coverage_1000m_pct",
+        "residential_landuse_coverage_500m_pct",
+        "residential_landuse_coverage_1000m_pct"
+      ],
+      "scaler_type": "StandardScaler",
+      "scaler_with_mean": true,
+      "scaler_with_std": true,
+      "classifier_type": "LogisticRegression",
+      "classifier_classes": [
+        0,
+        1
+      ],
+      "classifier_C": 0.5,
+      "classifier_penalty": "deprecated",
+      "classifier_solver": "lbfgs",
+      "classifier_max_iter": 650,
+      "classifier_n_features_in": 73,
+      "n_iter": [
+        83
+      ],
+      "coefficient_shape": [
+        1,
+        73
+      ],
+      "intercept": 0.39550979377468387,
+      "positive_class_index": 1
+    },
+    {
+      "index": 1,
+      "pipeline_steps": [
+        "imputer",
+        "scale",
+        "estimator"
+      ],
+      "imputer_strategy": "median",
+      "imputer_missing_value": "nan",
+      "imputer_indicator": true,
+      "imputer_indicator_columns": [
+        22,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "imputer_indicator_feature_names": [
+        "osm_walkway_length_density_500m_km_km2",
+        "residential_building_count_500m",
+        "residential_building_count_1000m",
+        "residential_building_density_500m_km2",
+        "residential_building_density_1000m_km2",
+        "residential_footprint_coverage_500m_pct",
+        "residential_footprint_coverage_1000m_pct",
+        "residential_landuse_coverage_500m_pct",
+        "residential_landuse_coverage_1000m_pct"
+      ],
+      "scaler_type": "StandardScaler",
+      "scaler_with_mean": true,
+      "scaler_with_std": true,
+      "classifier_type": "LogisticRegression",
+      "classifier_classes": [
+        0,
+        1
+      ],
+      "classifier_C": 0.5,
+      "classifier_penalty": "deprecated",
+      "classifier_solver": "lbfgs",
+      "classifier_max_iter": 650,
+      "classifier_n_features_in": 73,
+      "n_iter": [
+        81
+      ],
+      "coefficient_shape": [
+        1,
+        73
+      ],
+      "intercept": 0.39300804763877617,
+      "positive_class_index": 1
+    },
+    {
+      "index": 2,
+      "pipeline_steps": [
+        "imputer",
+        "scale",
+        "estimator"
+      ],
+      "imputer_strategy": "median",
+      "imputer_missing_value": "nan",
+      "imputer_indicator": true,
+      "imputer_indicator_columns": [
+        22,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "imputer_indicator_feature_names": [
+        "osm_walkway_length_density_500m_km_km2",
+        "residential_building_count_500m",
+        "residential_building_count_1000m",
+        "residential_building_density_500m_km2",
+        "residential_building_density_1000m_km2",
+        "residential_footprint_coverage_500m_pct",
+        "residential_footprint_coverage_1000m_pct",
+        "residential_landuse_coverage_500m_pct",
+        "residential_landuse_coverage_1000m_pct"
+      ],
+      "scaler_type": "StandardScaler",
+      "scaler_with_mean": true,
+      "scaler_with_std": true,
+      "classifier_type": "LogisticRegression",
+      "classifier_classes": [
+        0,
+        1
+      ],
+      "classifier_C": 0.5,
+      "classifier_penalty": "deprecated",
+      "classifier_solver": "lbfgs",
+      "classifier_max_iter": 650,
+      "classifier_n_features_in": 73,
+      "n_iter": [
+        82
+      ],
+      "coefficient_shape": [
+        1,
+        73
+      ],
+      "intercept": 0.389079732421337,
+      "positive_class_index": 1
+    },
+    {
+      "index": 3,
+      "pipeline_steps": [
+        "imputer",
+        "scale",
+        "estimator"
+      ],
+      "imputer_strategy": "median",
+      "imputer_missing_value": "nan",
+      "imputer_indicator": true,
+      "imputer_indicator_columns": [
+        22,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "imputer_indicator_feature_names": [
+        "osm_walkway_length_density_500m_km_km2",
+        "residential_building_count_500m",
+        "residential_building_count_1000m",
+        "residential_building_density_500m_km2",
+        "residential_building_density_1000m_km2",
+        "residential_footprint_coverage_500m_pct",
+        "residential_footprint_coverage_1000m_pct",
+        "residential_landuse_coverage_500m_pct",
+        "residential_landuse_coverage_1000m_pct"
+      ],
+      "scaler_type": "StandardScaler",
+      "scaler_with_mean": true,
+      "scaler_with_std": true,
+      "classifier_type": "LogisticRegression",
+      "classifier_classes": [
+        0,
+        1
+      ],
+      "classifier_C": 0.5,
+      "classifier_penalty": "deprecated",
+      "classifier_solver": "lbfgs",
+      "classifier_max_iter": 650,
+      "classifier_n_features_in": 73,
+      "n_iter": [
+        81
+      ],
+      "coefficient_shape": [
+        1,
+        73
+      ],
+      "intercept": 0.38507235467872286,
+      "positive_class_index": 1
+    },
+    {
+      "index": 4,
+      "pipeline_steps": [
+        "imputer",
+        "scale",
+        "estimator"
+      ],
+      "imputer_strategy": "median",
+      "imputer_missing_value": "nan",
+      "imputer_indicator": true,
+      "imputer_indicator_columns": [
+        22,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "imputer_indicator_feature_names": [
+        "osm_walkway_length_density_500m_km_km2",
+        "residential_building_count_500m",
+        "residential_building_count_1000m",
+        "residential_building_density_500m_km2",
+        "residential_building_density_1000m_km2",
+        "residential_footprint_coverage_500m_pct",
+        "residential_footprint_coverage_1000m_pct",
+        "residential_landuse_coverage_500m_pct",
+        "residential_landuse_coverage_1000m_pct"
+      ],
+      "scaler_type": "StandardScaler",
+      "scaler_with_mean": true,
+      "scaler_with_std": true,
+      "classifier_type": "LogisticRegression",
+      "classifier_classes": [
+        0,
+        1
+      ],
+      "classifier_C": 0.5,
+      "classifier_penalty": "deprecated",
+      "classifier_solver": "lbfgs",
+      "classifier_max_iter": 650,
+      "classifier_n_features_in": 73,
+      "n_iter": [
+        81
+      ],
+      "coefficient_shape": [
+        1,
+        73
+      ],
+      "intercept": 0.39402775471562085,
+      "positive_class_index": 1
+    }
+  ],
+  "ensemble": {
+    "member_count": 5,
+    "positive_class_selection": "member.classes_.index(1)",
+    "aggregation_formula": "clip(mean(member.predict_proba(X)[:, 1]), 0, 1)",
+    "pu_method": "All P and 78% sampled U per bag; mean of 5 probabilities",
+    "member_probabilities_for_yihetang": [
+      0.08870462461296967,
+      0.06370342389035057,
+      0.09838206108243817,
+      0.09450862086096688,
+      0.09175592207740128
+    ],
+    "member_spread": {
+      "min": 0.06370342389035057,
+      "max": 0.09838206108243817,
+      "std": 0.01227470065320751
+    }
+  },
+  "score_conversion": {
+    "formula": "score_value = max(0, min(100, round(raw * 100)))",
+    "raw": 0.08741093050482532,
+    "raw_x_100": 8.741093050482531,
+    "rounded_integer_shown_by_api": 9,
+    "catalogue_stored_float": 8.741093050482531,
+    "report_value_8_74": "raw x 100 to two decimals",
+    "note": "The API integer (9) and the catalogue float (8.741093050482531) are the same number rendered at different precision. No conversion defect."
+  },
+  "property_identity": {
+    "id": 11992,
+    "name": "Taman Bunga Raya Ground Floor F&B Shoplot \u2013 Yihetang",
+    "lat": 3.2127569,
+    "lon": 101.7279309,
+    "city": "Kuala Lumpur",
+    "state": "Kuala Lumpur",
+    "catalogue_suitability_score": null
+  },
+  "coordinate_hash": "2f24c7c6d3db0a3ab70216238255af03b28255e6c6d7979c7a0367e4b25201f1",
+  "feature_digest": {
+    "persisted": "2b19a6bb5ed37527a20825487f234c6023eb2e180c844dda78a6878075ea06e3",
+    "recomputed": "2b19a6bb5ed37527a20825487f234c6023eb2e180c844dda78a6878075ea06e3",
+    "method": "sha256(json.dumps(vector, sort_keys=True, allow_nan=False)) over the persisted 64-value vector",
+    "match": true
+  },
+  "independent_inference": {
+    "method": "in-memory reload of the deployed artifact over the persisted 64-value vector; no persistence",
+    "reproduced_raw": 0.08741093050482532,
+    "persisted_raw": 0.08741093050482532,
+    "absolute_difference": 0.0,
+    "tolerance": 1e-09,
+    "within_tolerance": true
+  },
+  "shap_additivity": {
+    "contribution_count": 64,
+    "feature_set_matches_model": true,
+    "baseline": 0.4295716487805584,
+    "total_contribution": -0.3421607182757332,
+    "reconstruction": 0.08741093050482523,
+    "additivity_error": 8.326672684688674e-17,
+    "tolerance": 1e-06,
+    "pass": true
+  },
+  "verdict": {
+    "prediction_mathematically_reproducible": true,
+    "artifact_identity_verified": true,
+    "feature_order_verified": true,
+    "feature_vector_identity_verified": true,
+    "shap_additivity_verified": true,
+    "score_conversion_verified": true,
+    "defects_found_in_phase_a": "none"
+  }
+}

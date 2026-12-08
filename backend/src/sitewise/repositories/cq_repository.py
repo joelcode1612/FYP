@@ -120,7 +120,7 @@ def get_cq_engine():
     ``M2_EXPECTED_DATABASE``: either is an operator declaration of the target,
     and requiring one of them to match stops a mis-pointed DSN early.
     """
-    raw = settings.ee01_database_url.get_secret_value()
+    raw = settings.cq_execution_database_url.get_secret_value() or settings.ee01_database_url.get_secret_value()
     if raw:
         try:
             url = make_url(raw)

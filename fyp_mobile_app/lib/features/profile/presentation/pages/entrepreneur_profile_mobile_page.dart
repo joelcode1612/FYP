@@ -183,7 +183,7 @@ class _IdentityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = user?.name ?? 'Sitewise account';
+    final name = user?.name ?? 'SiteWise account';
     final initial = name.trim().isEmpty ? 'S' : name.trim()[0].toUpperCase();
     return Container(
       padding: const EdgeInsets.all(16),

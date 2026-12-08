@@ -173,10 +173,10 @@ class _ComparePageState extends State<ComparePage> {
             ),
           ]),
         if (ids.length >= 2 && (!matchesSelection || (comparison.loading && comparison.data == null)))
-          div(classes: 'cmp__loading', [
-            span(classes: 'spinner', []),
-            Component.text('Loading the selected properties…'),
-          ]),
+          LoadingState(
+            'Loading the selected properties…',
+            classes: 'cmp__loading',
+          ),
         if (ids.length >= 2 && matchesSelection)
           if (comparison.data case final result?)
           _body(context, result, ids.length),

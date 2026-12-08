@@ -9,10 +9,12 @@ void main() {
       expect(parentShellRoute('/entrepreneur/explore'), '/entrepreneur/recommendations');
       expect(parentShellRoute('/entrepreneur/property-detail'), '/entrepreneur/recommendations');
       expect(parentShellRoute('/entrepreneur/assessment'), '/entrepreneur/assessments');
-      expect(parentShellRoute('/entrepreneur/activity-history'), '/entrepreneur/assessments/history');
+      expect(parentShellRoute('/entrepreneur/assessments/history'), '/entrepreneur/assessments');
+      expect(parentShellRoute('/entrepreneur/activity-history'), '/entrepreneur/assessments');
       expect(parentShellRoute('/admin/user-detail'), '/admin/users');
       expect(parentShellRoute('/admin/listing-detail'), '/admin/listings');
-      expect(parentShellRoute('/admin/agent-detail'), '/admin/agents');
+      expect(parentShellRoute('/admin/agent-detail'), '/admin/users');
+      expect(parentShellRoute('/admin/agents'), '/admin/users');
     });
 
     test('report surfaces resolve to the report gate, not discovery', () {
@@ -30,18 +32,32 @@ void main() {
     });
 
     test('sidebar destinations for the active roles are intact', () {
-      final entrepreneurRoutes = webDestinationsFor(AppRole.entrepreneur)
-          .map((d) => d.route)
-          .toSet();
+      final entrepreneur = webDestinationsFor(AppRole.entrepreneur);
+      expect(
+        entrepreneur.map((d) => d.label).toList(),
+        [
+          'Home',
+          'Recommendations',
+          'Assessment',
+          'Compare',
+          'Saved',
+          'Profile',
+        ],
+      );
+      final entrepreneurRoutes = entrepreneur.map((d) => d.route).toSet();
       expect(entrepreneurRoutes, contains('/entrepreneur/assessments'));
-      expect(entrepreneurRoutes, contains('/entrepreneur/assessments/history'));
       expect(entrepreneurRoutes, contains('/entrepreneur/recommendations'));
       expect(entrepreneurRoutes, contains('/entrepreneur/profile'));
+      expect(entrepreneurRoutes, isNot(contains('/entrepreneur/assessments/history')));
 
       final adminRoutes = webDestinationsFor(AppRole.admin).map((d) => d.route).toSet();
       expect(adminRoutes, contains('/admin/users'));
       expect(adminRoutes, contains('/admin/listings'));
-      expect(adminRoutes, contains('/admin/agents'));
+      expect(adminRoutes, isNot(contains('/admin/agents')));
+      expect(
+        webDestinationsFor(AppRole.admin).map((d) => d.label),
+        contains('Login History'),
+      );
 
       // Retired web roles have no sidebar; their URLs redirect elsewhere.
       expect(webDestinationsFor(AppRole.owner), isEmpty);

@@ -18,7 +18,7 @@
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false"/>
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
     <application
-        android:label="fyp"
+        android:label="SiteWise"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

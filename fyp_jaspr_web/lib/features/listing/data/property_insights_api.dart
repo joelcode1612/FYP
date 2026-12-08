@@ -513,8 +513,9 @@ class PropertyInsights {
 class PropertyInsightsApi {
   const PropertyInsightsApi._();
 
-  /// [catalog] is false for the legacy numeric id universe, which has no
-  /// verified mapping to the research subject the model scores.
+  /// Numeric operational ids are valid catalogue identities in the unified
+  /// published catalogue; the backend resolves their verified coordinate
+  /// measurements directly. Never fabricate an "unverified" response here.
   ///
   /// [businessType] is the entrepreneur's own selection from Recommendations
   /// or Preferences. It is sent so the backend records the stated selection
@@ -522,16 +523,8 @@ class PropertyInsightsApi {
   /// or its explanation.
   static Future<PropertyInsights> load(
     String propertyId, {
-    bool catalog = true,
     String? businessType,
   }) async {
-    if (!catalog) {
-      return PropertyInsights.unavailable(
-        propertyId,
-        'This listing has no verified link to the location model, so no score '
-        'is shown rather than an unrelated one.',
-      );
-    }
     try {
       final selected = (businessType ?? '').trim();
       final query = selected.isEmpty

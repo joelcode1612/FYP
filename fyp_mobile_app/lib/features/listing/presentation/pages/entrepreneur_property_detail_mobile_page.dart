@@ -93,6 +93,33 @@ class _EntrepreneurPropertyDetailMobilePageState
         ServiceLocator.apiClient,
       ).fetch(widget.propertyId);
 
+  /// Published 360° media is NOT read from Location Insights. Insights uses
+  /// the legacy subject-link + virtual_tour chain and legitimately reports
+  /// "unavailable" for an owner-created listing with no research catalogue
+  /// identity. The durable panorama endpoint resolves the same operational
+  /// property through fyp.panoramas (approved + published), so the hero and
+  /// the 360° fact cell consult it independently.
+  late final Future<String?> _publishedPanoramaFuture =
+      _loadPublishedPanoramaUrl();
+
+  Future<String?> _loadPublishedPanoramaUrl() async {
+    try {
+      final response = await ServiceLocator.apiClient.get(
+        '/api/v1/360/published/properties/${Uri.encodeComponent(widget.propertyId)}',
+      );
+      final payload = response['data'] is Map
+          ? Map<String, dynamic>.from(response['data'] as Map)
+          : response;
+      if (payload['available'] == true && payload['status'] == 'ready') {
+        final url = payload['viewUrl']?.toString().trim() ?? '';
+        if (url.isNotEmpty) return url;
+      }
+    } on Object {
+      // A 404 here means "no published panorama"; keep the photos-only state.
+    }
+    return null;
+  }
+
   /// One-shot timer that re-reads the analysis while the backend is still
   /// measuring this property.
   ///
@@ -1366,19 +1393,21 @@ class _EntrepreneurPropertyDetailMobilePageState
           ),
   );
 
-  /// The hero waits on the insights read for one reason: the 360° chip.
-  ///
-  /// It shares `_insightsFuture` with the location card and the 360° fact cell
-  /// — the future memoizes, so three readers cost one request and the chip and
-  /// the fact cell cannot disagree about whether a panorama exists.
+  /// The hero waits only on the dedicated published-panorama read. Location
+  /// Insights remains a separate request for the score card; using the legacy
+  /// insights panorama here hid valid published tours for numeric listings.
   Widget _heroWithPanorama(
     CommercialProperty p,
     List<String> photos,
     bool saved,
-  ) => FutureBuilder<PropertyInsightsModel?>(
-    future: _insightsFuture,
-    builder: (context, snap) =>
-        _hero(p, photos, saved, snap.data?.panorama.readyUrl),
+  ) => FutureBuilder<String?>(
+    future: _publishedPanoramaFuture,
+    builder: (context, snap) => _hero(
+      p,
+      photos,
+      saved,
+      snap.connectionState == ConnectionState.done ? snap.data : null,
+    ),
   );
 
   String _referenceNumber(num value) {
@@ -1600,11 +1629,7 @@ class _EntrepreneurPropertyDetailMobilePageState
               ? 'RM${p.rentalPerSqft.toStringAsFixed(2)} / sq ft'
               : 'Not computable',
         ),
-        FutureBuilder<PropertyInsightsModel?>(
-          future: _insightsFuture,
-          builder: (context, snap) =>
-              _Fact(label: '360° view', value: _tourState(p, snap)),
-        ),
+        _tourFact(p),
       ];
       return Wrap(
         spacing: 20,
@@ -1708,13 +1733,7 @@ class _EntrepreneurPropertyDetailMobilePageState
               // device-captured tour are two sources of one 360° view, and
               // reading `hasTour` alone printed "Not yet" while the chip
               // below it opened a working viewer.
-              Expanded(
-                child: FutureBuilder<PropertyInsightsModel?>(
-                  future: _insightsFuture,
-                  builder: (context, snap) =>
-                      _Fact(label: '360° view', value: _tourState(p, snap)),
-                ),
-              ),
+              Expanded(child: _tourFact(p)),
             ],
           ),
         ],
@@ -1832,20 +1851,19 @@ class _EntrepreneurPropertyDetailMobilePageState
     );
   }
 
-  /// Wording for the 360° fact cell, across every state the insights read can
-  /// land in.
-  ///
-  /// A settled `null` means the request FAILED, not that no panorama exists —
-  /// so it earns the same honest marker F&B approval uses, and only a
-  /// completed read that actually said "no panorama" says "Not yet". The
-  /// device tour still answers on its own when insights are unavailable.
-  String _tourState(
-    CommercialProperty p,
-    AsyncSnapshot<PropertyInsightsModel?> snap,
-  ) {
+  /// 360° fact cell. It reads the dedicated published-panorama endpoint, not
+  /// Location Insights: insights uses the legacy subject-link/virtual_tour
+  /// chain and must remain independent of media availability.
+  Widget _tourFact(CommercialProperty p) => FutureBuilder<String?>(
+    future: _publishedPanoramaFuture,
+    builder: (context, snap) =>
+        _Fact(label: '360° view', value: _tourState(p, snap)),
+  );
+
+  String _tourState(CommercialProperty p, AsyncSnapshot<String?> snap) {
     if (snap.connectionState != ConnectionState.done) return 'Checking…';
-    if (p.hasTour || snap.data?.panorama.readyUrl != null) return 'Available';
-    return snap.data == null ? 'Unknown' : 'Not yet';
+    if (p.hasTour || snap.data != null) return 'Available';
+    return 'Not yet';
   }
 
   /// Fallback when the insights endpoint returns nothing.

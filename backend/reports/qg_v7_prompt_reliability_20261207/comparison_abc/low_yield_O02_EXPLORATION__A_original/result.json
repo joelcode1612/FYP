@@ -1,0 +1,60 @@
+{
+  "case": "low_yield/O02_EXPLORATION",
+  "artifact_directory_slot": 4,
+  "objective": "O02",
+  "purpose": "EXPLORATION",
+  "order_in_case": 3,
+  "version": "A_original",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+  "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "5f772836b3eb7a9845e9c9c99283e97f484d836e8839d6fc5c1cea6dbe30398d",
+  "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\4\\request.json",
+  "facts_fingerprint": "c69f36d9b5086d59f36be4dc61d888e9e9038d9e2e9edb441646eb822948f2f5",
+  "outcome": "FAILED",
+  "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6312,
+      "completion_tokens": 4000,
+      "total_tokens": 10312
+    },
+    "finish_reason": "length",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "NOT_VALIDATED",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "d717926f2ce4e99ffdf92dcafbc92a311b27e83f550cfb4fbcc30ff6b7ef06ed",
+    "failure_detail": "len=2094 brace_balance=3 bracket_balance=1 quotes_odd=True ends='t'",
+    "partial_chars": 2094,
+    "failure_code": "PROVIDER_INCOMPLETE_RESPONSE"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "length",
+    "content_chars": 2094,
+    "reasoning_chars": 15314,
+    "usage": {
+      "prompt_tokens": 6312,
+      "completion_tokens": 4000,
+      "total_tokens": 10312,
+      "prompt_tokens_details": {
+        "cached_tokens": 6272
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6272
+    }
+  },
+  "duration_seconds": 23.605
+}

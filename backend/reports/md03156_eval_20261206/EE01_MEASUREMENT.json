@@ -1,0 +1,122 @@
+{
+  "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+  "cutoff": "2026-12-06T12:53:28.371621+00:00",
+  "release_id": "9b920bf0-29cd-56a2-8715-ec3be93184b4",
+  "campaign_id": "8914840a-95de-49f6-a6b0-3e77ddc69500",
+  "run_id": "6628d8a6-fe4e-4057-b1b2-fe0f62f0d33b",
+  "origin": "SYNTHETIC_TEST",
+  "real_reportable": false,
+  "production_measurement_authority": "ABSENT_SYNTHETIC_FIXTURE",
+  "snapshots": [
+    {
+      "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f",
+      "snapshot_id": "22a819b9-be3e-4a7d-8d42-b9beefe79e77",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 56,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:90fdecf5-01f6-5482-afeb-ca67f11feca1",
+      "snapshot_id": "8e622b7c-fe13-4733-88fc-443179adf0f2",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 56,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:bf8499fc-97c1-5b8f-b6e2-5cb614c83919",
+      "snapshot_id": "a0e95cb0-9f00-40c4-adc0-ac57d755b941",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 43,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3",
+      "snapshot_id": "851ea802-a12e-4013-a73b-7d9050b3f2f6",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 56,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:e40b90fb-ab32-52f3-8628-0c24d565ceec",
+      "snapshot_id": "e52a9077-7788-4c60-9f90-2b368ca259fb",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 56,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183",
+      "snapshot_id": "32eacf71-a70b-4626-9e06-3611daac2c20",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 60,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:5008296a-f332-55f0-8ef3-e99f891ff658",
+      "snapshot_id": "c155d854-54ef-4172-9698-1a06d7f84856",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 56,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:82a39f6c-c950-5bb4-b380-9837c0a50662",
+      "snapshot_id": "3938dde8-df5a-4d11-8ed0-03aeffae9f72",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 56,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:97e5c361-aa08-522f-bfa1-cf70659d43ab",
+      "snapshot_id": "ecf9f6cd-027e-4091-940d-44ed1a6d511b",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 51,
+      "categories": [],
+      "metadata": {}
+    },
+    {
+      "question_id": "v7:75478fe4-0ec9-538d-a5ab-5afecc6c6678",
+      "snapshot_id": "5fd9e2ad-38e7-43dc-93f8-996d8116d16d",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "V": 56,
+      "categories": [],
+      "metadata": {}
+    }
+  ]
+}

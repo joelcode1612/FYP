@@ -6,7 +6,15 @@ import 'package:sitewise_jaspr_web/features/authentication/data/auth_browser.dar
 @client
 class BusinessConceptPanel extends StatefulComponent {
   final String propertyId;
-  const BusinessConceptPanel({super.key, required this.propertyId});
+
+  /// The entrepreneur's resolved F&B selection, forwarded to the four
+  /// category-specific models. It never changes the five-concept ranking.
+  final String businessType;
+  const BusinessConceptPanel({
+    super.key,
+    required this.propertyId,
+    this.businessType = '',
+  });
 
   @override
   State<BusinessConceptPanel> createState() => _BusinessConceptPanelState();
@@ -15,9 +23,16 @@ class BusinessConceptPanel extends StatefulComponent {
 class _BusinessConceptPanelState extends State<BusinessConceptPanel> {
   Future<Map<String, dynamic>>? _future;
 
-  Future<Map<String, dynamic>> _load() => WebAuth.request(
-    '/api/v1/catalog/properties/${Uri.encodeComponent(component.propertyId)}/business-concepts',
-  );
+  Future<Map<String, dynamic>> _load() {
+    final selected = component.businessType.trim();
+    final query = selected.isEmpty
+        ? ''
+        : '?business_type=${Uri.encodeQueryComponent(selected)}';
+    return WebAuth.request(
+      '/api/v1/catalog/properties/'
+      '${Uri.encodeComponent(component.propertyId)}/business-concepts$query',
+    );
+  }
 
   String _score(Object? v) => v is num ? '${v.toStringAsFixed(1)}/100' : 'Not available';
 

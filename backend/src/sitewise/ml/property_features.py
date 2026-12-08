@@ -107,6 +107,62 @@ class PropertyFeatureRepository:
     def __init__(self, analytics_session: Any):
         self.session = analytics_session
 
+    def _operational_bundle(
+        self, identifier: str, required_features: list[str], source: str
+    ) -> PropertyFeatureBundle | None:
+        """Features for an approved published listing without a research id.
+
+        The unified catalogue addresses such properties by their numeric
+        operational id. Their evidence is the fence-checked Expanded64
+        coordinate measurement snapshot in ``fyp.property_geospatial_features``
+        -- the same validated vector the live PU model scores. No research
+        subject is invented and no historical research snapshot is borrowed.
+        """
+        if not (identifier.isascii() and identifier.isdecimal()):
+            return None
+        row = _one(_rows(self.session, """
+            SELECT id, latitude, longitude FROM fyp.rental_properties
+            WHERE id = :id AND catalogue_id IS NULL
+              AND is_published IS TRUE AND verification_status = 'approved'
+        """, {"id": int(identifier)}), "operational property identity")
+        if row is None:
+            return None
+        from sitewise.services.expanded64_enrichment import persisted_association
+
+        state = persisted_association(
+            self.session, row["id"], row["latitude"], row["longitude"],
+            read_score=False,
+        )
+        if state["calculation_status"] in ("pending", "running"):
+            raise FeatureResolutionError(
+                "Verified coordinate measurements are still pending"
+            )
+        vector = state.get("_validated_vector") or {}
+        values = {name: _numeric(vector.get(name)) for name in required_features}
+        present = [name for name, value in values.items() if value is not None]
+        if not present:
+            raise FeatureResolutionError(
+                "No validated coordinate measurements exist for this property"
+            )
+        sources = {
+            name: "fyp.property_geospatial_features." + name
+            for name in present
+        }
+        flags = [
+            "Values come from the property's verified coordinate measurement "
+            "snapshot, not from a research subject link"
+        ]
+        return PropertyFeatureBundle(
+            property_id=identifier,
+            source=source,
+            subject_id=None,
+            values=values,
+            value_sources=sources,
+            missing_features=[name for name, value in values.items() if value is None],
+            analysis_status=state["calculation_status"],
+            flags=flags,
+        )
+
     def _resolve(self, property_id: str, source: str) -> tuple[str, str | None]:
         if source not in {"catalog", "rental"}:
             raise FeatureResolutionError("source must be 'catalog' or 'rental'")
@@ -161,6 +217,9 @@ class PropertyFeatureRepository:
         identifier = str(property_id).strip()
         if not identifier:
             raise FeatureResolutionError("Property ID is required")
+        operational = self._operational_bundle(identifier, required_features, source)
+        if operational is not None:
+            return operational
         subject_id, catalogue_id = self._resolve(identifier, source)
         sf = _doc(self.session, "fyp.property_inference_features", "subject_id", subject_id)
         if not sf:

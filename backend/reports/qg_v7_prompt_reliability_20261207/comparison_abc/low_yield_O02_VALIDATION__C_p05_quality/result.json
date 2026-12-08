@@ -1,0 +1,116 @@
+{
+  "case": "low_yield/O02_VALIDATION",
+  "artifact_directory_slot": 3,
+  "objective": "O02",
+  "purpose": "VALIDATION",
+  "order_in_case": 3,
+  "version": "C_p05_quality",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+  "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "29914282a7dd64ca94ff156e8cd78248128c52863b6dff4c2e47320050e5814a",
+  "system_message_sha256": "c17c3b6a7853476104081bfbb29d87a5917a2d70faed937efac8b2e7dee74821",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\3\\request.json",
+  "facts_fingerprint": "c69f36d9b5086d59f36be4dc61d888e9e9038d9e2e9edb441646eb822948f2f5",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "At the proposed restaurant, which one of these types of items would you be most likely to choose?",
+    "justification": "Draftable within O02 using only the supplied planned categories. Single first-choice preference is distinct from prior multi-select category interest and avoids inventing named menu items, prices, or demand claims.",
+    "denominator_specification": "Codes COFFEE_TEA, OTHER_BEVERAGES, BREAD_PASTRIES, CAKES_DESSERTS and NO_PREFERENCE are in the preference denominator. NOT_SURE and PREFER_NOT_TO_ANSWER are excluded from that denominator and reported separately.",
+    "used_confirmed_facts": [
+      "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+      "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+      "bcb:restored_v3@bb00fe4db2841fa8ec23d96513682cfdabe00fe6d9ee5ed1508eca5b18d9e91b",
+      "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d"
+    ],
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Stated first-choice preference among the four confirmed planned product categories.",
+      "population": "Families in the Johor Bahru area reviewing the proposed restaurant.",
+      "reference_period": "Not applicable; no recall window for stated preference.",
+      "options": [
+        {
+          "code": "COFFEE_TEA",
+          "label": "Coffee and tea",
+          "order": 0
+        },
+        {
+          "code": "OTHER_BEVERAGES",
+          "label": "Other beverages",
+          "order": 1
+        },
+        {
+          "code": "BREAD_PASTRIES",
+          "label": "Bread and pastries",
+          "order": 2
+        },
+        {
+          "code": "CAKES_DESSERTS",
+          "label": "Cakes and desserts",
+          "order": 3
+        },
+        {
+          "code": "NO_PREFERENCE",
+          "label": "No preference",
+          "order": 4
+        },
+        {
+          "code": "NOT_SURE",
+          "label": "Not sure",
+          "order": 5
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 6
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "A selected category is the respondent's single most likely choice among the listed planned categories. NO_PREFERENCE is genuine indifference; NOT_SURE is uncertainty; PREFER_NOT_TO_ANSWER is refusal.",
+      "limitations": "Category-level only; not named products, prices, purchase intent, demand, or segment membership. Single-choice format compresses multiple preferences, and prior category-interest measures differ in response meaning."
+    }
+  },
+  "validation": {
+    "status": "VALID",
+    "decision": "DRAFT"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6686,
+      "completion_tokens": 2873,
+      "total_tokens": 9559
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "29cf1b79286e3c19d4c84e62ecee1219918b12339e02dafbe14d9ebbbad7f0f7"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2173,
+    "reasoning_chars": 10309,
+    "usage": {
+      "prompt_tokens": 6686,
+      "completion_tokens": 2873,
+      "total_tokens": 9559
+    }
+  },
+  "duration_seconds": 19.223
+}

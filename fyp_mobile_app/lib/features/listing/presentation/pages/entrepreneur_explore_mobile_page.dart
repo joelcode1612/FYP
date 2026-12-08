@@ -771,7 +771,7 @@ class _EntrepreneurExploreMobilePageState
       ServiceFailure _ => (
         'The service hit a problem',
         Icons.dns_outlined,
-        'The Sitewise service could not answer. Try again.',
+        'The SiteWise service could not answer. Try again.',
       ),
       ResponseFormatFailure _ => (
         'Unexpected server response',
@@ -779,7 +779,7 @@ class _EntrepreneurExploreMobilePageState
         'The property data could not be read. Try again.',
       ),
       NetworkFailure _ => (
-        'Unable to reach Sitewise',
+        'Unable to reach SiteWise',
         Icons.wifi_off_rounded,
         'Check that the API server is running and reachable.',
       ),

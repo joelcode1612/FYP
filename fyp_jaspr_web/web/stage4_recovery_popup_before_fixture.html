@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage 4 recovery popup — before</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* Reconstructed pre-correction surface: shared title plus a second,
+       disconnected header row, no body padding, custom action palette. */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      background: #e8eef7;
+      color: var(--ink);
+    }
+    .fixture-label {
+      position: fixed;
+      inset: 12px auto auto 12px;
+      z-index: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fff;
+      font: 700 12px/1.4 var(--font-body);
+    }
+    .s4d .s4d-recovery-dialog { width: min(520px, 100%); }
+    .s4d .s4d-recovery {
+      display: grid;
+      gap: 12px;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow-y: auto;
+    }
+    .s4d .s4d-recovery__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .s4d .s4d-recovery__eyebrow {
+      display: block;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .s4d .s4d-recovery__top strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .s4d .s4d-recovery__close {
+      min-height: 36px;
+      width: 36px;
+      padding: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #475569;
+      font-size: 17px;
+    }
+    .s4d .s4d-recovery__description {
+      margin: 0;
+      padding: 0 20px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .s4d .s4d-recovery__metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 0 20px;
+    }
+    .s4d .s4d-recovery__metrics .s4d-gen__metric {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      text-align: center;
+    }
+    .s4d .s4d-recovery__metrics .s4d-gen__metric strong {
+      color: #084bd4;
+      font-size: 22px;
+    }
+    .s4d .s4d-recovery__metrics .s4d-gen__metric span {
+      color: #475569;
+      font-size: 12px;
+    }
+    .s4d .s4d-recovery__support {
+      margin: 0;
+      padding: 0 20px;
+      color: #475569;
+      font-size: 13px;
+    }
+    .s4d .s4d-recovery__scope {
+      margin: 0 20px;
+      padding: 10px 12px;
+      border-left: 3px solid #d97706;
+      border-radius: 8px;
+      background: #fff7e6;
+      color: #92400e;
+      font-size: 13px;
+    }
+    .s4d .s4d-recovery__scope p { margin: 0; }
+    .s4d .s4d-recovery-dialog .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px 20px 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .s4d .s4d-recovery-dialog .btn-row > :is(button, a) {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .s4d .s4d-recovery__retry {
+      background: #084bd4;
+      border-color: #084bd4;
+      color: #fff;
+    }
+    .s4d .s4d-recovery__review {
+      background: #eaf2ff;
+      border-color: #084bd4;
+      color: #084bd4;
+      text-decoration: none;
+    }
+    .s4d .s4d-recovery__later {
+      background: #fff;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <div class="fixture-label">BEFORE — reconstructed pre-correction popup</div>
+  <div class="s4d">
+    <div class="overlay">
+      <div class="dialog s4d-recovery-dialog" role="dialog" aria-modal="true" aria-label="Question generation shortfall">
+        <div class="dialog__title">Complete your question generation</div>
+        <div class="s4d-recovery">
+          <div class="s4d-recovery__top">
+            <div>
+              <span class="s4d-recovery__eyebrow">Recovery available</span>
+              <strong>Complete your question generation</strong>
+            </div>
+            <button class="s4d-recovery__close" type="button" aria-label="Close recovery dialog">&times;</button>
+          </div>
+          <p class="s4d-recovery__description">
+            You&rsquo;ve requested 10 questions, but only 2 were successfully generated after automatic recovery.
+          </p>
+          <div class="s4d-recovery__metrics">
+            <div class="s4d-gen__metric"><strong>10</strong><span>Requested</span></div>
+            <div class="s4d-gen__metric"><strong>2</strong><span>Generated</span></div>
+            <div class="s4d-gen__metric"><strong>8</strong><span>Missing</span></div>
+          </div>
+          <p class="s4d-recovery__support">
+            Your 2 saved questions will be preserved. Only 3 of the 8 missing questions are currently eligible for recovery.
+          </p>
+          <div class="s4d-recovery__scope">
+            <p>3 questions available for retry.</p>
+            <p>The other 5 missing questions are not currently eligible for recovery.</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="s4d-recovery__retry" type="button">Retry 3 missing questions</button>
+          <a class="s4d-recovery__review" href="#s4d-generated-questions">Review generated questions</a>
+          <button class="s4d-recovery__later" type="button">Decide later</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

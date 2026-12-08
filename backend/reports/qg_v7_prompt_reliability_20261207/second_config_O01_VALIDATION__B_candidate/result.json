@@ -1,0 +1,116 @@
+{
+  "case": "second_config/O01_VALIDATION",
+  "version": "B_candidate",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+  "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "460ec42b0c3491a627b1d1f7ecac011d5e47aa8251fb60488fafce9eeb97037c",
+  "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\1\\request.json",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "How interested would you be in the proposed café as a place for a social visit with friends or family?",
+    "justification": "Confirmed café concept, nearby-resident target and social-visit occasion support a stated-interest item. It is framed as appeal for social visits rather than Q05's first-three-month visit likelihood, avoiding equivalent response meaning.",
+    "denominator_specification": "Codes NOT_AT_ALL_INTERESTED, SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, VERY_INTERESTED and EXTREMELY_INTERESTED are in the interest denominator. Codes CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are excluded from that denominator and reported separately.",
+    "used_confirmed_facts": [
+      "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38",
+      "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+      "bcb:V3_DETAILS@10c257c3-f6e3-4a60-952f-16d58153e464"
+    ],
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Stated interest in the confirmed café concept as a place for a social visit with friends or family.",
+      "population": "Nearby residents of the area around selected property MD-03156; segment membership to be verified at sampling.",
+      "reference_period": "",
+      "options": [
+        {
+          "code": "NOT_AT_ALL_INTERESTED",
+          "label": "Not at all interested",
+          "order": 0
+        },
+        {
+          "code": "SLIGHTLY_INTERESTED",
+          "label": "Slightly interested",
+          "order": 1
+        },
+        {
+          "code": "MODERATELY_INTERESTED",
+          "label": "Moderately interested",
+          "order": 2
+        },
+        {
+          "code": "VERY_INTERESTED",
+          "label": "Very interested",
+          "order": 3
+        },
+        {
+          "code": "EXTREMELY_INTERESTED",
+          "label": "Extremely interested",
+          "order": 4
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge",
+          "order": 5
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 6
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Higher interest codes indicate greater stated appeal of the café concept for social visits. This is not a forecast of visits, demand or purchase.",
+      "limitations": "Self-reported interest may be subject to social desirability and does not measure actual visits or demand. Nearby-resident membership is not verified here and must be handled at sampling.",
+      "unit": ""
+    }
+  },
+  "validation": {
+    "status": "REJECTED",
+    "code": "QG_CITED_FACT_NOT_CONFIRMED"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 7645,
+      "completion_tokens": 3126,
+      "total_tokens": 10771
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "7b621b4dd3cb881ae81de8b929dc8f20df74581a26e1345e772525c8b3d7f368"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2144,
+    "reasoning_chars": 12032,
+    "usage": {
+      "prompt_tokens": 7645,
+      "completion_tokens": 3126,
+      "total_tokens": 10771,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2048
+    }
+  },
+  "duration_seconds": 21.562
+}

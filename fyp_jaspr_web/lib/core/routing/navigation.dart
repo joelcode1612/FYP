@@ -92,22 +92,9 @@ List<WebDestination> webDestinationsFor(AppRole role) => switch (role) {
     // "M2 research" and "Report" are no longer top-bar destinations (owner
     // request). Both routes stay registered in `app.dart`, so an existing
     // bookmark still resolves to the same screen — they simply have no pill of
-    // their own, the same treatment `/entrepreneur/activity-history` and
-    // `/entrepreneur/explore` already get. The report is still reachable from
-    // every assessment: "View report" on a card, and in the details panel.
-    // ONE history destination. `/entrepreneur/activity-history` and
-    // `/entrepreneur/assessments/history` both mounted `ActivityHistoryView`
-    // (the same `M2ActivityPanel`), so the sidebar carried two pills that
-    // opened the identical screen. The surviving entry is the one nested under
-    // Assessment, because it carries the real breadcrumb
-    // (`Assessment › Assessment history`) that the orphan route never had.
-    // `/entrepreneur/activity-history` stays registered in `app.dart`, so an
-    // old bookmark still resolves — it simply has no pill of its own.
-    WebDestination(
-      route: '/entrepreneur/assessments/history',
-      icon: 'history',
-      label: 'History',
-    ),
+    // their own, the same treatment `/entrepreneur/explore` already gets. The
+    // report is still reachable from every assessment: "View report" on a card,
+    // and in the details panel.
     WebDestination(
       route: '/entrepreneur/compare',
       icon: 'compare_arrows',
@@ -150,11 +137,11 @@ String parentShellRoute(String route) {
     '/entrepreneur/property-detail': '/entrepreneur/recommendations',
     '/entrepreneur/property-analysis': '/entrepreneur/recommendations',
     '/entrepreneur/assessment': '/entrepreneur/assessments',
-    '/entrepreneur/assessments/history': '/entrepreneur/assessments/history',
-    // The orphan duplicate. `/entrepreneur/activity-history` renders the same
-    // `ActivityHistoryView` as the entry above, so a bookmark to it must light
-    // that surviving pill rather than leave the sidebar with nothing selected.
-    '/entrepreneur/activity-history': '/entrepreneur/assessments/history',
+    // History is no longer a sidebar destination. Both registered history URLs
+    // still render `ActivityHistoryView`, so they highlight the Assessment
+    // destination that owns the research flow.
+    '/entrepreneur/assessments/history': '/entrepreneur/assessments',
+    '/entrepreneur/activity-history': '/entrepreneur/assessments',
     '/entrepreneur/tour': '/entrepreneur/recommendations',
     // A generated report is read THROUGH the Report destination. It used to
     // highlight Recommendations, which meant opening a report lit a tab the

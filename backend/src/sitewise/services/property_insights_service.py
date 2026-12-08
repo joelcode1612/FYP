@@ -406,6 +406,41 @@ def panoramas_by_catalogue_ids(
                     "processed, so it is not shown yet."
                 ),
             }
+
+    # Owner-created listings are addressed by their numeric operational id and
+    # have no verified subject link. Their published panorama still lives in
+    # the canonical fyp.panoramas table; read it here for search/comparison
+    # cards instead of reporting it unavailable because virtual_tour is empty.
+    missing = [cid for cid in ids if cid not in result]
+    if missing and session is not None:
+        try:
+            from sitewise.services import capture_storage
+
+            rows = session.execute(
+                text(
+                    """
+                    SELECT property_id::text AS cid, storage_path
+                    FROM fyp.panoramas
+                    WHERE property_id::text = ANY(CAST(:pids AS text[]))
+                      AND verification_status = 'approved'
+                      AND published_at IS NOT NULL
+                    ORDER BY property_id::text, published_at DESC NULLS LAST
+                    """
+                ),
+                {"pids": missing},
+            ).fetchall()
+            for cid, storage_path in rows:
+                cid = str(cid)
+                if cid in result or not storage_path:
+                    continue
+                result[cid] = {
+                    "available": True,
+                    "status": "ready",
+                    "url": capture_storage.signed_view_url(str(storage_path)),
+                    "reason": None,
+                }
+        except Exception:  # noqa: BLE001 - media must never fail a search card
+            pass
     return result
 
 def photo_urls_by_catalogue_ids(

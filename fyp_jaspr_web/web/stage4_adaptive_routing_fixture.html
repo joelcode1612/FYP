@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stage 4 Adaptive Routing — controlled browser fixture</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/sitewise_loading.css" />
+  <link rel="stylesheet" href="/sitewise_stage4_question_development.css" />
+  <style>
+    body { margin: 0; padding: 28px; background: #eef3f8; }
+    .fixture-title { max-width: 980px; margin: 0 auto 16px; font: 700 14px/1.4 system-ui; color: #475569; }
+    .fixture-note { max-width: 980px; margin: 0 auto 16px; font: 13px/1.5 system-ui; color: #475569; }
+  </style>
+</head>
+<body>
+  <p class="fixture-title">CONTROLLED BROWSER FIXTURE — no provider call, no persisted decision</p>
+  <p class="fixture-note">Values below are the authoritative readback for EP-02341: 2 confirmed questions, 0 routing dispositions, 0 candidates, 0 rules.</p>
+
+  <div class="s4d">
+    <section class="panel s4d-ar" id="stage4-adaptive-routing">
+      <div class="s4d-ar__head">
+        <div>
+          <h3>Adaptive Routing design</h3>
+          <p class="muted">Prepare the confirmed question pool, review the exact execution disclosure, then review and adopt each routing disposition separately.</p>
+        </div>
+        <span class="s4d-ar__badge s4d-ar__badge--held">Preparation required</span>
+      </div>
+
+      <div class="s4d-ar__gate">
+        <strong>Confirm the question pool first</strong>
+        <p>Adaptive Routing starts from the confirmed pool. EP-02341 has 2 confirmed questions and no adopted routing disposition.</p>
+      </div>
+
+      <div class="s4d-ar__stage">
+        <h4>1. Prepare the confirmed pool</h4>
+        <div class="s4d-ar__facts">
+          <div class="s4d-ar__fact"><span>Confirmed questions</span><strong>2</strong></div>
+          <div class="s4d-ar__fact"><span>Revision</span><strong>17</strong></div>
+          <div class="s4d-ar__fact"><span>Routing prompt</span><strong>ROUTING_DESIGN_POOL registered</strong></div>
+          <div class="s4d-ar__fact"><span>Cloud dispatch</span><strong>Not ready — consent required</strong></div>
+        </div>
+        <div class="s4d-ar__blockers" role="status">
+          <strong>Server-reported requirements</strong>
+          <p>v7:de303846-ffff-50fb-bfb3-0ae24f09ab69 — RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED (available: 0)</p>
+          <p>v7:cbcabc8b-b20b-5778-ae62-934da9136bc0 — RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED (available: 0)</p>
+        </div>
+        <div class="s4d-ar__actions"><button type="button">Refresh preparation</button></div>
+      </div>
+
+      <div class="s4d-ar__stage">
+        <h4>2. Consent and execute</h4>
+        <div class="s4d-ar__facts">
+          <div class="s4d-ar__fact"><span>Provider</span><strong>tokenharbor</strong></div>
+          <div class="s4d-ar__fact"><span>Model</span><strong>gpt-4.1-mini</strong></div>
+          <div class="s4d-ar__fact"><span>Questions in scope</span><strong>2</strong></div>
+          <div class="s4d-ar__fact"><span>Maximum calls</span><strong>1</strong></div>
+        </div>
+        <details>
+          <summary>Exact disclosure and manifest</summary>
+          <pre class="s4d-ar__code">owner execution consent — one bounded request — no automatic retry</pre>
+        </details>
+        <label class="s4d-ar__check">
+          <input type="checkbox" />
+          <span>I have reviewed this exact disclosure and grant one owner execution consent for it.</span>
+        </label>
+        <div class="s4d-ar__actions">
+          <button type="button">Re-read disclosure</button>
+          <button type="button" class="primary" disabled>Record execution consent</button>
+        </div>
+      </div>
+
+      <div class="s4d-ar__stage">
+        <h4>3. Review routing dispositions</h4>
+        <p class="muted">One current owner disposition is required for every confirmed question: an adopted conditional rule or a confirmed independent applicability.</p>
+        <div class="s4d-ar__candidates">
+          <div class="s4d-ar__candidate">
+            <div class="s4d-ar__candidate-head"><strong>v7:de303846…</strong><span class="s4d-ar__badge s4d-ar__badge--held">NO DISPOSITION</span></div>
+            <div class="s4d-ar__facts"><div class="s4d-ar__fact"><span>Required act</span><strong>Execute, review then adopt one current disposition</strong></div></div>
+          </div>
+          <div class="s4d-ar__candidate">
+            <div class="s4d-ar__candidate-head"><strong>v7:cbcabc8b…</strong><span class="s4d-ar__badge s4d-ar__badge--held">NO DISPOSITION</span></div>
+            <div class="s4d-ar__facts"><div class="s4d-ar__fact"><span>Required act</span><strong>Execute, review then adopt one current disposition</strong></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s4d-ar__stage">
+        <h4>4. Review EGD-CS execution policy</h4>
+        <p class="muted">This scientific review is shown only when every confirmed question has one current disposition.</p>
+        <div class="s4d-ar__actions"><button type="button" disabled>Review exact evidence catalogue</button></div>
+      </div>
+
+      <div class="s4d-ar__stage">
+        <h4>5. Stage 5 execution contract</h4>
+        <div class="s4d-ar__facts">
+          <div class="s4d-ar__fact"><span>Compilation mode</span><strong>LEGACY_TRAVERSAL/1</strong></div>
+          <div class="s4d-ar__fact"><span>Policy adopted</span><strong>No</strong></div>
+        </div>
+        <div class="s4d-ar__blockers" role="status">
+          <strong>Server-reported requirements</strong>
+          <p>AR_EGD_APPROVED_EVIDENCE_CATALOGUE_REQUIRED</p>
+          <p>AR_EGD_EXACT_RELEASE_EXECUTION_POLICY_ADOPTION_REQUIRED</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

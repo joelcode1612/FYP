@@ -23,11 +23,12 @@ from sqlmodel import Session
 
 from sitewise.ml import category_clsm
 from sitewise.ml.feature_bridge import merge_bridge_features
+from sitewise.ml.model_naming import CLSM
 from sitewise.ml.property_features import FeatureResolutionError, PropertyFeatureRepository
 from sitewise.ml.pu_expanded import merge_expanded_bridge_features
 
 CATEGORY_MODEL_NAME = "sitewise_clsm_four_category_pu"
-CATEGORY_MODEL_DESCRIPTIVE_NAME = "Category-Specific Location Suitability Models (CLSM)"
+CATEGORY_MODEL_DESCRIPTIVE_NAME = f"{CLSM.descriptive_name} ({CLSM.abbreviation})"
 CANONICAL_CATEGORIES: tuple[str, ...] = tuple(category_clsm.ARTIFACTS)
 
 #: The ten competitor-count columns are display context only. They are not

@@ -158,10 +158,7 @@ class _AiRecommendationsPageState extends State<AiRecommendationsPage> {
             future: _latest,
             builder: (context, snap) {
               if (snap.connectionState != ConnectionState.done) {
-                return div(classes: 'loading', [
-                  span(classes: 'spinner', []),
-                  Component.text('Loading personalised matches…'),
-                ]);
+                return loadingState('Loading personalised matches…');
               }
               if (snap.hasError) {
                 return EmptyState(
@@ -516,10 +513,7 @@ class _ExplanationViewState extends State<_ExplanationView> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return div(classes: 'loading', [
-            span(classes: 'spinner', []),
-            Component.text('Loading explanation…'),
-          ]);
+          return loadingState('Loading explanation…');
         }
         if (snap.hasError || snap.data == null) {
           return EmptyState(

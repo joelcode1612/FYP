@@ -495,65 +495,298 @@
 .s4d .question .qfooter { margin-top:18px; padding-top:14px; }
 @media(max-width:640px) { .s4d .question { padding:16px; } .s4d .question .qreview-actions { flex-wrap:wrap; } .s4d .question .qreview-actions button { flex:1; } }
 
-/* -- generation result report (shortfall and recovery) ---------------------
- * One panel that states what the campaign did: requested, validated and saved,
- * remaining, yield, the round it is on, per-objective results and why the rest
- * were not saved. It is a report only — it has no controls, because a second
- * set of generation controls would be a second place to spend money.
+/* -- integrated Question Generation panel ---------------------------------
+ * The campaign report, recovery activity and shortfall notice are one surface.
+ * No second generation dashboard: the rail keeps counters, not a second bar.
  */
-
-.s4d .s4d-report { margin-top: 16px; }
-.s4d .s4d-report__badge {
+.s4d .s4d-gen { margin-top: 18px; }
+.s4d .s4d-gen__badge {
   border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 700;
   background: #f1f5f9; color: #475569; white-space: nowrap;
 }
-.s4d .s4d-report__badge.is-complete { background: #e7f5ee; color: var(--ok); }
-.s4d .s4d-report__badge.is-partial { background: #fff7e6; color: #92400e; }
-.s4d .s4d-report__badge.is-none { background: #fdf2f4; color: #9f1239; }
-.s4d .s4d-report__badge.is-running { background: #e8f0fe; color: var(--blue); }
+.s4d .s4d-gen__badge.is-complete { background: #e7f5ee; color: var(--ok); }
+.s4d .s4d-gen__badge.is-partial { background: #fff7e6; color: #92400e; }
+.s4d .s4d-gen__badge.is-none { background: #fdf2f4; color: #9f1239; }
+.s4d .s4d-gen__badge.is-running { background: #e8f0fe; color: var(--blue); }
+.s4d .s4d-gen__badge.is-neutral { background: #f1f5f9; color: #475569; }
 
-.s4d .s4d-report__counts {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px; margin: 14px 0 6px;
+.s4d .s4d-gen__metrics {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px; margin: 14px 0 12px;
 }
-.s4d .s4d-report__count {
+.s4d .s4d-gen__metric {
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
   display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  text-align: center;
 }
-.s4d .s4d-report__value { font-size: 22px; font-weight: 700; color: #153b65; line-height: 1.2; }
-.s4d .s4d-report__label { font-size: 12px; color: var(--muted); }
+.s4d .s4d-gen__metric strong {
+  font-size: 22px; font-weight: 700; color: #153b65; line-height: 1.2;
+}
+.s4d .s4d-gen__metric span { font-size: 12px; color: var(--muted); }
 
-.s4d .s4d-report__round {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
-  padding: 10px 12px; margin: 12px 0;
-  border-left: 3px solid var(--blue); background: #f7faff; border-radius: 0 8px 8px 0;
+.s4d .s4d-gen__progress { margin: 6px 0 16px; }
+.s4d .s4d-gen__progress-copy {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; font-size: 13px; color: var(--muted);
 }
-.s4d .s4d-report__round-title { font-weight: 650; color: #153b65; }
-.s4d .s4d-report__round .muted { font-size: 13px; }
+.s4d .s4d-gen__progress-copy strong {
+  font-size: 18px; color: var(--blue); font-variant-numeric: tabular-nums;
+}
+.s4d .s4d-gen__meter { margin: 8px 0 0; }
 
-.s4d .s4d-report__heading {
-  font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--muted); margin: 16px 0 6px;
+.s4d .s4d-gen__activities { display: grid; gap: 6px; margin: 8px 0 16px; }
+.s4d .s4d-gen__activity {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px; align-items: center; padding: 8px 10px;
+  border: 1px solid #e2e8f0; border-radius: 8px; background: #fff;
+  font-size: 13px;
 }
-.s4d .s4d-report__row {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  padding: 7px 0; border-bottom: 1px solid #eef2f7;
+.s4d .s4d-gen__activity-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: #94a3b8;
 }
-.s4d .s4d-report__row:last-of-type { border-bottom: 0; }
-.s4d .s4d-report__row-label { min-width: 0; overflow-wrap: anywhere; }
-.s4d .s4d-report__row-value { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.s4d .s4d-gen__activity--blue .s4d-gen__activity-dot { background: var(--blue); }
+.s4d .s4d-gen__activity--warn .s4d-gen__activity-dot { background: #d97706; }
+.s4d .s4d-gen__activity--blue .s4d-gen__activity-label { color: #153b65; font-weight: 600; }
+.s4d .s4d-gen__activity--warn .s4d-gen__activity-state {
+  color: #92400e; font-weight: 700;
+}
+.s4d .s4d-gen__activity-state { color: var(--muted); white-space: nowrap; }
+.s4d .s4d-gen__activity--active {
+  border-color: var(--blue); background: #f8fbff;
+}
+.s4d .s4d-gen__activity-loading {
+  grid-column: 2 / -1;
+  margin: 2px 0 0;
+}
+.s4d .s4d-gen__scope-note {
+  border-left: 3px solid var(--blue);
+  padding-left: 10px;
+  color: var(--ink);
+}
 
-.s4d .s4d-report__failure { padding: 8px 0; border-bottom: 1px solid #eef2f7; }
+.s4d .s4d-gen__notice {
+  border: 1px solid #fcd9a8; border-left: 3px solid #d97706;
+  background: #fffbeb; border-radius: 8px; padding: 12px 14px; margin: 14px 0;
+}
+.s4d .s4d-gen__notice strong { color: #92400e; }
+.s4d .s4d-gen__notice p { margin: 5px 0; font-size: 13px; }
+.s4d .s4d-gen__notice-outcome { color: #475569; }
+.s4d .s4d-gen__notice-reason { font-weight: 600; }
+.s4d .s4d-gen__notice-details { margin-top: 8px; }
+.s4d .s4d-gen__notice-details summary {
+  cursor: pointer; font-size: 12px; font-weight: 700; color: #92400e;
+}
+.s4d .s4d-report__failure { padding: 6px 0; border-bottom: 1px solid #f4e6cf; }
 .s4d .s4d-report__failure:last-of-type { border-bottom: 0; }
 .s4d .s4d-report__failure-label { display: block; font-weight: 600; }
 .s4d .s4d-report__failure-reason {
   display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-.s4d .s4d-report__outcome { margin: 14px 0 0; font-weight: 600; color: #153b65; }
+
+.s4d .s4d-gen__review-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+}
+
+.s4d .s4d-loading--quiet { margin: 8px 0; }
+
+/* Recovery dialog — one header, one padded content column, shared actions.
+ * SitewiseDialog owns the title, body and `.btn-row`; the recovery surface only
+ * restyles its own panel through `panelClass`. The shared title is hidden here
+ * because this dialog needs the close control in the same header row as the
+ * title. Escape, overlay dismissal and the modal role remain untouched. */
+.s4d .s4d-recovery-dialog { width: min(520px, 100%); }
+.s4d .s4d-recovery-dialog > .dialog__title { display: none; }
+.s4d .s4d-recovery-dialog > .s4d-recovery {
+  display: grid; gap: var(--sm); align-content: start;
+  padding: 0; min-height: 0; flex: 1 1 auto;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--md); padding: var(--lg) var(--lg) var(--md);
+  border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__heading {
+  min-width: 0; display: grid; gap: var(--xs);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__heading h3 {
+  margin: 0; font-family: var(--font-display); font-size: 18px;
+  font-weight: 800; line-height: 1.25; letter-spacing: -0.01em;
+  color: var(--ink); overflow-wrap: anywhere;
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__status {
+  font-size: 12px; font-weight: 700; color: var(--muted);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__close {
+  min-height: 44px; width: 44px; flex: 0 0 44px; padding: 0;
+  border-radius: var(--radius-sm); font-size: 18px;
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__description,
+.s4d .s4d-recovery-dialog .s4d-recovery__metrics,
+.s4d .s4d-recovery-dialog .s4d-recovery__support,
+.s4d .s4d-recovery-dialog .s4d-recovery__scope {
+  margin-left: var(--lg); margin-right: var(--lg);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__description {
+  margin-top: 0; margin-bottom: 0; font-size: 14px; line-height: 1.5;
+  color: var(--ink);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__metrics {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sm);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__support {
+  margin-top: 0; margin-bottom: 0; font-size: 13px; line-height: 1.45;
+  color: var(--muted);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__scope {
+  margin-top: 0; margin-bottom: 0; padding: 10px 12px;
+  border-left: 3px solid #d97706; border-radius: var(--radius-sm);
+  background: #fff7e6; font-size: 13px; line-height: 1.45;
+  color: #92400e;
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__scope p { margin: 0; }
+.s4d .s4d-recovery-dialog .s4d-recovery__scope p + p { margin-top: var(--xs); }
+.s4d .s4d-recovery-dialog > .btn-row {
+  display: grid; grid-template-columns: 1fr; gap: var(--sm);
+  flex: none; padding: var(--md) var(--lg) var(--lg);
+  border-top: 1px solid var(--border); background: var(--surface);
+}
+.s4d .s4d-recovery-dialog > .btn-row > :is(button, a) {
+  width: 100%; max-width: none; margin: 0;
+}
+/* The Stage 4 sheet's generic `.s4d button` rule is more specific than the
+ * shared `.btn--*` rules, so the recovery buttons must re-state the shared
+ * palette here. Only these three panelClass descendants are affected. */
+.s4d .s4d-recovery-dialog > .btn-row > .btn--accent {
+  background: var(--action); border-color: var(--action); color: #fff;
+}
+.s4d .s4d-recovery-dialog > .btn-row > .btn--secondary {
+  background: rgba(255, 255, 255, 0.92); color: var(--ink);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.s4d .s4d-recovery-dialog > .btn-row > .btn--ghost {
+  background: transparent; border-color: var(--border-strong); color: var(--muted);
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__close {
+  background: transparent; border-color: var(--border-strong); color: var(--muted);
+  font-family: var(--font-body); font-weight: 800;
+}
+.s4d .s4d-recovery-dialog .s4d-recovery__review { text-decoration: none; }
+
+@media (max-width: 520px) {
+  .s4d .s4d-recovery-dialog { width: calc(100vw - 24px); }
+  .s4d .s4d-recovery-dialog .s4d-recovery__header,
+  .s4d .s4d-recovery-dialog > .btn-row {
+    padding-left: var(--md); padding-right: var(--md);
+  }
+  .s4d .s4d-recovery-dialog .s4d-recovery__description,
+  .s4d .s4d-recovery-dialog .s4d-recovery__metrics,
+  .s4d .s4d-recovery-dialog .s4d-recovery__support,
+  .s4d .s4d-recovery-dialog .s4d-recovery__scope {
+    margin-left: var(--md); margin-right: var(--md);
+  }
+  .s4d .s4d-recovery-dialog .s4d-recovery__metrics {
+    grid-template-columns: 1fr;
+  }
+}
 
 @media (max-width: 760px) {
-  .s4d .s4d-report__counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .s4d .s4d-report__row { flex-direction: column; gap: 2px; }
-  .s4d .s4d-report__row-value { white-space: normal; }
+  .s4d .s4d-gen__metrics { grid-template-columns: 1fr; }
+  .s4d .s4d-gen__activity { grid-template-columns: 14px minmax(0, 1fr); }
+  .s4d .s4d-gen__activity-state { grid-column: 2; }
+}
+
+/* -- Adaptive Routing preparation ---------------------------------------- *
+ * Every selector is scoped under `.s4d` because this page shares its stylesheet
+ * with the question-development surface. Nothing here changes the Agent or
+ * customer routes; the panel only governs how Stage 4 presents the backend's
+ * preparation, consent and adoption answers.
+ */
+.s4d .s4d-ar-jump {
+  display: inline-flex; align-items: center; min-height: 36px;
+  margin: 2px 0 12px; padding: 5px 10px; border: 1px solid var(--line);
+  border-radius: 6px; background: #f8fafc; color: var(--blue);
+  font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.s4d .s4d-ar-jump:hover { background: #eff6ff; text-decoration: underline; }
+.s4d .s4d-ar { margin-top: 22px; }
+.s4d .s4d-ar__head {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start;
+  justify-content: space-between; padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.s4d .s4d-ar__head > div:first-child { flex: 1 1 420px; min-width: 0; }
+.s4d .s4d-ar__head h3 { font-size: 18px; margin-bottom: 4px; }
+.s4d .s4d-ar__badge {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  min-height: 28px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: #f8fafc;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+}
+.s4d .s4d-ar__badge--ok { background: #ecfdf3; border-color: #86efac; color: #166534; }
+.s4d .s4d-ar__badge--info { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+.s4d .s4d-ar__badge--held { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+.s4d .s4d-ar__gate,
+.s4d .s4d-ar__errors,
+.s4d .s4d-ar__grant,
+.s4d .s4d-ar__result,
+.s4d .s4d-ar__blockers {
+  margin: 14px 0; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: #f8fafc; overflow-wrap: anywhere;
+}
+.s4d .s4d-ar__gate { border-left: 4px solid #d97706; background: #fffbeb; }
+.s4d .s4d-ar__errors { border-left: 4px solid #b91c1c; background: #fff5f5; }
+.s4d .s4d-ar__grant { border-left: 4px solid var(--blue); background: #f5f8ff; }
+.s4d .s4d-ar__blockers { border-left: 4px solid #d97706; background: #fffbeb; }
+.s4d .s4d-ar__blockers p { margin: 5px 0 0; font-size: 13px; }
+.s4d .s4d-ar__stage {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.s4d .s4d-ar__stage h4 { font-size: 15px; margin: 0 0 8px; }
+.s4d .s4d-ar__facts,
+.s4d .s4d-ar__candidates {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px; margin: 10px 0;
+}
+.s4d .s4d-ar__fact {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
+  background: #fff; min-width: 0;
+}
+.s4d .s4d-ar__fact span { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.s4d .s4d-ar__fact strong { font-size: 13px; overflow-wrap: anywhere; }
+.s4d .s4d-ar__actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px;
+}
+.s4d .s4d-ar__actions button { min-height: 42px; }
+.s4d .s4d-ar__check {
+  display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 4px;
+  font-weight: 500; font-size: 13px; line-height: 1.45;
+}
+.s4d .s4d-ar__check input[type='checkbox'] {
+  width: 18px; height: 18px; min-height: 0; flex: none; margin-top: 2px;
+}
+.s4d .s4d-ar__candidate {
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; min-width: 0;
+}
+.s4d .s4d-ar__candidate-head {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  justify-content: space-between;
+}
+.s4d .s4d-ar__candidate .s4d-ar__facts { grid-template-columns: 1fr; }
+.s4d .s4d-ar__code {
+  max-height: 360px; overflow: auto; margin: 8px 0; padding: 10px;
+  border-radius: 7px; background: #0f172a; color: #e2e8f0;
+  font-size: 11px; line-height: 1.5; white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.s4d .s4d-ar__ok { color: var(--ok); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .s4d .s4d-ar__facts,
+  .s4d .s4d-ar__candidates { grid-template-columns: 1fr; }
+  .s4d .s4d-ar__actions > button { width: 100%; }
 }

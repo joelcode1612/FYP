@@ -681,9 +681,15 @@ class AssessmentService:
 
         if changed:
             assessment.updated_at = _now()
+            # Lifecycle completion follows the same authoritative verdict as the
+            # dashboard and /workflow-readiness. Legacy stage timestamps are no
+            # longer enough: a questionnaire can be assembled and still be an
+            # unfinished draft until S5-05 sees a persisted, verified release.
+            self._progress_evidence.pop(str(assessment.assessment_id), None)
+            progress = self._progress(assessment)
             assessment.status = (
                 "completed"
-                if all(getattr(assessment, col) is not None for _, _, col in STAGES)
+                if progress["completed_stages"] == TOTAL_STAGES
                 else "in_progress"
             )
             assessment = self.repo.save(assessment)

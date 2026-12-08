@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_brand.dart';
 
-/// Onboarding top bar: the Sitewise wordmark on the left, a Skip action on
+/// Onboarding top bar: the SiteWise wordmark on the left, a Skip action on
 /// the right. Skipping is handled by the flow controller (it marks onboarding
 /// complete before opening authentication).
 

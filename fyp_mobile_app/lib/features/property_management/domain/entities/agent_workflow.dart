@@ -47,10 +47,10 @@ enum AgentLifecycle {
   /// Shown on the card, the task row and the detail footer. It describes the
   /// lifecycle; it is not a new database status.
   String get label => switch (this) {
-    request => 'New inspection request',
+    request => 'New verification request',
     accepted => 'Assignment accepted',
     draft => 'Draft · not submitted',
-    inspecting => 'Inspection in progress',
+    inspecting => 'Verification in progress',
     awaitingOwnerProof => 'Awaiting Owner evidence',
     awaitingOwnerCorrection => 'Awaiting Owner correction',
     awaitingEnrichment => 'Geospatial processing',
@@ -72,7 +72,7 @@ enum AgentLifecycle {
     accepted =>
       'You accepted the assignment. Arrange access with the Owner, then start '
           'the inspection.',
-    draft => 'This property has no inspection request behind it yet.',
+    draft => 'This property has no verification request behind it yet.',
     inspecting =>
       'On-site evidence is recorded; the inspection is not complete.',
     awaitingOwnerProof =>

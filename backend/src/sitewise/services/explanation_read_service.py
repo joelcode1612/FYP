@@ -69,6 +69,7 @@ class ExplanationReadService:
     def read(self, actor: UUID, assessment_id: UUID, campaign_id: UUID,
              snapshot_id: UUID, question_id: str,
              *, expected_context_hash: str | None = None,
+             explanation_context: dict | None = None,
              official: bool = False) -> dict:
         if official:
             raise CqRefused('EXPLANATION_OFFICIAL_RELEASE_NOT_AUTHORIZED', 403)
@@ -106,8 +107,28 @@ class ExplanationReadService:
         from sitewise.services.explanation_registry_binding import for_snapshot
         registry=for_snapshot(self.ee01,actor=actor,assessment_id=assessment_id,
             campaign_id=campaign_id,snapshot_id=snapshot_id,snapshot=snapshot)
+        source_fingerprint = str(snapshot.get('fingerprint'))
+        from sitewise.project1.explanation_context import PROMPT_VERSION as CONTEXT_PROMPT, context_source_fingerprint
+        from sitewise.project1.explanation_technical import ENTREPRENEUR_VERSIONS
+        # Both context-bound prompt versions carry the same binding obligation:
+        # the result must belong to the recomputed context packet for *this*
+        # assessment, campaign, snapshot and question. Adding the reader-facing
+        # versions to this branch widens which prompt may be read; it does not
+        # relax a single one of the checks.
+        if result.prompt_version in (CONTEXT_PROMPT, *ENTREPRENEUR_VERSIONS):
+            b = (explanation_context or {}).get('bindings') or {}
+            if (not explanation_context
+                    or b.get('assessment_id') != str(assessment_id)
+                    or b.get('campaign_id') != str(campaign_id)
+                    or b.get('snapshot_id') != str(snapshot_id)
+                    or b.get('question_id') != question_id
+                    or b.get('snapshot_fingerprint') != source_fingerprint
+                    or b.get('evidence_context_hash') != context_hash
+                    or result.context_id != explanation_context.get('context_hash')):
+                raise CqRefused('EXPLANATION_CONTEXT_RESULT_BINDING_INVALID', 409)
+            source_fingerprint = context_source_fingerprint(explanation_context)
         reason = staleness_reason(
-            result, source_fingerprint=str(snapshot.get('fingerprint')),
+            result, source_fingerprint=source_fingerprint,
             registry_version=registry.registry_version,
             ruleset_version=str(snapshot.get('question_version')))
         if reason:
@@ -166,6 +187,8 @@ class ExplanationReadService:
             'model_requested': result.model_requested,
             'model_returned': result.model_returned,
             'prompt_version': result.prompt_version,
+            'prompt_sha256': result.prompt_sha256,
+            'request_sha256': result.request_sha256,
             'interpretation_scope': ('SYNTHETIC_TECHNICAL_ONLY' if result.prompt_version in ('EE01-EXPLANATION-SYNTHETIC-TECHNICAL-1','EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2') else None),
             'created_at': result.created_at,
             'candidate': {

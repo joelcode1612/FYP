@@ -315,3 +315,5 @@ backend/var/
 # Retain the focused functional synthetic connector regression.
 !/backend/tests/test_synthetic_execution_connector.py
 !/backend/tests/test_dynamic_progress_composition.py
+!/backend/tests/project1/test_explanation_context.py
+!/backend/tests/test_objective_evidence_guard.py

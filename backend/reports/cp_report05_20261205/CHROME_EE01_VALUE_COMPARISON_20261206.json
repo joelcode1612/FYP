@@ -1,0 +1,712 @@
+{
+  "source": "Actual Chrome rendered DOM compared with existing CURRENT_EE01_CHARTS.json; no fresh DB read",
+  "all_11_pass": true,
+  "questions": [
+    {
+      "number": 1,
+      "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "OTHER_BEVERAGES",
+          "label": "Other beverages",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "CAKES_AND_DESSERTS",
+          "label": "Cakes and desserts",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "BREAD_AND_PASTRIES",
+          "label": "Bread and pastries",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SNACKS",
+          "label": "Snacks",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NO_PREFERENCE",
+          "label": "No preference among these categories",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NONE_OF_THESE",
+          "label": "None of these categories",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 2,
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "NOT_AT_ALL_INTERESTED",
+          "label": "Not at all interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SLIGHTLY_INTERESTED",
+          "label": "Slightly interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "MODERATELY_INTERESTED",
+          "label": "Moderately interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "VERY_INTERESTED",
+          "label": "Very interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "EXTREMELY_INTERESTED",
+          "label": "Extremely interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 3,
+      "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "TAKEAWAY",
+          "label": "Takeaway",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 3,
+          "percentage": "33.3333",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "DELIVERY",
+          "label": "Delivery",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 3,
+          "percentage": "33.3333",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "EITHER_EQUALLY",
+          "label": "No preference between takeaway and delivery",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 3,
+          "percentage": "33.3333",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 4,
+      "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "VERY_UNINTERESTED",
+          "label": "Not at all interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SOMEWHAT_UNINTERESTED",
+          "label": "Slightly interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NEITHER",
+          "label": "Moderately interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SOMEWHAT_INTERESTED",
+          "label": "Very interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "VERY_INTERESTED",
+          "label": "Extremely interested",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 5,
+      "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 11,
+        "A": 11,
+        "V": 10
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "OFFICE_WORKER",
+          "label": "I currently work in an office-based job, as an employee or business owner",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 9,
+          "percentage": "90.0000",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NOT_OFFICE_WORKER",
+          "label": "I do not currently work in an office-based job",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "10.0000",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 6,
+      "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "VERY_DIFFICULT",
+          "label": "Very difficult",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SOMEWHAT_DIFFICULT",
+          "label": "Somewhat difficult",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NEITHER_EASY_NOR_DIFFICULT",
+          "label": "Neither easy nor difficult",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SOMEWHAT_EASY",
+          "label": "Somewhat easy",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "VERY_EASY",
+          "label": "Very easy",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 7,
+      "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "CONCEPT",
+          "label": "The proposed café described",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "USUAL_ALTERNATIVE",
+          "label": "My usual alternative for a social visit",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 3,
+          "percentage": "33.3333",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "label": "I have no usual alternative for a social visit",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NEITHER",
+          "label": "Neither, or equally both",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 8,
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "ITEM_PRICE",
+          "label": "The price of each item",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SIZE_PORTION",
+          "label": "The size or portion each price refers to",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "MANDATORY_CHARGES",
+          "label": "Any mandatory charges added to the bill",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "TAXES_FEES",
+          "label": "Whether taxes or service fees are included",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "DELIVERY_FEE",
+          "label": "The delivery fee, where delivery applies",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "MIN_ORDER",
+          "label": "Any minimum order amount",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "PROMO_CONDITIONS",
+          "label": "Conditions attached to any promotion",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "ALL_LISTED",
+          "label": "All of the above",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NONE_NEEDED",
+          "label": "None of these; I would not need extra price information",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 9,
+      "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "EXISTING_CAFE",
+          "label": "An existing café",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 3,
+          "percentage": "33.3333",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "OTHER_EXISTING_FNB_OUTLET",
+          "label": "Another existing food or drink outlet",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 3,
+          "percentage": "33.3333",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "label": "I do not have a usual alternative for this occasion",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 3,
+          "percentage": "33.3333",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 10,
+      "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "NOT_AT_ALL_IMPORTANT",
+          "label": "Not at all important",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SLIGHTLY_IMPORTANT",
+          "label": "Slightly important",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "MODERATELY_IMPORTANT",
+          "label": "Moderately important",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "VERY_IMPORTANT",
+          "label": "Very important",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "EXTREMELY_IMPORTANT",
+          "label": "Extremely important",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "number": 11,
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "denominator": {
+        "I": "UNKNOWN_NOT_ENUMERABLE",
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9
+      },
+      "binding_matches": true,
+      "denominator_matches": true,
+      "options": [
+        {
+          "code": "PARKING",
+          "label": "Difficulty finding parking near the location",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "TRAFFIC",
+          "label": "Traffic congestion getting to the location",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "TRANSIT",
+          "label": "Poor or inconvenient public transport access",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "WALK_DIST",
+          "label": "The walking distance from where I would arrive",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 2,
+          "percentage": "22.2222",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "SAFETY",
+          "label": "Concerns about safety or comfort of the route",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        },
+        {
+          "code": "NONE",
+          "label": "None of these would discourage me",
+          "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+          "ordinal_value": null,
+          "count": 1,
+          "percentage": "11.1111",
+          "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE",
+          "chrome_row_matches": true
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

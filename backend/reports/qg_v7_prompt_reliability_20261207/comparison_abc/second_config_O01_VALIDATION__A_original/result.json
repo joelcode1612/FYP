@@ -1,0 +1,127 @@
+{
+  "case": "second_config/O01_VALIDATION",
+  "artifact_directory_slot": 1,
+  "objective": "O01",
+  "purpose": "VALIDATION",
+  "order_in_case": 3,
+  "version": "A_original",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+  "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "460ec42b0c3491a627b1d1f7ecac011d5e47aa8251fb60488fafce9eeb97037c",
+  "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\1\\request.json",
+  "facts_fingerprint": "af3c900d4f8ce06aea25e263d541b031e3518c54a9a6f8750dd7815b30f343fc",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "How interested would you be in having the proposed café available in the local area? Select one.",
+    "justification": "Grounded in the confirmed café concept, selected location and nearby-resident segment. The item asks about local-availability interest, a different response meaning from personal visit likelihood, reducing duplication with prior visit-probability measures. It uses a neutral ordered scale with non-substantive options and makes no price, product, service-format, demand or approval claims. This is a proposal only, not approval or customer observation.",
+    "denominator_specification": "VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER_INTERESTED_NOR_UNINTERESTED, SOMEWHAT_UNINTERESTED and NOT_AT_ALL_INTERESTED are included in the ordered-scale denominator; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are excluded from that denominator and reported separately.",
+    "unresolved_assumptions": [
+      "Respondents receive a neutral description of the proposed café before answering.",
+      "Interest in local availability is treated as a concept-interest construct within O01, not as demand, purchase intent or personal visit likelihood.",
+      "Nearby-resident segment membership will be verified at sampling."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38",
+      "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+      "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "ORDERED_SCALE",
+      "construct": "Stated interest in the confirmed café concept being available in the local area (local-availability interest), distinct from personal visit likelihood",
+      "population": "Nearby residents of the area around selected property MD-03156; segment membership to be verified at sampling",
+      "options": [
+        {
+          "code": "VERY_INTERESTED",
+          "label": "Very interested",
+          "order": 0
+        },
+        {
+          "code": "SOMEWHAT_INTERESTED",
+          "label": "Somewhat interested",
+          "order": 1
+        },
+        {
+          "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+          "label": "Neither interested nor uninterested",
+          "order": 2
+        },
+        {
+          "code": "SOMEWHAT_UNINTERESTED",
+          "label": "Somewhat uninterested",
+          "order": 3
+        },
+        {
+          "code": "NOT_AT_ALL_INTERESTED",
+          "label": "Not at all interested",
+          "order": 4
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge",
+          "order": 5
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 6
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Higher substantive codes denote greater stated interest in having the proposed café available locally. This captures concept interest at the local-availability level; it is not a visit probability, purchase intent, demand estimate, or approval of any price, product, feature or service format.",
+      "limitations": "No named menu items, exact prices or service-format details are included, so responses depend on the neutral concept description shown. Local-availability interest may not equal personal visitation. Segment membership is unverified. The scale is ordinal; distances between points are not assumed. Cannot judge and prefer not to answer are non-substantive.",
+      "unit": "PREFER_NOT_TO_ANSWER"
+    }
+  },
+  "validation": {
+    "status": "REJECTED",
+    "code": "QG_CITED_FACT_NOT_CONFIRMED"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 7530,
+      "completion_tokens": 3529,
+      "total_tokens": 11059
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "5b4f4fcd979fc20f6535de84157e66dede7a88b848350a017bda69f60e9cec62"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 3169,
+    "reasoning_chars": 12266,
+    "usage": {
+      "prompt_tokens": 7530,
+      "completion_tokens": 3529,
+      "total_tokens": 11059,
+      "prompt_tokens_details": {
+        "cached_tokens": 7424
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7424
+    }
+  },
+  "duration_seconds": 23.594
+}

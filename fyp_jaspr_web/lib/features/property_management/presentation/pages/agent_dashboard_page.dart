@@ -42,10 +42,7 @@ class AgentDashboardPage extends StatelessComponent {
           // A failed request and a genuinely empty portfolio must stay
           // distinguishable: the error card never collapses into zeros.
           if (snapshot.connectionState != ConnectionState.done) {
-            return div(classes: 'loading', [
-              span(classes: 'spinner', []),
-              Component.text('Loading your assigned properties...'),
-            ]);
+            return loadingState('Loading your assigned properties...');
           }
           if (snapshot.hasError) {
             return _errorState(snapshot.error);

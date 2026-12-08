@@ -156,7 +156,7 @@ class _OwnerPropertyWorkflowMobilePageState
     }
     final confirmed = await InspectionConfirmSheet.show(
       context,
-      title: 'Send inspection request?',
+      title: 'Send verification request?',
       message:
           'The Agent receives the listing and ownership evidence for review. '
           'This does not publish the property.',
@@ -184,7 +184,7 @@ class _OwnerPropertyWorkflowMobilePageState
       setState(
         () => _error = readableFailure(
           error,
-          fallback: 'The inspection request could not be sent.',
+          fallback: 'The verification request could not be sent.',
         ),
       );
     } finally {
@@ -459,7 +459,7 @@ class _OwnerPropertyWorkflowMobilePageState
         FilledButton.icon(
           onPressed: !ready || _busy ? null : _sendRequest,
           icon: const Icon(Icons.send_outlined),
-          label: Text(_busy ? 'Sending…' : 'Send inspection request'),
+          label: Text(_busy ? 'Sending…' : 'Send verification request'),
           style: FilledButton.styleFrom(
             backgroundColor: SitewiseColors.action,
             minimumSize: const Size(0, 50),

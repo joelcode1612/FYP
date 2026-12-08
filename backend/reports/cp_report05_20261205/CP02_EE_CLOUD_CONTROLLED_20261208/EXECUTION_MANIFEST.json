@@ -1,0 +1,21 @@
+{
+  "manifest": {
+    "scope": "CP02_CONTROLLED_EE_CLOUD_VERIFICATION/1",
+    "assessment_id": "58c02b83-a684-4f15-97c4-415c82169ae0",
+    "campaign_id": "8914840a-95de-49f6-a6b0-3e77ddc69500",
+    "synthetic_run_id": "6628d8a6-fe4e-4057-b1b2-fe0f62f0d33b",
+    "revision": 21,
+    "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f",
+    "snapshot_id": "31fcdfab-a874-4899-96ed-c5ba4667d7c1",
+    "source_fingerprint": "d3b77e67aa102241f6061283e808b844d894a04f1674ba133b1bce5a9456592c",
+    "prompt_version": "EE01-ENTREPRENEUR-REPORT-2",
+    "prompt_sha256": "3495c7701e6b24f1aa55656861396fcb974f4f19efb38d0c803dface462fb1ec",
+    "request_payload_sha256": "5b1fbb24bdd26d3f165528503da5c94e29663dc23868f81bb516d29279e20663",
+    "request_bytes": 13200,
+    "maximum_calls": 1,
+    "automatic_retries": false,
+    "model_substitution": false,
+    "controlled_verification_not_customer_demand": true
+  },
+  "sha256": "2607e62a3e8a79390ded185a8895501e220333aba85446097fa486427ff353ba"
+}

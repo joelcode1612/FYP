@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any
 
 from sitewise.core.exceptions import ModelUnavailableError
+from sitewise.ml.model_naming import PPRE
 from sitewise.domain.recommendation_scoring import (
     SCORING_CONFIG_V3,
     SCORING_CONFIG_V3_VERSION,
@@ -143,6 +144,11 @@ class FiveQuestionRecommender:
 
     def describe(self) -> dict[str, Any]:
         return {
+            # Descriptive identity is additive; the legacy `engine` string is
+            # retained because clients and persisted batches already use it.
+            "descriptive_name": PPRE.descriptive_name,
+            "abbreviation": PPRE.abbreviation,
+            "engine_kind": "deterministic_rule_based",
             "engine": "rule_based_5q_v3",
             "trained_recommender": False,
             "version": self.version,

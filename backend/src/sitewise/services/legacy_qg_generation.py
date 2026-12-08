@@ -19,7 +19,12 @@ from sitewise.project1.qg_v7 import Binding, GeneratedQuestion
 from sitewise.project1 import qg_attempt, qg_v7_store, provider
 from sitewise.core import config
 
-PROMPT_KEY='QG_FIXED_OPTION_COMPACT'  # Minimal registry/purpose amendment of the proven QG_FIXED_OPTION.
+# Owner-adopted 2026-12-07 after the bounded A/B/C comparison and production
+# adoption verification. B is the immediate rollback; A remains the historical
+# rollback. A new fingerprint means every execution slot must be freshly bound.
+PROMPT_KEY='QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1'
+ROLLBACK_PROMPT_KEY='QG_FIXED_OPTION_COMPACT_RELIABILITY_1'
+HISTORICAL_ROLLBACK_PROMPT_KEY='QG_FIXED_OPTION_COMPACT'
 SERVICE_VERSION='LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5'
 MAX_CONCURRENCY=10
 from threading import BoundedSemaphore

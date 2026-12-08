@@ -776,21 +776,21 @@ class _CanonicalPreviewState extends State<_CanonicalPreview> {
         }
         setState(() {
           _loading = false;
-          _failure = 'The Sitewise panorama link is not usable right now.';
+          _failure = 'The SiteWise panorama link is not usable right now.';
         });
         return;
       }
       setState(() {
         _loading = false;
         _failure =
-            'The Sitewise panorama could not be reached '
+            'The SiteWise panorama could not be reached '
             '(server said $status).';
       });
     } on Object {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _failure = 'The Sitewise panorama could not be loaded.';
+        _failure = 'The SiteWise panorama could not be loaded.';
       });
     }
   }
@@ -816,7 +816,7 @@ class _CanonicalPreviewState extends State<_CanonicalPreview> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
-                  _failure ?? 'The Sitewise panorama could not be loaded.',
+                  _failure ?? 'The SiteWise panorama could not be loaded.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
@@ -946,14 +946,14 @@ class _CanonicalFullscreenPageState extends State<_CanonicalFullscreenPage> {
         }
         setState(() {
           _loading = false;
-          _failure = 'The Sitewise panorama link is not usable right now.';
+          _failure = 'The SiteWise panorama link is not usable right now.';
         });
         return;
       }
       setState(() {
         _loading = false;
         _failure =
-            'The Sitewise panorama could not be reached '
+            'The SiteWise panorama could not be reached '
             '(server said ${response.statusCode}).';
       });
     } on Object {

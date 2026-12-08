@@ -1,0 +1,103 @@
+{
+  "case": "second_config/O06_EXPLORATION",
+  "version": "A_original",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+  "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "930ff17a672a5f16332565d90e5872f603ad845075face43454151d4153158ee",
+  "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\5\\request.json",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "Do you currently live in the local area around the proposed café site in Permas Jaya, Johor? Select one.",
+    "justification": "Proposable within O06 using the declared “Nearby residents” segment and confirmed Permas Jaya site. This is deliberately a single-decision support filter for later same-session linkage; it does not itself measure interest. Fixed options give a clear self-reported membership denominator with PNS separated. No exact catchment radius is invented; that ambiguity is disclosed.",
+    "denominator_specification": "Membership-rate denominator: RESIDENT_LOCAL_AREA and NOT_RESIDENT are included. PREFER_NOT_TO_SAY is excluded and reported separately. No other codes are in any denominator.",
+    "unresolved_assumptions": [
+      "The local-area boundary for “nearby” is not defined; respondents self-define the catchment.",
+      "Self-report is not independent verification of residence or segment membership.",
+      "Same-session linkage to an independently answered interest item is required for segment-interest analysis.",
+      "PREFER_NOT_TO_SAY is excluded from the membership denominator and must be reported separately."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+      "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394",
+      "03156"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Self-reported current residence in the local area around the proposed café site at MD-03156, matching the declared “Nearby residents” segment; segment-identification support item, not an interest measure.",
+      "population": "Nearby residents of the area around selected property MD-03156, Permas Jaya, Johor; self-reported membership to be verified at sampling and linked same-session to an independent interest item.",
+      "reference_period": "Current residence at the time of survey; no recall window.",
+      "options": [
+        {
+          "code": "RESIDENT_LOCAL_AREA",
+          "label": "Yes, I currently live in the local area around the proposed café site in Permas Jaya",
+          "order": 0
+        },
+        {
+          "code": "NOT_RESIDENT",
+          "label": "No, I do not currently live in that local area",
+          "order": 1
+        },
+        {
+          "code": "PREFER_NOT_TO_SAY",
+          "label": "Prefer not to say",
+          "order": 2
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Narrow single-decision residence filter, not a multi-select area-connection profile. RESIDENT_LOCAL_AREA indicates self-reported segment membership for linkage; NOT_RESIDENT indicates non-membership; PREFER_NOT_TO_SAY is separate. It does not itself measure interest, verify external membership, or establish a segment finding.",
+      "limitations": "Local-area boundary is not defined; self-report may misclassify. Verification and same-session linkage to an independent interest item are required. PNS is excluded from the membership denominator. No demand, profit or segment-interest inference is supported by this item alone."
+    }
+  },
+  "validation": {
+    "status": "REJECTED",
+    "code": "QG_CITED_FACT_NOT_CONFIRMED"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 7521,
+      "completion_tokens": 3743,
+      "total_tokens": 11264
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "fc1ffb38ccfd7716cf7376e593355efecaa92937b9bf6e62618a67c54157fa2b"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2971,
+    "reasoning_chars": 13392,
+    "usage": {
+      "prompt_tokens": 7521,
+      "completion_tokens": 3743,
+      "total_tokens": 11264,
+      "prompt_tokens_details": {
+        "cached_tokens": 7424
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7424
+    }
+  },
+  "duration_seconds": 25.637
+}

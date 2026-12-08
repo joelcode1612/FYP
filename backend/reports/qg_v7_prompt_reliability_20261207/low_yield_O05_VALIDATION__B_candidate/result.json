@@ -1,0 +1,115 @@
+{
+  "case": "low_yield/O05_VALIDATION",
+  "version": "B_candidate",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+  "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "093338b7741095e3ca0eb3e3533fecf0954cf2db3d471c08e6b87018e8a900d6",
+  "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\7\\request.json",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "Thinking about visiting this proposed restaurant with your family, which one of these features would be most important to you?",
+    "justification": "VALIDATION of stated experience preference across the four confirmed features with the confirmed family segment; a single fixed pick uses only confirmed features and avoids free text, matrices and ranking. The forced trade-off differs in response meaning from the Q10 per-feature rating.",
+    "denominator_specification": "Codes QUICK_COLLECTION, FAMILY_FRIENDLY_FACILITIES, WORKSPACE_WIFI and COMFORTABLE_SEATING form the feature-choice denominator. Codes CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are excluded from that denominator and reported separately.",
+    "unresolved_assumptions": [
+      "That these four confirmed features are interpretable as family-relevant experience attributes.",
+      "That respondents can express a single most-important feature without ties.",
+      "That a single pick is sufficiently distinct from the earlier per-feature importance grid."
+    ],
+    "used_confirmed_facts": [
+      "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+      "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+      "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d"
+    ],
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Relative stated importance of confirmed customer-facing experience features, captured as a single most-important pick.",
+      "population": "Families in Johor Bahru, Johor; family status verified later at sampling.",
+      "reference_period": "",
+      "options": [
+        {
+          "code": "QUICK_COLLECTION",
+          "label": "Quick collection",
+          "order": 0
+        },
+        {
+          "code": "FAMILY_FRIENDLY_FACILITIES",
+          "label": "Family-friendly facilities",
+          "order": 1
+        },
+        {
+          "code": "WORKSPACE_WIFI",
+          "label": "Workspace / Wi-Fi",
+          "order": 2
+        },
+        {
+          "code": "COMFORTABLE_SEATING",
+          "label": "Comfortable seating",
+          "order": 3
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge",
+          "order": 4
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 5
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "The selected code names the one confirmed feature the respondent says would matter most; it is not per-feature importance, overall rating or satisfaction.",
+      "limitations": "A single forced pick allows no ties and discards per-feature importance; features are confirmed but not validated as family-relevant; overlap with the earlier importance grid is narrowed to a trade-off response."
+    }
+  },
+  "validation": {
+    "status": "VALID",
+    "decision": "DRAFT"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6399,
+      "completion_tokens": 1516,
+      "total_tokens": 7915
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "1d45513c9b07040abc2066c68f550f41eaa72522c5363d807c6090d91c494f05"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2425,
+    "reasoning_chars": 4041,
+    "usage": {
+      "prompt_tokens": 6399,
+      "completion_tokens": 1516,
+      "total_tokens": 7915,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4096
+    }
+  },
+  "duration_seconds": 12.239
+}

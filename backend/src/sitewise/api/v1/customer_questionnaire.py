@@ -455,6 +455,32 @@ def participant(campaign_id:UUID,body:Participant,user:Owner,service:Service,res
     return call(response,lambda:service.invite(campaign_id,body.respondent_id,user.user_id))
 
 
+class ParticipantByEmail(Strict):
+    """CP-02: an entrepreneur invites a customer by the address they know.
+
+    The respondent id is resolved server-side against active accounts only. The
+    CQ principal cannot read `public.users`, so the lookup runs on the M2 engine
+    and the invitation itself still goes through the normal release authority.
+    """
+    email:str=Field(min_length=3,max_length=254)
+
+
+@router.post('/campaigns/{campaign_id}/participants/by-email')
+def participant_by_email(campaign_id:UUID,body:ParticipantByEmail,user:Owner,service:Service,
+                         response:Response):
+    def run():
+        from sqlalchemy import text as sql
+        from sitewise.db.m2_session import get_m2_engine
+        address=body.email.strip()
+        if '@' not in address:raise CqRefused('CQ_RESPONDENT_NOT_FOUND',404)
+        with get_m2_engine().connect() as conn:
+            respondent=conn.execute(sql("SELECT user_id FROM public.users "
+                "WHERE lower(email)=lower(:e) AND account_status='active'"),{'e':address}).scalar()
+        if respondent is None:raise CqRefused('CQ_RESPONDENT_NOT_FOUND',404)
+        return service.invite(campaign_id,respondent,user.user_id)
+    return call(response,run)
+
+
 @router.post('/sessions')
 def start(body:Start,user:Actor,service:Service,response:Response):
     return call(response,lambda:service.start(body.campaign_id,body.manifest_hash,body.locale,user.user_id))
@@ -812,8 +838,157 @@ def _explanation_state(reason_code: str | None, *, state: str,
     }
 
 
+def _confirmed_concept(bcb) -> dict | None:
+    """Confirmed concept/offer/segment for the reader-facing narrative.
+
+    A read-only projection of the persisted business context; ``None`` when the
+    row is absent, so the narrative falls back to the question wording rather
+    than to an inferred concept.
+    """
+    if not bcb:
+        return None
+    from sitewise.project1.explanation_technical import entrepreneur_concept
+    try:
+        projected = entrepreneur_concept(dict(bcb))
+    except (TypeError, ValueError, KeyError):
+        return None
+    return projected or None
+
+
+def explanation_context_bundle(user, service=None, *, m2_id, campaign_id, snapshot_id,
+                               question_id: str) -> dict | None:
+    """Rebuild the exact server-held inputs for a reader-facing explanation.
+
+    The writer and the reader must derive the same context packet from the same
+    release assignment, confirmed business context, owner expectation and frozen
+    measurement. Returning the question item, concept and response accounting as
+    well lets the V2 production writer reuse the approved composition without a
+    second implementation of the same binding rules. ``None`` means at least one
+    authoritative input is unavailable or mismatched; the caller then refuses.
+    """
+    if not settings.cq_synthetic_preview_enabled or not m2_id or not campaign_id:
+        return None
+    actor = user.user_id
+    from sqlalchemy import text
+    from sitewise.domain.customer_questionnaire import digest
+    from sitewise.project1.explanation_context import build_context
+    from sitewise.project1.response_accounting import build_accounting
+    from sitewise.db.m2_session import get_m2_engine
+    try:
+        with get_m2_engine().connect() as connection:
+            connection.execute(text('SET TRANSACTION READ ONLY'))
+            connection.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
+                               {'actor': str(actor)})
+            release = connection.execute(text(
+                'SELECT r.* FROM cq_manifest_releases r JOIN cq_campaigns c ON c.release_id=r.id '
+                'WHERE c.id=:c AND c.assessment_id=:a AND c.owner_user_id=:u'),
+                {'c': campaign_id, 'a': m2_id, 'u': actor}).mappings().one()
+            released = release['manifest_json']
+            assignment = released.get('assignment') or {}
+            item = next((q for q in released.get('questions') or []
+                         if q.get('id') == question_id), None)
+            if item is None:
+                return None
+            assigned = connection.execute(text(
+                'SELECT content_hash FROM cq_question_assignments WHERE release_id=:r AND slot_id=:s'),
+                {'r': release['id'], 's': question_id}).scalar()
+            if assigned != digest(item):
+                return None
+            current = connection.execute(text(
+                'SELECT revision, confirmed_revision, owner_user_id FROM public.m2_assessments '
+                'WHERE id=:a AND owner_user_id=:u'), {'a': m2_id, 'u': actor}).mappings().one_or_none()
+            if not (current and current['revision'] == assignment.get('revision')
+                    and current['confirmed_revision'] == assignment.get('revision')
+                    and str(current['owner_user_id']) == str(assignment.get('owner_user_id'))):
+                return None
+            bcb = connection.execute(text(
+                'SELECT context_id, assessment_id, owner_user_id, confirmation_id, '
+                'assessment_revision, packet_hash, lifecycle_status, packet_json '
+                'FROM public.m2_business_contexts WHERE context_id=:context AND assessment_id=:a '
+                "AND owner_user_id=:u AND confirmation_id=:confirmation AND assessment_revision=:revision "
+                "AND packet_hash=:hash AND lifecycle_status='PERSISTED'"), {
+                    'context': assignment.get('context_id'), 'a': m2_id, 'u': actor,
+                    'confirmation': assignment.get('confirmation_id'),
+                    'revision': assignment.get('revision'),
+                    'hash': assignment.get('context_packet_hash')}).mappings().one_or_none()
+        if bcb is None:
+            return None
+        with get_m2_engine().connect() as owner_connection:
+            owner_connection.execute(text('SET TRANSACTION READ ONLY'))
+            owner_connection.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
+                                     {'actor': str(actor)})
+            decision = owner_connection.execute(text(
+                'SELECT DISTINCT ON (d.question_row_id) d.*, q.question_sha256 AS current_question_sha256 '
+                'FROM public.m2_qg_v7_pool_decisions d JOIN public.m2_qg_v7_questions q '
+                'ON q.question_row_id=d.question_row_id AND q.assessment_id=d.assessment_id '
+                'AND q.owner_user_id=d.owner_user_id '
+                'WHERE d.assessment_id=:a AND d.owner_user_id=:u AND d.question_row_id=:q '
+                'ORDER BY d.question_row_id, d.event_no DESC'), {
+                    'a': m2_id, 'u': actor,
+                    'q': UUID(question_id.split(':', 1)[1])}).mappings().one_or_none()
+        event = dict(decision) if decision else None
+        if event and event.get('question_sha256') == event.get('current_question_sha256'):
+            event['source_question_sha256'] = event['current_question_sha256']
+        chart_service = service or build_ee01_service(_synthetic_preview(user))
+        chart = chart_service.dynamic_chart(actor, UUID(str(m2_id)), UUID(str(campaign_id)),
+                                            UUID(str(snapshot_id)))
+        spec = chart['spec']
+        # The approved V2 engine explains both controlled synthetic evidence and
+        # genuine adopted customer evidence. The provenance vocabulary is an
+        # explicit allow-list, not a wildcard: an unadopted or unrenderable source
+        # cannot silently become an explanation input. Report admission stays a
+        # separate governed decision and is never inferred from this binding.
+        allowed_provenance = {'SYNTHETIC_TEST', 'ADOPTED_DYNAMIC_CUSTOMER_EVIDENCE'}
+        if (spec.get('source_provenance') not in allowed_provenance
+                or spec.get('question_id') != question_id
+                or str(spec.get('campaign_id')) != str(campaign_id)):
+            return None
+        context = build_context(assignment=assignment, release_id=str(release['id']),
+                                manifest_hash=str(release['manifest_hash']),
+                                campaign_id=str(campaign_id),
+                                # The expectation binds to the question hash it was
+                                # recorded against. Omitting it here downgrades the
+                                # binding and changes the context hash, which is
+                                # exactly how a "rebuilt" packet stops matching the
+                                # one the explanation was written with.
+                                question={**item, 'source_question_sha256':
+                                          (event or {}).get('source_question_sha256')},
+                                expectation=event, bcb=dict(bcb),
+                                snapshot=chart['snapshot'], chart_spec=chart['spec'])
+        with get_m2_engine().connect() as account_connection:
+            account_connection.execute(text('SET TRANSACTION READ ONLY'))
+            account_connection.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
+                                       {'actor': str(actor)})
+            accounting = build_accounting(account_connection, campaign_id=campaign_id,
+                                          slot_id=question_id, question=item,
+                                          snapshot=chart['snapshot'])
+        return {
+            'context': context,
+            'concept': _confirmed_concept(dict(bcb)),
+            'accounting': accounting,
+            'item': item,
+            'assignment': assignment,
+            'release_id': str(release['id']),
+            'manifest_hash': str(release['manifest_hash']),
+            'revision': int(assignment['revision']),
+        }
+    except (WorkflowHeld, CqRefused, KeyError, TypeError, ValueError, StopIteration):
+        return None
+
+
+def explanation_context_for(user, service, *, m2_id, campaign_id, snapshot_id,
+                           question_id: str) -> dict | None:
+    """Rebuild the context packet a stored reader-facing explanation was bound to."""
+    bundle = explanation_context_bundle(
+        user, service, m2_id=m2_id, campaign_id=campaign_id,
+        snapshot_id=snapshot_id, question_id=question_id)
+    return bundle['context'] if bundle else None
+
+
 def _row_explanation(user, service, preview_service, *, m2_id, campaign_id,
-                     entry, question_id: str, drawable_hash: str | None) -> dict:
+                     entry, question_id: str, drawable_hash: str | None,
+                     explanation_context: dict | None = None,
+                     concept: dict | None = None) -> dict:
     """The stored explanation for one fixed question, or the reason there is none.
 
     Three things this deliberately does *not* do:
@@ -856,7 +1031,8 @@ def _row_explanation(user, service, preview_service, *, m2_id, campaign_id,
         result = reader.read(
             user.user_id, UUID(str(m2_id)), UUID(str(campaign_id)),
             UUID(str(snapshot_id)), question_id,
-            expected_context_hash=entry.get('context_hash'))
+            expected_context_hash=entry.get('context_hash'),
+            explanation_context=explanation_context)
     except CqRefused as exc:
         # ``EXPLANATION_RESULT_STALE:<reason>`` carries its reason as a suffix;
         # the state stays STALE and the full code is preserved for diagnostics.
@@ -869,15 +1045,40 @@ def _row_explanation(user, service, preview_service, *, m2_id, campaign_id,
         return _explanation_state(type(exc).__name__, state='UNAVAILABLE')
 
     context_hash = result.get('context_id')
-    if drawable_hash and context_hash != drawable_hash:
+    prompt_version = result.get('prompt_version')
+    from sitewise.project1.explanation_context import PROMPT_VERSION as CONTEXT_PROMPT_VERSION
+    from sitewise.project1.explanation_technical import ENTREPRENEUR_VERSIONS
+    # Both context-bound prompts bind the narrative to the context packet, not to
+    # the raw chart hash, so the comparison has to use the same value for both.
+    context_bound = prompt_version in (CONTEXT_PROMPT_VERSION, *ENTREPRENEUR_VERSIONS)
+    expected_drawable_hash = ((explanation_context or {}).get('context_hash')
+        if context_bound else drawable_hash)
+    if drawable_hash and context_hash != expected_drawable_hash:
         # The narrative and the drawn chart name different evidence. Printing it
         # under this chart would attach one measurement's prose to another's
         # bars, so the row reports the divergence instead of the prose.
         return _explanation_state('CHART_EXPLANATION_HASH_MISMATCH',
                                   state='BINDING_MISMATCH',
                                   context_hash=context_hash)
-    return _explanation_state(None, state='BOUND', context_hash=context_hash,
-                              result=result)
+    envelope = _explanation_state(None, state='BOUND',
+        context_hash=drawable_hash or context_hash, result=result)
+    if prompt_version == CONTEXT_PROMPT_VERSION:
+        from sitewise.project1.explanation_context import persisted_context_view
+        try:
+            envelope['context_aware_explanation'] = persisted_context_view(result, explanation_context)
+        except WorkflowHeld as exc:
+            return _explanation_state(str(exc), state='BINDING_MISMATCH')
+    elif prompt_version in ENTREPRENEUR_VERSIONS:
+        # The reader-facing narrative. Its sections are the model's own text,
+        # formatted deterministically by the client; the audit result stays in
+        # ``result`` for traceability and is not shown as report prose.
+        from sitewise.project1.explanation_context import persisted_entrepreneur_view
+        try:
+            envelope['entrepreneur_explanation'] = persisted_entrepreneur_view(
+                result, explanation_context, concept)
+        except WorkflowHeld as exc:
+            return _explanation_state(str(exc), state='BINDING_MISMATCH')
+    return envelope
 
 
 def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
@@ -1117,6 +1318,10 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
     technical_summary=None
     objective_explanations={'state':'UNAVAILABLE','objectives':[]}
     objective_bundle=None
+    context_assignment=None
+    confirmed_bcb=None
+    v7_expectations={}
+    current_confirmation=False
     if m2_id and binding and binding.get('release_id'):
         try:
             from sqlalchemy import text
@@ -1127,6 +1332,7 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                     'AND c.assessment_id=:a AND c.owner_user_id=:u'),
                     {'c':campaign_id,'a':m2_id,'u':actor}).mappings().one()
                 released=release['manifest_json']
+                context_assignment=released.get('assignment') or {}
                 adopted_design=((release['policy_json'].get('confirmed_pool_transitions') or {}).get('design') or {})
                 adopted_requirements=(adopted_design.get('ready_set_policy') or {}).get('requirements') or []
                 research_limitations=[r['requirement_id']+': '+r['construct']+' — '+r['unavailable_reason']
@@ -1136,6 +1342,47 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                     research_limitations.append('EVIDENCE_INSUFFICIENT submissions do not establish complete six-objective coverage. O02 alternative versions retain separate response codes and measurements; no psychometric equivalence is claimed.')
                 if str(release['id'])!=str(binding['release_id']) or digest(released)!=release['manifest_hash']:
                     raise CqRefused('REPORT_RELEASE_INTEGRITY_INVALID',503)
+                current=connection.execute(text('SELECT revision,confirmed_revision,owner_user_id '
+                    'FROM public.m2_assessments WHERE id=:a AND owner_user_id=:u'),
+                    {'a':m2_id,'u':actor}).mappings().one_or_none()
+                current_confirmation=bool(current and current['revision']==context_assignment.get('revision')
+                    and current['confirmed_revision']==context_assignment.get('revision')
+                    and str(current['owner_user_id'])==str(context_assignment.get('owner_user_id'))
+                    and str(m2_id)==str(context_assignment.get('assessment_id')))
+                if current_confirmation:
+                    bcb=connection.execute(text("SELECT context_id,assessment_id,owner_user_id,confirmation_id,"
+                        "assessment_revision,packet_hash,lifecycle_status,packet_json "
+                        "FROM public.m2_business_contexts WHERE context_id=:context "
+                        "AND assessment_id=:a AND owner_user_id=:u AND confirmation_id=:confirmation "
+                        "AND assessment_revision=:revision AND packet_hash=:hash "
+                        "AND lifecycle_status='PERSISTED'"),{
+                            'context':context_assignment.get('context_id'),'a':m2_id,'u':actor,
+                            'confirmation':context_assignment.get('confirmation_id'),
+                            'revision':context_assignment.get('revision'),
+                            'hash':context_assignment.get('context_packet_hash')}).mappings().one_or_none()
+                    confirmed_bcb=dict(bcb) if bcb else None
+                # Read the newest authoritative owner decision per V7 question.
+                # Missing/deferred schema yields an explicit unavailable comparison;
+                # no frontend or release-manifest value is treated as an expectation.
+                # Owner decisions belong to the existing M2 read connection.
+                # The restricted EE-01 reader has no access to this table.
+                from sitewise.db.m2_session import get_m2_engine
+                with get_m2_engine().connect() as owner_connection:
+                    owner_connection.execute(text('SET TRANSACTION READ ONLY'))
+                    owner_connection.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
+                                             {'actor': str(actor)})
+                    pool_table=owner_connection.execute(text("SELECT to_regclass('public.m2_qg_v7_pool_decisions')")).scalar()
+                    decisions=owner_connection.execute(text("SELECT DISTINCT ON (d.question_row_id) d.*, "
+                        "q.question_sha256 AS current_question_sha256 "
+                        "FROM public.m2_qg_v7_pool_decisions d JOIN public.m2_qg_v7_questions q "
+                        "ON q.question_row_id=d.question_row_id AND q.assessment_id=d.assessment_id "
+                        "AND q.owner_user_id=d.owner_user_id WHERE d.assessment_id=:a AND d.owner_user_id=:u "
+                        "ORDER BY d.question_row_id,d.event_no DESC"),{'a':m2_id,'u':actor}).mappings().all() if pool_table and current_confirmation else []
+                    for decision in decisions:
+                        event=dict(decision)
+                        if event.get('question_sha256')==event.get('current_question_sha256'):
+                            event['source_question_sha256']=event['current_question_sha256']
+                        v7_expectations['v7:'+str(event['question_row_id'])]=event
                 assignments={r['slot_id']:r['content_hash'] for r in connection.execute(
                     text('SELECT slot_id,content_hash FROM cq_question_assignments WHERE release_id=:r'),
                     {'r':release['id']}).mappings()}
@@ -1146,6 +1393,7 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
             questions=[q for q in questions if q['question_id'] in released_ids]
             for item in released['questions']:
                 if not item['id'].startswith('v7:'):continue
+                context_packet = None
                 measurement=item.get('measurement_specification') or {}
                 dynamic={'question_id':item['id'],'question_version':item['version'],
                     'title':item['wording']['EN'],'research_objective':item.get('objective_id',item['validation'].get('objective_id','')),
@@ -1188,6 +1436,44 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                                 'state':'NOT_SHOWN' if spec.get('render_state')=='NOT_SHOWN' else 'MEASURED',
                                 'counts':{k:snap[k] for k in ('q','s','a','v')},'response_states':snap.get('counts_json') or {},
                                 'options':spec.get('options',[]),'origin':spec.get('source_provenance')}
+                            # Context-aware demo only exists inside the already
+                            # governed synthetic preview route. It is a deterministic
+                            # template and never writes or admits a result.
+                            if (preview_enabled and context_assignment and confirmed_bcb
+                                    and spec.get('source_provenance')=='SYNTHETIC_TEST'):
+                                try:
+                                    from sitewise.project1.explanation_context import build_context, deterministic_demo
+                                    event=v7_expectations.get(item['id'])
+                                    bound_event=(event if event and event.get('source_question_sha256') else None)
+                                    # The context packet is rebuilt here so the
+                                    # persisted explanation can be re-validated.
+                                    # It must be rebuilt from the SAME inputs the
+                                    # write used, or its ``context_hash`` will
+                                    # not equal the stored ``context_id`` and
+                                    # every genuine result is refused as
+                                    # EXPLANATION_CONTEXT_RESULT_BINDING_INVALID.
+                                    # The writer
+                                    # (tools/md03156_explanations.py) calls
+                                    # ``build_context`` without ``routing`` or
+                                    # ``admission``; both are hashed when
+                                    # supplied, so passing them here changed the
+                                    # hash and silently downgraded the section to
+                                    # the deterministic offline template.
+                                    context_packet=build_context(
+                                        assignment=context_assignment,release_id=str(release['id']),
+                                        manifest_hash=str(release['manifest_hash']),
+                                        campaign_id=str(campaign_id),
+                                        question={**item,'source_question_sha256':(
+                                            bound_event or {}).get('source_question_sha256')},
+                                        expectation=bound_event,bcb=confirmed_bcb,
+                                        snapshot=snap,chart_spec=spec)
+                                    dynamic['context_aware_explanation']=deterministic_demo(context_packet)
+                                    dynamic['context_aware_explanation']['context_hash']=context_packet['context_hash']
+                                    dynamic['context_aware_explanation']['context_version']=context_packet['context_version']
+                                except (WorkflowHeld, ValueError, KeyError, TypeError) as exc:
+                                    dynamic['context_aware_explanation']={'state':'UNAVAILABLE',
+                                        'reason_code':str(exc)[:96], 'admitted':False,
+                                        'real_reportable':False}
                             # Preview disclosure is distinct from production report admission.
                             # Match the fixed-item inventory contract: MEASURED means drawable,
                             # while spec.admission still holds synthetic production findings.
@@ -1204,11 +1490,18 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                 dynamic['explanation']=_row_explanation(
                     user,service,preview_service,m2_id=m2_id,campaign_id=campaign_id,
                     entry=frozen,question_id=dynamic['question_id'],
-                    drawable_hash=(dynamic.get('spec') or {}).get('evidence_context_hash'))
+                    drawable_hash=(dynamic.get('spec') or {}).get('evidence_context_hash'),
+                    explanation_context=context_packet,
+                    concept=_confirmed_concept(confirmed_bcb))
+                if dynamic['explanation'].get('context_aware_explanation'):
+                    dynamic['context_aware_explanation'] = dynamic['explanation']['context_aware_explanation']
+                if dynamic['explanation'].get('entrepreneur_explanation'):
+                    dynamic['entrepreneur_explanation'] = dynamic['explanation']['entrepreneur_explanation']
                 questions.append(dynamic)
             from sitewise.services.report_question_inventory import released_report_rows
             questions = released_report_rows(released['questions'], questions)
             dynamic_binding={'status':'READ','released_question_count':len(released['questions']),
+                             'assessment_id':str(m2_id),
                              'release_id':str(release['id']),'manifest_hash':release['manifest_hash'],
                              'reason_code':None,'fielding_authorized':False}
             # Question measurements/explanations stay independent. Objective

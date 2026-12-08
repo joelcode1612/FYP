@@ -54,10 +54,7 @@ class _LocationInsightsV4State extends State<LocationInsightsV4> {
     // A `@client` component may only receive primitive parameters, so the
     // evidence future cannot be handed down from the page. This read is the
     // same cached endpoint the page already uses.
-    _evidence = LocationEvidenceApi.load(
-      component.propertyId,
-      catalog: int.tryParse(component.propertyId) == null,
-    );
+    _evidence = LocationEvidenceApi.load(component.propertyId);
   }
 
   static const _notAvailable = 'Not available';
@@ -606,9 +603,7 @@ class _LocationInsightsV4State extends State<LocationInsightsV4> {
           if (snap.connectionState != ConnectionState.done) {
             return div(classes: 'sw-viz__body', [
               _head(null),
-              div(classes: 'loading', [
-                Component.text('Loading nearby area information…'),
-              ]),
+              loadingState('Loading nearby area information…'),
             ]);
           }
           final evidence = snap.data;

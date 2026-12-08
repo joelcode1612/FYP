@@ -330,7 +330,7 @@ def require_approved(notice: Mapping[str, Any]) -> None:
     this module free of a hard dependency on the domain layer at import time.
     """
     scope = str(notice.get('scope') or '')
-    if scope not in HUMAN_SCOPES:
+    if scope not in HUMAN_SCOPES and notice.get('human_development_pretest') is not True:
         return
     if notice.get('approval_state') == APPROVAL_APPROVED and notice.get('approved_for_scope'):
         return

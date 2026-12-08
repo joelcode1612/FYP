@@ -166,10 +166,10 @@ class _LandingMobilePageState extends ConsumerState<LandingMobilePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const MobileSectionHead(
-                    eyebrow: 'Who Sitewise is for',
+                    eyebrow: 'Who SiteWise is for',
                     title: 'One platform, different location needs.',
                     body:
-                        'Sitewise supports the people involved in commercial '
+                        'SiteWise supports the people involved in commercial '
                         'F&B property decisions.',
                   ),
                   const SizedBox(height: 20),
@@ -186,7 +186,7 @@ class _LandingMobilePageState extends ConsumerState<LandingMobilePage> {
                 children: [
                   const MobileSectionHead(
                     eyebrow: 'From business needs to location decision',
-                    title: 'How Sitewise helps you evaluate a location.',
+                    title: 'How SiteWise helps you evaluate a location.',
                     body:
                         'The workflow combines structured business preferences '
                         'with location evidence.',
@@ -208,7 +208,7 @@ class _LandingMobilePageState extends ConsumerState<LandingMobilePage> {
                     eyebrow: '01 — Location intelligence',
                     title: 'See the neighbourhood, not just the unit.',
                     body:
-                        'Sitewise combines property context with geospatial '
+                        'SiteWise combines property context with geospatial '
                         'signals so a location can be evaluated as part of '
                         'its catchment.',
                   ),

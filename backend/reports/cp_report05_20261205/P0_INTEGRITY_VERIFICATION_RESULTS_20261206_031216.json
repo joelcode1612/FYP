@@ -1,0 +1,697 @@
+{
+  "artifact": "P0_INTEGRITY_VERIFICATION",
+  "status": "READ_COMPLETED",
+  "generated_at": "2026-12-05T19:12:16.508363+00:00",
+  "changes_performed": false,
+  "paid_requests": 0,
+  "fielding_authorized": false,
+  "script": "backend/reports/cp_report05_20261205/sql/P0_INTEGRITY_VERIFICATION.sql",
+  "script_sha256": "d20cd9cf2ee1c2d71eee86c6ca073e1949a97ae55a3ca2ce54203f68afcd84c8",
+  "target": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "Final_Location_Analysis",
+    "role_in_url_config": "postgres"
+  },
+  "transaction": {
+    "mode": "BEGIN READ ONLY",
+    "end": "ROLLBACK",
+    "rows": [
+      {
+        "name": "db_clock",
+        "rowcount": 1,
+        "rows": [
+          {
+            "db_now": "2026-12-06T03:12:16.509859+08:00",
+            "utc_now": "2026-12-05T19:12:16.509859"
+          }
+        ]
+      },
+      {
+        "name": "authoritative_binding",
+        "rowcount": 1,
+        "rows": [
+          {
+            "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+            "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+            "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+            "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+            "source_class": "SYNTHETIC_FIXTURE",
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "policy_hash": "dfad05d159ceeb17961a4a5e5fa9b9b6f6fed7926f58feb751b88ef1fe33eb9c",
+            "created_at": "2026-12-05T21:46:00.526118+08:00"
+          }
+        ]
+      },
+      {
+        "name": "manifest_policy_binding",
+        "rowcount": 1,
+        "rows": [
+          {
+            "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+            "manifest_contract": "cq-dynamic-manifest/1",
+            "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+            "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+            "source_hash": "d2200371a79570833f5bed95cccf561368d1697674d6750652dd672a07ee32b6",
+            "manifest_policy_hash": "dfad05d159ceeb17961a4a5e5fa9b9b6f6fed7926f58feb751b88ef1fe33eb9c",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "origin": "SYNTHETIC_TEST",
+            "routing_policy_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+            "design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+            "adopted_policy_id": null
+          }
+        ]
+      },
+      {
+        "name": "question_assignment_integrity",
+        "rowcount": 1,
+        "rows": [
+          {
+            "assignment_count": 11,
+            "distinct_slots": 11,
+            "distinct_questions": 11,
+            "distinct_versions": 11,
+            "all_bank_versions_match": true,
+            "all_content_hashes_present": true
+          }
+        ]
+      },
+      {
+        "name": "participant_and_ownership",
+        "rowcount": 1,
+        "rows": [
+          {
+            "participant_count": 12,
+            "session_count": 12,
+            "ownership_violations": 0
+          }
+        ]
+      },
+      {
+        "name": "session_state_counts",
+        "rowcount": 3,
+        "rows": [
+          {
+            "state": "ACTIVE",
+            "session_count": 1
+          },
+          {
+            "state": "SUBMITTED",
+            "session_count": 10
+          },
+          {
+            "state": "WITHDRAWN",
+            "session_count": 1
+          }
+        ]
+      },
+      {
+        "name": "second_account_current_release_state",
+        "rowcount": 1,
+        "rows": [
+          {
+            "email": "tabhello1612@gmail.com",
+            "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+            "role": "entrepreneur",
+            "account_status": "active",
+            "current_campaign_participant": false,
+            "current_campaign_sessions": 0
+          }
+        ]
+      },
+      {
+        "name": "withdrawn_session_preserved",
+        "rowcount": 1,
+        "rows": [
+          {
+            "id": "3a39db4a-bf9f-5f38-b0e8-c598932a3f92",
+            "state": "WITHDRAWN",
+            "revision": 16,
+            "consented": false,
+            "created_at": "2026-12-05T21:48:47.180632+08:00",
+            "answer_revisions": 12,
+            "submission_receipts": 0
+          }
+        ]
+      },
+      {
+        "name": "answer_revision_identity",
+        "rowcount": 1,
+        "rows": [
+          {
+            "total_answer_revisions": 113,
+            "distinct_session_requests": 113,
+            "distinct_session_request_hashes": 113,
+            "sessions_with_answers": 12,
+            "first_answer_at": "2026-12-05T21:51:45.671198+08:00",
+            "last_answer_at": "2026-12-05T22:05:12.599364+08:00"
+          }
+        ]
+      },
+      {
+        "name": "answer_revision_duplicates",
+        "rowcount": 1,
+        "rows": [
+          {
+            "duplicate_request_ids": 0,
+            "duplicate_request_hashes": 0,
+            "duplicate_session_revisions": 0
+          }
+        ]
+      },
+      {
+        "name": "answer_state_counts",
+        "rowcount": 2,
+        "rows": [
+          {
+            "state": "ANSWERED_NON_SUBSTANTIVE",
+            "revisions": 2
+          },
+          {
+            "state": "ANSWERED_SUBSTANTIVE",
+            "revisions": 111
+          }
+        ]
+      },
+      {
+        "name": "pause_resume_lifecycle_evidence",
+        "rowcount": 2,
+        "rows": [
+          {
+            "action": "PAUSE",
+            "revision": 14,
+            "request_id": "23539bd4-03be-4968-b89f-89a98bf660da",
+            "created_at": "2026-12-05T22:05:45.035804+08:00"
+          },
+          {
+            "action": "RESUME",
+            "revision": 15,
+            "request_id": "da16af9b-d463-4e69-84cf-424da3ec93fb",
+            "created_at": "2026-12-05T22:05:46.148050+08:00"
+          }
+        ]
+      },
+      {
+        "name": "pause_resume_synthetic_evidence",
+        "rowcount": 3,
+        "rows": [
+          {
+            "operation": "pause",
+            "revision": 14,
+            "lifecycle_status": "PAUSED",
+            "created_at": "2026-12-05T22:05:45.035804+08:00"
+          },
+          {
+            "operation": "resume",
+            "revision": 15,
+            "lifecycle_status": "IN_PROGRESS",
+            "created_at": "2026-12-05T22:05:46.148050+08:00"
+          },
+          {
+            "operation": "withdraw",
+            "revision": 16,
+            "lifecycle_status": "WITHDRAWN",
+            "created_at": "2026-12-05T22:05:49.350902+08:00"
+          }
+        ]
+      },
+      {
+        "name": "submission_receipt_integrity",
+        "rowcount": 1,
+        "rows": [
+          {
+            "receipt_count": 10,
+            "distinct_requests": 10,
+            "distinct_receipt_hashes": 10,
+            "first_receipt_at": "2026-12-05T21:52:52.846678+08:00",
+            "last_receipt_at": "2026-12-05T21:58:36.477983+08:00"
+          }
+        ]
+      },
+      {
+        "name": "ee01_snapshot_integrity",
+        "rowcount": 1,
+        "rows": [
+          {
+            "snapshot_count": 11,
+            "distinct_fingerprints": 11,
+            "distinct_item_versions": 11,
+            "isolated_scope": 11,
+            "synthetic_origin": 11,
+            "metadata_real_reportable_false": 11,
+            "withheld_status": 11,
+            "first_snapshot_at": "2026-12-05T21:58:59.602150+08:00",
+            "last_snapshot_at": "2026-12-05T21:59:50.754603+08:00"
+          }
+        ]
+      },
+      {
+        "name": "ee01_snapshot_bindings",
+        "rowcount": 11,
+        "rows": [
+          {
+            "id": "0b3105f3-fe3b-443e-b6ef-2f4b1e22bb71",
+            "slot_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+            "question_version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+            "fingerprint": "d6b9deea4697583791aca806ef80d2c65c4c5abf67863be3ab71a37b94832ce1",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:08.859829+08:00"
+          },
+          {
+            "id": "9604943a-e523-47de-a6af-305fae5cb967",
+            "slot_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+            "question_version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+            "fingerprint": "ed359dc2490e2208822c577253f69aa66a4b4e9db4fe0341a27923f03e03ab5d",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:58:59.602150+08:00"
+          },
+          {
+            "id": "bb3e9f4a-2a86-4dac-a687-f66d109ec3ae",
+            "slot_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+            "question_version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+            "fingerprint": "a261dbf71c43a059483ade8d6454b1a31a0241b8038a020ff7f24b963d6528b3",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:46.933384+08:00"
+          },
+          {
+            "id": "b9e0fb8e-05c0-4b22-8bb9-9b6cbb5e72af",
+            "slot_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+            "question_version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+            "fingerprint": "3e854dd975e314cc80dbafd7f895360334aa9ce4fdf09b4eb2471d99c9a6b34f",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:04.768132+08:00"
+          },
+          {
+            "id": "5069a776-dc9a-4019-87da-5c79295ddf75",
+            "slot_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+            "question_version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+            "fingerprint": "8a4652cb19cde9c23fe64cf15f2d9c4f261f33a5325e6e6e69fdeb86d8c3c79c",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:16.219673+08:00"
+          },
+          {
+            "id": "b51fb675-b785-4d19-8319-ca1388d52e8e",
+            "slot_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+            "question_version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+            "fingerprint": "af207f31432ba9145ac53bedcba78c414e4c36c6f9d19f18229b3cbcdf9cd6a1",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:31.170177+08:00"
+          },
+          {
+            "id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+            "slot_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+            "question_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+            "fingerprint": "290b9d67c54e15c57dd94248cbe59d0025861c9149a06bbe460506b6dce45a95",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:50.754603+08:00"
+          },
+          {
+            "id": "030d443b-c809-4971-ad68-efa9d50af605",
+            "slot_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+            "question_version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+            "fingerprint": "56a28817d127fcb0a3db6bfa73320f47746770d9670cfb8f2a10969c0cfd95a1",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:40.526251+08:00"
+          },
+          {
+            "id": "78654d15-c93b-436b-a426-c70a8ce84996",
+            "slot_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+            "question_version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+            "fingerprint": "d97ed5183df90dd2325d814c5b7acd47877bd92149c20835d3ca81a01d4ef548",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:43.727841+08:00"
+          },
+          {
+            "id": "4e3ca031-3c1b-43ef-a61b-f7085c014960",
+            "slot_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+            "question_version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+            "fingerprint": "bd9f7e94ee7650ef6fdbf432a31a8a01bf1bdc753f13685c8a0dcb6b68c03f68",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 11,
+            "a": 11,
+            "v": 10,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:25.258482+08:00"
+          },
+          {
+            "id": "1d74edee-3630-4a18-9611-c46a720c88d6",
+            "slot_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+            "question_version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+            "fingerprint": "bded9d8134ef8424f6a826ec253d04f3f34ade7ad1724d8d8c068eba02b48288",
+            "scope": "ISOLATED_TEST",
+            "status": "WITHHELD_NOT_AUTHORIZED",
+            "q": 11,
+            "s": 9,
+            "a": 9,
+            "v": 9,
+            "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+            "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+            "real_reportable": "false",
+            "created_at": "2026-12-05T21:59:36.174620+08:00"
+          }
+        ]
+      },
+      {
+        "name": "explanation_fingerprints",
+        "rowcount": 3,
+        "rows": [
+          {
+            "result_id": "5dfa1bf3-09aa-53af-9d06-22536fd9fb3e",
+            "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+            "source_fingerprint": "290b9d67c54e15c57dd94248cbe59d0025861c9149a06bbe460506b6dce45a95",
+            "registry_sha256": "b58952e4f9b98d2e9bef7bcc0cec5b7b90562c784ecfa05d7b0faf72d2f86e21",
+            "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+            "request_sha256": "cb1aac70eea5a8309f9c9ea7bd41eae9b4ccfbea139a3761d5286b420325cd9d",
+            "validation_status": "valid",
+            "outcome": "AI_VALIDATED",
+            "authority": "CANDIDATE_UNVERIFIED",
+            "admitted": false,
+            "stale_reason": null,
+            "created_at": "2026-12-05T22:04:40.166268+08:00"
+          },
+          {
+            "result_id": "b66b020b-64e9-57a3-a2a9-1d03569b3f75",
+            "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+            "source_fingerprint": "56a28817d127fcb0a3db6bfa73320f47746770d9670cfb8f2a10969c0cfd95a1",
+            "registry_sha256": "0cc6f7eae3a08cccdd1dcea736a2600d2582d27e079187f9bc420258e59587bf",
+            "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+            "request_sha256": "fd2788425b74550d46e7417f897a0f38b48d88452273d5e3045ffece1ffaface",
+            "validation_status": "valid",
+            "outcome": "AI_VALIDATED",
+            "authority": "CANDIDATE_UNVERIFIED",
+            "admitted": false,
+            "stale_reason": null,
+            "created_at": "2026-12-05T22:04:05.475207+08:00"
+          },
+          {
+            "result_id": "e10534bc-5475-5c27-9984-513da2c93ace",
+            "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+            "source_fingerprint": "3e854dd975e314cc80dbafd7f895360334aa9ce4fdf09b4eb2471d99c9a6b34f",
+            "registry_sha256": "17d84e367b560542d79e7dfa81d6c5b4e114e94bf29a1cb326b0d85313c93f1a",
+            "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+            "request_sha256": "1f53a07abec683bbf670f579b36afa6e4ab6402a3c3787853bb46c9aa4263dad",
+            "validation_status": "valid",
+            "outcome": "AI_VALIDATED",
+            "authority": "CANDIDATE_UNVERIFIED",
+            "admitted": false,
+            "stale_reason": null,
+            "created_at": "2026-12-05T22:03:36.637412+08:00"
+          }
+        ]
+      },
+      {
+        "name": "release_authority_state",
+        "rowcount": 0,
+        "rows": []
+      },
+      {
+        "name": "a10_admission_state",
+        "rowcount": 1,
+        "rows": [
+          {
+            "admitted_objective_rows": 0
+          }
+        ]
+      },
+      {
+        "name": "collection_state",
+        "rowcount": 0,
+        "rows": []
+      },
+      {
+        "name": "synthetic_runs_since_cutoff",
+        "rowcount": 2,
+        "rows": [
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+            "origin": "SYNTHETIC_TEST",
+            "effective_mode": "DEVELOPER_PREVIEW",
+            "real_reportable": false,
+            "created_at": "2026-12-06T02:55:29.886752+08:00",
+            "case_count": 8,
+            "session_count": 8
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+            "origin": "SYNTHETIC_TEST",
+            "effective_mode": "DEVELOPER_PREVIEW",
+            "real_reportable": false,
+            "created_at": "2026-12-06T02:56:31.396216+08:00",
+            "case_count": 8,
+            "session_count": 8
+          }
+        ]
+      },
+      {
+        "name": "new_synthetic_case_activity",
+        "rowcount": 16,
+        "rows": [
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-branch_full",
+            "session_id": "aada8336-1212-57d2-afd6-fa88c9ef4a7f",
+            "state": "SUBMITTED",
+            "revision": 7,
+            "answer_revisions": 5,
+            "last_answer_at": "2026-12-06T02:56:50.540279+08:00"
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-developer_manual_reserved",
+            "session_id": "8fa4522f-5d06-5e70-a502-6cefa340f731",
+            "state": "ACTIVE",
+            "revision": 3,
+            "answer_revisions": 1,
+            "last_answer_at": "2026-12-06T03:07:12.939033+08:00"
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-early",
+            "session_id": "bf0b9275-a853-5024-bec9-0d23f5eb3c95",
+            "state": "SUBMITTED",
+            "revision": 6,
+            "answer_revisions": 4,
+            "last_answer_at": "2026-12-06T02:57:31.263083+08:00"
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-nonresponse",
+            "session_id": "94bf7606-3fda-5812-aec7-5c8117d3a83d",
+            "state": "ACTIVE",
+            "revision": 5,
+            "answer_revisions": 4,
+            "last_answer_at": "2026-12-06T02:58:15.819320+08:00"
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-normal",
+            "session_id": "74a975da-0743-5dd7-8c53-dae630406b0c",
+            "state": "SUBMITTED",
+            "revision": 7,
+            "answer_revisions": 5,
+            "last_answer_at": "2026-12-06T02:57:52.158298+08:00"
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-revision",
+            "session_id": "c95d1399-992b-5447-b67b-904646d6fbcf",
+            "state": "SUBMITTED",
+            "revision": 9,
+            "answer_revisions": 7,
+            "last_answer_at": "2026-12-06T02:58:37.432001+08:00"
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-screen",
+            "session_id": "6264d3e3-5316-5be9-bb72-4f3a90d4dd59",
+            "state": "SUBMITTED",
+            "revision": 3,
+            "answer_revisions": 1,
+            "last_answer_at": "2026-12-06T02:57:57.765463+08:00"
+          },
+          {
+            "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+            "case_key": "technical-skip_full",
+            "session_id": "3f79f5aa-6a6e-52e6-9310-888e3757633e",
+            "state": "SUBMITTED",
+            "revision": 6,
+            "answer_revisions": 4,
+            "last_answer_at": "2026-12-06T02:57:08.862763+08:00"
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-branch_full",
+            "session_id": "b9244e6f-3337-5d5f-9db5-37e9aaa21c60",
+            "state": "ACTIVE",
+            "revision": 1,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-developer_manual_reserved",
+            "session_id": "61d307f9-26cf-5d0a-93b7-272dce61516c",
+            "state": "ACTIVE",
+            "revision": 0,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-early",
+            "session_id": "78d59daa-5c5a-5e58-a8f0-3a316075ea32",
+            "state": "ACTIVE",
+            "revision": 0,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-nonresponse",
+            "session_id": "e3af65d5-c6f3-5069-896d-ec3a60c24cdb",
+            "state": "ACTIVE",
+            "revision": 0,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-normal",
+            "session_id": "24e36722-f8eb-59ac-949c-2a3492dd35df",
+            "state": "ACTIVE",
+            "revision": 0,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-revision",
+            "session_id": "b3db896e-d77c-590a-8cfb-b612f8afa460",
+            "state": "ACTIVE",
+            "revision": 0,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-screen",
+            "session_id": "116980a2-d69c-5085-a162-4fb5d0ccd748",
+            "state": "ACTIVE",
+            "revision": 0,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          },
+          {
+            "run_id": "2d4caf4e-3a64-52ad-84ca-41ed9d425613",
+            "case_key": "technical-skip_full",
+            "session_id": "588ac2f6-1c9d-58de-a6d4-6ee4109ae5d9",
+            "state": "ACTIVE",
+            "revision": 0,
+            "answer_revisions": 0,
+            "last_answer_at": null
+          }
+        ]
+      },
+      {
+        "name": "database_wide_latest_activity",
+        "rowcount": 4,
+        "rows": [
+          {
+            "table_name": "cq_lifecycle_events",
+            "latest_at": "2026-12-06T03:07:18.482037+08:00"
+          },
+          {
+            "table_name": "cq_synthetic_execution_events",
+            "latest_at": "2026-12-06T03:07:18.482037+08:00"
+          },
+          {
+            "table_name": "cq_answer_revisions",
+            "latest_at": "2026-12-06T03:07:12.939033+08:00"
+          },
+          {
+            "table_name": "cq_sessions",
+            "latest_at": "2026-12-06T02:56:31.396216+08:00"
+          }
+        ]
+      }
+    ]
+  }
+}

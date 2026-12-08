@@ -125,9 +125,12 @@ class Ee01Service:
                             'qualification_version':'INVITED_CONSENTED_RESPONDENT/1'}.items())
                 if control and (not source_ok or control['source_json'].get('source_class') != release['source_class']):
                     raise CqRefused('EE01_QUALIFICATION_INTEGRITY_INVALID', 503)
+                accepted_versions = _accepted_consent_versions(
+                    m, control['source_json'] if control else None)
                 qualified = bool(source_ok and control['eligibility'] == 'ELIGIBLE'
                                  and control['research_mode'] == ('DEVELOPER_PREVIEW' if synthetic else 'CUSTOMER_DEMAND_SURVEY')
-                                 and consent and consent['consented'] and consent['version'] == m['consent_version'])
+                                 and consent and consent['consented']
+                                 and consent['version'] in accepted_versions)
                 state = 'NOT_SHOWN' if not render else 'SHOWN_NO_ANSWER'
                 selected = accepted
                 # Accepted revisions advance the locked root; rejected attempts
@@ -497,6 +500,28 @@ class Ee01Service:
             raise CqRefused('EE01_CONTEXT_UNAVAILABLE', 503)
         return {'contract_version': 'ee01-report-readback/1', 'status': row['status'],
                 'context_hash': row['context_hash'], 'context': row['context_json'], 'findings': []}
+
+
+def _accepted_consent_versions(manifest, control_source):
+    """Consent versions that may be bound to this frozen manifest.
+
+    Current sessions record the manifest's ``consent_version``. Earlier
+    production sessions recorded the separately hashed privacy notice because
+    the view and consent route used the notice hash as their version. Accept
+    that historical value only when the notice itself still hashes to the
+    recorded value; a changed notice never qualifies a historical session.
+    """
+    versions = {manifest.get('consent_version')}
+    notice = (control_source or {}).get('consent_notice')
+    if not isinstance(notice, dict):
+        return versions
+    notice_hash = notice.get('notice_hash')
+    if not isinstance(notice_hash, str) or not notice_hash:
+        return versions
+    body = {key: value for key, value in notice.items() if key != 'notice_hash'}
+    if digest(body) == notice_hash:
+        versions.add(notice_hash)
+    return versions
 
 
 def question_for_slot(manifest,slot):

@@ -70,7 +70,8 @@ class DynamicPublicationService:
             verify(manifest,policy)
         return manifest,policy,binding,notice
 
-    def _report(self,source,actor,state='PREVIEW',campaign=None):
+    def _report(self,source,actor,state='PREVIEW',campaign=None,*,
+                assignments=None,already_published=None):
         manifest,policy,binding,notice=source
         blockers=[];fielding_blockers=[]
         from sitewise.project1.consent_notice import require_approved
@@ -88,6 +89,16 @@ class DynamicPublicationService:
             'source_class':'SYNTHETIC_FIXTURE' if manifest.get('synthetic_test') else 'ADOPTED',
             'fielding_authorized':False,'report_admission_granted':False,
             'fielding_blockers':fielding_blockers,
+            # A preview of an unpublished manifest has no committed assignments;
+            # a written release must report the count the transaction committed.
+            # The web screen verifies a publish receipt from release id, manifest
+            # hash and a positive assignment count, so omitting it on the first
+            # PUBLISHED response makes a real write look unverified.
+            'already_published':(state == 'ALREADY_PUBLISHED'
+                                 if already_published is None else already_published),
+            'assignments':(len(manifest['questions'])
+                           if state == 'ALREADY_PUBLISHED' else None)
+                          if assignments is None else assignments,
             'campaign':({'campaign_id':str(campaign['id']),'release_id':str(campaign['release_id']),
                          'release_matches':True} if campaign else None)}
 
@@ -97,10 +108,7 @@ class DynamicPublicationService:
         with self.store.open(actor if isinstance(actor,UUID) else UUID(str(actor)),role=PUBLICATION_ROLE) as unit:
             existing=unit.release_by_manifest_hash(digest(source[0]))
             campaign=unit.campaign_for_release(existing['id']) if existing else None
-        report=self._report(source,actor,'ALREADY_PUBLISHED' if existing else 'PREVIEW',campaign)
-        report['already_published']=existing is not None
-        report['assignments']=len(source[0]['questions']) if existing else None
-        return report
+        return self._report(source,actor,'ALREADY_PUBLISHED' if existing else 'PREVIEW',campaign)
 
     def publish(self,aid,actor,*,expected_revision=None,expected_manifest_hash=None,synthetic_run_id=None,**options):
         source=self._source(aid,actor,synthetic_run_id=synthetic_run_id)
@@ -112,6 +120,7 @@ class DynamicPublicationService:
         if options:raise CqRefused('CQ_PUBLICATION_OPTIONS_UNAUTHORISED',409)
         rows=builder.release_rows(manifest,policy,release_id=builder.release_id_for(digest(manifest)),
             source_class='SYNTHETIC_FIXTURE' if synthetic_run_id is not None else 'ADOPTED')
+        committed_assignments=None
         with self.store.open(actor if isinstance(actor,UUID) else UUID(str(actor)),role=PUBLICATION_ROLE) as unit:
             if not unit.assessment_owned(aid):raise CqRefused('CQ_PUBLICATION_ASSESSMENT_NOT_FOUND',404)
             # Re-resolve owner confirmation and adoption before writing a frozen release.
@@ -124,6 +133,7 @@ class DynamicPublicationService:
                 if not bank:unit.insert_bank(**rows['bank'])
                 unit.insert_release(**rows['release'])
                 for row in rows['assignments']:unit.insert_assignment(**row)
+                committed_assignments=len(rows['assignments'])
             else:
                 # JSON persistence represents TransitionDesign tuples as lists.
                 # Compare the canonical wire content, while still checking both
@@ -136,6 +146,10 @@ class DynamicPublicationService:
                 assignments=unit.assignments(existing['id'])
                 if {(r['slot_id'],r['question_version'],r['content_hash']) for r in assignments}!={(r['slot_id'],r['question_version'],r['content_hash']) for r in rows['assignments']}:
                     raise CqRefused('CQ_ASSIGNMENT_VERSION_INVALID',503)
+                committed_assignments=len(assignments)
             campaign=self.legacy._bind_campaign(unit,aid,actor,rows['release']['id'])
             unit.commit()
-        return self._report(source,actor,'ALREADY_PUBLISHED' if existing else 'PUBLISHED',campaign)
+        state='ALREADY_PUBLISHED' if existing else 'PUBLISHED'
+        return self._report(source,actor,state,campaign,
+                            assignments=committed_assignments,
+                            already_published=existing is not None)

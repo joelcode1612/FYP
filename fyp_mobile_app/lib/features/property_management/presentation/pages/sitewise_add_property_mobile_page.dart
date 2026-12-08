@@ -780,14 +780,14 @@ class _SitewiseAddPropertyMobilePageState
     }
     _submissionTitle = switch (status) {
       'accepted' => 'Agent accepted the request',
-      'submitted' => 'Inspection submitted for Admin review',
+      'submitted' => 'Verification submitted for Admin review',
       'needs_correction' => 'Agent is completing requested corrections',
       _ => 'Request sent to Agent',
     };
     _submissionMessage = switch (status) {
       'accepted' => 'The Agent accepted and is inspecting this property.',
       'submitted' =>
-        'The inspection was submitted. Property details and evidence are locked during Admin review.',
+        'The verification was submitted. Property details and evidence are locked during Admin review.',
       'needs_correction' =>
         'The assigned Agent is updating the property and inspection as requested.',
       _ =>
@@ -914,7 +914,7 @@ class _SitewiseAddPropertyMobilePageState
       if (!mounted) return;
       final decision = await InspectionConfirmSheet.show(
         context,
-        title: 'Send inspection request?',
+        title: 'Send verification request?',
         message:
             'The selected Agent will receive the listing package and ownership '
             'evidence. The property will not be published.',
@@ -1639,7 +1639,7 @@ class _SitewiseAddPropertyMobilePageState
     if (!_live) {
       setState(() {
         _serverError =
-            'Saving a property requires the live Sitewise service '
+            'Saving a property requires the live SiteWise service '
             '(a demo build keeps no property records).';
       });
       return false;
@@ -2285,7 +2285,7 @@ class _SitewiseAddPropertyMobilePageState
     return Padding(
       padding: const EdgeInsets.only(top: 2),
       child: AddPropertyHeader(
-        overline: _isAgentEdit ? 'AGENT EDIT' : 'SITEWISE PROVIDER',
+        overline: _isAgentEdit ? 'AGENT EDIT' : 'SiteWise PROVIDER',
         title: editing ? 'Edit property' : 'Add property',
         onBack: _saving
             ? null
@@ -2369,7 +2369,7 @@ class _SitewiseAddPropertyMobilePageState
         _continueFromPhotos,
         'Uploading photo…',
       ),
-      (false, 5) => ('Send inspection request', _submitToAgent, 'Sending…'),
+      (false, 5) => ('Send verification request', _submitToAgent, 'Sending…'),
       (false, 4) => ('Review request', _goNext, null),
       (false, 2) => ('Continue to photo', _goNext, null),
       _ => ('Continue', _goNext, null),
@@ -2978,7 +2978,7 @@ class _SitewiseAddPropertyMobilePageState
           const SizedBox(height: 8),
           Text(
             _submissionMessage ??
-                'The Agent will review the property and respond to the inspection request.',
+                'The Agent will review the property and respond to the verification request.',
             style: const TextStyle(color: _muted, fontSize: 12.5, height: 1.5),
           ),
           const SizedBox(height: 16),
@@ -3013,7 +3013,7 @@ class _SitewiseAddPropertyMobilePageState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const AddPropertySectionHeader(
-          title: 'Inspection request',
+          title: 'Verification request',
           meta: '1 required',
           subtitle:
               'Confirm the Agent who will inspect this commercial property.',

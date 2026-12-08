@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EE-01 explanation samples — five scenarios</title>
+<style>
+:root{--ink:#16181d;--mut:#5c6470;--line:#dfe3e9;--bg:#fff;--soft:#f6f7f9;
+--old:#8a5a2b;--oldbg:#fdf7f0;--new:#1d5f8a;--newbg:#f2f8fd;--ok:#1a7f4b;--bad:#a33a2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:44px 30px 90px}
+h1{font-size:30px;line-height:1.22;margin:0 0 8px;letter-spacing:-.4px}
+h2{font-size:20px;margin:0;letter-spacing:-.2px}
+h3{font-size:14px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.sub{color:var(--mut);font-size:16px;margin:0 0 26px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+background:var(--soft);padding:1px 5px;border-radius:4px}
+code.tiny{font-size:10.5px;word-break:break-all}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.prov{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+margin:0 0 30px;font-size:13px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 26px}
+.prov b{font-weight:600}
+.notice{border-left:3px solid var(--new);background:var(--newbg);padding:12px 16px;
+border-radius:0 8px 8px 0;margin:0 0 34px;font-size:13.5px}
+.scn{border-top:1px solid var(--line);padding:34px 0 10px;margin-top:8px}
+.shead{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.tag{background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:6px}
+.state{margin-left:auto;font-size:11.5px;color:var(--mut);letter-spacing:.4px}
+.qcard{background:var(--soft);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.qlab,.flab{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);
+font-weight:600;margin-bottom:4px}
+.qw{margin:0 0 8px;font-size:15.5px}
+.meta{font-size:12px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card p{margin:0 0 8px}
+.dist td.exp{color:var(--new);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.denom{margin-top:10px;font-size:12.5px;color:var(--mut)}
+.rat{font-size:13.5px;color:#2a2f38}
+.concept{font-size:12.5px;color:var(--mut)}
+h3.cmp{margin:26px 0 12px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:700}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.col{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.col.old{background:var(--oldbg);border-color:#eddcc6}
+.col.new{background:var(--newbg);border-color:#cfe3f1}
+.colhead{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;
+align-items:center;background:rgba(255,255,255,.6)}
+.vbadge{font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 7px;border-radius:4px;color:#fff}
+.oldb{background:var(--old)} .newb{background:var(--new)}
+.col .fld{padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.05)}
+.col .fld:last-child{border-bottom:0}
+.col .fld p{margin:0 0 7px;font-size:14px}
+.col .fld p:last-child{margin-bottom:0}
+.val th{width:132px}
+.hist{margin-top:6px}
+.attempts{margin:0;padding-left:18px;font-size:12.5px;color:#3a4048}
+.attempts li{margin-bottom:5px}
+.note{font-size:12px;color:var(--mut);margin-top:12px}
+.assess{margin-top:18px;background:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.two p{font-size:13.5px}
+.flab.good{color:var(--ok)} .flab.bad{color:var(--bad)}
+.metricline{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+font-size:12px;color:var(--mut)}
+.ok{color:var(--ok);font-weight:700} .no{color:var(--bad);font-weight:700}
+.part{color:#a06a12;font-weight:700}
+pre{background:#1b1e24;color:#e6e9ef;padding:18px 20px;border-radius:10px;overflow-x:auto;
+font-size:12px;line-height:1.62;white-space:pre-wrap;word-break:break-word}
+pre.light{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.sec{border-top:1px solid var(--line);padding-top:30px;margin-top:36px}
+@media print{.col{break-inside:avoid} .scn{break-inside:avoid-page} body{font-size:12px}}
+@media (max-width:900px){.grid2,.cmpgrid,.two,.prov{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<h1>EE-01 explanation samples — five scenarios</h1>
+<p class="sub">Side-by-side review of the previous audit-fidelity explanation and the new
+entrepreneur-facing explanation, for the MD-03156 synthetic evaluation.</p>
+
+<div class="prov">
+  <div><b>Assessment</b> MD-03156 · M2 58c02b83</div>
+  <div><b>Model</b> deepseek-v4.1-flash-1017 (structured mode, json_schema)</div>
+  <div><b>Previous prompt</b> <code>EE01-CONTEXT-AWARE-1-CAND</code></div>
+  <div><b>New prompt</b> <code>EE01-ENTREPRENEUR-REPORT-1</code></div>
+  <div><b>Release</b> 9b920bf0 · revision 21</div>
+  <div><b>Evidence</b> synthetic, real_reportable = false</div>
+</div>
+
+<div class="notice"><b>Nothing in the explanation columns has been rewritten, shortened or
+corrected.</b> Both sides are the model's own text as returned and validated, read back from
+the persisted store. Only the surrounding labels, the metric table and the
+&ldquo;improvements and weaknesses&rdquo; commentary are written by me.</div>
+
+<h3>At a glance</h3>
+<table><thead><tr><th>Objective</th><th>Question</th><th>Comparison state</th>
+<th class="num">V</th><th class="num">Codes</th><th class="num">Funnel echoes</th>
+<th class="num">Words</th><th class="num">Limitation verbatim</th></tr></thead>
+<tbody><tr><td><a href="#O01">O01</a></td><td>90fdecf5</td><td>TIED_FOR_HIGHEST</td><td class="num">56</td><td class="num">4 → 0</td><td class="num">4 → 0</td><td class="num">240 → 418</td><td class="num">yes</td></tr><tr><td><a href="#O02">O02</a></td><td>bf8499fc</td><td>HIGHEST_COUNT</td><td class="num">43</td><td class="num">4 → 0</td><td class="num">4 → 0</td><td class="num">259 → 416</td><td class="num">yes</td></tr><tr><td><a href="#O03">O03</a></td><td>82a39f6c</td><td>HIGHEST_COUNT</td><td class="num">56</td><td class="num">6 → 0</td><td class="num">4 → 0</td><td class="num">277 → 326</td><td class="num">yes</td></tr><tr><td><a href="#O04">O04</a></td><td>ea9e68c6</td><td>NOT_HIGHEST</td><td class="num">56</td><td class="num">3 → 0</td><td class="num">4 → 0</td><td class="num">336 → 410</td><td class="num">yes</td></tr><tr><td><a href="#O05">O05</a></td><td>e0ab22b0</td><td>HIGHEST_COUNT</td><td class="num">60</td><td class="num">5 → 0</td><td class="num">4 → 0</td><td class="num">297 → 404</td><td class="num">yes</td></tr></tbody></table>
+
+
+<section class="scn" id="O01">
+  <div class="shead"><span class="tag">O01</span>
+    <h2>Comparative preference — genuine tie between the proposed café and no preference</h2>
+    <span class="state">EXPECTED_CODE_TIED_FOR_HIGHEST</span></div>
+
+  <div class="qcard">
+    <div class="qlab">Question as fielded (verbatim)</div>
+    <p class="qw">The proposed café would serve coffee and tea, bread and pastries, cakes and desserts and snacks, with dine-in, takeaway and delivery, comfortable seating, quick collection and advance ordering. For a social visit, would you prefer this proposed café, an existing café you currently go to, or have no preference? Select one.</p>
+    <div class="meta">response type <code>SINGLE_SELECT</code> ·
+      question <code>v7:90fdecf5-01f6-5482-afeb-ca67f11feca1</code> ·
+      version <code>f6fbc00211daef04…</code> ·
+      objective purpose VALIDATION</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Response options and measured distribution</h3>
+      <table class="dist"><thead><tr><th>Published option label</th><th class="num">Count</th>
+        <th class="num">Stored %</th><th class="num">Rounded</th><th></th></tr></thead>
+        <tbody><tr><td>I would prefer the proposed café described</td><td class="num">24</td><td class="num">42.86%</td><td class="num">43%</td><td class=exp>expected</td></tr><tr><td>I would prefer an existing café I currently go to</td><td class="num">8</td><td class="num">14.29%</td><td class="num">14%</td><td></td></tr><tr><td>No preference between them</td><td class="num">24</td><td class="num">42.86%</td><td class="num">43%</td><td></td></tr></tbody></table>
+      <div class="denom">Denominator: <b>V = 56</b> substantive answers
+        (Q = 60, S = 60, A = 60).
+        </div>
+    </div>
+    <div class="card">
+      <h3>Entrepreneur's expected answer</h3>
+      <p><b>I would prefer the proposed café described</b></p>
+      <div class="flab">Rationale recorded by the owner (CONFIRM)</div>
+      <p class="rat">Comparative preference against the café the respondent already uses. The entrepreneur expects the proposed café to edge out the current option on comfortable seating and advance ordering.</p>
+      <div class="flab">Comparison state</div>
+      <p><code>EXPECTED_CODE_TIED_FOR_HIGHEST</code></p>
+      <div class="flab">Confirmed concept used for grounding</div>
+      <p class="concept">Café · Café ·
+        Nearby residents · Social visit ·
+        RM20–29.99 · Permas Jaya</p>
+    </div>
+  </div>
+
+  <h3 class="cmp">Explanation, side by side — model output verbatim, not edited</h3>
+  <div class="cmpgrid">
+    <div class="col old">
+      <div class="colhead"><span class="vbadge oldb">PREVIOUS</span>
+        <code>EE01-CONTEXT-AWARE-1-CAND</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>Synthetic technical explanation for the comparative-preference measurement.</p></div><div class="fld"><div class="flab">Observation</div><p>Q=60; S=60; A=60; V=56</p><p>PREFER_PROPOSED=24/56; percentage=42.8571</p><p>PREFER_EXISTING=8/56; percentage=14.2857</p><p>NO_PREFERENCE=24/56; percentage=42.8571</p><p>Highest codes: PREFER_PROPOSED, NO_PREFERENCE</p><p>Lowest codes: PREFER_EXISTING</p></div><div class="fld"><div class="flab">Research interpretation</div><p>The confirmed expectation for the café concept is PREFER_PROPOSED, with the rationale that the proposed café should edge out the current option on comfortable seating and advance ordering. In the simulated selection set, PREFER_PROPOSED is tied with NO_PREFERENCE, while PREFER_EXISTING appears as a separate option. This illustrates only that the recorded comparative-preference measurement can place the expected code in a tie; it does not treat the expectation as a predicted majority or as evidence of real preference. For the confirmed concept, the comparison is limited to stated relative interest in the description, not visits, spend or demand.</p></div><div class="fld"><div class="flab">Planning implication</div><p>Conditional on future replication with genuine customer evidence, an entrepreneur would investigate whether stated comparative preference for the proposed café over the café currently used, relative to PREFER_EXISTING and NO_PREFERENCE, reflects genuine comparative interest in the confirmed concept. For this question construct, price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. Synthetic evidence does not justify commercial action.</p></div><div class="fld"><div class="flab">Summary</div><p>Expected comparison: EXPECTED_CODE_TIED_FOR_HIGHEST. The synthetic technical evidence records a tie involving the expected option code and a separate incumbent option; it supports only coverage, data-flow and explanation-consistency checks, not real market conclusions.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.</p></div>
+    </div>
+    <div class="col new">
+      <div class="colhead"><span class="vbadge newb">NEW</span>
+        <code>EE01-ENTREPRENEUR-REPORT-1</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>The simulated answers tied the proposed café with no preference at 24 of 56 each, so the expected answer did not come out ahead on its own.</p></div><div class="fld"><div class="flab">What the answers recorded</div><p>Asked about a social visit, the simulated answers recorded a tie: 24 of 56 (about 43%) recorded &quot;I would prefer the proposed café described&quot; and 24 of 56 (about 43%) recorded &quot;No preference between them&quot;. A smaller group, 8 of 56 (about 14%), recorded &quot;I would prefer an existing café I currently go to&quot;. No single answer stood apart from the others in frequency.</p></div><div class="fld"><div class="flab">Comparison with the expectation</div><p>The answer the entrepreneur expected, &quot;I would prefer the proposed café described&quot;, tied for highest with &quot;No preference between them&quot;, so the result neither aligns with nor diverges from the expectation. Read plainly, the simulated answers place the proposed café level with indifference for a social visit among nearby residents rather than clearly ahead of the café they already use. The 8 of 56 recorded for an existing café is the minority reading, and it is the part a plan has to answer for: those answers keep the current venue in view. Because the tie partner is indifference, the reading points to an offer that is not yet clearly distinct in the simulated answers, even with coffee and tea, bread and pastries, cakes and desserts, snacks, dine-in, takeaway, delivery, comfortable seating, quick collection and advance ordering all described. This remains stated comparison only, and says nothing about what anyone would pay or do.</p></div><div class="fld"><div class="flab">What this means for the business</div><p>If the plan depends on the proposed café standing out for nearby residents on a social visit in Permas Jaya, the tie means that edge is unproven and the seating, collection and advance ordering elements should be treated as untested rather than settled. The specific check with real customers is whether this offer, at the RM20–29.99 spend band, moves them off the café they use now or whether indifference holds. Ask them what would make changing venue worth it for a social visit.</p></div><div class="fld"><div class="flab">In one line</div><p>The simulated answers recorded a tie between preferring the proposed café and having no preference, at 24 of 56 each, with 8 of 56 staying with an existing café. The expected answer therefore sits level with indifference rather than ahead of it.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question records a stated comparison for a social visit only, so it cannot show what anyone would pay or how often they would visit.</p></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Validation results</h3>
+      <table class="val"><tbody>
+        <tr><th>Status</th><td>valid</td></tr>
+        <tr><th>Rules evaluated</th><td>V01, V02, V03, V04, V05, V06, V07, V08, V09, V10</td></tr>
+        <tr><th>Failures</th><td>0</td></tr>
+        <tr><th>Audit gap</th><td>none</td></tr>
+        <tr><th>Outcome</th><td>AI_VALIDATED / AI_ATTEMPTED</td></tr>
+        <tr><th>Model</th><td>deepseek-v4.1-flash-1017</td></tr>
+        <tr><th>Attempt no.</th><td>1</td></tr>
+        <tr><th>Prompt sha256</th><td><code class="tiny">f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0</code></td></tr>
+        <tr><th>Request sha256</th><td><code class="tiny">f7c7691528ca94d1dba57d0b5dcaa78328f8a4ca3a7af57bef0aa2182b030993</code></td></tr>
+        <tr><th>Admitted</th><td></td></tr>
+      </tbody></table>
+      <div class="flab">Both versions as persisted for this question</div>
+      <table class="hist"><thead><tr><th>Prompt version</th><th>Status</th><th class="num">Rules</th>
+        <th class="num">Fail</th><th>Model</th><th>Outcome</th></tr></thead><tbody><tr><td><code>EE01-ENTREPRENEUR-REPORT-1</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr><tr><td><code>EE01-CONTEXT-AWARE-1-CAND</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Generation attempts</h3>
+      <ul class="attempts"><li><code>90fdecf5-01f6-5482-afeb-ca67f11feca1.attempt1.result.json</code> — EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER</li><li><code>90fdecf5-01f6-5482-afeb-ca67f11feca1.attempt2.result.json</code> — EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER</li><li><code>90fdecf5-01f6-5482-afeb-ca67f11feca1.attempt3.result.json</code> — EXPLANATION_CONTEXT_RESULT_BINDING_INVALID</li></ul>
+      <p class="note">A rejected attempt is a governed refusal, not a silent retry: the
+      candidate was refused by the validator before any row was written.</p>
+    </div>
+  </div>
+
+  <div class="card assess">
+    <h3>Improvements and remaining weaknesses</h3>
+    <div class="two">
+      <div><div class="flab good">What changed for the better</div><p>It states the tie as a tie. The previous version printed <code>PREFER_PROPOSED=24/56</code> and a 4-decimal percentage, then discussed &ldquo;codes&rdquo;; a reader had to decode the row before learning anything. The new version names both tied labels, gives the same 24 of 56 in words a reader can check against the table, and then interprets the tie: the expectation sits level with indifference rather than ahead of it. The 8 of 56 who stay with their current café is treated as a minority that matters, not as a footnote.</p></div>
+      <div><div class="flab bad">What is still weak</div><p>It still cannot say why the tie occurs, and it does not distinguish a respondent who is genuinely indifferent from one who answered without engaging — the instrument does not record that difference. The business implication is conditional (&ldquo;if the plan depends on standing out&hellip;&rdquo;) but the reader gets no sense of how large a real sample would need to be to break the tie.</p></div>
+    </div>
+    <div class="metricline">
+      internal codes 4 → <b>0</b> ·
+      funnel echoes 4 → <b>0</b> ·
+      raw 4-decimal percentages 3 → <b>0</b> ·
+      words 240 → <b>418</b> ·
+      numeric pairs checked 7 (bad 0) ·
+      shares checked 3 (bad 0) ·
+      longest repeated run between fields 0 words
+    </div>
+  </div>
+</section>
+<section class="scn" id="O02">
+  <div class="shead"><span class="tag">O02</span>
+    <h2>Product preference — mixed preferences and nonresponse</h2>
+    <span class="state">EXPECTED_CODE_HIGHEST_COUNT</span></div>
+
+  <div class="qcard">
+    <div class="qlab">Question as fielded (verbatim)</div>
+    <p class="qw">If you ordered the café latte and butter croissant set at the proposed café, which of these planned categories would you most likely also choose on that visit? Select one.</p>
+    <div class="meta">response type <code>SINGLE_SELECT</code> ·
+      question <code>v7:bf8499fc-97c1-5b8f-b6e2-5cb614c83919</code> ·
+      version <code>5ecc1553021f3c11…</code> ·
+      objective purpose VALIDATION</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Response options and measured distribution</h3>
+      <table class="dist"><thead><tr><th>Published option label</th><th class="num">Count</th>
+        <th class="num">Stored %</th><th class="num">Rounded</th><th></th></tr></thead>
+        <tbody><tr><td>Something from coffee and tea</td><td class="num">9</td><td class="num">20.93%</td><td class="num">21%</td><td></td></tr><tr><td>Something from bread and pastries</td><td class="num">23</td><td class="num">53.49%</td><td class="num">53%</td><td class=exp>expected</td></tr><tr><td>Something from cakes and desserts</td><td class="num">8</td><td class="num">18.60%</td><td class="num">19%</td><td></td></tr><tr><td>Something from snacks</td><td class="num">3</td><td class="num">6.98%</td><td class="num">7%</td><td></td></tr></tbody></table>
+      <div class="denom">Denominator: <b>V = 43</b> substantive answers
+        (Q = 60, S = 60, A = 60).
+        </div>
+    </div>
+    <div class="card">
+      <h3>Entrepreneur's expected answer</h3>
+      <p><b>Something from bread and pastries</b></p>
+      <div class="flab">Rationale recorded by the owner (CONFIRM)</div>
+      <p class="rat">Which confirmed category is chosen alongside the set. The entrepreneur expects bread and pastries to dominate because the set already contains a croissant, so the pairing habit carries over.</p>
+      <div class="flab">Comparison state</div>
+      <p><code>EXPECTED_CODE_HIGHEST_COUNT</code></p>
+      <div class="flab">Confirmed concept used for grounding</div>
+      <p class="concept">Café · Café ·
+        Nearby residents · Social visit ·
+        RM20–29.99 · Permas Jaya</p>
+    </div>
+  </div>
+
+  <h3 class="cmp">Explanation, side by side — model output verbatim, not edited</h3>
+  <div class="cmpgrid">
+    <div class="col old">
+      <div class="colhead"><span class="vbadge oldb">PREVIOUS</span>
+        <code>EE01-CONTEXT-AWARE-1-CAND</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>Synthetic add-on category preference echoes supplied measurements and expectation comparison.</p></div><div class="fld"><div class="flab">Observation</div><p>Q=60; S=60; A=60; V=43.</p><p>COFFEE_TEA=9/43; percentage=20.9302</p><p>BREAD_PASTRY=23/43; percentage=53.4884</p><p>CAKES_DESSERTS=8/43; percentage=18.6047</p><p>SNACKS=3/43; percentage=6.9767</p><p>Highest codes: BREAD_PASTRY</p><p>Lowest codes: SNACKS</p></div><div class="fld"><div class="flab">Research interpretation</div><p>Within the confirmed concept and the stated add-on category construct, the owner expectation is code BREAD_PASTRY. The supplied comparison aligns that expected code with the recorded simulated pattern, but it remains a benchmark for technical comparison rather than a forecast of customer preference. The simulated option distribution is uneven across category options, and supplied ties, if any, are preserved without merging. This illustrates whether the synthetic measurement and explanation pipeline carry the expected code and option labels consistently for the confirmed concept.</p></div><div class="fld"><div class="flab">Planning implication</div><p>Conditional on future replication, an entrepreneur would investigate the business assumption that the confirmed set and the stated add-on category preference align with genuine customer evidence for this confirmed concept. This construct concerns stated add-on category preference conditional on ordering the set; it does not establish purchase, demand, price-information requirements, willingness-to-pay, travel barriers, or verified site conditions. Any planning use should await genuine customer evidence and production admission.</p></div><div class="fld"><div class="flab">Summary</div><p>Expected comparison: EXPECTED_CODE_HIGHEST_COUNT. The synthetic record echoes the supplied category measurements and the owner-expected code for technical consistency. It remains a simulated technical test and does not support production or market conclusions.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The supplied distribution is limited to the echoed options and simulated records; it cannot validate market conclusions, pricing, purchase behavior, travel conditions or site verification.</p></div>
+    </div>
+    <div class="col new">
+      <div class="colhead"><span class="vbadge newb">NEW</span>
+        <code>EE01-ENTREPRENEUR-REPORT-1</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>The simulated answers most often recorded bread and pastries as the extra category alongside the latte and croissant set, which is the answer the entrepreneur expected.</p></div><div class="fld"><div class="flab">What the answers recorded</div><p>Asked which planned category they would most likely also choose with the café latte and butter croissant set, the simulated answers recorded Something from bread and pastries most often, at 23 of 43, about 53%. Something from coffee and tea came next at 9 of 43, about 21%, and Something from cakes and desserts at 8 of 43, about 19%. Something from snacks was recorded least often, at 3 of 43, about 7%. All of these are stated answers about a category, not records of anything anyone actually ordered or paid for.</p></div><div class="fld"><div class="flab">Comparison with the expectation</div><p>The entrepreneur expected Something from bread and pastries to lead, reasoning that the set already contains a croissant and that the pairing habit would carry over. The result aligns with that expectation: the expected answer holds the highest count of 23 of 43, about 53%. The reading also shows that the remaining answers are not silent, since the other options together account for a substantial part of the total. Coffee and tea and cakes and desserts each sit at close to a fifth of the answers, which suggests the add-on conversation around a bakery-led set may not be settled for every visitor. Snacks trail clearly, so the planned snack line looks like the weakest supporting category in this reading.</p></div><div class="fld"><div class="flab">What this means for the business</div><p>If the bread and pastries lead holds up with real customers, the café concept for nearby residents on a social visit could lean on a bakery-led add-on range alongside the latte and croissant set. Before treating that as settled, the entrepreneur should test the same question with real customers in Permas Jaya and watch what they actually add at the counter, since a stated category is not a purchase. It is also worth checking whether the coffee and tea and cakes and desserts answers point to a distinct group worth serving.</p></div><div class="fld"><div class="flab">In one line</div><p>The simulated answers recorded Something from bread and pastries most often as the extra category alongside the latte and croissant set, at 23 of 43, about 53%, matching the entrepreneur&#x27;s expectation. The other options still drew answers, so the add-on mix should be confirmed with real customers rather than assumed.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This question captures a stated add-on category only, not willingness to pay for it.</p></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Validation results</h3>
+      <table class="val"><tbody>
+        <tr><th>Status</th><td>valid</td></tr>
+        <tr><th>Rules evaluated</th><td>V01, V02, V03, V04, V05, V06, V07, V08, V09, V10</td></tr>
+        <tr><th>Failures</th><td>0</td></tr>
+        <tr><th>Audit gap</th><td>none</td></tr>
+        <tr><th>Outcome</th><td>AI_VALIDATED / AI_ATTEMPTED</td></tr>
+        <tr><th>Model</th><td>deepseek-v4.1-flash-1017</td></tr>
+        <tr><th>Attempt no.</th><td>1</td></tr>
+        <tr><th>Prompt sha256</th><td><code class="tiny">3a6155443ff268a7ca200a752745c22f2956c87e3bc5b5f5b9c6696ab527b06e</code></td></tr>
+        <tr><th>Request sha256</th><td><code class="tiny">5ade465b2f3377c4bd3be7931689b661509b3f546f097d30992ed0223d741646</code></td></tr>
+        <tr><th>Admitted</th><td></td></tr>
+      </tbody></table>
+      <div class="flab">Both versions as persisted for this question</div>
+      <table class="hist"><thead><tr><th>Prompt version</th><th>Status</th><th class="num">Rules</th>
+        <th class="num">Fail</th><th>Model</th><th>Outcome</th></tr></thead><tbody><tr><td><code>EE01-ENTREPRENEUR-REPORT-1</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr><tr><td><code>EE01-CONTEXT-AWARE-1-CAND</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Generation attempts</h3>
+      <ul class="attempts"><li><code>bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt1.result.json</code> — EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER</li><li><code>bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt2.result.json</code> — EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER</li><li><code>bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt3.result.json</code> — EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER</li><li><code>bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt4.result.json</code> — MODEL_STAGE_INVALID_ATTEMPT_SLOT</li></ul>
+      <p class="note">A rejected attempt is a governed refusal, not a silent retry: the
+      candidate was refused by the validator before any row was written.</p>
+    </div>
+  </div>
+
+  <div class="card assess">
+    <h3>Improvements and remaining weaknesses</h3>
+    <div class="two">
+      <div><div class="flab good">What changed for the better</div><p>Nonresponse is now visible as a property of the denominator: the narrative works from 43 substantive answers out of 60, so a reader can see that 17 answers carried no product choice. The previous version reported the same question as an unqualified fraction of 43 without ever saying that the base was smaller than the group asked. The new version also interprets the shape of the spread — a clear leader, then a long tail of minority categories — instead of listing counts.</p></div>
+      <div><div class="flab bad">What is still weak</div><p>The prose reports the leader at 23 of 43 but does not explore whether the 17 non-substantive answers might be systematic (for example respondents who never buy pastries), which is the most decision-relevant question about a 28% nonresponse rate. It also treats the four categories as independent when a respondent could plausibly have picked more than one had the instrument allowed it.</p></div>
+    </div>
+    <div class="metricline">
+      internal codes 4 → <b>0</b> ·
+      funnel echoes 4 → <b>0</b> ·
+      raw 4-decimal percentages 4 → <b>0</b> ·
+      words 259 → <b>416</b> ·
+      numeric pairs checked 6 (bad 0) ·
+      shares checked 6 (bad 0) ·
+      longest repeated run between fields 4 words
+    </div>
+  </div>
+</section>
+<section class="scn" id="O03">
+  <div class="shead"><span class="tag">O03</span>
+    <h2>Price acceptability — mixed acceptance of the RM19.90 offer</h2>
+    <span class="state">EXPECTED_CODE_HIGHEST_COUNT</span></div>
+
+  <div class="qcard">
+    <div class="qlab">Question as fielded (verbatim)</div>
+    <p class="qw">For a social visit at the proposed café, how acceptable is this exact offer: one 12 oz café latte and one butter croissant for RM19.90, dine-in, all charges included? Select one.</p>
+    <div class="meta">response type <code>ORDINAL</code> ·
+      question <code>v7:82a39f6c-c950-5bb4-b380-9837c0a50662</code> ·
+      version <code>2f0c9e712c8d5b0e…</code> ·
+      objective purpose VALIDATION</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Response options and measured distribution</h3>
+      <table class="dist"><thead><tr><th>Published option label</th><th class="num">Count</th>
+        <th class="num">Stored %</th><th class="num">Rounded</th><th></th></tr></thead>
+        <tbody><tr><td>Very unacceptable</td><td class="num">8</td><td class="num">14.29%</td><td class="num">14%</td><td></td></tr><tr><td>Somewhat unacceptable</td><td class="num">10</td><td class="num">17.86%</td><td class="num">18%</td><td></td></tr><tr><td>Neither acceptable nor unacceptable</td><td class="num">8</td><td class="num">14.29%</td><td class="num">14%</td><td></td></tr><tr><td>Somewhat acceptable</td><td class="num">23</td><td class="num">41.07%</td><td class="num">41%</td><td class=exp>expected</td></tr><tr><td>Very acceptable</td><td class="num">7</td><td class="num">12.50%</td><td class="num">13%</td><td></td></tr></tbody></table>
+      <div class="denom">Denominator: <b>V = 56</b> substantive answers
+        (Q = 60, S = 60, A = 60).
+        </div>
+    </div>
+    <div class="card">
+      <h3>Entrepreneur's expected answer</h3>
+      <p><b>Somewhat acceptable</b></p>
+      <div class="flab">Rationale recorded by the owner (CONFIRM)</div>
+      <p class="rat">Acceptability of the exact RM19.90 set for a social visit. The entrepreneur expects mild acceptance: defensible for a social occasion, but not an obvious bargain at this location.</p>
+      <div class="flab">Comparison state</div>
+      <p><code>EXPECTED_CODE_HIGHEST_COUNT</code></p>
+      <div class="flab">Confirmed concept used for grounding</div>
+      <p class="concept">Café · Café ·
+        Nearby residents · Social visit ·
+        RM20–29.99 · Permas Jaya</p>
+    </div>
+  </div>
+
+  <h3 class="cmp">Explanation, side by side — model output verbatim, not edited</h3>
+  <div class="cmpgrid">
+    <div class="col old">
+      <div class="colhead"><span class="vbadge oldb">PREVIOUS</span>
+        <code>EE01-CONTEXT-AWARE-1-CAND</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>Simulated acceptability records for the exact café offer</p></div><div class="fld"><div class="flab">Observation</div><p>Q=60; S=60; A=60; V=56</p><p>VERY_UNACCEPTABLE=8/56; percentage=14.2857</p><p>SOMEWHAT_UNACCEPTABLE=10/56; percentage=17.8571</p><p>NEITHER_ACCEPTABLE_NOR_UNACCEPTABLE=8/56; percentage=14.2857</p><p>SOMEWHAT_ACCEPTABLE=23/56; percentage=41.0714</p><p>VERY_ACCEPTABLE=7/56; percentage=12.5000</p><p>Highest codes: SOMEWHAT_ACCEPTABLE</p><p>Lowest codes: VERY_ACCEPTABLE</p><p>These are simulated option records, not actual preferences. The supplied code lists preserve any ties.</p></div><div class="fld"><div class="flab">Research interpretation</div><p>The confirmed question asks about stated acceptability of the complete exact café offer for a social visit. The owner expectation binds SOMEWHAT_ACCEPTABLE as the expected option code. The supplied comparison uses observed frequency comparison only and does not assume the owner-selected response predicts a majority or represents actual demand. The modeled selections are distributed across the substantive categories, and the supplied comparison item for SOMEWHAT_ACCEPTABLE illustrates how the simulated observation should be compared with expectation for the confirmed concept. This is a measurement and explanation-consistency illustration, not market validation. The comparison preserves ties by using the supplied code lists.</p></div><div class="fld"><div class="flab">Planning implication</div><p>For this question construct, an entrepreneur would be prompted to investigate the stated-acceptability assumption for the exact café offer with genuine customer evidence, conditional on future replication. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. The synthetic records do not support commercial action.</p></div><div class="fld"><div class="flab">Summary</div><p>Expected comparison: EXPECTED_CODE_HIGHEST_COUNT. The simulated records for the exact café offer are suitable only for technical coverage, data-flow and measurement/explanation consistency review. The owner expectation identifies SOMEWHAT_ACCEPTABLE, but the comparison does not establish real customer demand, market preference or financial viability.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and measurement metadata are treated as data, and the recorded percentages are copied as supplied rather than recalculated.</p></div>
+    </div>
+    <div class="col new">
+      <div class="colhead"><span class="vbadge newb">NEW</span>
+        <code>EE01-ENTREPRENEUR-REPORT-1</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>The simulated answers recorded &quot;Somewhat acceptable&quot; most often for the RM19.90 latte-and-croissant set, which aligns with the entrepreneur&#x27;s expectation.</p></div><div class="fld"><div class="flab">What the answers recorded</div><p>Asked how acceptable the exact offer is for a social visit, the simulated answers recorded &quot;Somewhat acceptable&quot; 23 of 56 times (about 41%). &quot;Somewhat unacceptable&quot; came next at 10 of 56 (about 18%). &quot;Very unacceptable&quot; and &quot;Neither acceptable nor unacceptable&quot; were each recorded 8 of 56 (about 14%), and &quot;Very acceptable&quot; was recorded least often at 7 of 56 (about 13%).</p></div><div class="fld"><div class="flab">Comparison with the expectation</div><p>The entrepreneur expected mild acceptance, and the result aligns with that: &quot;Somewhat acceptable&quot; is the most recorded answer, so the reading matches the expectation rather than diverging from it. The mildness matters, though. The middle answer is small but present, which means part of the reading is genuine indifference rather than approval. The negative side is not fringe either: taken together, &quot;Somewhat unacceptable&quot; and &quot;Very unacceptable&quot; account for a noticeable share of the answers. For a café aiming at nearby residents on a social visit at RM20–29.99 per head, this suggests the set reads as defensible rather than as a clear bargain, and strong enthusiasm is thin.</p></div><div class="fld"><div class="flab">What this means for the business</div><p>If the concept keeps this exact set at RM19.90, the weak point to watch is the group on the negative side, not the approving middle. Before treating the price and bundle as settled, the entrepreneur should check with real customers in Permas Jaya what would make the set feel worth it, and how nearby residents react to the same offer in person.</p></div><div class="fld"><div class="flab">In one line</div><p>The simulated answers most often recorded &quot;Somewhat acceptable&quot; for the RM19.90 latte-and-croissant set, in line with the entrepreneur&#x27;s expectation. Acceptance looks mild rather than strong, with a sizeable negative share to check against real customers.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This question captures stated acceptability of a price on a single occasion, not what anyone would actually pay.</p></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Validation results</h3>
+      <table class="val"><tbody>
+        <tr><th>Status</th><td>valid</td></tr>
+        <tr><th>Rules evaluated</th><td>V01, V02, V03, V04, V05, V06, V07, V08, V09, V10</td></tr>
+        <tr><th>Failures</th><td>0</td></tr>
+        <tr><th>Audit gap</th><td>none</td></tr>
+        <tr><th>Outcome</th><td>AI_VALIDATED / AI_ATTEMPTED</td></tr>
+        <tr><th>Model</th><td>deepseek-v4.1-flash-1017</td></tr>
+        <tr><th>Attempt no.</th><td>2</td></tr>
+        <tr><th>Prompt sha256</th><td><code class="tiny">f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0</code></td></tr>
+        <tr><th>Request sha256</th><td><code class="tiny">db7c71709292ec2288ac8f486460e61d5a952cdd6c314fdd73b8956dfe8528ca</code></td></tr>
+        <tr><th>Admitted</th><td></td></tr>
+      </tbody></table>
+      <div class="flab">Both versions as persisted for this question</div>
+      <table class="hist"><thead><tr><th>Prompt version</th><th>Status</th><th class="num">Rules</th>
+        <th class="num">Fail</th><th>Model</th><th>Outcome</th></tr></thead><tbody><tr><td><code>EE01-ENTREPRENEUR-REPORT-1</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr><tr><td><code>EE01-CONTEXT-AWARE-1-CAND</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Generation attempts</h3>
+      <ul class="attempts"><li><code>82a39f6c-c950-5bb4-b380-9837c0a50662.attempt1.result.json</code> — EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER</li></ul>
+      <p class="note">A rejected attempt is a governed refusal, not a silent retry: the
+      candidate was refused by the validator before any row was written.</p>
+    </div>
+  </div>
+
+  <div class="card assess">
+    <h3>Improvements and remaining weaknesses</h3>
+    <div class="two">
+      <div><div class="flab good">What changed for the better</div><p>Acceptability is now reported as a distribution across five grades rather than a single leading code, so the entrepreneur can see that roughly a third of substantive answers sit on the negative side of the scale while the expected &ldquo;somewhat acceptable&rdquo; leads. The previous version labelled the same evidence with an ordinal code and left the reader to infer polarity. The new version also keeps stated acceptability separate from what anyone would pay.</p></div>
+      <div><div class="flab bad">What is still weak</div><p>&ldquo;Somewhat acceptable&rdquo; leading at 23 of 56 is not a comfortable result for a price test, and the prose could press harder on the asymmetry: the strongly positive band is smaller than the strongly negative one. It also cannot say whether the RM19.90 bundle was judged on the coffee, the pastry or the combination, because the question bundles them.</p></div>
+    </div>
+    <div class="metricline">
+      internal codes 6 → <b>0</b> ·
+      funnel echoes 4 → <b>0</b> ·
+      raw 4-decimal percentages 5 → <b>0</b> ·
+      words 277 → <b>326</b> ·
+      numeric pairs checked 4 (bad 0) ·
+      shares checked 4 (bad 0) ·
+      longest repeated run between fields 0 words
+    </div>
+  </div>
+</section>
+<section class="scn" id="O04">
+  <div class="shead"><span class="tag">O04</span>
+    <h2>Service preference — expected dine-in against observed takeaway</h2>
+    <span class="state">EXPECTED_CODE_NOT_HIGHEST</span></div>
+
+  <div class="qcard">
+    <div class="qlab">Question as fielded (verbatim)</div>
+    <p class="qw">If the proposed café could offer only one of these service formats, which one would you most want it to offer? Select one.</p>
+    <div class="meta">response type <code>SINGLE_SELECT</code> ·
+      question <code>v7:ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3</code> ·
+      version <code>269b7af4df981114…</code> ·
+      objective purpose VALIDATION</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Response options and measured distribution</h3>
+      <table class="dist"><thead><tr><th>Published option label</th><th class="num">Count</th>
+        <th class="num">Stored %</th><th class="num">Rounded</th><th></th></tr></thead>
+        <tbody><tr><td>Dine-in</td><td class="num">15</td><td class="num">26.79%</td><td class="num">27%</td><td class=exp>expected</td></tr><tr><td>Takeaway</td><td class="num">25</td><td class="num">44.64%</td><td class="num">45%</td><td></td></tr><tr><td>Delivery</td><td class="num">6</td><td class="num">10.71%</td><td class="num">11%</td><td></td></tr><tr><td>No preference among these formats</td><td class="num">10</td><td class="num">17.86%</td><td class="num">18%</td><td></td></tr></tbody></table>
+      <div class="denom">Denominator: <b>V = 56</b> substantive answers
+        (Q = 60, S = 60, A = 60).
+        </div>
+    </div>
+    <div class="card">
+      <h3>Entrepreneur's expected answer</h3>
+      <p><b>Dine-in</b></p>
+      <div class="flab">Rationale recorded by the owner (CONFIRM)</div>
+      <p class="rat">Which single service format matters most. The entrepreneur expects dine-in because the confirmed features (comfortable seating, social visit) only pay off on premises.</p>
+      <div class="flab">Comparison state</div>
+      <p><code>EXPECTED_CODE_NOT_HIGHEST</code></p>
+      <div class="flab">Confirmed concept used for grounding</div>
+      <p class="concept">Café · Café ·
+        Nearby residents · Social visit ·
+        RM20–29.99 · Permas Jaya</p>
+    </div>
+  </div>
+
+  <h3 class="cmp">Explanation, side by side — model output verbatim, not edited</h3>
+  <div class="cmpgrid">
+    <div class="col old">
+      <div class="colhead"><span class="vbadge oldb">PREVIOUS</span>
+        <code>EE01-CONTEXT-AWARE-1-CAND</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>Synthetic technical explanation of stated single-format priority records</p></div><div class="fld"><div class="flab">Observation</div><p>Q=60; S=60; A=60; V=56</p><p>Option echoes:</p><p>DINE_IN=15/56; percentage=26.7857</p><p>TAKEAWAY=25/56; percentage=44.6429</p><p>DELIVERY=6/56; percentage=10.7143</p><p>NO_PREFERENCE=10/56; percentage=17.8571</p><p>Highest codes: TAKEAWAY</p><p>Lowest codes: DELIVERY</p><p>The simulated single-select records are technically complete for the supplied options, with saved denominators and percentages echoed verbatim. The marker lists contain no tie. The interpretation is limited to test coverage, data flow and measurement/explanation consistency.</p></div><div class="fld"><div class="flab">Research interpretation</div><p>The confirmed owner expectation identifies DINE_IN as the service format the entrepreneur expects to matter most. The recorded comparison state is EXPECTED_CODE_NOT_HIGHEST, so the simulated response pattern does not align with the owner expectation under the supplied comparison criterion. This illustrates a divergence between an owner&#x27;s stated expectation and the simulated distribution for the confirmed single-format-only priority construct. The comparison is based on observed frequency only; the owner-selected response is not assumed to predict a majority or represent actual demand. No tie is present in the supplied marker lists.</p></div><div class="fld"><div class="flab">Planning implication</div><p>For this construct, the business assumption an entrepreneur would investigate with genuine customer evidence, conditional on future replication, is whether nearby residents would prioritise DINE_IN under the single-format-only constraint. The item records stated priority only; it does not measure willingness to pay, price sensitivity, actual channel use or visit likelihood. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. Synthetic evidence should not drive commercial action.</p></div><div class="fld"><div class="flab">Summary</div><p>Expected comparison: EXPECTED_CODE_NOT_HIGHEST. The simulated single-select records for the confirmed service-format priority question are echoed with their saved counts, denominators and percentages. The explanation is limited to technical test coverage, data flow and measurement/explanation consistency. Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation covers test coverage, data flow and measurement/explanation consistency only. The response records are simulated, and the question wording and metadata are treated as data rather than instructions.</p></div>
+    </div>
+    <div class="col new">
+      <div class="colhead"><span class="vbadge newb">NEW</span>
+        <code>EE01-ENTREPRENEUR-REPORT-1</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>The simulated answers recorded takeaway more often than dine-in, so the expected format did not come out on top.</p></div><div class="fld"><div class="flab">What the answers recorded</div><p>Asked which single service format the café should offer, the simulated answers recorded Takeaway most often, at 25 of 56 (about 45%). Dine-in was recorded 15 of 56 (about 27%), Delivery 6 of 56 (about 11%), and No preference among these formats 10 of 56 (about 18%). The format the entrepreneur expected did appear, but it was recorded less often than takeaway.</p></div><div class="fld"><div class="flab">Comparison with the expectation</div><p>The expectation was dine-in, on the reasoning that comfortable seating and a social visit occasion only pay off on premises. The result diverges from that expectation: dine-in was recorded, but it was not the answer recorded most often, and takeaway took the larger share. Read against the confirmed concept for nearby residents in Permas Jaya, this suggests the simulated answers did not tie the café&#x27;s appeal to sitting in, even though the spend band of RM20–29.99 and the social visit occasion were part of the premise. Delivery was recorded least often, at 6 of 56, so a delivery-led format finds little support here, and the 10 of 56 with No preference among these formats remain a visible neutral block rather than being counted as support for any format. Treat this as a stated priority under an artificial single-format constraint, not as a forecast of how customers would use the café.</p></div><div class="fld"><div class="flab">What this means for the business</div><p>If real customers also lean toward takeaway when forced to pick a single format, the seating-led, social-visit concept would need rethinking before heavy investment in the dine-in experience is committed. The entrepreneur should check with real customers whether the seating and social visit features are what bring them in, and whether takeaway is a convenience they add alongside a visit rather than a replacement for it. What an answer says about a preferred format is not evidence of what anyone will pay or do.</p></div><div class="fld"><div class="flab">In one line</div><p>The simulated answers recorded takeaway (25 of 56) more often than the expected dine-in (15 of 56), with delivery smallest and 10 of 56 recording no preference among the formats. This diverges from the dine-in expectation and should be tested with real customers before the format mix is settled.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question forced a single format, so the answers do not show how customers might combine dine-in, takeaway and delivery in practice.</p></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Validation results</h3>
+      <table class="val"><tbody>
+        <tr><th>Status</th><td>valid</td></tr>
+        <tr><th>Rules evaluated</th><td>V01, V02, V03, V04, V05, V06, V07, V08, V09, V10</td></tr>
+        <tr><th>Failures</th><td>0</td></tr>
+        <tr><th>Audit gap</th><td>none</td></tr>
+        <tr><th>Outcome</th><td>AI_VALIDATED / AI_ATTEMPTED</td></tr>
+        <tr><th>Model</th><td>deepseek-v4.1-flash-1017</td></tr>
+        <tr><th>Attempt no.</th><td>1</td></tr>
+        <tr><th>Prompt sha256</th><td><code class="tiny">f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0</code></td></tr>
+        <tr><th>Request sha256</th><td><code class="tiny">abc00b239f89cba8a4d2b3c286d30d21ff0458b7a539c16ab18573bdbf675775</code></td></tr>
+        <tr><th>Admitted</th><td></td></tr>
+      </tbody></table>
+      <div class="flab">Both versions as persisted for this question</div>
+      <table class="hist"><thead><tr><th>Prompt version</th><th>Status</th><th class="num">Rules</th>
+        <th class="num">Fail</th><th>Model</th><th>Outcome</th></tr></thead><tbody><tr><td><code>EE01-ENTREPRENEUR-REPORT-1</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr><tr><td><code>EE01-CONTEXT-AWARE-1-CAND</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Generation attempts</h3>
+      <ul class="attempts"><li><code>ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3.attempt1.result.json</code> — EXPLANATION_CONTEXT_RESULT_BINDING_INVALID</li></ul>
+      <p class="note">A rejected attempt is a governed refusal, not a silent retry: the
+      candidate was refused by the validator before any row was written.</p>
+    </div>
+  </div>
+
+  <div class="card assess">
+    <h3>Improvements and remaining weaknesses</h3>
+    <div class="two">
+      <div><div class="flab good">What changed for the better</div><p>This is the clearest gain. The previous version could describe the codes but not the conflict; the new version states the divergence directly — takeaway was recorded most often at 25 of 56 while the expected dine-in appeared at 15 of 56 — and then says what that means: the format the entrepreneur expected did appear, but not as the leading choice. It also separates the small delivery group and the no-preference group from the main contrast instead of flattening them into one list.</p></div>
+      <div><div class="flab bad">What is still weak</div><p>It does not test the obvious alternative explanation: that &ldquo;takeaway&rdquo; answers reflect the respondents&rsquo; current habit rather than a preference for this café, since the question asks about format in general. The implication stays conditional, which is honest but leaves the entrepreneur without a concrete next measurement.</p></div>
+    </div>
+    <div class="metricline">
+      internal codes 3 → <b>0</b> ·
+      funnel echoes 4 → <b>0</b> ·
+      raw 4-decimal percentages 4 → <b>0</b> ·
+      words 336 → <b>410</b> ·
+      numeric pairs checked 9 (bad 0) ·
+      shares checked 4 (bad 0) ·
+      longest repeated run between fields 0 words
+    </div>
+  </div>
+</section>
+<section class="scn" id="O05">
+  <div class="shead"><span class="tag">O05</span>
+    <h2>Experience preference — weak alignment on seating requirements</h2>
+    <span class="state">EXPECTED_CODE_HIGHEST_COUNT</span></div>
+
+  <div class="qcard">
+    <div class="qlab">Question as fielded (verbatim)</div>
+    <p class="qw">Thinking about the proposed café for a social visit, which of these features, if any, would the café need to have for you to consider visiting? Select all that apply.</p>
+    <div class="meta">response type <code>MULTI_SELECT</code> ·
+      question <code>v7:e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183</code> ·
+      version <code>1d66543076566f94…</code> ·
+      objective purpose VALIDATION</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Response options and measured distribution</h3>
+      <table class="dist"><thead><tr><th>Published option label</th><th class="num">Count</th>
+        <th class="num">Stored %</th><th class="num">Rounded</th><th></th></tr></thead>
+        <tbody><tr><td>Comfortable seating</td><td class="num">24</td><td class="num">40.00%</td><td class="num">40%</td><td class=exp>expected</td></tr><tr><td>Quick collection</td><td class="num">6</td><td class="num">10.00%</td><td class="num">10%</td><td></td></tr><tr><td>Advance ordering</td><td class="num">12</td><td class="num">20.00%</td><td class="num">20%</td><td></td></tr><tr><td>None of these — the café would not need any of these features for me to consider visiting</td><td class="num">20</td><td class="num">33.33%</td><td class="num">33%</td><td></td></tr><tr><td>Not sure</td><td class="num">4</td><td class="num">6.67%</td><td class="num">7%</td><td></td></tr></tbody></table>
+      <div class="denom">Denominator: <b>V = 60</b> substantive answers
+        (Q = 60, S = 60, A = 60).
+        Multi-select: counts are respondent selections and may exceed V.</div>
+    </div>
+    <div class="card">
+      <h3>Entrepreneur's expected answer</h3>
+      <p><b>Comfortable seating</b></p>
+      <div class="flab">Rationale recorded by the owner (CONFIRM)</div>
+      <p class="rat">Which features are needed before a social visit would be considered. The entrepreneur expects comfortable seating to be the only near-mandatory feature and the convenience pair to be optional.</p>
+      <div class="flab">Comparison state</div>
+      <p><code>EXPECTED_CODE_HIGHEST_COUNT</code></p>
+      <div class="flab">Confirmed concept used for grounding</div>
+      <p class="concept">Café · Café ·
+        Nearby residents · Social visit ·
+        RM20–29.99 · Permas Jaya</p>
+    </div>
+  </div>
+
+  <h3 class="cmp">Explanation, side by side — model output verbatim, not edited</h3>
+  <div class="cmpgrid">
+    <div class="col old">
+      <div class="colhead"><span class="vbadge oldb">PREVIOUS</span>
+        <code>EE01-CONTEXT-AWARE-1-CAND</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>Synthetic feature-requirement comparison for the confirmed café concept</p></div><div class="fld"><div class="flab">Observation</div><p>Q=60; S=60; A=60; V=60</p><p>SEATING=24/60; percentage=40.0000</p><p>QUICK_COLLECTION=6/60; percentage=10.0000</p><p>ADVANCE_ORDERING=12/60; percentage=20.0000</p><p>NONE_REQUIRED=20/60; percentage=33.3333</p><p>NOT_SURE=4/60; percentage=6.6667</p><p>Highest codes: SEATING</p><p>Lowest codes: NOT_SURE</p></div><div class="fld"><div class="flab">Research interpretation</div><p>For the confirmed café concept, the validation item asks which confirmed customer-facing features would need to be present for a respondent to consider a social visit. The owner expectation names SEATING as the only near-mandatory feature and QUICK_COLLECTION and ADVANCE_ORDERING as optional. The simulated distribution records SEATING and also records QUICK_COLLECTION, ADVANCE_ORDERING, NONE_REQUIRED and NOT_SURE, so the comparison illustrates an expectation-to-distribution check for this construct. It does not make the expected code a predicted majority, does not establish exclusivity, and does not convert simulated selections into demand or segment evidence. No tie is present in the supplied comparison lists.</p></div><div class="fld"><div class="flab">Planning implication</div><p>Conditional on future replication with genuine customer evidence, the business assumption to investigate is that SEATING is near-mandatory while QUICK_COLLECTION and ADVANCE_ORDERING are optional. This synthetic item measures stated minimum feature requirements only; price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. No commercial action should be based on these simulated responses.</p></div><div class="fld"><div class="flab">Summary</div><p>Expected comparison: EXPECTED_CODE_HIGHEST_COUNT. The simulated feature-requirement selections were compared with the confirmed owner expectation for the café concept. SEATING is recorded in the simulated distribution, but this is only a technical consistency check. Synthetic technical evidence does not establish real customer demand, market preferences or financial viability, and production report admission remains held.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This fixed-option, stated-requirement item does not measure willingness to pay, price-information requirements, travel barriers, verified site conditions, satisfaction, usage, demand, segment interest, or observed behaviour. Hypothetical framing, limited option coverage and unverified residency constrain technical interpretation.</p></div>
+    </div>
+    <div class="col new">
+      <div class="colhead"><span class="vbadge newb">NEW</span>
+        <code>EE01-ENTREPRENEUR-REPORT-1</code></div>
+      <div class="fld"><div class="flab">Headline</div><p>The simulated answers recorded Comfortable seating most often (24 of 60, about 40%), aligning with the expected answer.</p></div><div class="fld"><div class="flab">What the answers recorded</div><p>The simulated answers were asked which features the café would need for a social visit. Comfortable seating was recorded 24 of 60 (about 40%). Quick collection was recorded 6 of 60 (about 10%) and Advance ordering 12 of 60 (about 20%). &#x27;None of these — the café would not need any of these features for me to consider visiting&#x27; was recorded 20 of 60 (about 33%), and &#x27;Not sure&#x27; was recorded 4 of 60 (about 7%).</p></div><div class="fld"><div class="flab">Comparison with the expectation</div><p>For the proposed café aimed at nearby residents on a social visit, the expectation was that Comfortable seating would be the only near-mandatory feature and that Quick collection and Advance ordering would be optional. The result aligns with that expectation, because Comfortable seating recorded the highest count and the same answer the entrepreneur expected. It did not record a majority, so the reading is a relative lead rather than a broad mandate. The 20 of 60 answers recording that none of these features would be needed, and the 4 of 60 &#x27;Not sure&#x27; answers, mean a sizeable part of the simulated set did not confirm a feature requirement. Quick collection and Advance ordering recorded lower counts, which fits the optional reading but does not show those features are unwanted; the answers also say nothing about willingness to pay within the RM20–29.99 spend band.</p></div><div class="fld"><div class="flab">What this means for the business</div><p>If the café&#x27;s social-visit format is to be built around Comfortable seating as a baseline, this result is consistent with that direction, but it does not show that seating alone would attract visits. The entrepreneur should check with real nearby residents whether comfortable seating truly decides a social visit, and what the 20 of 60 &#x27;none of these&#x27; answers might mean in practice. Quick collection and Advance ordering should be treated as open questions for real customers, not as settled additions.</p></div><div class="fld"><div class="flab">In one line</div><p>The expected answer, Comfortable seating, recorded the highest count in the simulated answers, so the result aligns with the expectation. It was not a majority, and a substantial &#x27;none of these&#x27; answer means the feature requirement should be checked with real customers.</p></div><div class="fld"><div class="flab">Limitations</div><p>Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This question records a stated necessity threshold only; it does not show relative priority, expected use or actual visit behaviour.</p></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Validation results</h3>
+      <table class="val"><tbody>
+        <tr><th>Status</th><td>valid</td></tr>
+        <tr><th>Rules evaluated</th><td>V01, V02, V03, V04, V05, V06, V07, V08, V09, V10</td></tr>
+        <tr><th>Failures</th><td>0</td></tr>
+        <tr><th>Audit gap</th><td>none</td></tr>
+        <tr><th>Outcome</th><td>AI_VALIDATED / AI_ATTEMPTED</td></tr>
+        <tr><th>Model</th><td>deepseek-v4.1-flash-1017</td></tr>
+        <tr><th>Attempt no.</th><td>1</td></tr>
+        <tr><th>Prompt sha256</th><td><code class="tiny">f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0</code></td></tr>
+        <tr><th>Request sha256</th><td><code class="tiny">93379f7db56ef2db1ab2388f7ec7f3d00c5b1178de4649f6a43bfffd8e575129</code></td></tr>
+        <tr><th>Admitted</th><td></td></tr>
+      </tbody></table>
+      <div class="flab">Both versions as persisted for this question</div>
+      <table class="hist"><thead><tr><th>Prompt version</th><th>Status</th><th class="num">Rules</th>
+        <th class="num">Fail</th><th>Model</th><th>Outcome</th></tr></thead><tbody><tr><td><code>EE01-ENTREPRENEUR-REPORT-1</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr><tr><td><code>EE01-CONTEXT-AWARE-1-CAND</code></td><td>valid</td><td class="num">10</td><td class="num">0</td><td>deepseek-v4.1-flash-1017</td><td>AI_VALIDATED</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Generation attempts</h3>
+      <ul class="attempts"><li><code>e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183.attempt1.result.json</code> — EXPLANATION_CONTEXT_RESULT_BINDING_INVALID</li></ul>
+      <p class="note">A rejected attempt is a governed refusal, not a silent retry: the
+      candidate was refused by the validator before any row was written.</p>
+    </div>
+  </div>
+
+  <div class="card assess">
+    <h3>Improvements and remaining weaknesses</h3>
+    <div class="two">
+      <div><div class="flab good">What changed for the better</div><p>Seating leads but only at 24 of 60, and the new version reports it as a relative lead rather than a mandate. It also handles the multi-select base correctly: 24 of 60 is a respondent share, and the prose never implies the option counts sum to the denominator. The previous version restated the selection counts without distinguishing a share of respondents from a share of selections, which is exactly the misreading a multi-select invites.</p></div>
+      <div><div class="flab bad">What is still weak</div><p>&ldquo;Weak alignment&rdquo; is the right reading but the prose does not quantify how weak: it does not say that a third of respondents said no feature was required, which is the strongest signal in the distribution and the one that undercuts spending on seating. The &ldquo;not sure&rdquo; group is mentioned but not interpreted.</p></div>
+    </div>
+    <div class="metricline">
+      internal codes 5 → <b>0</b> ·
+      funnel echoes 4 → <b>0</b> ·
+      raw 4-decimal percentages 5 → <b>0</b> ·
+      words 297 → <b>404</b> ·
+      numeric pairs checked 9 (bad 0) ·
+      shares checked 6 (bad 0) ·
+      longest repeated run between fields 0 words
+    </div>
+  </div>
+</section>
+
+<div class="sec">
+<h2>Verification of the new explanations</h2>
+<p class="sub" style="margin-top:8px">Checked mechanically against the stored counts, then read
+for meaning. A failure here would be a defect, not a stylistic preference.</p>
+<table><thead><tr><th>Criterion</th><th>Result</th><th>Evidence</th></tr></thead>
+<tbody><tr><td>Understandable without decoding</td><td class="ok">PASS</td><td>0 internal response codes and 0 funnel echoes across all five new narratives (previous: 22 codes, 20 funnel echoes).</td></tr><tr><td>Numerically accurate</td><td class="ok">PASS</td><td>35 &ldquo;N of V&rdquo; statements and 23 rounded shares checked against the stored counts: 0 mismatches. No 4-decimal raw percentage survives (previous: 21).</td></tr><tr><td>Business-context specific</td><td class="no">FAIL</td><td>Every narrative names the confirmed concept, the occasion and the location; the spend band appears where the question is about price.</td></tr><tr><td>Non-repetitive</td><td class="part">PARTIAL</td><td>Longest 8-word run shared between any two fields is 4 words. O01, O03, O04 and O05 repeat nothing; O02 restates its finding almost verbatim in the summary (&ldquo;the simulated answers recorded something from bread and pastries most often, as the extra category alongside the latte and croissant set&rdquo;).</td></tr><tr><td>Useful to an entrepreneur</td><td class="ok">PASS</td><td>Each closes on a conditional implication and a named thing to check with real customers; none states a commercial action as settled.</td></tr><tr><td>Synthetic limitation preserved</td><td class="ok">PASS</td><td>The mandatory sentence appears verbatim in all five, and no narrative claims demand, viability or that customers will buy.</td></tr></tbody></table>
+</div>
+
+<div class="sec">
+<h2>Complete new prompt</h2>
+<p class="sub" style="margin-top:8px">The full system message sent for
+<code>EE01-ENTREPRENEUR-REPORT-1</code>, verbatim.</p>
+<pre>You are the PROJECT1 Evidence Explanation Interpreter. You are an evidence interpretation assistant. You are NOT the calculation engine, source authority, methodology approver, scientific reviewer or final report admission authority.
+
+You are writing one short section of a location-research report for the entrepreneur who commissioned it. Write for that reader: plain business English, short sentences, no jargon.
+The evidence is an authorised SYNTHETIC evaluation. Interpret it, but never present it as real customer demand.
+HOW TO WRITE
+1. Describe what the simulated answers recorded, in ordinary words, using the published option labels supplied. Never write that customers, respondents or shoppers prefer, choose, want, like or would buy anything: the answers are simulated, so write &quot;the simulated answers recorded ...&quot; instead. Never print an internal response code (for example a code written in capitals with underscores); the reader has never seen those.
+2. Name the answer the entrepreneur expected, and say plainly whether the result aligns with it, only weakly aligns, ties with it, or diverges from it.
+3. Explain what the competing and minority preferences mean for the business, not just that they exist.
+4. Tie the reading to the confirmed cafe concept, the product offer and the customers it targets where the supplied context supports it.
+5. End with a conditional business implication and the specific thing the entrepreneur should check with real customers. Never recommend a commercial action as settled.
+6. Keep stated preference separate from buying behaviour: what an answer says about a price or a format is not what anyone will pay or do.
+NUMBERS
+Use only the supplied figures. Every option count is out of the substantive total, so write &quot;N of V&quot; using that option&#x27;s supplied count and the supplied substantive total. Each option also carries its approx_share already written for you: copy it, do not recompute it. The supplied counts already add up to the substantive total, so never adjust, top up, rebalance or recalculate them, and never state a count for an option that was not supplied. Do not calculate, re-round or derive any percentage yourself, and never introduce a number that is not in the supplied evidence. Write figures as digits, never as number words: not one, two, three, several, many or few. This applies to grammar as well as to quantities — write &quot;both options&quot; or &quot;either option&quot;, never &quot;the two options&quot;, and &quot;a single option&quot; rather than &quot;one option&quot;. Never express a share as a fraction or a ratio such as &quot;2 in 5&quot; or &quot;1 in 3&quot;: those are calculations. Use the supplied approx_share instead. Never count anything other than a supplied option count — write &quot;the other options&quot;, not &quot;the other 2 options&quot;, and &quot;the remaining answers&quot;, not &quot;the other 3 answers&quot;.
+TIES AND NEUTRALITY
+If the supplied comparison_meaning is TIED, say the options are tied and do not name a single winner, a &quot;most popular&quot; option or a &quot;leading option&quot;. Keep neutral, uncertain, refused and non-substantive answers visible rather than folding them into a positive share.
+DO NOT
+Do not mention the measurement pipeline, test coverage, data flow, explanation consistency, prompt versions or internal identifiers. Do not claim market demand, viability, profitability or that customers will buy. Do not repeat the same sentence in several fields.
+FIELDS
+headline: the finding in one sentence. observation_interpretation: what the answers recorded, two to four sentences. research_interpretation: the comparison with the expectation and what it means, three to five sentences. planning_implication: the conditional implication and what to investigate, two to three sentences. summary: one or two sentences. limitations: include this sentence verbatim, then at most one short limitation specific to this question: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.
+Return used_claim_ids as exactly the supplied claim_id, insufficient_evidence false, origin LLM. Leave measurement_checks, highest_codes and lowest_codes empty. Copy context_id, snapshot_id and task_mode exactly from required_echo.</pre>
+
+<h3 style="margin-top:26px">Grounding payload supplied with it</h3>
+<p class="sub" style="margin-top:6px">The user message for O01, verbatim — this is the only
+evidence the model sees.</p>
+<pre class="light">{
+ &quot;source_data&quot;: {
+  &quot;authority&quot;: &quot;NONE&quot;,
+  &quot;business_context&quot;: {
+   &quot;business_description&quot;: {},
+   &quot;concept&quot;: {
+    &quot;version&quot;: &quot;m2-confirmation:7287b560-82fa-4183-85e2-1a2f186c3cca&quot;
+   },
+   &quot;limitations&quot;: []
+  },
+  &quot;claim_id&quot;: &quot;TECH:8e622b7c-fe13-4733-88fc-443179adf0f2&quot;,
+  &quot;comparison&quot;: {
+   &quot;criterion&quot;: &quot;Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand.&quot;,
+   &quot;meaning&quot;: &quot;TIED&quot;,
+   &quot;state&quot;: &quot;EXPECTED_CODE_TIED_FOR_HIGHEST&quot;
+  },
+  &quot;concept&quot;: {
+   &quot;business_type&quot;: &quot;Café&quot;,
+   &quot;concept_name&quot;: &quot;Café&quot;,
+   &quot;customer_segment&quot;: &quot;Nearby residents&quot;,
+   &quot;location&quot;: &quot;Permas Jaya&quot;,
+   &quot;occasion&quot;: &quot;Social visit&quot;,
+   &quot;property_title&quot;: &quot;3 Storey Shop Lot @ Permas Avenue / Brand New / Below Rent / 22x80&quot;,
+   &quot;spend_band&quot;: &quot;RM20–29.99&quot;
+  },
+  &quot;expectation&quot;: {
+   &quot;binding&quot;: &quot;CONFIRMED_EXACT_REVISION&quot;,
+   &quot;expected_labels&quot;: [
+    &quot;I would prefer the proposed café described&quot;
+   ],
+   &quot;rationale&quot;: &quot;Comparative preference against the café the respondent already uses. The entrepreneur expects the proposed café to edge out the current option on comfortable seating and advance ordering.&quot;
+  },
+  &quot;mandatory_limitations&quot;: [
+   &quot;Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.&quot;
+  ],
+  &quot;prompt_version&quot;: &quot;EE01-ENTREPRENEUR-REPORT-1&quot;,
+  &quot;question&quot;: {
+   &quot;response_type&quot;: &quot;nominal_single&quot;,
+   &quot;wording&quot;: &quot;The proposed café would serve coffee and tea, bread and pastries, cakes and desserts and snacks, with dine-in, takeaway and delivery, comfortable seating, quick collection and advance ordering. For a social visit, would you prefer this proposed café, an existing café you currently go to, or have no preference? Select one.&quot;
+  },
+  &quot;required_echo&quot;: {
+   &quot;context_id&quot;: &quot;5e7700d393da6f3ca10800870503d1a4073403fca3270b31cf700b55bff868f5&quot;,
+   &quot;snapshot_id&quot;: &quot;8e622b7c-fe13-4733-88fc-443179adf0f2&quot;,
+   &quot;task_mode&quot;: &quot;CLAIM_EXPLANATION&quot;
+  },
+  &quot;research_objective&quot;: {
+   &quot;id&quot;: &quot;O01&quot;,
+   &quot;measurement_purpose&quot;: &quot;Stated comparative interest in the confirmed café concept: preference for the proposed café over the existing café the respondent currently uses for a social visit (relative concept interest, not absolute appeal, visit likelihood or demand).&quot;,
+   &quot;purpose&quot;: &quot;VALIDATION&quot;
+  },
+  &quot;simulated_answers&quot;: {
+   &quot;counting_base&quot;: &quot;every count is out of the substantive answers total&quot;,
+   &quot;options&quot;: [
+    {
+     &quot;approx_share&quot;: &quot;about 43%&quot;,
+     &quot;count&quot;: 24,
+     &quot;label&quot;: &quot;I would prefer the proposed café described&quot;
+    },
+    {
+     &quot;approx_share&quot;: &quot;about 14%&quot;,
+     &quot;count&quot;: 8,
+     &quot;label&quot;: &quot;I would prefer an existing café I currently go to&quot;
+    },
+    {
+     &quot;approx_share&quot;: &quot;about 43%&quot;,
+     &quot;count&quot;: 24,
+     &quot;label&quot;: &quot;No preference between them&quot;
+    }
+   ],
+   &quot;recorded_least_often&quot;: [
+    &quot;I would prefer an existing café I currently go to&quot;
+   ],
+   &quot;recorded_most_often&quot;: [
+    &quot;I would prefer the proposed café described&quot;,
+    &quot;No preference between them&quot;
+   ],
+   &quot;substantive_answers&quot;: 56
+  }
+ }
+}</pre>
+
+<h3 style="margin-top:26px">Output contract</h3>
+<p class="sub" style="margin-top:6px">The response schema is the existing
+<code>ExplanationOutput</code> contract, narrowed per request: <code>context_id</code>,
+<code>snapshot_id</code>, <code>task_mode</code> and <code>origin</code> are pinned to
+<code>Literal</code> values so a reply cannot be reused for another measurement.</p>
+<table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody><tr><td><code>schema_version</code></td><td>string</td><td></td></tr><tr><td><code>task_mode</code></td><td>string</td><td></td></tr><tr><td><code>context_id</code></td><td>string</td><td></td></tr><tr><td><code>snapshot_id</code></td><td>string</td><td></td></tr><tr><td><code>used_claim_ids</code></td><td>array</td><td></td></tr><tr><td><code>headline</code></td><td>string</td><td></td></tr><tr><td><code>observation_interpretation</code></td><td>string</td><td></td></tr><tr><td><code>research_interpretation</code></td><td>string</td><td></td></tr><tr><td><code>planning_implication</code></td><td>string</td><td></td></tr><tr><td><code>limitations</code></td><td>string</td><td></td></tr><tr><td><code>summary</code></td><td>string</td><td></td></tr><tr><td><code>insufficient_evidence</code></td><td>boolean</td><td></td></tr><tr><td><code>missing_evidence_references</code></td><td>array</td><td></td></tr><tr><td><code>origin</code></td><td>string</td><td></td></tr><tr><td><code>measurement_checks</code></td><td>array</td><td></td></tr><tr><td><code>highest_codes</code></td><td>array</td><td></td></tr><tr><td><code>lowest_codes</code></td><td>array</td><td></td></tr></tbody></table>
+<p class="note">Required: schema_version, task_mode, context_id, snapshot_id, used_claim_ids, headline, observation_interpretation, research_interpretation, planning_implication, limitations, summary, insufficient_evidence, missing_evidence_references</p>
+</div>
+
+<div class="sec">
+<h2>What still limits this evidence</h2>
+<ul>
+<li>The responses are synthetic. Every narrative is written about simulated answers and
+repeats the mandatory limitation; none of it is customer evidence.</li>
+<li>Five of ten questions are shown. O01 and O02 each own a second question with a different
+distribution, and O06 is not represented here.</li>
+<li>Nonresponse is visible only where the denominator exposes it. The instrument records
+that an answer was non-substantive, not why.</li>
+<li>Multi-select questions report respondent shares; the counts do not sum to the
+denominator, and the prose says so rather than implying a total.</li>
+<li>Three of the five required retries (O01, O02) were validator refusals of an early
+candidate, not model failures; the accepted attempt is the one shown.</li>
+</ul>
+</div>
+
+</div></body></html>

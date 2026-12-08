@@ -1,0 +1,49 @@
+{
+  "contract_version": "cp02-production-fielding/1",
+  "assessment_id": "362eacd4-ff42-4215-b551-e1242535ed7e",
+  "campaign_id": "bf18c599-578e-4e33-8d5d-800ad04adc07",
+  "manifest_hash": "2e45559c484fa98b6c5e1f7b6dd533d326652465b169343d27fd8b6ac5189606",
+  "notice_hash": "5bd0be556f8fea551a1c69bf5e82070956144c2e9ef8d2b3d7d25382547883ba",
+  "fielding_authorized": true,
+  "fielding_blockers": [],
+  "scopes": {
+    "FIELDING": {
+      "authorized": true,
+      "event_id": "69b15332-bbd1-45f9-a9d7-360fcf73f805"
+    },
+    "MEASUREMENT": {
+      "authorized": false,
+      "code": "CQ_MEASUREMENT_AUTHORIZATION_REQUIRED"
+    },
+    "REPORT_MAPPING": {
+      "authorized": false,
+      "code": "CQ_REPORT_MAPPING_AUTHORIZATION_REQUIRED"
+    }
+  },
+  "invitation": {
+    "campaign_id": "bf18c599-578e-4e33-8d5d-800ad04adc07",
+    "release_id": "4bf40ae2-6d4a-5995-a964-c164b1f8f710",
+    "manifest_hash": "2e45559c484fa98b6c5e1f7b6dd533d326652465b169343d27fd8b6ac5189606",
+    "title": "Customer questionnaire (2 questions)",
+    "session_id": null,
+    "session_summary": null,
+    "execution_scope": "PRODUCTION",
+    "participant_kind": null,
+    "development_only": false,
+    "research_mode": "CUSTOMER_DEMAND_SURVEY",
+    "development_authority_receipt": null,
+    "production_fielding_authorized": true
+  },
+  "invitations_state": "ready",
+  "privacy_terms": {
+    "retention_period": 24,
+    "retention_unit": "MONTHS",
+    "retention_start": "When the response is submitted",
+    "purpose": "To measure customer demand for the assessed property use.",
+    "withdrawal": "A respondent may withdraw before submission from the questionnaire screen.",
+    "deletion": "Responses are deleted when the retention period ends.",
+    "aggregates": "Only aggregate figures are reported; individual responses are not published.",
+    "access": "Only the assessment owner and authorised research staff can read responses.",
+    "disclosure": "Responses are not sold or disclosed to third parties."
+  }
+}

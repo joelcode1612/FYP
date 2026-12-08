@@ -1,5 +1,5 @@
 import 'package:fyp/main.dart';
 
-/// Compatibility name for old imports; the app uses the Sitewise root.
+/// Compatibility name for old imports; the app uses the SiteWise root.
 @Deprecated('Use SitewiseApp and the centralized AppRoutes instead.')
 typedef Project1App = SitewiseApp;

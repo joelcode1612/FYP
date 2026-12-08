@@ -275,10 +275,7 @@ class _MapPageState extends State<MapPage> {
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return div(classes: 'a-card', [
-              div(classes: 'loading', [
-                span(classes: 'spinner', []),
-                Component.text('Loading location analysis…'),
-              ]),
+              loadingState('Loading location analysis…'),
             ]);
           }
           final analysis = snap.data;
@@ -601,8 +598,5 @@ class _Loading extends StatelessComponent {
   const _Loading();
 
   @override
-  Component build(BuildContext context) => div(classes: 'loading', [
-    span(classes: 'spinner', []),
-    Component.text('Loading map…'),
-  ]);
+  Component build(BuildContext context) => loadingState('Loading map…');
 }

@@ -30,6 +30,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from sitewise.ml.model_naming import PPRE, PPRE_FINAL_SCORE_FORMULA
+
 SCORING_CONFIG_VERSION = "sitewise_rule_based_preference_v1"
 #: Five-question Recommender V3 (2026-11-11). Version string and calibration
 #: constants are the serialized snapshot's own values (see
@@ -123,6 +125,10 @@ class ScoringConfig:
     def as_dict(self) -> dict[str, Any]:
         return {
             "version": self.version,
+            # Additive descriptive identity; `engine` and all existing fields
+            # remain unchanged for API and persisted-batch compatibility.
+            "engine_descriptive_name": PPRE.descriptive_name,
+            "engine_abbreviation": PPRE.abbreviation,
             "engine": "rule_based",
             "trained_recommender": False,
             "weights": self.weights.as_dict(),
@@ -130,6 +136,7 @@ class ScoringConfig:
                 "final = pu_weight * pu_association_score + "
                 "preference_weight * preference_match_score"
             ),
+            "final_score_formula_descriptive": PPRE_FINAL_SCORE_FORMULA,
             "pu_weight": self.pu_weight,
             "preference_weight": self.preference_weight,
             "preference_score_formula": (

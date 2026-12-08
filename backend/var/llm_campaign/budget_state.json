@@ -374,6 +374,36 @@
       "at": "2026-12-05T13:31:06.489569+00:00",
       "n": 74,
       "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-06T11:43:40.867134+00:00",
+      "n": 75,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-07T11:37:07.849598+00:00",
+      "n": 76,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-07T14:01:38.626784+00:00",
+      "n": 77,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-07T14:02:23.029512+00:00",
+      "n": 78,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-07T18:48:31.377117+00:00",
+      "n": 79,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-08T10:34:50.631351+00:00",
+      "n": 80,
+      "scenario": "AR-LT synthetic routing-design evaluation"
     }
   ],
   "limit": 120,
@@ -381,8 +411,13 @@
   "limit_raised_by": "PROJECT1-DIRECT-QG-V3.0-CP-03",
   "requests": {
     "08464a24-1a28-5848-bad4-28efa3bcf5a4:c649efca0ac9ffa20b6e04006bd6fbf844fc6314089275ade835e6371cb1bfb7": 74,
+    "181edd3d-b9dc-500b-97f5-c30e81fc1126:4a32a14254b26e9e364c5cebd92dfc34c0cf39037e0243abd5f0e6a6cd7887f1": 79,
+    "3af4914d-a27a-557b-ae15-82ca1666c6e7:8d4f1a08a3240bfd5f570a550107ee379a6182cb4200d240f599dcb49ffde545": 78,
     "3ccd9e7a-5ad0-567f-84e5-6117815f94ab:62ff4b68717c161f024165a7b5ac0fc6a526995547e4e1a7ecef96d7fcad899e": 73,
     "4a9fa5ec-4775-56b4-9876-1a5ffbae0203:ace64e1e7c58af0435476521d626394df9d5371580efdc910c005ae5d04a827c": 70,
+    "5d911331-7c37-540f-8f00-cfbea35b02b1:8d4f1a08a3240bfd5f570a550107ee379a6182cb4200d240f599dcb49ffde545": 76,
+    "626e0714-8f64-54cd-b605-74316d2d36bf:67298c2cf059f443677edd05a6b0fba69233367c40fea73111a954ff77c1f2c1": 75,
+    "6637e784-1f23-5fd6-ace2-1a2a56147171:1860b56a4158bf3ed3d2395440688c38b5ba51e28ff13851a5dbd626aa3bfa34": 80,
     "82cdbf1b1153ec77e6cc5ca78891d9fb49c4d0ed5dd63c08dac88a539769c669": 68,
     "8616f8d0-2029-5148-9753-86a4eeda5f28:a82194ab205d4ad9c3d05e000c54d151e3bb4f90d86db0996a30454e547f0df9": 69,
     "8b6ee469-75f3-5c88-96d2-01f8c8fa72c6:ace64e1e7c58af0435476521d626394df9d5371580efdc910c005ae5d04a827c": 71,
@@ -394,6 +429,7 @@
     "R4-02:490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603": 48,
     "R4-03:2dac69cc19da0dd8bb624d1b5441404ff023fddce452c8758b190c456a0aefa8": 49,
     "R4-04:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 50,
+    "a4ffa648-2df0-58e2-baac-e5984de7f05f:c649efca0ac9ffa20b6e04006bd6fbf844fc6314089275ade835e6371cb1bfb7": 77,
     "cc68282a-721a-55cb-971d-fd437bbb2cbd:eca420e2093cd50e272c33ae724d7da62f59b8db6365f9ac8f3eab2da934d855": 72
   },
   "settlements": {
@@ -412,5 +448,5 @@
       }
     }
   },
-  "spent": 74
+  "spent": 80
 }

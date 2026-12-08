@@ -122,6 +122,21 @@ def _iso(value):
     return value.astimezone(timezone.utc).isoformat() if value else None
 
 
+def publication_revision(assignment: dict, current_revision) -> tuple:
+    """Return the pinned revision and whether it matches the live revision.
+
+    Legacy manifests used ``assessment_revision``; the dynamic release builder
+    uses ``revision``. Both are the one authoritative binding fact and must not
+    be confused with a readiness timestamp or a report revision.
+    """
+    pinned = assignment.get('assessment_revision')
+    if pinned is None:
+        pinned = assignment.get('revision')
+    current = (pinned is not None and current_revision is not None
+               and str(pinned) == str(current_revision))
+    return pinned, current
+
+
 def _unavailable(reason: str, detail: str | None = None) -> dict:
     return {
         'contract_version': CONTRACT_VERSION,
@@ -166,7 +181,10 @@ def publication_metadata(actor_id, assessment_id) -> dict:
     The per-assessment ``state`` is one of ``PUBLISHED``, ``NOT_PUBLISHED`` or
     ``INTEGRITY_FAILED``.
     """
-    from sitewise.repositories.cq_repository import get_cq_engine
+    from sitewise.repositories.cq_repository import (
+        bind_cq_principal,
+        get_cq_engine,
+    )
 
     try:
         engine = get_cq_engine()
@@ -187,6 +205,11 @@ def publication_metadata(actor_id, assessment_id) -> dict:
             # write CQ evidence, even by mistake.
             conn.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ'))
             conn.execute(text('SET TRANSACTION READ ONLY'))
+            # The configured CQ DSN may be a least-privilege login that is a
+            # member of the CQ write role rather than the role itself. Establish
+            # the restricted principal with the same binding used by the write
+            # path; it verifies non-superuser/non-bypass and binds the actor.
+            bind_cq_principal(conn, actor_id)
             role = conn.execute(text(
                 'SELECT current_user, rolsuper, rolbypassrls '
                 '  FROM pg_roles WHERE rolname = current_user')).one()
@@ -194,8 +217,6 @@ def publication_metadata(actor_id, assessment_id) -> dict:
                 return _unavailable(
                     'CQ_RESTRICTED_ROLE_REQUIRED',
                     f'effective principal is {role[0]!r}, expected {CQ_PRINCIPAL!r}')
-            conn.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
-                         {'actor': str(actor_id)})
 
             row = conn.execute(sql, {'aid': str(assessment_id),
                                      'actor': str(actor_id)}).mappings().first()
@@ -233,10 +254,11 @@ def publication_metadata(actor_id, assessment_id) -> dict:
             submitted = int(s['submitted_session_count'] or 0)
             receipts = int(s['receipt_count'] or 0)
 
-            published_at_revision = assignment.get('assessment_revision')
             current_revision = conn.execute(text(
                 'SELECT revision FROM public.m2_assessments WHERE id = :aid'),
                 {'aid': str(assessment_id)}).scalar()
+            published_at_revision, is_current = publication_revision(
+                assignment, current_revision)
 
             return {
                 'contract_version': CONTRACT_VERSION,
@@ -284,8 +306,7 @@ def publication_metadata(actor_id, assessment_id) -> dict:
                     # revision makes the publication historical.
                     'published_at_revision': published_at_revision,
                     'current_revision': current_revision,
-                    'is_current_for_revision': (published_at_revision
-                                                == current_revision),
+                    'is_current_for_revision': is_current,
                     # Fielding authority is a deployment flag, not a row.
                     'fielding_enabled': bool(settings.cq_runtime_enabled),
                 }},

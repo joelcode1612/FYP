@@ -1,0 +1,100 @@
+{
+  "pool": "B",
+  "assessment_id": "362eacd4-ff42-4215-b551-e1242535ed7e",
+  "revision": 17,
+  "authorization_id": "3af4914d-a27a-557b-ae15-82ca1666c6e7",
+  "request_id": "7e0c7ac6-acec-4046-b18d-0a05efc67785",
+  "manifest_sha256": "71193ccab023a6e7d6501cd461030dcf04dc1881f04fe6d912117203dcf1e092",
+  "prompt_version": "AR-LT-PROMPT-4-POOL-2",
+  "prompt_fingerprint": "7bd5fdf6e175416db6407e70fe1f5bda6101b8dff08853e051a94a53c6120faa",
+  "prompt_sha256": "8d4f1a08a3240bfd5f570a550107ee379a6182cb4200d240f599dcb49ffde545",
+  "context_digest": "492dfca252813257adccc4d815d7f9d5c59f4f2afc966981efc7bb5150f45893",
+  "request_sha256": "3fe6a628fe03f61645b8c4848cebfd92b8c16472537f7824a021c7cd99e62ab2",
+  "provider": "https://tokenharbor.ai/v1/chat/completions",
+  "requested_model": "deepseek-v4.1-flash-1017",
+  "returned_model": "deepseek-v4.1-flash-1017",
+  "identity": {
+    "requested_model": "deepseek-v4.1-flash-1017",
+    "returned_model": "deepseek-v4.1-flash-1017",
+    "classification": "EXACT_MATCH",
+    "identity_verified": true
+  },
+  "dispatch_receipt": {
+    "dispatched": true,
+    "http_status": 200,
+    "response_sha256": "55c967778b1e945874b92c7852a001680928055b223a849c7415f3c105a28280",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 8368,
+      "completion_tokens": 516,
+      "total_tokens": 8884
+    },
+    "model_returned": "deepseek-v4.1-flash-1017"
+  },
+  "validation": {
+    "result": "PARSED"
+  },
+  "set_level": {
+    "proposals": 0,
+    "abstentions": 2,
+    "both_populated": false,
+    "admitted": 2,
+    "note": "Both lists populated is recorded as a disagreement, not a parse failure: refusing the envelope would discard two readable answers to report one inconsistency."
+  },
+  "structural_validation": [
+    {
+      "candidate_id": "ABS-CBCABC8B-CATEGORY-PREF",
+      "decision": "ABSTAIN_NEEDS_REVIEW",
+      "outcome": "ACCEPTED",
+      "codes": [],
+      "defects": [],
+      "semantics": null
+    },
+    {
+      "candidate_id": "ABS-DE303846-FORMAT-PREF",
+      "decision": "ABSTAIN_NEEDS_REVIEW",
+      "outcome": "ACCEPTED",
+      "codes": [],
+      "defects": [],
+      "semantics": null
+    }
+  ],
+  "seconds": 10.612,
+  "elapsed_seconds": 11.819,
+  "raw_response": "{\"proposals\": [], \"abstentions\": [{\"candidate_id\": \"ABS-CBCABC8B-CATEGORY-PREF\", \"contract_version\": \"p1-routing-design/1.2\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"This is a single-category stated-preference item asked of every screened-in household respondent. Its construct (which of the four confirmed planned product categories the household most prefers, including an explicit no-preference option) can be reported without reading any other answer, and no listed fact conditions its applicability. The only facts supplied for it are its own option codes, which cannot make the question itself applicable. A rule would need an external eligibility or screening fact (e.g. verified target-family membership or prior category exposure), and none exists in this configuration, so the item is treated as unconditional.\", \"related_objectives\": [\"O02\"], \"related_questions\": [\"v7:cbcabc8b-b20b-5778-ae62-934da9136bc0\"]}, {\"candidate_id\": \"ABS-DE303846-FORMAT-PREF\", \"contract_version\": \"p1-routing-design/1.2\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"This is a stated service-format preference item for a breakfast family visit, asked of every screened-in household respondent. Its construct (dine-in vs takeaway vs either equally, with non-offering codes reported separately) can be reported without reading any other answer. The only supplied facts are its own option codes, which cannot gate the question's applicability, and no screening, eligibility or prior-visit fact is present here. Determining whether it should be asked only of, say, respondents who report a breakfast occasion or verified family membership would require such a fact, which this configuration does not contain.\", \"related_objectives\": [\"O04\"], \"related_questions\": [\"v7:de303846-ffff-50fb-bfb3-0ae24f09ab69\"]}]}",
+  "parsed_response": {
+    "contract_version": "p1-routing-design/1.2",
+    "proposals": [],
+    "abstentions": [
+      {
+        "candidate_id": "ABS-CBCABC8B-CATEGORY-PREF",
+        "contract_version": "p1-routing-design/1.2",
+        "abstention_code": "INDEPENDENT_QUESTION",
+        "abstention_reason": "This is a single-category stated-preference item asked of every screened-in household respondent. Its construct (which of the four confirmed planned product categories the household most prefers, including an explicit no-preference option) can be reported without reading any other answer, and no listed fact conditions its applicability. The only facts supplied for it are its own option codes, which cannot make the question itself applicable. A rule would need an external eligibility or screening fact (e.g. verified target-family membership or prior category exposure), and none exists in this configuration, so the item is treated as unconditional.",
+        "related_objectives": [
+          "O02"
+        ],
+        "related_questions": [
+          "v7:cbcabc8b-b20b-5778-ae62-934da9136bc0"
+        ]
+      },
+      {
+        "candidate_id": "ABS-DE303846-FORMAT-PREF",
+        "contract_version": "p1-routing-design/1.2",
+        "abstention_code": "INDEPENDENT_QUESTION",
+        "abstention_reason": "This is a stated service-format preference item for a breakfast family visit, asked of every screened-in household respondent. Its construct (dine-in vs takeaway vs either equally, with non-offering codes reported separately) can be reported without reading any other answer. The only supplied facts are its own option codes, which cannot gate the question's applicability, and no screening, eligibility or prior-visit fact is present here. Determining whether it should be asked only of, say, respondents who report a breakfast occasion or verified family membership would require such a fact, which this configuration does not contain.",
+        "related_objectives": [
+          "O04"
+        ],
+        "related_questions": [
+          "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69"
+        ]
+      }
+    ]
+  },
+  "transition_design_validation": "VALID",
+  "persisted_candidate_ids": [
+    "c45d8125-6a76-4f11-bff8-ea24f2c401ac",
+    "d9e02517-7ba9-441a-b078-8d3dbeaaa820"
+  ]
+}

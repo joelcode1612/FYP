@@ -1,0 +1,100 @@
+{
+  "schema_version": "cp16-ee-context-cloud-manifest/1",
+  "status": "OWNER_AUTHORIZED_PREFLIGHT_HELD",
+  "purpose": "Verify the versioned context-aware explanation candidate against the three existing synthetic technical cases, without producing market findings.",
+  "provider": "TokenHarbor route used by the saved historical Explanation Engine executions; route identity must be freshly verified before dispatch.",
+  "model": "deepseek-v4.1-flash-1017",
+  "provider_model_identity_source": "Saved historical report evidence; no provider call or runtime configuration read was performed while preparing this manifest.",
+  "exact_max_calls": 3,
+  "automatic_retries": 0,
+  "model_substitution": false,
+  "per_call_token_limits": {
+    "input_max": 15000,
+    "output_max": 1600,
+    "input_enforced_by": "15000-byte serialized request ceiling; conservative one-token-per-byte bound"
+  },
+  "aggregate_token_limits": {
+    "input_max": 45000,
+    "output_max": 4800
+  },
+  "pricing_assumption": {
+    "input_usd_per_million_tokens": 0.3,
+    "output_usd_per_million_tokens": 1.2,
+    "source": "Saved ROUTING_AND_QG_REVIEW_DECISIONS.md, which records the conservative TokenHarbor standard rate for this model.",
+    "fresh_rate_check_required_before_dispatch": true,
+    "assumes_no_cache_discount_or_free_allowance": true,
+    "estimated_max_usage_cost_usd": 0.01926,
+    "hard_spend_cap_usd": 0.02,
+    "stop_if_current_rate_exceeds_cap": true,
+    "latest_public_verification": {
+      "date": "2026-12-06",
+      "source": "https://tokenharbor.ai/models/deepseek-v4.1-flash-1017",
+      "public_model_status": "Available",
+      "published_peak_input_usd_per_million": 0.15,
+      "published_peak_output_usd_per_million": 0.6,
+      "conservative_input_usd_per_million": 0.3,
+      "conservative_output_usd_per_million": 1.2,
+      "conservative_three_call_bound_usd": 0.01926,
+      "authenticated_api_eligibility": "NOT_VERIFIED",
+      "note": "Public pricing and status are not proof of configured API key access; no completion request was made."
+    }
+  },
+  "question_scope": [
+    {
+      "objective_id": "O01",
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "expected_code": "NOT_AT_ALL_INTERESTED",
+      "historical_case": "Mixed synthetic ordinal interest; expected code tied for highest frequency."
+    },
+    {
+      "objective_id": "O03",
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "expected_code": "MANDATORY_CHARGES",
+      "historical_case": "Synthetic multi-select price-information choices tied by count; not willingness-to-pay or price acceptability."
+    },
+    {
+      "objective_id": "AO03",
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "expected_code": "PARKING",
+      "historical_case": "Synthetic multi-select access-barrier choices; parking is below the highest counts and ties with safety and explicit none."
+    }
+  ],
+  "input_scope_per_call": [
+    "Current exact-revision confirmed BCB fields needed to interpret the selected question (F&B concept, planned offering, target customer and occasion); omit owner identity and personal declarations.",
+    "Selected objective identity/purpose, confirmed question version/wording, response options, labels, measurement construct and limitations.",
+    "Exact-revision authoritative expected option code(s) and the precomputed deterministic comparison.",
+    "Bound question-specific EE-01 counts, percentages, Q/S/A/V, routing/exposure/response states, snapshot fingerprint, evidence hash and synthetic/admission provenance.",
+    "No cross-question aggregate, account identifiers, external web sources, credentials or unrelated report sections."
+  ],
+  "execution_constraints": [
+    "Re-read each binding immediately before request construction; refuse stale, missing or mismatched context.",
+    "Use EE01-CONTEXT-AWARE-1-CAND in the existing governed ExplanationOutput transport; the context report projection remains ee01-context-explanation/1.",
+    "Call only the three listed question items, one request each; no retries, batches, substitutions or follow-up generations.",
+    "Abort if provider/model route, spend cap, authorization, input limit or expected-answer binding cannot be verified.",
+    "Do not write/replace historical results or modify the released questionnaire, response evidence, report admission, or owner-acceptance state.",
+    "Do not treat the synthetic outputs as market findings or recommendations."
+  ],
+  "expected_validation": [
+    "Exact assessment, revision, confirmation, BCB hash, release/manifest, question/version, objective, campaign, snapshot and chart hash echoes.",
+    "Exact comparison and EE-01 numerals/denominators; no recomputed or fabricated values.",
+    "O01 tie described as mixed ordinal stated interest, not a singular prevailing attitude or demand estimate.",
+    "O03 interpreted as price-information requirements only, not willingness to pay or price acceptability.",
+    "AO03 interpreted as stated possible travel discouragement; no claim about verified site conditions or causality.",
+    "Synthetic-only source label, no report admission, no purchase-volume/revenue/profitability/causal conclusion, and explicit limitations.",
+    "Any validation failure is refused and retained as a failed attempt; no historical-output fallback or admission."
+  ],
+  "approval": {
+    "implementation_approval": "RECEIVED",
+    "paid_dispatch_approval": "RECEIVED_MAX_THREE_CALLS_USD_0_02_NO_RETRIES_NO_SUBSTITUTION",
+    "do_not_dispatch_until_explicit_owner_approval": false
+  },
+  "remaining_preflight_gates": [
+    "Restore authenticated Chrome extension control before final demonstration execution as requested by owner.",
+    "Verify safe deployment of current backend integration.",
+    "Re-read exact context and request hashes; preserve existing ledger-first dispatch/duplicate protection, three-call total and no automatic retries.",
+    "After each actual call validate, persist and read back through existing engine/store; stop affected execution on unknown outcome or critical validation failure."
+  ],
+  "token_allocation_reconciliation": "The original 800-output-token proposal was insufficient for the existing required exact measurement echoes plus context prose. Reallocated within the explicitly authorized three-call/USD0.02 total: max15000 input bytes and1600 output tokens per request. No dispatch, retry, provider/model substitution or budget increase.",
+  "transport_contract": "Existing ee01-explanation/1 ExplanationOutput, governed engine/store; ee01-context-explanation/1 is the report projection, not an additional result store/schema.",
+  "read_only_preflight_evidence": "FINAL_CONTEXT_ENGINE_PREFLIGHT.json"
+}

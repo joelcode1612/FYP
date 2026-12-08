@@ -1,0 +1,8 @@
+{
+  "status": "APPLIED_AFTER_ROLLBACK_REHEARSAL",
+  "before_sha256": "4f6d08bda4122427b972c2f0c3d2eae362f9d3caa6282489a28319d1d3c353f7",
+  "after_sha256": "64f7d549d29fb114986c7f14769396e0cbc27042390dbbc021fa02014d46d500",
+  "rls_policies_changed": 0,
+  "grants_changed": 0,
+  "frozen_releases_changed": 0
+}

@@ -88,3 +88,58 @@ erDiagram
 `fyp.rental_properties`; the local→Supabase writer is an out-of-repo process.
 `public.verification_audit` carries 916 catalogue-import rows that have no
 local counterpart (different lifecycle, documented).
+
+## Adaptive questionnaire / P02-P03 state (verified 2026-12-08)
+
+Authoritative target checked: `Final_Location_Analysis` at `localhost:5432`,
+application port `8090`. Development reference:
+`project1_pg18_migrated_tests` at `127.0.0.1:5544`. Read-only inspection
+confirmed that the active database already contains the adaptive questionnaire
+persistence surface; no new table is required for P02 conditional branching or
+P03 skip logic.
+
+```mermaid
+erDiagram
+    public_users ||--o{ public_m2_qg_authorizations : "owner/issued authorization"
+    public_users ||--o{ public_m2_qg_consent_grants : "fresh execution consent"
+    public_m2_qg_authorizations ||--o{ public_m2_qg_candidates : "authorization"
+    public_m2_qg_candidates ||--o| public_m2_qg_active_question : "active candidate"
+    public_m2_qg_v7_runs ||--o{ public_m2_qg_v7_questions : "generated candidates"
+    public_m2_qg_v7_questions ||--o| public_m2_qg_v7_pool_decisions : "owner selection"
+    public_users ||--o{ project1_routing_design_candidates : "adoption evidence"
+    project1_routing_design_candidates ||--o{ project1_routing_design_rules : "adaptive rule"
+    project1_routing_design_candidates ||--o{ project1_routing_design_events : "lifecycle event"
+    public_cq_manifest_releases ||--o{ public_cq_campaigns : "immutable release"
+    public_cq_campaigns ||--o{ public_cq_sessions : "respondent session"
+    public_cq_sessions ||--o{ public_cq_routing_decisions : "adaptive traversal"
+    public_cq_routing_decisions ||--o{ public_cq_presentations : "same session/revision"
+    public_cq_presentations ||--o{ public_cq_answer_revisions : "bound display slot"
+    public_cq_answer_revisions ||--o| public_cq_effective_answers : "current pointer"
+    public_cq_sessions ||--o| public_cq_submission_receipts : "one per session"
+    public_cq_sessions ||--o{ public_ee01_measurement_snapshots : "EE-01 readout"
+```
+
+Current active-schema facts:
+
+- `public.m2_qg_authorizations`, `public.m2_qg_candidates`, and
+  `public.m2_qg_consent_grants` exist with 28, 35, and 28 columns respectively.
+  Their `prompt_version` columns are `varchar(64)`. The verified adaptive-aware
+  QG prompt version is 69 characters, so it cannot be stored unless those three
+  columns are widened to `text`.
+- `project1.routing_design_candidates` (42 columns),
+  `project1.routing_design_events` (8 columns), and
+  `project1.routing_design_rules` (21 columns) already hold Adaptive Design
+  candidates, lifecycle evidence and conditional rules. No dedicated
+  `adaptive_design` or `derived_fact` table exists, and none is required by the
+  current application.
+- P02/P03 runtime state is already represented by
+  `public.cq_routing_decisions`, `public.cq_presentations`,
+  `public.cq_answer_revisions`, `public.cq_effective_answers`, and
+  `public.cq_submission_receipts`. Existing sessions, answers, releases and
+  EE-01 snapshots are preserved by additive changes only.
+- Governed derived Boolean facts are server-owned, internal routing inputs in
+  the development implementation. They are not respondent questions, answers,
+  next-question targets, progress items, or EE-01 denominator rows. The active
+  schema has no separate derived-fact table.
+- The active application is backed by `Final_Location_Analysis`; all
+  entrepreneur, assessment, CQ and EE-01 records remain present.

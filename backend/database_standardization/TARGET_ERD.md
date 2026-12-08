@@ -55,3 +55,52 @@ Notes:
 - All entrepreneur-facing relationships stay **soft** on `property_id`
   (varchar/text) to support both numeric ids and MD-/EP- catalogue refs;
   user identity relationships are hard FKs to `public.users`.
+
+## Adaptive questionnaire target contract (P02 conditional branching, P03 skip logic)
+
+The adaptive pattern design uses the existing operational tables below. It does
+not introduce a second questionnaire bank, a separate Adaptive Design table, or
+a respondent-facing derived-fact table.
+
+```mermaid
+erDiagram
+    public_m2_qg_authorizations ||--o{ public_m2_qg_candidates : "governed authorization"
+    public_m2_qg_consent_grants ||--o{ public_m2_qg_authorizations : "fresh bounded consent"
+    project1_routing_design_candidates ||--o{ project1_routing_design_rules : "adopted conditional rule"
+    project1_routing_design_candidates ||--o{ project1_routing_design_events : "adoption/supersession evidence"
+    public_cq_manifest_releases ||--o{ public_cq_campaigns : "compiled adaptive instrument"
+    public_cq_campaigns ||--o{ public_cq_sessions : "authorized respondent"
+    public_cq_sessions ||--o{ public_cq_routing_decisions : "adaptive traversal"
+    public_cq_sessions ||--o{ public_cq_routing_decisions : "skip logic"
+    public_cq_routing_decisions ||--o{ public_cq_presentations : "rendered question"
+    public_cq_presentations ||--o{ public_cq_answer_revisions : "immutable answer history"
+    public_cq_answer_revisions ||--o| public_cq_effective_answers : "current pointer"
+    public_cq_sessions ||--o| public_cq_submission_receipts : "receipt integrity"
+    public_cq_sessions ||--o{ public_ee01_measurement_snapshots : "EE-01 compatibility"
+```
+
+Required target changes relative to the active `Final_Location_Analysis` schema:
+
+| Area | Target | Change class | Status |
+| --- | --- | --- | --- |
+| Adaptive-aware QG authorization | `public.m2_qg_authorizations.prompt_version` | `varchar(64)` → `text` | Conditional: required only when the adaptive-aware QG prompt is promoted into the main application |
+| Adaptive-aware QG candidate | `public.m2_qg_candidates.prompt_version` | `varchar(64)` → `text` | Conditional, same as above |
+| Adaptive-aware QG consent | `public.m2_qg_consent_grants.prompt_version` | `varchar(64)` → `text` | Conditional, same as above |
+| Adaptive Design candidate persistence | `project1.routing_design_candidates` | Existing 42-column contract | No new table/column |
+| Adaptive rule persistence | `project1.routing_design_rules` | Existing 21-column contract | No new table/column |
+| Automated measurement planning / derived Boolean facts | Application-owned computed context | No persisted respondent-facing entity | No new table/column |
+| EGD-CS execution policy | Adopted design + execution contract from existing tables | No dedicated table | No new table/column |
+| Questionnaire compilation / release binding | `public.cq_manifest_releases` + `public.cq_campaigns` | Existing contract | No new table/column |
+| Conditional branching / skip logic | `public.cq_routing_decisions` + `public.cq_presentations` | Existing contract | No new table/column |
+| EE-01 compatibility | `public.ee01_measurement_snapshots` and CQ answer history | Existing contract | No new table/column |
+
+Explicitly excluded from the main target:
+
+- `20261208_02_fyp_assessment_schema_reconciliation.sql` is an isolated
+  `project1_pg18_migrated_tests` repair only. `Final_Location_Analysis` already
+  has the canonical `fyp.assessment` and `fyp.favorite_property` tables and must
+  not receive isolated rows or a wholesale schema copy.
+- Simulated states, historical example selectors and prototype-only controls
+  remain outside the maintained application and ERD.
+- Incomplete P01 screen-out and P04 early-completion work remains isolated in
+  `adaptive-aware-qg-prototype`.

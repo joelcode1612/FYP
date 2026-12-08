@@ -845,7 +845,7 @@ class MobileFooter extends StatelessWidget {
               _MobileBrandMark(),
               SizedBox(width: 10),
               Text(
-                'Sitewise',
+                'SiteWise',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ],
@@ -887,7 +887,7 @@ class MobileFooter extends StatelessWidget {
           const Divider(height: 1),
           const SizedBox(height: 12),
           const Text(
-            '© 2026 Sitewise. Academic Project Prototype.',
+            '© 2026 SiteWise. Academic Project Prototype.',
             style: TextStyle(fontSize: 10.5, color: SitewiseColors.overline),
           ),
         ],
@@ -971,7 +971,7 @@ class MobileBrand extends StatelessWidget {
             _MobileBrandMark(),
             SizedBox(width: 8),
             Text(
-              'Sitewise',
+              'SiteWise',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ],

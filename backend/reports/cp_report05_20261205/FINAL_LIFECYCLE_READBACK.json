@@ -1,0 +1,13 @@
+{
+  "session_id": "36ad314b-aeab-4b3b-b7e7-ae4764da49dc",
+  "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+  "status": "SUBMITTED",
+  "lifecycle_status": "COMPLETED",
+  "participant_kind": "HUMAN_DEVELOPMENT_PRETEST",
+  "development_only": true,
+  "execution_scope": "ISOLATED_TEST",
+  "production_fielding_authorized": false,
+  "screen_disposition": "UNRESOLVED",
+  "adaptive_status": "NORMAL_COMPLETE",
+  "receipt_preserved": true
+}

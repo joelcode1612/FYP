@@ -766,7 +766,7 @@ class _TourPreviewMobilePageState extends ConsumerState<TourPreviewMobilePage> {
         title: const Text('Recapture 360° photographs?'),
         content: const Text(
           'You can improve the panorama by replacing captured photographs. '
-          'The current draft and its Sitewise copy are kept until a new '
+          'The current draft and its SiteWise copy are kept until a new '
           'panorama has been generated.',
         ),
         actions: [
@@ -856,7 +856,7 @@ class _TourPreviewMobilePageState extends ConsumerState<TourPreviewMobilePage> {
     );
   }
 
-  /// The Sitewise copy of the panorama. A device-only result is still a real
+  /// The SiteWise copy of the panorama. A device-only result is still a real
   /// panorama, but buyers see nothing until the upload is accepted, so a
   /// pending upload gets its own action instead of a silent success.
   Widget _uploadCard() {
@@ -883,7 +883,7 @@ class _TourPreviewMobilePageState extends ConsumerState<TourPreviewMobilePage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
-        'Uploaded to Sitewise for this property.',
+        'Uploaded to SiteWise for this property.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
     );
@@ -893,7 +893,7 @@ class _TourPreviewMobilePageState extends ConsumerState<TourPreviewMobilePage> {
     final ok = await vm.pushPanorama();
     if (mounted && ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Panorama uploaded to Sitewise.')),
+        const SnackBar(content: Text('Panorama uploaded to SiteWise.')),
       );
     }
   }
@@ -1013,14 +1013,14 @@ class _TourPreviewMobilePageState extends ConsumerState<TourPreviewMobilePage> {
         label: 'Ownership / authorisation',
         state: vm.assignmentReady ? _RowState.pass : _RowState.info,
         info: vm.assignmentStatus.isEmpty
-            ? 'Verified by Sitewise when you submit'
+            ? 'Verified by SiteWise when you submit'
             : 'Assignment status: '
                   '${vm.assignmentStatus.replaceAll('_', ' ')}',
       ),
       const _ReviewRow(
         label: 'Other required property evidence',
         state: _RowState.info,
-        info: 'Checked by Sitewise when you submit',
+        info: 'Checked by SiteWise when you submit',
       ),
     ];
 
@@ -1217,14 +1217,14 @@ class _CanonicalPanoramaBoxState extends State<_CanonicalPanoramaBox> {
         }
         setState(() {
           _loading = false;
-          _failure = 'The Sitewise panorama link is not usable right now.';
+          _failure = 'The SiteWise panorama link is not usable right now.';
         });
         return;
       }
       setState(() {
         _loading = false;
         _failure =
-            'The Sitewise panorama could not be reached '
+            'The SiteWise panorama could not be reached '
             '(server said $status).';
       });
     } on Object catch (error) {
@@ -1232,7 +1232,7 @@ class _CanonicalPanoramaBoxState extends State<_CanonicalPanoramaBox> {
       setState(() {
         _loading = false;
         _failure =
-            'A network problem stopped the Sitewise panorama from loading: '
+            'A network problem stopped the SiteWise panorama from loading: '
             '${readableFailure(error, fallback: 'connection error')}';
       });
     }
@@ -1259,7 +1259,7 @@ class _CanonicalPanoramaBoxState extends State<_CanonicalPanoramaBox> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Text(
-                  _failure ?? 'The Sitewise panorama could not be loaded.',
+                  _failure ?? 'The SiteWise panorama could not be loaded.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),

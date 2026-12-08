@@ -40,10 +40,10 @@ class OnboardingGetStartedPage extends StatelessWidget {
           const SizedBox(height: 11),
           OnboardingBodyText(
             signedIn
-                ? 'Your Sitewise account is ready. Explore commercial '
+                ? 'Your SiteWise account is ready. Explore commercial '
                       'properties, compare locations and understand the '
                       'factors behind each result.'
-                : 'Create a Sitewise account to explore commercial '
+                : 'Create a SiteWise account to explore commercial '
                       'properties, compare locations and understand the '
                       'factors behind each result.',
           ),
@@ -69,7 +69,7 @@ class OnboardingGetStartedPage extends StatelessWidget {
           // Both hand-offs mark onboarding complete; the host decides whether
           // that means the workspace (already signed in) or the auth screen.
           SitewiseCtaButton(
-            label: signedIn ? 'Enter Sitewise' : 'Get started',
+            label: signedIn ? 'Enter SiteWise' : 'Get started',
             onPressed: onSignUp,
           ),
           if (!signedIn)

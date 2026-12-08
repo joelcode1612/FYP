@@ -99,13 +99,24 @@ class Ee01ExplanationService:
                  execution_authorized: bool = False,
                  authorized_prompt_version: str | None = None,
                  report_sections: tuple[str, ...] = (),
-                 technical_interpretation: bool = False):
+                 technical_interpretation: bool = False,
+                 explanation_context: dict | None = None,
+                 entrepreneur_concept: dict | None = None,
+                 entrepreneur_accounting: dict | None = None):
         self.ee01 = ee01
         # Validation-only seam retained for existing offline tests. It is not a
         # provider client and cannot persist model prose: only `dispatch` is a
         # governed execution seam with ledger metadata.
         self.candidate_source = candidate_source
         self.technical_interpretation=bool(technical_interpretation)
+        self.explanation_context = explanation_context
+        # Confirmed concept/offer/segment facts for the reader-facing contract.
+        # Absent means the narrative relies on the question wording alone.
+        self.entrepreneur_concept = entrepreneur_concept
+        # The decomposed remainder of the answered total: how many answers sit
+        # outside the substantive base and what they were. Supplied by the
+        # caller from the frozen snapshot and refused unless it reconciles.
+        self.entrepreneur_accounting = entrepreneur_accounting
         from sitewise.project1.explanation_technical import PROMPT_VERSION as TECHNICAL_PROMPT
         self.execution_service = execution_service or (ExplanationExecutionService(prompt_version=authorized_prompt_version or TECHNICAL_PROMPT) if self.technical_interpretation else ExplanationExecutionService())
         self.store = store
@@ -286,10 +297,36 @@ class Ee01ExplanationService:
         packet = self._packet(task_mode, context, snapshot, context_hash, question)
         if self.technical_interpretation:
             from sitewise.project1.explanation_technical import bind
-            if (snapshot.get('metadata_json') or {}).get('origin')!='SYNTHETIC_TEST':
-                raise CqRefused('EXPLANATION_TECHNICAL_SYNTHETIC_SOURCE_REQUIRED',403)
             chart=self.ee01.dynamic_chart(actor,assessment_id,campaign_id,snapshot_id)
+            # The approved V2 contract explains both controlled synthetic evidence
+            # and genuine adopted customer evidence. The allow-list is taken from
+            # the chart's own provenance, not from caller-supplied text; an
+            # unadopted snapshot cannot enter the technical explanation path.
+            provenance = (chart.get('spec') or {}).get('source_provenance')
+            if provenance not in {'SYNTHETIC_TEST',
+                                  'ADOPTED_DYNAMIC_CUSTOMER_EVIDENCE'}:
+                raise CqRefused('EXPLANATION_TECHNICAL_SOURCE_NOT_AUTHORIZED', 403)
             packet=bind(packet,chart)
+            from sitewise.project1.explanation_technical import (
+                CONTEXT_PROMPT_VERSION, ENTREPRENEUR_VERSIONS)
+            packet['prompt_version']=self.authorized_prompt_version
+            if self.authorized_prompt_version in (CONTEXT_PROMPT_VERSION,
+                                                 *ENTREPRENEUR_VERSIONS):
+                from sitewise.project1.explanation_context import bind_execution_context
+                if self.explanation_context is None:
+                    raise CqRefused('EXPLANATION_CONTEXT_EXECUTION_CONTEXT_REQUIRED', 409)
+                b = self.explanation_context.get('bindings') or {}
+                if (b.get('assessment_id') != str(assessment_id)
+                        or b.get('campaign_id') != str(campaign_id)):
+                    raise CqRefused('EXPLANATION_CONTEXT_EXECUTION_SCOPE_MISMATCH', 409)
+                packet = bind_execution_context(packet, self.explanation_context)
+                if self.authorized_prompt_version in ENTREPRENEUR_VERSIONS:
+                    # Additive: the audit block from ``bind`` stays, and this
+                    # adds the reader-facing reading of the same measurement.
+                    from sitewise.project1.explanation_technical import bind_entrepreneur
+                    packet = bind_entrepreneur(packet, chart, self.explanation_context,
+                                               self.entrepreneur_concept,
+                                               self.entrepreneur_accounting)
         return readback,registry,question,packet
 
     def explain(self, actor: UUID, assessment_id: UUID, campaign_id: UUID,
@@ -317,17 +354,37 @@ class Ee01ExplanationService:
 
         if self.technical_interpretation:
             from sitewise.project1.explanation_technical import baseline as technical_baseline
-            baseline=technical_baseline(packet)
-            baseline_producer='EE01-EXPLANATION-TECHNICAL-VALIDATION-BASELINE'
+            from sitewise.project1.explanation_technical import (
+                ENTREPRENEUR_VERSIONS, entrepreneur_baseline)
+            if (self.authorized_prompt_version in ENTREPRENEUR_VERSIONS
+                    and packet.get('entrepreneur_interpretation')):
+                # The governed fallback for this contract must itself satisfy the
+                # contract: the audit baseline echoes ``CODE=COUNT`` lines the
+                # entrepreneur validator correctly rejects.
+                baseline = entrepreneur_baseline(packet)
+                baseline_producer = 'EE01-EXPLANATION-ENTREPRENEUR-VALIDATION-BASELINE'
+            else:
+                baseline=technical_baseline(packet)
+                baseline_producer='EE01-EXPLANATION-TECHNICAL-VALIDATION-BASELINE'
         else:
             baseline, baseline_producer = self._template(packet, selected,registry=registry)
         # Only the deterministic registry renderer may draw on the pinned
         # registry's own vocabulary. The model path stays on the strict guard.
         registry_literals = (registry.literals
                              if baseline_producer == QUESTION_TEMPLATE_PRODUCER else None)
+        if packet.get('entrepreneur_interpretation'):
+            # Same principle as the registry allowance above, narrowed to the
+            # published response labels for this one question: the contract
+            # requires those labels, so the quantity word or figure inside one
+            # is supplied evidence rather than an invented number.
+            from sitewise.project1.explanation_technical import entrepreneur_allowance
+            registry_literals = frozenset(set(registry_literals or ())
+                                          | set(entrepreneur_allowance(packet)))
         allowed_numbers = _numbers_in(packet)
         own_tokens = self._own_tokens(packet, question)
         if self.technical_interpretation:own_tokens |= set(packet['approved_response_labels'])
+        if packet.get('context_aware'):
+            own_tokens.add(packet['context_aware']['comparison']['state'])
         if baseline_producer == QUESTION_TEMPLATE_PRODUCER:
             # Registry-rendered prose is authoritative vocabulary. Its response
             # labels are not foreign item codes.

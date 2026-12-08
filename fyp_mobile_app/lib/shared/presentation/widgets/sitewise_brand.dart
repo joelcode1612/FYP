@@ -54,7 +54,7 @@ class SitewiseBrand extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'SITEWISE',
+              'SiteWise',
               style: TextStyle(
                 fontFamily: kFontFamily,
                 fontSize: fontSize,

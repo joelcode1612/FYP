@@ -889,7 +889,7 @@ class _ProviderPropertyDetailMobilePageState
         _factRow('Agent', listing.agentName ?? 'Agent not named'),
         _factRow('Requested', _wireDate(listing.requestedAt)),
         _factRow('Response', _wireDate(listing.respondedAt)),
-        _factRow('Inspection submitted', _wireDate(listing.agentSubmittedAt)),
+        _factRow('Verification submitted', _wireDate(listing.agentSubmittedAt)),
         _factRow('On-site checks', listing.inspectionProgressDisplay),
         if (listing.declineReason != null)
           _factRow('Decline reason', listing.declineReason!),
@@ -1218,7 +1218,7 @@ class _ProviderPropertyDetailMobilePageState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProviderCard(
-          title: 'Location suitability',
+          title: 'Location Suitability Score',
           child: Row(
             children: [
               SizedBox(

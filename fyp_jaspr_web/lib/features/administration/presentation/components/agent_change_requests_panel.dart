@@ -137,10 +137,7 @@ class _AgentChangeRequestsPanelState extends State<AgentChangeRequestsPanel> {
       if (_error != null)
         div(classes: 'notice notice-danger', [Component.text(_error!)]),
       if (_loading)
-        div(classes: 'loading', [
-          span(classes: 'spinner', []),
-          Component.text('Loading change requests…'),
-        ])
+        loadingState('Loading change requests…')
       else if (_requests.isEmpty)
         const EmptyState(
           title: 'No change requests',

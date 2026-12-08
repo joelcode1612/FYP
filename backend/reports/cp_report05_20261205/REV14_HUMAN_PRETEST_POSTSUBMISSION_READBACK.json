@@ -1,0 +1,621 @@
+{
+  "contract_version": "rev14-human-pretest-postsubmission-readback/1",
+  "verified_at": "2026-12-05T21:17:42.647098+00:00",
+  "session": {
+    "id": "36ad314b-aeab-4b3b-b7e7-ae4764da49dc",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "respondent_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "respondent_email": "tabhello1612@gmail.com",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "owner_email": "jedthj-wm23@student.tarc.edu.my",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "state": "SUBMITTED",
+    "revision": 13,
+    "consented": true,
+    "consent_version": "2d1144c983f45cacd54c31863c9469389b747f86da6bec54ee8b70779bea00d9",
+    "created_at": "2026-12-06T04:58:54.216219+08:00"
+  },
+  "classification": {
+    "participant_kind": "HUMAN_DEVELOPMENT_PRETEST",
+    "research_mode": "COGNITIVE_PRETEST",
+    "eligibility": "ELIGIBLE",
+    "qualification_version": "OWNER_BOUNDED_HUMAN_PRETEST/1",
+    "source_class": "SYNTHETIC_FIXTURE",
+    "execution_scope": "ISOLATED_TEST",
+    "production_fielding_authorized": false,
+    "real_reportable": false,
+    "authority_receipt": "eca4f9c3-f1e0-4ed5-ad01-05ee1ea0c9b6"
+  },
+  "release": {
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+    "source_class": "SYNTHETIC_FIXTURE",
+    "title": "SYNTHETIC TECHNICAL TEST — EGD-CS questionnaire",
+    "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+    "question_count": 11,
+    "execution_mode": "EGD_CS_READY_SET/1",
+    "design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+    "execution_policy_adoption_id": "c14adcaa-f737-45ee-b05d-9e89a94183f2",
+    "evidence_catalogue_adoption_ids": [
+      "c692c144-0d2c-4c7e-89e9-731a69c60393"
+    ],
+    "adoption_ids": [
+      "cd978b65-f3ff-422c-be44-da56118523d5",
+      "f9af316e-4e41-4664-8f1c-4edb2b4757f7",
+      "2c32c8af-bb35-4694-8bcb-f4a84da0e57d",
+      "35d41828-9dbf-4cb7-8441-a5447249072c",
+      "6218d6b5-f2e7-4b04-ad8c-9cdcfdd7934b",
+      "36e16d76-9c57-476c-b4ed-10e699446b45",
+      "2c6e1422-d7a1-4116-9437-dcfc83194112",
+      "cd6b40a8-e701-4f4a-a548-96bdc69aee50",
+      "a54fed86-82cc-40ac-89d6-54cc2ca74c45",
+      "35cd1809-26ec-4f10-851a-77de238ec1eb",
+      "8cc5c5a2-3311-49d2-a903-2dd5e238cdb5"
+    ],
+    "catalogue_digest": "9ffd59b7cddc44f700c1b31d7de01502035bad98b3ea507888f6e922b96638cd"
+  },
+  "consent": {
+    "events": [
+      {
+        "id": "b86c5435-e29d-413d-8ef5-135518b006c5",
+        "revision": 1,
+        "consented": true,
+        "version": "2d1144c983f45cacd54c31863c9469389b747f86da6bec54ee8b70779bea00d9",
+        "created_at": "2026-12-06T05:06:10.699998+08:00"
+      }
+    ],
+    "session_version_matches_event": true,
+    "human_notice_hash": "2d1144c983f45cacd54c31863c9469389b747f86da6bec54ee8b70779bea00d9"
+  },
+  "questions_and_answers": [
+    {
+      "presentation_order": 1,
+      "presentation_id": "ce803279-8398-45ba-b42d-62257a217bbc",
+      "presented_revision": 1,
+      "slot_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "question_version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+      "question_content_hash": "999b1fd8e7ad6c9da5db089335c16187364b632b4bd9f570aeb29709f9cb86f9",
+      "objective_id": "O06",
+      "question_purpose": "EXPLORATION",
+      "question_wording_en": "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café.",
+      "measurement_construct": "Self-reported membership in the declared customer segment (office workers) for the proposed café in Kota Damansara; a segment classifier, not a measure of interest.",
+      "answer_event_id": "fcffbc84-055b-43b3-a8d2-a0653fb5952a",
+      "answer_revision": 2,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "OFFICE_WORKER",
+      "answer_label_en": [
+        "I currently work in an office-based job, as an employee or business owner"
+      ],
+      "effective_answer_event_id": "fcffbc84-055b-43b3-a8d2-a0653fb5952a",
+      "rendered": true
+    },
+    {
+      "presentation_order": 2,
+      "presentation_id": "b539c86d-fbb9-40a4-b159-02bfe4953096",
+      "presented_revision": 2,
+      "slot_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "question_version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+      "question_content_hash": "6de94046a73900badb06c1d5e8b0830fccfa36d85a63fdee5c910f28a02512df",
+      "objective_id": "O04",
+      "question_purpose": "VALIDATION",
+      "question_wording_en": "For a social visit to the proposed café, which of these service modes would you mainly choose? Select one.",
+      "measurement_construct": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed café.",
+      "answer_event_id": "0944221c-7f0a-4a7b-9090-2b4902279817",
+      "answer_revision": 3,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "EITHER_EQUALLY",
+      "answer_label_en": [
+        "No preference between takeaway and delivery"
+      ],
+      "effective_answer_event_id": "0944221c-7f0a-4a7b-9090-2b4902279817",
+      "rendered": true
+    },
+    {
+      "presentation_order": 3,
+      "presentation_id": "c8d1d94e-56e5-4a50-b517-037f14a5ebb3",
+      "presented_revision": 3,
+      "slot_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "question_version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+      "question_content_hash": "8c6fa8b4d923d8fb6ead5600235d6058b48a6f2cccba216860aec14517489ec5",
+      "objective_id": "O02",
+      "question_purpose": "VALIDATION",
+      "question_wording_en": "At the proposed café, which one of these product categories would you most prefer for a social visit? Select one.",
+      "measurement_construct": "Most-preferred broad product category (single choice) for a social visit at the proposed café.",
+      "answer_event_id": "85f4ac25-ef60-49d5-92f9-9a945a659915",
+      "answer_revision": 4,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "NONE_OF_THESE",
+      "answer_label_en": [
+        "None of these categories"
+      ],
+      "effective_answer_event_id": "85f4ac25-ef60-49d5-92f9-9a945a659915",
+      "rendered": true
+    },
+    {
+      "presentation_order": 4,
+      "presentation_id": "9e016df7-af37-4244-a01f-ce3f62b2f0ae",
+      "presented_revision": 4,
+      "slot_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "question_version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+      "question_content_hash": "eeb6951f6e80d69aa45bb7f1e096ce735069d6be8bb37db5df37cff1db0ad8f3",
+      "objective_id": "O05",
+      "question_purpose": "VALIDATION",
+      "question_wording_en": "If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?",
+      "measurement_construct": "Stated importance of the confirmed convenience emphasis—advance ordering combined with quick collection—for a hypothetical social visit to the proposed café.",
+      "answer_event_id": "d86302e5-342f-4bd8-9e5f-0dd751254cd8",
+      "answer_revision": 5,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "VERY_IMPORTANT",
+      "answer_label_en": [
+        "Very important"
+      ],
+      "effective_answer_event_id": "d86302e5-342f-4bd8-9e5f-0dd751254cd8",
+      "rendered": true
+    },
+    {
+      "presentation_order": 5,
+      "presentation_id": "1e3ffdf0-b257-4738-bb19-fd05c4fc73e6",
+      "presented_revision": 5,
+      "slot_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "question_version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+      "question_content_hash": "7488fb04664dde16def79ee4fcfbd9e212054375658904507acf06e3c76a729e",
+      "objective_id": "O01",
+      "question_purpose": "VALIDATION",
+      "question_wording_en": "Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café concept? Select one.",
+      "measurement_construct": "Stated interest in the confirmed café concept (planned café, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+      "answer_event_id": "655a691f-4c6e-4648-acf5-990b119deea2",
+      "answer_revision": 6,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "MODERATELY_INTERESTED",
+      "answer_label_en": [
+        "Moderately interested"
+      ],
+      "effective_answer_event_id": "655a691f-4c6e-4648-acf5-990b119deea2",
+      "rendered": true
+    },
+    {
+      "presentation_order": 6,
+      "presentation_id": "e100571e-dd7f-47dd-9ac6-9a03ed356feb",
+      "presented_revision": 6,
+      "slot_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "question_version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+      "question_content_hash": "d05f706e197f195fc0b5938b2ceb695ab5040948f50fe101ae299ad92bf357f3",
+      "objective_id": "O06",
+      "question_purpose": "VALIDATION",
+      "question_wording_en": "How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Kota Damansara?",
+      "measurement_construct": "Self-reported interest in the described proposed café concept among the intended office-worker segment.",
+      "answer_event_id": "e285d319-19df-48d2-8c1b-dc501e5ee163",
+      "answer_revision": 7,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "SOMEWHAT_INTERESTED",
+      "answer_label_en": [
+        "Very interested"
+      ],
+      "effective_answer_event_id": "e285d319-19df-48d2-8c1b-dc501e5ee163",
+      "rendered": true
+    },
+    {
+      "presentation_order": 7,
+      "presentation_id": "b6812417-3e74-4fce-8a14-321b2935a226",
+      "presented_revision": 7,
+      "slot_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "question_version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+      "question_content_hash": "b2a2ce7b4092c2793abb591ebc6ee7d77b57120c80534b16d4b2c2a810803e26",
+      "objective_id": "AO03",
+      "question_purpose": "VALIDATION",
+      "question_wording_en": "How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one.",
+      "measurement_construct": "Perceived ease or difficulty of reaching the confirmed café location for a social visit (perception, not verified physical accessibility).",
+      "answer_event_id": "6150511c-c306-4db0-b5b0-7921b8be93dd",
+      "answer_revision": 8,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "SOMEWHAT_DIFFICULT",
+      "answer_label_en": [
+        "Somewhat difficult"
+      ],
+      "effective_answer_event_id": "6150511c-c306-4db0-b5b0-7921b8be93dd",
+      "rendered": true
+    },
+    {
+      "presentation_order": 8,
+      "presentation_id": "e3331875-f145-4927-a875-30d1096db46a",
+      "presented_revision": 8,
+      "slot_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "question_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+      "question_content_hash": "87c561056d9668e68e82d95549987f9f73c846b80ab8866ce93dbcad3839e7eb",
+      "objective_id": "AO03",
+      "question_purpose": "EXPLORATION",
+      "question_wording_en": "Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.",
+      "measurement_construct": "Perceived location-related obstacles that might discourage visiting the proposed café at the confirmed site.",
+      "answer_event_id": "b034f45c-4c56-4ac7-9524-6b6361a8b8b0",
+      "answer_revision": 9,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": [
+        "PARKING",
+        "TRAFFIC",
+        "TRANSIT",
+        "WALK_DIST",
+        "SAFETY"
+      ],
+      "answer_label_en": [
+        "Difficulty finding parking near the location",
+        "Traffic congestion getting to the location",
+        "Poor or inconvenient public transport access",
+        "The walking distance from where I would arrive",
+        "Concerns about safety or comfort of the route"
+      ],
+      "effective_answer_event_id": "b034f45c-4c56-4ac7-9524-6b6361a8b8b0",
+      "rendered": true
+    },
+    {
+      "presentation_order": 9,
+      "presentation_id": "a88f33f4-c57b-4505-8dae-4b335e5a377b",
+      "presented_revision": 9,
+      "slot_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "question_version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+      "question_content_hash": "d6a3f5ea471228b0c27566f07bdde33a306614e2aaf83ffec98569dece34e379",
+      "objective_id": "O03",
+      "question_purpose": "EXPLORATION",
+      "question_wording_en": "Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply.",
+      "measurement_construct": "Price and mandatory-charge information needs before judging value of the proposed café offer (exploratory information preference, not acceptability or willingness to pay).",
+      "answer_event_id": "2b12b362-213c-4654-b414-299e17fc4257",
+      "answer_revision": 10,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": [
+        "SIZE_PORTION",
+        "MANDATORY_CHARGES",
+        "TAXES_FEES",
+        "DELIVERY_FEE"
+      ],
+      "answer_label_en": [
+        "The size or portion each price refers to",
+        "Any mandatory charges added to the bill",
+        "Whether taxes or service fees are included",
+        "The delivery fee, where delivery applies"
+      ],
+      "effective_answer_event_id": "2b12b362-213c-4654-b414-299e17fc4257",
+      "rendered": true
+    },
+    {
+      "presentation_order": 10,
+      "presentation_id": "4029e541-36d4-4023-8c6f-918064b0d87f",
+      "presented_revision": 10,
+      "slot_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "question_version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+      "question_content_hash": "7bed7f161835bb15649a7f4dd6941b00685eec53f66972536d044806d30b1bfe",
+      "objective_id": "AO01",
+      "question_purpose": "EXPLORATION",
+      "question_wording_en": "For a social visit, which of the following would you normally use as your main alternative, if any? Select one.",
+      "measurement_construct": "Usual alternative source for a social visit (classification only; not switching intention).",
+      "answer_event_id": "1cc6490e-4601-4191-896f-5acc279af822",
+      "answer_revision": 11,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "OTHER_EXISTING_FNB_OUTLET",
+      "answer_label_en": [
+        "Another existing food or drink outlet"
+      ],
+      "effective_answer_event_id": "1cc6490e-4601-4191-896f-5acc279af822",
+      "rendered": true
+    },
+    {
+      "presentation_order": 11,
+      "presentation_id": "611e79e2-1b50-499b-a247-c2519abba259",
+      "presented_revision": 11,
+      "slot_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "question_version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+      "question_content_hash": "f53121f05d6cad5a379e1da4ab170c8f1a32b7a76880655d2f5e0c554af98b0e",
+      "objective_id": "AO01",
+      "question_purpose": "VALIDATION",
+      "question_wording_en": "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.",
+      "measurement_construct": "Stated choice between the proposed café concept and the respondent's own usual alternative for a social visit.",
+      "answer_event_id": "55c45801-099f-4578-abc6-060281812d10",
+      "answer_revision": 12,
+      "answer_state": "ANSWERED_SUBSTANTIVE",
+      "answer_code": "USUAL_ALTERNATIVE",
+      "answer_label_en": [
+        "My usual alternative for a social visit"
+      ],
+      "effective_answer_event_id": "55c45801-099f-4578-abc6-060281812d10",
+      "rendered": true
+    }
+  ],
+  "objective_coverage": {
+    "objective_ids": [
+      "AO01",
+      "AO03",
+      "O01",
+      "O02",
+      "O03",
+      "O04",
+      "O05",
+      "O06"
+    ],
+    "presented_count": 11,
+    "rendered_count": 11,
+    "answer_revision_count": 11,
+    "effective_answer_count": 11,
+    "substantive_question_count": 11,
+    "evidence_items": [
+      {
+        "requirement_id": "AO01.EXPLORATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "1cc6490e-4601-4191-896f-5acc279af822",
+            "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189"
+          }
+        ]
+      },
+      {
+        "requirement_id": "AO01.VALIDATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "55c45801-099f-4578-abc6-060281812d10",
+            "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+          }
+        ]
+      },
+      {
+        "requirement_id": "AO03.EXPLORATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "b034f45c-4c56-4ac7-9524-6b6361a8b8b0",
+            "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0"
+          }
+        ]
+      },
+      {
+        "requirement_id": "AO03.VALIDATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "6150511c-c306-4db0-b5b0-7921b8be93dd",
+            "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5"
+          }
+        ]
+      },
+      {
+        "requirement_id": "O01.VALIDATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "655a691f-4c6e-4648-acf5-990b119deea2",
+            "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec"
+          }
+        ]
+      },
+      {
+        "requirement_id": "O02.VALIDATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "85f4ac25-ef60-49d5-92f9-9a945a659915",
+            "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d"
+          }
+        ]
+      },
+      {
+        "requirement_id": "O03.EXPLORATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "2b12b362-213c-4654-b414-299e17fc4257",
+            "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67"
+          }
+        ]
+      },
+      {
+        "requirement_id": "O04.VALIDATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "0944221c-7f0a-4a7b-9090-2b4902279817",
+            "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008"
+          }
+        ]
+      },
+      {
+        "requirement_id": "O05.VALIDATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "d86302e5-342f-4bd8-9e5f-0dd751254cd8",
+            "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa"
+          }
+        ]
+      },
+      {
+        "requirement_id": "O06.EXPLORATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "fcffbc84-055b-43b3-a8d2-a0653fb5952a",
+            "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578"
+          }
+        ]
+      },
+      {
+        "requirement_id": "O06.VALIDATION",
+        "mandatory": true,
+        "state": "RESOLVED",
+        "reason": null,
+        "proof": [
+          {
+            "event_id": "e285d319-19df-48d2-8c1b-dc501e5ee163",
+            "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159"
+          }
+        ]
+      }
+    ],
+    "mandatory_evidence_complete": true,
+    "unresolved_mandatory": []
+  },
+  "adaptive_execution": {
+    "status": "NORMAL_COMPLETE",
+    "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+    "execution_mode": "EGD_CS_READY_SET/1",
+    "version": "ar-transition-egd/1",
+    "scope": "PRODUCTION",
+    "policy_id": null,
+    "selection_policy_id": "KOTA14-QUALIFICATION-THEN-ORDINAL/1",
+    "stopping_policy_id": "KOTA14-ALL-APPLICABLE-EVIDENCE/1",
+    "revision": 14,
+    "next_question_id": null,
+    "can_submit": true,
+    "trace": [
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "0944221c-7f0a-4a7b-9090-2b4902279817",
+        "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "85f4ac25-ef60-49d5-92f9-9a945a659915",
+        "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "d86302e5-342f-4bd8-9e5f-0dd751254cd8",
+        "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "655a691f-4c6e-4648-acf5-990b119deea2",
+        "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "e285d319-19df-48d2-8c1b-dc501e5ee163",
+        "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "6150511c-c306-4db0-b5b0-7921b8be93dd",
+        "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "b034f45c-4c56-4ac7-9524-6b6361a8b8b0",
+        "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "2b12b362-213c-4654-b414-299e17fc4257",
+        "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "1cc6490e-4601-4191-896f-5acc279af822",
+        "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "fcffbc84-055b-43b3-a8d2-a0653fb5952a",
+        "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578"
+      },
+      {
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "55c45801-099f-4578-abc6-060281812d10",
+        "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+      }
+    ],
+    "answer_digest": "a5a4c846624dac83ce3e79398fe008e71b618af072fcb608491088f38b20139f",
+    "design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+    "catalogue_digest": "9ffd59b7cddc44f700c1b31d7de01502035bad98b3ea507888f6e922b96638cd",
+    "configuration_id": "POOL:c38de2f6c3b499bbff310761bf88d1c4e5fe9f16533b6b9752568451364c3fa3",
+    "execution_digest": "765cb3d937e2fb39f83d4ff1aa72ccf6448ee80e1260e3f3bee8f87f67bb839d"
+  },
+  "routing": {
+    "decision_count": 12,
+    "last_decision_id": "c251add8-af4e-4a6d-acc5-213bcd4861f8",
+    "last_decision_revision": 12,
+    "last_decision_hash": "96c858692d1e7a14172cc1b841cb8390b7421a9e8bebea839b323e8bc38947f1",
+    "effective_route_rows": 11,
+    "shown_route_rows": 11,
+    "not_shown_route_rows": 0,
+    "lifecycle_events": [],
+    "stimulus_deliveries": []
+  },
+  "submission": {
+    "receipt_id": "a69d1f9b-6d0d-415a-a03a-aa13268859a3",
+    "receipt_revision": 13,
+    "answer_revision": 12,
+    "submitted_revision": 13,
+    "receipt_hash": "05d8391e3a850be9c94c8e1c4d46d27321139f2e7e597f65b63896b2b13ecd79",
+    "receipt_hash_valid": true,
+    "request_hash": "69f75bdfcca17cab893f8279a06c6c79cfa3fb167c38d8feb8ddb58e266d45a7",
+    "decision_hash": "96c858692d1e7a14172cc1b841cb8390b7421a9e8bebea839b323e8bc38947f1",
+    "decision_hash_valid": true,
+    "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+    "manifest_binding_valid": true,
+    "disposition": "UNRESOLVED",
+    "adaptive_status": "NORMAL_COMPLETE",
+    "execution_scope": "ISOLATED_TEST",
+    "production_fielding_authorized": false,
+    "created_at": "2026-12-06T05:08:37.641874+08:00"
+  },
+  "mobile_verification": {
+    "device_id": "22c9eedb",
+    "completion_screenshot": "REV14_HUMAN_PRETEST_COMPLETION_22C9.png",
+    "surveys_screenshot": "REV14_SURVEYS_AFTER_SUBMISSION_22C9.png",
+    "completion_screen": "Thank you; submitted; 11 saved answers; UI status UNRESOLVED; Back to Surveys visible",
+    "surveys_screen": "SYNTHETIC TECHNICAL TEST — EGD-CS questionnaire (11 questions), Submitted. 11 saved answers."
+  },
+  "acceptance_checks": {
+    "owner_respondent_binding_valid": true,
+    "release_campaign_binding_valid": true,
+    "question_versions_match_manifest": true,
+    "question_content_hashes_match_manifest": true,
+    "all_answers_match_question_codes": true,
+    "answer_request_hashes_valid": true,
+    "consent_event_valid": true,
+    "receipt_hash_valid": true,
+    "decision_hash_valid": true,
+    "mandatory_evidence_complete": true,
+    "production_fielding_disabled": true,
+    "lifecycle_pause_resume_exercised": false,
+    "receipt_disposition_conflict": true,
+    "nested_egd_scope_conflict": true
+  },
+  "limitations": [
+    "No PAUSE or RESUME lifecycle events are present for this session.",
+    "All 11 questions were shown; this journey did not exercise conditional branching, skipping, screen-out or early completion.",
+    "The human pretest response is not customer-demand research; EE-01/source admission policy excludes COGNITIVE_PRETEST.",
+    "The existing final status label is UNRESOLVED despite NORMAL_COMPLETE and all mandatory evidence resolved; explain as out-of-scope research eligibility, not evidence sufficiency, and reconcile UI/lifecycle label before final acceptance.",
+    "Nested adaptive execution scope is PRODUCTION although the grant and submission are ISOLATED_TEST with production fielding false; treat as a trace-label defect, not production authority.",
+    "The CP14 objective-completeness enhancement remains deferred; this readback verifies the adopted release-specific measurement obligations only."
+  ]
+}

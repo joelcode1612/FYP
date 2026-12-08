@@ -4,7 +4,7 @@ import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/features/onboarding/presentation/visuals/onboarding_painters.dart';
 
 /// Introduction illustration: a map with a property card, an area label and a
-/// location-suitability score. Placeholder art — replace with real Sitewise
+/// location-suitability score. Placeholder art — replace with real SiteWise
 /// assets later without touching the page.
 
 class IntroVisual extends StatelessWidget {

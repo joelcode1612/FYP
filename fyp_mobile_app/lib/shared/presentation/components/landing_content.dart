@@ -12,7 +12,7 @@ abstract final class LandingContent {
   static const String heroTitleEm = 'F&B location';
   static const String heroTitleB = ' with better evidence.';
   static const String heroLead =
-      'Sitewise brings your business preferences, commercial property '
+      'SiteWise brings your business preferences, commercial property '
       'information and geospatial signals together so you can discover, '
       'compare and understand suitable locations.';
   static const String heroPrimary = 'Find a Suitable Location';

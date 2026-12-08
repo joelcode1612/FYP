@@ -234,7 +234,9 @@ def list_candidates(
         text("""
             SELECT id, candidate_id, call_id, configuration_id, decision, status,
                    semantic_state, reference_rule_id, reference_outcome,
-                   reference_match, question_id, objective_id, created_at
+                   reference_match, question_id, question_version, objective_id,
+                   context_digest, payload->>'abstention_code' AS abstention_code,
+                   created_at
               FROM project1.routing_design_candidates
              WHERE assessment_id = CAST(:assessment_id AS uuid)
                AND (:status IS NULL OR status = :status)
@@ -686,6 +688,23 @@ def execution_contract(assessment_id: UUID,expected_revision: int,user: Owner,
     _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
     try:return execution_contract_readiness(session,get_m2_engine(),actor_id=user.user_id,
         assessment_id=assessment_id,expected_revision=expected_revision)
+    except WorkflowHeld as exc:raise _held(exc) from None
+
+
+@router.get('/assessments/{assessment_id}/execution-policy/draft')
+def execution_policy_draft(assessment_id: UUID,expected_revision: int,user: Owner,
+                           session: AppSession,response: Response):
+    """Derive the exact reviewable EGD-CS policy for the current pool.
+
+    Read-only: it never writes an event, adopts a policy or calls a model.
+    The owner must still prepare and adopt the returned manifest explicitly.
+    """
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.confirmed_routing_policy import derive_default_execution_policy
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try:
+        return derive_default_execution_policy(session,get_m2_engine(),actor_id=user.user_id,
+            assessment_id=assessment_id,expected_revision=expected_revision)
     except WorkflowHeld as exc:raise _held(exc) from None
 
 

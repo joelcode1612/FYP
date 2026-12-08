@@ -88,13 +88,14 @@ def test_explanation_prompt_is_versioned_candidate():
 
 
 def test_contract_has_exactly_the_spec_fields():
-    """The spec fields plus the CP-07 provenance discriminator."""
-    assert len(ExplanationOutput.model_fields) == 14
+    """Spec fields plus provenance and V2 technical-evidence fields."""
+    assert len(ExplanationOutput.model_fields) == 17
     assert set(ExplanationOutput.model_fields) == {
         'schema_version', 'task_mode', 'context_id', 'snapshot_id', 'used_claim_ids',
         'headline', 'observation_interpretation', 'research_interpretation',
         'planning_implication', 'limitations', 'summary', 'insufficient_evidence',
-        'missing_evidence_references', 'origin'}
+        'missing_evidence_references', 'origin', 'measurement_checks',
+        'highest_codes', 'lowest_codes'}
 
 
 def test_provenance_defaults_to_template_not_llm():
@@ -114,14 +115,21 @@ def test_hold_returns_503_when_disabled():
     assert resp.headers['cache-control'] == 'no-store'
 
 
-def test_availability_is_held():
+def test_availability_reports_active_candidate_generation_and_held_admission():
     app = FastAPI()
     app.include_router(api.router)
     app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
         role='entrepreneur', account_status='active', assurance_level='aal1', user_id=uuid4())
     resp = TestClient(app).get('/explanations/availability')
     assert resp.status_code == 200
-    assert resp.json()['candidate_generation_authorized'] is False
+    body = resp.json()
+    assert body['state'] == 'candidate_generation_active'
+    assert body['candidate_generation_authorized'] is True
+    assert body['report_admission_authorized'] is False
+    assert body['prompt_version'] == 'EE01-ENTREPRENEUR-REPORT-2'
+    assert body['prompt_sha256'] == (
+        '3495c7701e6b24f1aa55656861396fcb974f4f19efb38d0c803dface462fb1ec')
+    assert body['model'] == 'deepseek-v4.1-flash-1017'
 
 
 def test_context_hash_mismatch_is_refused():
@@ -395,12 +403,12 @@ def test_quantity_word_invention_is_caught():
 # EX-04 GATE 4/5: the endpoint the report now calls
 # ---------------------------------------------------------------------------
 
-def test_availability_is_mounted_unconditionally_and_reports_the_hold():
+def test_availability_is_mounted_unconditionally_and_reports_governed_admission():
     """The report reads this on every report load, so it must never 503.
 
     `explain` sits behind `settings.ee01_explanation_enabled`; availability is
-    mounted outside that flag precisely so a held module is discoverable rather
-    than silently absent.
+    mounted outside that flag so the active candidate-generation contract and
+    the held report-admission decision are both always discoverable.
     """
     from sitewise.dependencies import require_entrepreneur
 
@@ -419,8 +427,8 @@ def test_availability_is_mounted_unconditionally_and_reports_the_hold():
     assert response.status_code == 200, 'availability must not be flag-gated'
     body = response.json()
     assert body['contract_version'] == 'ee01-explanation-availability/1'
-    assert body['state'] == 'held'
-    assert body['candidate_generation_authorized'] is False
+    assert body['state'] == 'candidate_generation_active'
+    assert body['candidate_generation_authorized'] is True
     assert body['report_admission_authorized'] is False
     assert response.headers['cache-control'] == 'no-store'
 
@@ -436,10 +444,13 @@ def test_availability_carries_no_measurement():
         user_id=uuid4())
     body = TestClient(app).get('/explanations/availability').json()
     assert set(body) == {'contract_version', 'state', 'code', 'message',
+                         'prompt_version', 'prompt_sha256', 'model',
                          'candidate_generation_authorized',
                          'report_admission_authorized'}
-    for value in body.values():
-        assert not isinstance(value, (int, float)) or isinstance(value, bool)
+    # Identity strings describe the production contract; no measurement value,
+    # count, percentage or distribution is disclosed by availability.
+    assert all(not isinstance(value, (int, float)) or isinstance(value, bool)
+               for value in body.values())
 
 
 # ---------------------------------------------------------------------------
@@ -472,6 +483,7 @@ def test_explain_dependency_carries_capability_and_store_but_no_dispatcher(monke
 
     monkeypatch.setattr(cq, 'build_ee01_service', fake_build)
     monkeypatch.setattr(api, '_explanation_store', lambda user: 'STORE')
+    monkeypatch.setattr(api, '_explanation_store_engine', lambda raw: 'ENGINE')
 
     original = settings.ee01_explanation_enabled
     settings.ee01_explanation_enabled = True
@@ -481,12 +493,16 @@ def test_explain_dependency_carries_capability_and_store_but_no_dispatcher(monke
     finally:
         settings.ee01_explanation_enabled = original
 
-    assert isinstance(service, Ee01ExplanationService)
+    # The production seam now composes the approved V2 cloud path instead of
+    # returning a bare deterministic-only Ee01ExplanationService.
+    assert isinstance(service, api.ProductionV2ExplanationService)
     assert captured['capability'].developer_user_id == user.user_id
     assert service.store == 'STORE'
-    # The governance property the checkpoint rests on.
-    assert service.dispatch is None
-    assert service.execution_authorized is False
+    assert service.engine == 'ENGINE'
+    assert service.PROMPT_VERSION == 'EE01-ENTREPRENEUR-REPORT-2'
+    assert service.PROMPT_SHA256 == (
+        '3495c7701e6b24f1aa55656861396fcb974f4f19efb38d0c803dface462fb1ec')
+    assert service.MODEL == 'deepseek-v4.1-flash-1017'
 
 
 def test_readback_dependency_carries_the_callers_capability(monkeypatch):

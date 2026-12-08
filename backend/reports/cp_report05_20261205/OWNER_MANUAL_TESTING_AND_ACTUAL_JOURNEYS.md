@@ -1,3 +1,7 @@
+# SUPERSEDING LIFECYCLE NOTICE
+
+The original kota14-00 manual session is WITHDRAWN and must not be reopened/reset. The opening device instructions below are historical. A new authorized second-account pathway is pending the local agent; do not ask a human to acknowledge nonhuman synthetic participation. See ADAPTIVE_FYP_DEMONSTRATION_TEST_CASE.md for current instructions.
+
 # Owner manual testing and actual respondent demonstrations
 
 Android device22c9eedb is connected. The existing installed app is using USB reverse tcp8090. Sign in as the owner of the Kota Damansara assessment, open Surveys → Developer-only synthetic inspection → current run5e4fec68-fc53-5e66-8300-f36e5e12ceb9 → kota14-00 → Open synthetic questionnaire. The untouched acknowledgement screen has been verified on the actual device.

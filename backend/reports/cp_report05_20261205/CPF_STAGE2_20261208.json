@@ -1,0 +1,98 @@
+{
+  "contract_version": "cpf-stage2/1",
+  "marketplace_assessment_id": "90ad22e6-6e87-4da2-9f08-566cd048ae0c",
+  "m2_assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "link": {
+    "marketplace_assessment_id": "90ad22e6-6e87-4da2-9f08-566cd048ae0c",
+    "m2_assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+    "revision": 0,
+    "instrument_version_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+    "created": true,
+    "identity_check": "FK_ONLY"
+  },
+  "saved": [
+    {
+      "key": "F1",
+      "revision": 0
+    },
+    {
+      "key": "F2",
+      "revision": 1
+    },
+    {
+      "key": "F3",
+      "revision": 2
+    },
+    {
+      "key": "F4",
+      "revision": 3
+    },
+    {
+      "key": "F5",
+      "revision": 4
+    },
+    {
+      "key": "A4",
+      "revision": 5
+    },
+    {
+      "key": "A6",
+      "revision": 6
+    },
+    {
+      "key": "V3_DETAILS",
+      "revision": 7
+    },
+    {
+      "key": "V3_DETAILS",
+      "revision": 8
+    },
+    {
+      "key": "V3_SETUP",
+      "revision": 9
+    }
+  ],
+  "applicable_adaptive": [
+    "A4",
+    "A6"
+  ],
+  "final": {
+    "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+    "revision": 10,
+    "selected_adaptive": [],
+    "answers": {
+      "F1": "First F&B business",
+      "F2": "Café",
+      "F3": "Nearby residents",
+      "F4": "RM20–29.99",
+      "F5": [
+        "Competitor analysis"
+      ],
+      "A4": null,
+      "A6": null,
+      "V3_DETAILS": {
+        "products": [
+          "Coffee and tea",
+          "Bread and pastries",
+          "Cakes and desserts",
+          "Snacks"
+        ],
+        "services": [
+          "Dine-in",
+          "Takeaway",
+          "Delivery"
+        ],
+        "features": [
+          "Comfortable seating",
+          "Quick collection",
+          "Advance ordering"
+        ],
+        "occasion": "Social visit",
+        "exact": "NO"
+      },
+      "V3_SETUP": {
+        "budget": "8000"
+      }
+    }
+  }
+}

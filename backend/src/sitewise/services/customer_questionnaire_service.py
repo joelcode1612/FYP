@@ -82,7 +82,10 @@ class CustomerQuestionnaireService:
         with self.store.open(actor) as unit:
             campaign=unit.campaign(cid)
             if campaign is None or campaign['owner_user_id']!=actor: raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
-            self._release(unit,campaign['release_id'],actor,'invite')
+            _,_,_,grant=self._release(unit,campaign['release_id'],actor,'invite')
+            allowed=(grant.measurement_context or {}).get('allowed_respondent_ids')
+            if allowed is not None and str(respondent) not in allowed:
+                raise CqRefused('CQ_CONTROLLED_PRETEST_RECIPIENT_REQUIRED',403)
             unit.add_participant(cid,respondent);unit.commit()
             return {'campaign_id':cid,'respondent_id':respondent}
 
@@ -126,6 +129,10 @@ class CustomerQuestionnaireService:
                     'title':f"{m['title']} ({len(m['questions'])} questions)",
                     'session_id':row['session_id'],'session_summary':summary,
                     'execution_scope':grant.scope,
+                    'participant_kind':(grant.measurement_context or {}).get('participant_kind'),
+                    'development_only':(grant.measurement_context or {}).get('participant_kind')=='HUMAN_DEVELOPMENT_PRETEST',
+                    'research_mode':(grant.measurement_context or {}).get('research_mode'),
+                    'development_authority_receipt':grant.receipt if (grant.measurement_context or {}).get('participant_kind')=='HUMAN_DEVELOPMENT_PRETEST' else None,
                     'production_fielding_authorized':grant.production_fielding_authorized})
             return {'contract_version':'cq-invitations/1','state':'ready' if result else 'held' if held else 'empty',
                 'code':'PRODUCTION_FIELDING_HOLD' if held and not result else None,
@@ -217,7 +224,15 @@ class CustomerQuestionnaireService:
             if (claimed!=receipt['receipt_hash'] or digest(body)!=claimed or body['session_id']!=str(s['id'])
                     or body['manifest_hash']!=release['manifest_hash']):
                 raise CqRefused('CQ_RECEIPT_INTEGRITY_INVALID',503)
-            if s['state']=='SUBMITTED' and (body['effective_answers']!=rows or body['decision_hash']!=digest(rows)):
+            # CP-01 compatibility: receipts sealed before execution-scope
+            # propagation was corrected recorded the nested scope as the
+            # authorization-class literal. The receipt payload is never rewritten,
+            # so verification reproduces the sealed label while the live view
+            # reports the scope the grant actually admitted.
+            sealed=((body.get('adaptive_execution') or {}).get('scope'))
+            verify_rows=([{**r,'egd_execution':{**r['egd_execution'],'scope':sealed}}
+                if 'egd_execution' in r else r for r in rows] if sealed else rows)
+            if s['state']=='SUBMITTED' and (body['effective_answers']!=verify_rows or body['decision_hash']!=digest(verify_rows)):
                 raise CqRefused('CQ_RECEIPT_ROUTING_MISMATCH',503)
         # Additive outcome vocabulary for the respondent UI. It is derived from
         # the authoritative state/adaptive execution already computed above; it
@@ -232,6 +247,10 @@ class CustomerQuestionnaireService:
         elif s['state']=='SUBMITTED':
             if adaptive_status=='EVIDENCE_INSUFFICIENT':
                 lifecycle_status='EVIDENCE_INSUFFICIENT'
+            elif adaptive_status in {'NORMAL_COMPLETE','EARLY_COMPLETE'}:
+                # Completion describes the adopted evidence result; production
+                # eligibility/admission remains a separate authority decision.
+                lifecycle_status='COMPLETED'
             elif m.get('synthetic_test') is not None and disposition=='UNRESOLVED':
                 lifecycle_status='UNRESOLVED'
             else:
@@ -252,9 +271,19 @@ class CustomerQuestionnaireService:
             'screen_disposition':disposition,'receipt':receipt['payload_json'] if receipt else None,
             # Additive sibling of the manifest, never part of it: inserting a key into
             # `m` would break digest(manifest)==release['manifest_hash'].
-            'consent_notice':(consent_notice.synthetic_notice(m,locale=s['locale']) if g.scope=='ISOLATED_TEST'
-                else (g.measurement_context or {}).get('consent_notice') or consent_notice.build_notice(self.contract,scope=g.scope)),
-            'effective_consent_version':((g.measurement_context or {}).get('consent_notice') or {}).get('notice_hash',m['consent_version']),
+            'participant_kind':(g.measurement_context or {}).get('participant_kind'),
+            'development_only':(g.measurement_context or {}).get('participant_kind')=='HUMAN_DEVELOPMENT_PRETEST',
+            'research_mode':(g.measurement_context or {}).get('research_mode'),
+            'development_authority_receipt':g.receipt if (g.measurement_context or {}).get('participant_kind')=='HUMAN_DEVELOPMENT_PRETEST' else None,
+            'development_instrument_run_id':(g.measurement_context or {}).get('synthetic_execution_run_id'),
+            'consent_notice':((g.measurement_context or {}).get('consent_notice') or
+                (consent_notice.synthetic_notice(m,locale=s['locale']) if g.scope=='ISOLATED_TEST'
+                 else consent_notice.build_notice(self.contract,scope=g.scope))),
+            # The consent event records the instrument's consent version. The
+            # privacy notice hash is a separate sibling integrity value: using
+            # it here made production snapshots unmeasurable, because EE-01
+            # binds consent to the version named by the frozen manifest.
+            'effective_consent_version':m['consent_version'],
             **({'adaptive_execution':adaptive} if adaptive else {})}
 
     def read(self,sid,actor):
@@ -374,7 +403,7 @@ class CustomerQuestionnaireService:
                 if retry['request_hash']!=body: raise CqRefused('CQ_IDEMPOTENCY_CONFLICT')
                 return self._view(unit,s,release,m,p,g)
             self._active(s,revision,manifest_hash,release,False)
-            if version!=((g.measurement_context or {}).get('consent_notice') or {}).get('notice_hash',m['consent_version']): raise CqRefused('CQ_CONSENT_VERSION_INVALID')
+            if version!=m['consent_version']: raise CqRefused('CQ_CONSENT_VERSION_INVALID')
             unit.insert_consent(id=uuid4(),session_id=sid,revision=revision+1,request_id=request_id,
                 request_hash=body,consented=consented,version=version)
             unit.update_session(sid,revision,consented=consented,consent_version=version,
@@ -472,6 +501,14 @@ class CustomerQuestionnaireService:
                 'session_id':str(sid),'campaign_id':str(s['campaign_id']),'manifest_hash':manifest_hash,
                 'answer_revision':revision,'submitted_revision':revision+1,'decision_hash':decision['decision_hash'],
                 'disposition':result['screen_disposition'],'effective_answers':result['routing'],
+                # CP-07: `disposition` is the production-admission state, which for
+                # an ISOLATED_TEST grant is correctly UNRESOLVED. It was being read
+                # as if it also described completion, so the two facts are now
+                # stated separately. Existing keys are unchanged, so historical
+                # receipts keep their exact sealed payload.
+                'production_admission':result['screen_disposition'],
+                'evidence_disposition':((result.get('adaptive_execution') or {}).get('status')
+                    or ('SCREEN_OUT' if result['screen_disposition']=='INELIGIBLE' else 'COMPLETE')),
                 'execution_scope':g.scope,'production_fielding_authorized':g.production_fielding_authorized}
             if result.get('adaptive_execution'):
                 payload['adaptive_execution']=result['adaptive_execution']

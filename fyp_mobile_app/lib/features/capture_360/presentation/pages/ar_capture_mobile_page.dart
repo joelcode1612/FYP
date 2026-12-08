@@ -908,7 +908,7 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
       if (mounted) {
         setState(() {
           _supplementError =
-              'The extra ceiling/floor photographs need the Sitewise '
+              'The extra ceiling/floor photographs need the SiteWise '
               'connection. Your capture continues without them.';
         });
       }
@@ -1938,7 +1938,7 @@ class _ProcessingStatusScreen extends StatelessWidget {
       title = _stageLabel(statusLine);
       message =
           '$capturedCount of $totalCount photographs captured. '
-          '$persistedCount saved on Sitewise.';
+          '$persistedCount saved on SiteWise.';
     }
 
     return Scaffold(

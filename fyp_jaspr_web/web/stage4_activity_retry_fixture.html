@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteWise — Stage 4 activity and retry verification fixture</title>
+  <link rel="stylesheet" type="text/css" href="/styles.css" />
+  <link rel="stylesheet" type="text/css" href="/sitewise_stage4_question_development.css" />
+  <link rel="stylesheet" type="text/css" href="/sitewise_loading.css" />
+  <style>
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .fixture {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .fixture__header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .fixture__header h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      color: #0f172a;
+    }
+
+    .fixture__header p {
+      margin: 0;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .fixture__notice {
+      padding: 10px 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1e3a5f;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    .fixture__nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .fixture__nav button {
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #fff;
+      color: #334155;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .fixture__nav button[aria-pressed="true"] {
+      border-color: #2563eb;
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .fixture__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .fixture__card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .fixture__card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .fixture__assertions {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .fixture__assertions li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+
+    .fixture__assertions [data-result="PASS"] {
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .fixture__assertions [data-result="REPRODUCED"] {
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    .fixture__assertions [data-result="FAIL"] {
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .fixture__summary {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .fixture__table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 11px;
+    }
+
+    .fixture__table th,
+    .fixture__table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 4px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .fixture__table td[data-result="PASS"] {
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .fixture__table td[data-result="REPRODUCED"] {
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    .fixture__table td[data-result="FAIL"] {
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .fixture__saved {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .fixture__saved h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: #0f172a;
+    }
+
+    .fixture__saved ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #475569;
+      font-size: 12px;
+    }
+
+    .fixture__event-log {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    @media (max-width: 900px) {
+      .fixture__layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="s4d fixture">
+    <header class="fixture__header">
+      <div>
+        <h1>Stage 4 — activity and retry verification fixture</h1>
+        <p>Isolated states derived from the shipped Stage 4 DOM contract. No generation request or paid LLM call is made.</p>
+      </div>
+      <span class="s4d-gen__badge is-neutral">Build: stage4-20261207-retry-state</span>
+    </header>
+
+    <div class="fixture__notice">
+      This page loads the shipped <code>/styles.css</code>, <code>/sitewise_stage4_question_development.css</code>
+      and <code>/sitewise_loading.css</code>. Scenario 15 intentionally reproduces the pre-correction defect for comparison.
+    </div>
+
+    <nav class="fixture__nav" id="scenarioNav" aria-label="Verification scenarios"></nav>
+
+    <div class="fixture__layout">
+      <main>
+        <section id="panelMount" aria-live="polite"></section>
+      </main>
+
+      <aside class="fixture__card">
+        <h2>Scenario assertions</h2>
+        <ul class="fixture__assertions" id="activeAssertions"></ul>
+        <div class="fixture__summary" id="activeSummary"></div>
+        <h2 style="margin-top:18px">All scenarios</h2>
+        <table class="fixture__table" id="summaryTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Scenario</th>
+              <th>Processing</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const initial = (status, tone, active) => ({
+      label: 'Initial generation',
+      status,
+      tone,
+      active,
+      detail: active ? 'Initial generation of 10 questions is running.' : null,
+    });
+    const round1 = (status, tone, active) => ({
+      label: 'Automatic recovery — Round 1',
+      status,
+      tone,
+      active,
+      detail: active ? 'Automatic recovery round 1 is running.' : null,
+    });
+    const round2 = (status, tone, active) => ({
+      label: 'Automatic recovery — Round 2',
+      status,
+      tone,
+      active,
+      detail: active ? 'Automatic recovery round 2 is running.' : null,
+    });
+    const manual = (status, tone, active) => ({
+      label: 'Manual recovery',
+      status,
+      tone,
+      active,
+      detail: active ? 'Manual recovery of 3 eligible questions is running.' : null,
+    });
+
+    const scenarios = [
+      {
+        id: 'initial-processing',
+        name: 'Initial processing',
+        counts: { requested: 10, generated: 0, remaining: 10, percent: 0 },
+        badge: ['Running', 'is-running'],
+        activities: [initial('Processing', 'blue', true), round1('Not required', 'neutral', false), round2('Not required', 'neutral', false)],
+        expectedProcessing: 1,
+      },
+      {
+        id: 'round1-processing',
+        name: 'Round 1 processing',
+        counts: { requested: 10, generated: 0, remaining: 10, percent: 0 },
+        badge: ['Running', 'is-running'],
+        activities: [initial('Completed', 'blue', false), round1('Processing', 'blue', true), round2('Not required', 'neutral', false)],
+        expectedProcessing: 1,
+      },
+      {
+        id: 'round2-processing',
+        name: 'Round 2 processing',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Running', 'is-running'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Processing', 'blue', true)],
+        expectedProcessing: 1,
+      },
+      {
+        id: 'owner-observation',
+        name: 'Partial 10 / 2 / 8 / 3',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false)],
+        expectedProcessing: 0,
+        notice: 'Automatic recovery has ended. Your 2 generated questions are saved. Choose how you would like to continue.',
+      },
+      {
+        id: 'manual-processing',
+        name: 'Manual retry processing',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Running', 'is-running'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false), manual('Processing', 'blue', true)],
+        expectedProcessing: 1,
+        scopeNote: 'Original campaign: 10 requested, 2 saved, 8 missing. Manual recovery: 3 requested, 0 saved.',
+      },
+      {
+        id: 'manual-success',
+        name: 'Manual retry success',
+        counts: { requested: 10, generated: 5, remaining: 5, percent: 50 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false), manual('Completed', 'blue', false)],
+        expectedProcessing: 0,
+        scopeNote: 'Original campaign: 10 requested, 2 saved, 8 missing. Manual recovery: 3 requested, 3 saved.',
+        saved: ['Q-01 Approved', 'Q-02 Pending', 'Q-04 Approved', 'Q-07 Approved', 'Q-11 Pending'],
+      },
+      {
+        id: 'manual-no-result',
+        name: 'Manual retry no result',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false), manual('Checking status', 'neutral', false)],
+        expectedProcessing: 0,
+        scopeNote: 'Original campaign: 10 requested, 2 saved, 8 missing. Manual recovery: 3 requested, 0 saved.',
+      },
+      {
+        id: 'manual-failure',
+        name: 'Manual retry failed',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false), manual('Action required', 'warn', false)],
+        expectedProcessing: 0,
+        scopeNote: 'Original campaign: 10 requested, 2 saved, 8 missing. Manual recovery: 3 requested, 0 saved.',
+        eventLog: 'Manual recovery stopped: AUTHORIZATION_REFUSED.',
+      },
+      {
+        id: 'stale-status-rejected',
+        name: 'Stale status rejected',
+        counts: { requested: 10, generated: 5, remaining: 5, percent: 50 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false), manual('Completed', 'blue', false)],
+        expectedProcessing: 0,
+        scopeNote: 'Original campaign: 10 requested, 2 saved, 8 missing. Manual recovery: 3 requested, 3 saved.',
+        eventLog: 'Rejected late status response for campaign original; newer retry result retained.',
+        saved: ['Q-01 Approved', 'Q-02 Pending', 'Q-04 Approved', 'Q-07 Approved', 'Q-11 Pending'],
+      },
+      {
+        id: 'saved-preserved',
+        name: 'Saved questions preserved',
+        counts: { requested: 10, generated: 5, remaining: 5, percent: 50 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false), manual('Completed', 'blue', false)],
+        expectedProcessing: 0,
+        saved: ['Q-01 Approved', 'Q-02 Pending', 'Q-04 Approved', 'Q-07 Approved', 'Q-11 Pending'],
+      },
+      {
+        id: 'separate-scope',
+        name: 'Separate campaign scope',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Completed', 'blue', false), round2('Failed', 'warn', false), manual('Processing', 'blue', true)],
+        expectedProcessing: 1,
+        scopeNote: 'Original campaign: 10 requested, 2 saved, 8 missing. Manual recovery: 3 requested, 0 saved.',
+      },
+      {
+        id: 'insufficient-evidence',
+        name: 'Insufficient round evidence',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Partial', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Checking status', 'neutral', false), round2('Not started', 'neutral', false)],
+        expectedProcessing: 0,
+      },
+      {
+        id: 'skipped-round',
+        name: 'Skipped round not completed',
+        counts: { requested: 10, generated: 10, remaining: 0, percent: 100 },
+        badge: ['Complete', 'is-neutral'],
+        activities: [initial('Completed', 'blue', false), round1('Not required', 'neutral', false), round2('Not required', 'neutral', false)],
+        expectedProcessing: 0,
+      },
+      {
+        id: 'exhausted-blocked',
+        name: 'Exhausted budget blocked',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Blocked', 'is-none'],
+        activities: [initial('Completed', 'blue', false), round1('Blocked', 'warn', false), round2('Not required', 'neutral', false)],
+        expectedProcessing: 0,
+      },
+      {
+        id: 'legacy-defect',
+        name: 'Before fix — all Processing',
+        counts: { requested: 10, generated: 2, remaining: 8, percent: 20 },
+        badge: ['Running', 'is-running'],
+        activities: [initial('Processing', 'warn', false), round1('Processing', 'warn', false), round2('Processing', 'warn', false)],
+        expectedProcessing: 3,
+        legacy: true,
+        globalLoading: true,
+        eventLog: 'Pre-correction behaviour: global generating flag marked every round as Processing.',
+      },
+    ];
+
+    let selected = 0;
+    const allChecks = [];
+
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[char]));
+
+    function activityMarkup(activity) {
+      const activeClass = activity.active ? ' s4d-gen__activity--active' : '';
+      const loading = activity.active && activity.detail
+        ? `<div class="ui-loading ui-loading--inline s4d-gen__activity-loading" role="status" aria-live="polite" aria-busy="true">
+             <span class="ui-loading__spinner" aria-hidden="true"></span>
+             <div class="ui-loading__copy"><p class="ui-loading__message">${escapeHtml(activity.detail)}</p></div>
+           </div>`
+        : '';
+      return `<div class="s4d-gen__activity s4d-gen__activity--${activity.tone}${activeClass}"
+                  role="listitem" data-status="${escapeHtml(activity.status)}"
+                  data-active="${activity.active ? 'true' : 'false'}">
+                <span class="s4d-gen__activity-dot"></span>
+                <span class="s4d-gen__activity-label">${escapeHtml(activity.label)}</span>
+                <span class="s4d-gen__activity-state">${escapeHtml(activity.status)}</span>
+                ${loading}
+              </div>`;
+    }
+
+    function renderScenario(index) {
+      selected = index;
+      const scenario = scenarios[index];
+      document.querySelectorAll('#scenarioNav button').forEach((button, buttonIndex) => {
+        button.setAttribute('aria-pressed', buttonIndex === index ? 'true' : 'false');
+      });
+
+      const metric = (label, value) => `<div class="s4d-gen__metric"><strong>${value}</strong><span>${label}</span></div>`;
+      const saved = scenario.saved
+        ? `<div class="fixture__saved" data-saved-count="${scenario.saved.length}">
+             <h4>Saved questions and decisions preserved</h4>
+             <ul>${scenario.saved.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+           </div>`
+        : '';
+      const globalLoading = scenario.globalLoading
+        ? `<div class="ui-loading ui-loading--inline s4d-loading" role="status" aria-live="polite" aria-busy="true">
+             <span class="ui-loading__spinner" aria-hidden="true"></span>
+             <div class="ui-loading__copy"><p class="ui-loading__message">Question generation is running…</p></div>
+           </div>`
+        : '';
+
+      document.getElementById('panelMount').innerHTML = `
+        <div class="subpanel s4d-gen" data-scenario="${scenario.id}"
+             data-expected-processing="${scenario.expectedProcessing}"
+             data-legacy="${scenario.legacy ? 'true' : 'false'}">
+          <div class="section-title">
+            <h3>Question Generation</h3>
+            <span class="s4d-gen__badge ${scenario.badge[1]}">${scenario.badge[0]}</span>
+          </div>
+          <p class="hint">Review the campaign result before starting another request. Generated questions still need your review and confirmation.</p>
+          <div class="s4d-gen__metrics">
+            ${metric('Requested', scenario.counts.requested)}
+            ${metric('Generated', scenario.counts.generated)}
+            ${metric('Remaining', scenario.counts.remaining)}
+          </div>
+          <div class="s4d-gen__progress">
+            <div class="s4d-gen__progress-copy">
+              <span>${scenario.counts.percent}% generation yield</span>
+              <span>${scenario.counts.generated} of ${scenario.counts.requested} questions saved</span>
+            </div>
+            <div class="meter s4d-gen__meter" role="progressbar" aria-label="Question generation yield"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="${scenario.counts.percent}">
+              <div class="meter__fill" style="width:${scenario.counts.percent}%"></div>
+            </div>
+          </div>
+          ${scenario.notice ? `<p class="hint">${escapeHtml(scenario.notice)}</p>` : ''}
+          ${scenario.scopeNote ? `<p class="hint s4d-gen__scope-note">${escapeHtml(scenario.scopeNote)}</p>` : ''}
+          ${globalLoading}
+          <div class="s4d-gen__activities" role="list">
+            ${scenario.activities.map(activityMarkup).join('')}
+          </div>
+          ${scenario.eventLog ? `<p class="fixture__event-log">${escapeHtml(scenario.eventLog)}</p>` : ''}
+          ${saved}
+        </div>`;
+
+      runActiveChecks();
+    }
+
+    function assertResult(name, condition, okText, failText) {
+      const result = condition ? 'PASS' : 'FAIL';
+      return { name, result, text: condition ? okText : failText };
+    }
+
+    function runActiveChecks() {
+      const scenario = scenarios[selected];
+      const panel = document.querySelector('#panelMount .s4d-gen');
+      const rows = [...panel.querySelectorAll('.s4d-gen__activity')];
+      const processing = rows.filter((row) => row.dataset.status === 'Processing').length;
+      const active = rows.filter((row) => row.dataset.active === 'true').length;
+      const loading = panel.querySelectorAll('.s4d-gen__activity-loading').length;
+      const globalLoading = panel.querySelectorAll(':scope > .s4d-loading').length;
+      const manualRows = rows.filter((row) => row.textContent.includes('Manual recovery')).length;
+      const scopeNote = panel.querySelector('.s4d-gen__scope-note');
+      const saved = panel.querySelector('[data-saved-count]');
+
+      let checks;
+      if (scenario.legacy) {
+        checks = [
+          assertResult('pre-correction defect reproduced', processing === 3, '3 rows show Processing', `found ${processing}`),
+          assertResult('pre-correction global loading reproduced', globalLoading === 1, 'global loading present', `found ${globalLoading}`),
+          { name: 'classified as before fixture', result: 'REPRODUCED', text: 'not a production pass result' },
+        ];
+      } else {
+        checks = [
+          assertResult('processing rows', processing === scenario.expectedProcessing,
+            `${processing} processing row(s), expected ${scenario.expectedProcessing}`, `found ${processing}, expected ${scenario.expectedProcessing}`),
+          assertResult('active row identity', active === scenario.expectedProcessing,
+            `${active} active row(s)`, `found ${active}`),
+          assertResult('inline loader placement', loading === active,
+            `${loading} loader(s) match active rows`, `found ${loading}, expected ${active}`),
+          assertResult('no global panel loading', globalLoading === 0,
+            'no panel-wide loading row', `found ${globalLoading}`),
+          assertResult('at most one manual row', manualRows <= 1,
+            `${manualRows} manual recovery row(s)`, `found ${manualRows}`),
+        ];
+        if (scenario.scopeNote) {
+          checks.push(assertResult('separate scope note', !!scopeNote && scopeNote.textContent.includes('Original campaign: 10 requested'),
+            'original and retry scopes shown', 'scope note missing'));
+        }
+        if (scenario.saved) {
+          checks.push(assertResult('saved decisions preserved', !!saved && Number(saved.dataset.savedCount) === scenario.saved.length,
+            `${scenario.saved.length} saved rows`, 'saved rows missing or wrong count'));
+        }
+      }
+
+      const list = document.getElementById('activeAssertions');
+      list.innerHTML = checks.map((check) =>
+        `<li><span>${escapeHtml(check.name)}</span><span data-result="${check.result}">${check.result}</span><span>${escapeHtml(check.text)}</span></li>`
+      ).join('');
+
+      const failed = checks.filter((check) => check.result === 'FAIL').length;
+      const summary = document.getElementById('activeSummary');
+      summary.textContent = scenario.legacy
+        ? 'Before fixture: defect intentionally reproduced.'
+        : (failed === 0 ? 'All scenario assertions passed.' : `${failed} scenario assertion(s) failed.`);
+
+      allChecks[selected] = { checks, processing, result: scenario.legacy ? 'REPRODUCED' : (failed === 0 ? 'PASS' : 'FAIL') };
+      renderSummaryTable();
+    }
+
+    function renderSummaryTable() {
+      const tbody = document.querySelector('#summaryTable tbody');
+      tbody.innerHTML = scenarios.map((scenario, index) => {
+        const result = allChecks[index] ? allChecks[index].result : 'PENDING';
+        return `<tr>
+                  <td>${index + 1}</td>
+                  <td>${escapeHtml(scenario.name)}</td>
+                  <td>${scenario.expectedProcessing}</td>
+                  <td data-result="${result}">${result}</td>
+                </tr>`;
+      }).join('');
+    }
+
+    function runAllChecks() {
+      const previouslySelected = selected;
+      for (let index = 0; index < scenarios.length; index++) {
+        selected = index;
+        const scenario = scenarios[index];
+        const holder = document.createElement('div');
+        holder.innerHTML = renderProbeHtml(scenario);
+        const panel = holder.querySelector('.s4d-gen');
+        const rows = [...panel.querySelectorAll('.s4d-gen__activity')];
+        const processing = rows.filter((row) => row.dataset.status === 'Processing').length;
+        const active = rows.filter((row) => row.dataset.active === 'true').length;
+        const loading = panel.querySelectorAll('.s4d-gen__activity-loading').length;
+        const globalLoading = panel.querySelectorAll('.s4d-loading').length;
+        const manualRows = rows.filter((row) => row.textContent.includes('Manual recovery')).length;
+        const hasScope = !!panel.querySelector('.s4d-gen__scope-note');
+        const savedCount = Number(panel.querySelector('[data-saved-count]')?.dataset.savedCount || 0);
+        const checks = [
+          processing === scenario.expectedProcessing,
+          active === scenario.expectedProcessing,
+          loading === active,
+          scenario.legacy ? globalLoading === 1 : globalLoading === 0,
+          manualRows <= 1,
+          !scenario.scopeNote || hasScope,
+          !scenario.saved || savedCount === scenario.saved.length,
+        ];
+        allChecks[index] = {
+          checks: checks.map((ok, i) => ({ name: `check ${i + 1}`, result: ok ? 'PASS' : 'FAIL', text: ok ? 'ok' : 'failed' })),
+          processing,
+          result: scenario.legacy ? 'REPRODUCED' : (checks.every(Boolean) ? 'PASS' : 'FAIL'),
+        };
+      }
+      selected = previouslySelected;
+      renderScenario(previouslySelected);
+      return allChecks.map((entry) => entry.result);
+    }
+
+    function renderProbeHtml(scenario) {
+      return `<div class="subpanel s4d-gen">
+                ${scenario.globalLoading ? '<div class="s4d-loading"></div>' : ''}
+                ${scenario.scopeNote ? '<p class="s4d-gen__scope-note"></p>' : ''}
+                ${scenario.saved ? `<div data-saved-count="${scenario.saved.length}"></div>` : ''}
+                <div class="s4d-gen__activities">
+                  ${scenario.activities.map((activity) => `<div class="s4d-gen__activity" data-status="${activity.status}" data-active="${activity.active}">${activity.label}${activity.active ? '<div class="s4d-gen__activity-loading"></div>' : ''}</div>`).join('')}
+                </div>
+              </div>`;
+    }
+
+    document.getElementById('scenarioNav').innerHTML = scenarios.map((scenario, index) =>
+      `<button type="button" data-index="${index}" aria-pressed="false">${index + 1}. ${escapeHtml(scenario.name)}</button>`
+    ).join('');
+
+    document.getElementById('scenarioNav').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-index]');
+      if (button) renderScenario(Number(button.dataset.index));
+    });
+
+    runAllChecks();
+    const requestedScenario = new URLSearchParams(window.location.search).get('scenario');
+    const requestedIndex = requestedScenario
+      ? scenarios.findIndex((scenario) => scenario.id === requestedScenario)
+      : -1;
+    renderScenario(requestedIndex >= 0 ? requestedIndex : 0);
+    window.stage4Verification = {
+      scenarios,
+      results: () => allChecks.map((entry, index) => ({
+        id: scenarios[index].id,
+        name: scenarios[index].name,
+        result: entry.result,
+        processing: entry.processing,
+        expectedProcessing: scenarios[index].expectedProcessing,
+      })),
+      select: (index) => renderScenario(index),
+    };
+  </script>
+</body>
+
+</html>

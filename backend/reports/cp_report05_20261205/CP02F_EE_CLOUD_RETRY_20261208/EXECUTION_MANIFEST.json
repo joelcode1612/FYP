@@ -1,0 +1,24 @@
+{
+  "manifest": {
+    "scope": "CP02F_CONTROLLED_EE_CLOUD_RETRY_AFTER_VALIDATOR_CORRECTION/1",
+    "assessment_id": "58c02b83-a684-4f15-97c4-415c82169ae0",
+    "campaign_id": "8914840a-95de-49f6-a6b0-3e77ddc69500",
+    "synthetic_run_id": "6628d8a6-fe4e-4057-b1b2-fe0f62f0d33b",
+    "revision": 21,
+    "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f",
+    "snapshot_id": "472fd9af-80df-419a-bfd5-3b3ac5bca2f5",
+    "source_fingerprint": "638d9526f1984d49614d79ead284d14087a732a04ecb380f47497c1f5228b1b8",
+    "prompt_version": "EE01-ENTREPRENEUR-REPORT-2",
+    "prompt_sha256": "3495c7701e6b24f1aa55656861396fcb974f4f19efb38d0c803dface462fb1ec",
+    "request_payload_sha256": "b698489488cb1f84b5d043f67c1d08f8185ec60d3208e340fcb75e19e3a90dfc",
+    "request_bytes": 13200,
+    "maximum_calls": 1,
+    "automatic_retries": false,
+    "model_substitution": false,
+    "original_failed_snapshot_id": "31fcdfab-a874-4899-96ed-c5ba4667d7c1",
+    "original_failure_code": "EXPLANATION_ENTREPRENEUR_COUNT_MISMATCH",
+    "validator_correction": "A count followed by an explicit reporting verb and a different published option label binds to that later label.",
+    "controlled_verification_not_customer_demand": true
+  },
+  "sha256": "8d64dde2dada1074eb0f4f757a562abe36f9d9b076670772c1d2572ffef6ed3d"
+}

@@ -1,0 +1,15 @@
+{
+  "source": "READ_ONLY_PREFLIGHT_NO_INVITATION_OR_SESSION_WRITE",
+  "release_id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+  "campaign_id": "c7e47323-fcce-4f7c-b477-53f3a33c24e9",
+  "hash_and_assignment_validation": "PASS",
+  "runtime_design_parse": "PASS",
+  "routing_mode": "ar-transition-test/1",
+  "egd_ready_set": false,
+  "fielding_authority_valid": "PASS",
+  "grant_scope": "PRODUCTION",
+  "grant_research_mode": "CUSTOMER_DEMAND_SURVEY",
+  "student_invited": false,
+  "controlled_development_classification": "BLOCKED_CURRENT_ADAPTER_LABELS_CUSTOMER_DEMAND_SURVEY",
+  "normal_manual_testing": "NOT_READY"
+}

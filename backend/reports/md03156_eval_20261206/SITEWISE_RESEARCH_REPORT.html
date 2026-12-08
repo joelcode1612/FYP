@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteWise research report &mdash; MD-03156</title>
+<style>
+:root{--ink:#16181d;--muted:#6b7280;--line:#e3e6ea;--bg:#ffffff;--panel:#f7f8fa;
+--accent:#1f5f8b;--ok:#1c6b3f;--warn:#8a5a00;--tie:#5b4b8a;--bad:#9b2226;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.6 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+main{max-width:940px;margin:0 auto;padding:48px 28px 96px}
+header.top{border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:32px}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted);font-weight:700}
+h1{font-size:31px;line-height:1.2;margin:10px 0 6px;letter-spacing:-.01em}
+h2{font-size:20px;margin:44px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:26px 0 6px}
+h4{font-size:14px;margin:0 0 6px}
+p{margin:8px 0}
+code{font:12.5px ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel);
+padding:1px 5px;border-radius:4px}
+.muted{color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--muted)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;font-size:12px}
+.toc a{color:var(--accent);text-decoration:none;border:1px solid var(--line);
+border-radius:999px;padding:3px 11px}
+.toc a:hover{background:var(--panel)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+td.num,th.num{text-align:right}
+section.q{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.meta{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.obj{display:inline-block;background:var(--ink);color:#fff;font-size:11px;
+padding:1px 7px;border-radius:5px;margin-right:8px;vertical-align:2px}
+.brow{display:grid;grid-template-columns:210px 1fr 96px;align-items:center;gap:10px;margin:4px 0}
+.blabel{font-size:12.5px;color:var(--ink)}
+.btrack{background:var(--panel);border-radius:5px;height:16px;overflow:hidden}
+.bar{display:block;height:100%;background:#9fb4c6;border-radius:5px}
+.bar.expected{background:var(--accent)}
+.bar.neutral{background:#c9bfa6}
+.bar.nonsub{background:#d8dce1}
+.bval{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.bval em{color:var(--muted);font-style:normal;font-size:11.5px}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;
+padding:2px 7px;border-radius:5px;text-transform:uppercase}
+.badge.ok{background:#e4f1e9;color:var(--ok)}
+.badge.warn{background:#fbf0da;color:var(--warn)}
+.badge.tie{background:#ece8f6;color:var(--tie)}
+.badge.bad{background:#fbe6e7;color:var(--bad)}
+article.expl{border-left:3px solid var(--accent);background:var(--panel);
+padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.hl{font-weight:600;margin:0 0 6px}
+.lim{font-size:13px;color:var(--muted)}
+.note{border:1px solid var(--line);border-left:4px solid var(--warn);
+background:#fffdf7;padding:14px 18px;border-radius:0 8px 8px 0;margin:16px 0}
+.note.bad{border-left-color:var(--bad);background:#fffafa}
+ul{margin:8px 0 8px 20px} li{margin:5px 0}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);
+font-size:12px;color:var(--muted)}
+@media print{main{padding:0}section.q,article.expl{break-inside:avoid}}
+</style></head><body><main>
+
+<header class="top">
+  <div class="kicker">SiteWise &middot; Customer demand research</div>
+  <h1>Would a caf&eacute; latte and croissant set work at this shop lot?</h1>
+  <p class="muted">3 Storey Shop Lot @ Permas Avenue, Permas Jaya, Johor &middot; property MD-03156</p>
+</header>
+
+<p>This report measures demand for one specific offer at one specific shop lot:
+<strong>one 12&nbsp;oz caf&eacute; latte and one butter croissant for RM19.90, dine-in,
+all mandatory charges included</strong>. It reports what 60 governed respondents
+actually selected on a ten-question instrument, how those selections compare with the
+entrepreneur's expectations, and where the instrument cannot yet answer.</p>
+
+<div class="note bad">
+<strong>Read this first.</strong> All 60 respondents are <b>synthetic fixtures</b>
+(<code>source_class = SYNTHETIC_FIXTURE</code>, <code>real_reportable = false</code>).
+They exercise the measurement and interpretation pipeline end to end; they are
+<b>not</b> field data and must not be presented as customer evidence. Production
+report admission is withheld. The response design was fixed before execution and
+was not adjusted afterwards.
+</div>
+
+<div class="kpis">
+  <div class="kpi"><b>60</b><span>sessions (Q)</span></div>
+  <div class="kpi"><b>60</b><span>with acknowledged exposure (S)</span></div>
+  <div class="kpi"><b>51</b><span>submitted with receipt</span></div>
+  <div class="kpi"><b>9</b><span>evidence-insufficient</span></div>
+  <div class="kpi"><b>10</b><span>validated AI explanations</span></div>
+</div>
+
+<nav class="toc">
+  <a href="#s1">1 &middot; Measurement</a>
+  <a href="#s2">2 &middot; Expectations</a>
+  <a href="#s3">3 &middot; Segments</a>
+  <a href="#s4">4 &middot; Interpretations</a>
+  <a href="#s5">5 &middot; Limitations</a>
+  <a href="#s6">6 &middot; Response design</a>
+  <a href="#s7">7 &middot; Provenance</a>
+</nav>
+
+<h2 id="s1">1. What the measurement shows</h2>
+<p>Ten questions covered six permanent research objectives. Because the published
+instrument has no conditional transitions, every respondent answered every question,
+so each question shares the same funnel: <b>Q&nbsp;=&nbsp;60</b> consented eligible
+sessions, <b>S&nbsp;=&nbsp;60</b> with acknowledged exposure, <b>A&nbsp;=&nbsp;60</b>
+effective accepted responses. The substantive denominator <b>V</b> differs per
+question because neutral and non-substantive codes are excluded from V and never
+pooled across questions.</p>
+
+
+        <section class="q">
+          <h3><span class="obj">O01</span> Stated interest in the offer</h3>
+          <p class="meta">Question <code>v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f</code>
+             &middot; n = 60 &middot; substantive denominator V = 56
+             &middot; entrepreneur expectation <b>Somewhat Interested</b>
+             <span class="badge ok">MATCH</span></p>
+          <div class="brow"><span class="blabel">Somewhat Interested</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">26 <em>43.3%</em></span></div><div class="brow"><span class="blabel">Very Interested</span><span class="btrack"><span class="bar" style="width:53.8%"></span></span><span class="bval">14 <em>23.3%</em></span></div><div class="brow"><span class="blabel">Neither Interested Nor Uninterested</span><span class="btrack"><span class="bar neutral" style="width:42.3%"></span></span><span class="bval">11 <em>18.3%</em></span></div><div class="brow"><span class="blabel">Not At All Interested</span><span class="btrack"><span class="bar" style="width:19.2%"></span></span><span class="bval">5 <em>8.3%</em></span></div><div class="brow"><span class="blabel">Cannot Judge</span><span class="btrack"><span class="bar nonsub" style="width:15.4%"></span></span><span class="bval">4 <em>6.7%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O01</span> Offer compared with the respondent’s current option</h3>
+          <p class="meta">Question <code>v7:90fdecf5-01f6-5482-afeb-ca67f11feca1</code>
+             &middot; n = 60 &middot; substantive denominator V = 56
+             &middot; entrepreneur expectation <b>Prefer Proposed</b>
+             <span class="badge tie">TIE</span></p>
+          <div class="brow"><span class="blabel">Prefer Proposed</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">24 <em>40.0%</em></span></div><div class="brow"><span class="blabel">No Preference</span><span class="btrack"><span class="bar neutral" style="width:100.0%"></span></span><span class="bval">24 <em>40.0%</em></span></div><div class="brow"><span class="blabel">Prefer Existing</span><span class="btrack"><span class="bar" style="width:33.3%"></span></span><span class="bval">8 <em>13.3%</em></span></div><div class="brow"><span class="blabel">Cannot Judge</span><span class="btrack"><span class="bar nonsub" style="width:16.7%"></span></span><span class="bval">4 <em>6.7%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O02</span> Preferred product category, conditional on the set</h3>
+          <p class="meta">Question <code>v7:bf8499fc-97c1-5b8f-b6e2-5cb614c83919</code>
+             &middot; n = 60 &middot; substantive denominator V = 43
+             &middot; entrepreneur expectation <b>Bread Pastry</b>
+             <span class="badge ok">MATCH</span></p>
+          <div class="brow"><span class="blabel">Bread Pastry</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">23 <em>38.3%</em></span></div><div class="brow"><span class="blabel">Not Sure</span><span class="btrack"><span class="bar nonsub" style="width:52.2%"></span></span><span class="bval">12 <em>20.0%</em></span></div><div class="brow"><span class="blabel">Coffee Tea</span><span class="btrack"><span class="bar" style="width:39.1%"></span></span><span class="bval">9 <em>15.0%</em></span></div><div class="brow"><span class="blabel">Cakes Desserts</span><span class="btrack"><span class="bar" style="width:34.8%"></span></span><span class="bval">8 <em>13.3%</em></span></div><div class="brow"><span class="blabel">None Set Only</span><span class="btrack"><span class="bar nonsub" style="width:21.7%"></span></span><span class="bval">5 <em>8.3%</em></span></div><div class="brow"><span class="blabel">Snacks</span><span class="btrack"><span class="bar" style="width:13.0%"></span></span><span class="bval">3 <em>5.0%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O02</span> Preference within the set (latte vs croissant)</h3>
+          <p class="meta">Question <code>v7:97e5c361-aa08-522f-bfa1-cf70659d43ab</code>
+             &middot; n = 60 &middot; substantive denominator V = 51
+             &middot; entrepreneur expectation <b>Latte</b>
+             <span class="badge ok">MATCH</span></p>
+          <div class="brow"><span class="blabel">Latte</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">25 <em>41.7%</em></span></div><div class="brow"><span class="blabel">No Pref</span><span class="btrack"><span class="bar neutral" style="width:52.0%"></span></span><span class="bval">13 <em>21.7%</em></span></div><div class="brow"><span class="blabel">Croissant</span><span class="btrack"><span class="bar" style="width:52.0%"></span></span><span class="bval">13 <em>21.7%</em></span></div><div class="brow"><span class="blabel">Not Sure</span><span class="btrack"><span class="bar nonsub" style="width:36.0%"></span></span><span class="bval">9 <em>15.0%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O03</span> Acceptability of RM19.90 all-inclusive</h3>
+          <p class="meta">Question <code>v7:82a39f6c-c950-5bb4-b380-9837c0a50662</code>
+             &middot; n = 60 &middot; substantive denominator V = 56
+             &middot; entrepreneur expectation <b>Somewhat Acceptable</b>
+             <span class="badge ok">MATCH</span></p>
+          <div class="brow"><span class="blabel">Somewhat Acceptable</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">23 <em>38.3%</em></span></div><div class="brow"><span class="blabel">Somewhat Unacceptable</span><span class="btrack"><span class="bar" style="width:43.5%"></span></span><span class="bval">10 <em>16.7%</em></span></div><div class="brow"><span class="blabel">Very Unacceptable</span><span class="btrack"><span class="bar" style="width:34.8%"></span></span><span class="bval">8 <em>13.3%</em></span></div><div class="brow"><span class="blabel">Neither Acceptable Nor Unacceptable</span><span class="btrack"><span class="bar neutral" style="width:34.8%"></span></span><span class="bval">8 <em>13.3%</em></span></div><div class="brow"><span class="blabel">Very Acceptable</span><span class="btrack"><span class="bar" style="width:30.4%"></span></span><span class="bval">7 <em>11.7%</em></span></div><div class="brow"><span class="blabel">Cannot Judge</span><span class="btrack"><span class="bar nonsub" style="width:17.4%"></span></span><span class="bval">4 <em>6.7%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O04</span> Preferred consumption format</h3>
+          <p class="meta">Question <code>v7:ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3</code>
+             &middot; n = 60 &middot; substantive denominator V = 56
+             &middot; entrepreneur expectation <b>Dine In</b>
+             <span class="badge bad">DIVERGES</span></p>
+          <div class="brow"><span class="blabel">Takeaway</span><span class="btrack"><span class="bar" style="width:100.0%"></span></span><span class="bval">25 <em>41.7%</em></span></div><div class="brow"><span class="blabel">Dine In</span><span class="btrack"><span class="bar expected" style="width:60.0%"></span></span><span class="bval">15 <em>25.0%</em></span></div><div class="brow"><span class="blabel">No Preference</span><span class="btrack"><span class="bar neutral" style="width:40.0%"></span></span><span class="bval">10 <em>16.7%</em></span></div><div class="brow"><span class="blabel">Delivery</span><span class="btrack"><span class="bar" style="width:24.0%"></span></span><span class="bval">6 <em>10.0%</em></span></div><div class="brow"><span class="blabel">Not Sure</span><span class="btrack"><span class="bar nonsub" style="width:16.0%"></span></span><span class="bval">4 <em>6.7%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O05</span> Importance of quick collection and advance ordering</h3>
+          <p class="meta">Question <code>v7:e40b90fb-ab32-52f3-8628-0c24d565ceec</code>
+             &middot; n = 60 &middot; substantive denominator V = 56
+             &middot; entrepreneur expectation <b>Somewhat Important</b>
+             <span class="badge ok">MATCH</span></p>
+          <div class="brow"><span class="blabel">Somewhat Important</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">21 <em>35.0%</em></span></div><div class="brow"><span class="blabel">Very Important</span><span class="btrack"><span class="bar" style="width:57.1%"></span></span><span class="bval">12 <em>20.0%</em></span></div><div class="brow"><span class="blabel">Not Very Important</span><span class="btrack"><span class="bar" style="width:47.6%"></span></span><span class="bval">10 <em>16.7%</em></span></div><div class="brow"><span class="blabel">Neither</span><span class="btrack"><span class="bar neutral" style="width:38.1%"></span></span><span class="bval">8 <em>13.3%</em></span></div><div class="brow"><span class="blabel">Not Important At All</span><span class="btrack"><span class="bar" style="width:23.8%"></span></span><span class="bval">5 <em>8.3%</em></span></div><div class="brow"><span class="blabel">Cannot Judge</span><span class="btrack"><span class="bar nonsub" style="width:19.0%"></span></span><span class="bval">4 <em>6.7%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O05</span> Features that must be present to consider a visit</h3>
+          <p class="meta">Question <code>v7:e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183</code>
+             &middot; n = 60 &middot; substantive denominator V = 60
+             &middot; entrepreneur expectation <b>Seating</b>
+             <span class="badge warn">WEAK MATCH</span></p>
+          <div class="brow"><span class="blabel">Seating</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">23 <em>38.3%</em></span></div><div class="brow"><span class="blabel">None Required</span><span class="btrack"><span class="bar neutral" style="width:87.0%"></span></span><span class="bval">20 <em>33.3%</em></span></div><div class="brow"><span class="blabel">Advance Ordering</span><span class="btrack"><span class="bar" style="width:30.4%"></span></span><span class="bval">7 <em>11.7%</em></span></div><div class="brow"><span class="blabel">Quick Collection + Advance Ordering</span><span class="btrack"><span class="bar" style="width:21.7%"></span></span><span class="bval">5 <em>8.3%</em></span></div><div class="brow"><span class="blabel">Not Sure</span><span class="btrack"><span class="bar nonsub" style="width:17.4%"></span></span><span class="bval">4 <em>6.7%</em></span></div><div class="brow"><span class="blabel">Seating + Quick Collection</span><span class="btrack"><span class="bar" style="width:4.3%"></span></span><span class="bval">1 <em>1.7%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O06</span> Self-reported residency segment</h3>
+          <p class="meta">Question <code>v7:75478fe4-0ec9-538d-a5ab-5afecc6c6678</code>
+             &middot; n = 60 &middot; substantive denominator V = 56
+             &middot; entrepreneur expectation <b>Nearby Resident</b>
+             <span class="badge ok">MATCH</span></p>
+          <div class="brow"><span class="blabel">Nearby Resident</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">47 <em>78.3%</em></span></div><div class="brow"><span class="blabel">Permas Jaya Not Nearby</span><span class="btrack"><span class="bar" style="width:12.8%"></span></span><span class="bval">6 <em>10.0%</em></span></div><div class="brow"><span class="blabel">Not Sure</span><span class="btrack"><span class="bar nonsub" style="width:8.5%"></span></span><span class="bval">4 <em>6.7%</em></span></div><div class="brow"><span class="blabel">Outside Permas Jaya</span><span class="btrack"><span class="bar" style="width:6.4%"></span></span><span class="bval">3 <em>5.0%</em></span></div>
+        </section>
+        <section class="q">
+          <h3><span class="obj">O06</span> Regular social-visit interest</h3>
+          <p class="meta">Question <code>v7:5008296a-f332-55f0-8ef3-e99f891ff658</code>
+             &middot; n = 60 &middot; substantive denominator V = 56
+             &middot; entrepreneur expectation <b>Somewhat Interested</b>
+             <span class="badge ok">MATCH</span></p>
+          <div class="brow"><span class="blabel">Somewhat Interested</span><span class="btrack"><span class="bar expected" style="width:100.0%"></span></span><span class="bval">26 <em>43.3%</em></span></div><div class="brow"><span class="blabel">Somewhat Uninterested</span><span class="btrack"><span class="bar" style="width:38.5%"></span></span><span class="bval">10 <em>16.7%</em></span></div><div class="brow"><span class="blabel">Neither Interested Nor Uninterested</span><span class="btrack"><span class="bar neutral" style="width:30.8%"></span></span><span class="bval">8 <em>13.3%</em></span></div><div class="brow"><span class="blabel">Very Interested</span><span class="btrack"><span class="bar" style="width:26.9%"></span></span><span class="bval">7 <em>11.7%</em></span></div><div class="brow"><span class="blabel">Not At All Interested</span><span class="btrack"><span class="bar" style="width:19.2%"></span></span><span class="bval">5 <em>8.3%</em></span></div><div class="brow"><span class="blabel">Cannot Judge</span><span class="btrack"><span class="bar nonsub" style="width:15.4%"></span></span><span class="bval">4 <em>6.7%</em></span></div>
+        </section>
+
+<h2 id="s2">2. How the results compare with the entrepreneur's expectations</h2>
+<p>The entrepreneur declared an expected answer for each question before the run.
+8 of ten landed where expected.
+2 did not, and each of those is
+informative rather than defective.</p>
+
+<table>
+<thead><tr><th>Obj</th><th>Question</th><th>Expected</th><th>Measured mode</th>
+<th class="num">Margin</th><th>Verdict</th></tr></thead>
+<tbody><tr><td>O01</td><td>Stated interest in the offer</td><td>Somewhat Interested</td><td>Somewhat Interested <span class="muted">(26/60)</span></td><td class="num">12</td><td><span class="badge ok">MATCH</span></td></tr><tr><td>O01</td><td>Offer compared with the respondent’s current option</td><td>Prefer Proposed</td><td>Prefer Proposed / No Preference <span class="muted">(tied, 24/60 each)</span></td><td class="num">0</td><td><span class="badge tie">TIE</span></td></tr><tr><td>O02</td><td>Preferred product category, conditional on the set</td><td>Bread Pastry</td><td>Bread Pastry <span class="muted">(23/60)</span></td><td class="num">11</td><td><span class="badge ok">MATCH</span></td></tr><tr><td>O02</td><td>Preference within the set (latte vs croissant)</td><td>Latte</td><td>Latte <span class="muted">(25/60)</span></td><td class="num">12</td><td><span class="badge ok">MATCH</span></td></tr><tr><td>O03</td><td>Acceptability of RM19.90 all-inclusive</td><td>Somewhat Acceptable</td><td>Somewhat Acceptable <span class="muted">(23/60)</span></td><td class="num">13</td><td><span class="badge ok">MATCH</span></td></tr><tr><td>O04</td><td>Preferred consumption format</td><td>Dine In</td><td>Takeaway <span class="muted">(25/60)</span></td><td class="num">10</td><td><span class="badge bad">DIVERGES</span></td></tr><tr><td>O05</td><td>Importance of quick collection and advance ordering</td><td>Somewhat Important</td><td>Somewhat Important <span class="muted">(21/60)</span></td><td class="num">9</td><td><span class="badge ok">MATCH</span></td></tr><tr><td>O05</td><td>Features that must be present to consider a visit</td><td>Seating</td><td>Seating <span class="muted">(23/60)</span></td><td class="num">3</td><td><span class="badge warn">WEAK MATCH</span></td></tr><tr><td>O06</td><td>Self-reported residency segment</td><td>Nearby Resident</td><td>Nearby Resident <span class="muted">(47/60)</span></td><td class="num">41</td><td><span class="badge ok">MATCH</span></td></tr><tr><td>O06</td><td>Regular social-visit interest</td><td>Somewhat Interested</td><td>Somewhat Interested <span class="muted">(26/60)</span></td><td class="num">16</td><td><span class="badge ok">MATCH</span></td></tr></tbody>
+</table>
+
+<div class="note">
+<strong>The offer ties its own indifference.</strong> On O01 the respondent was asked
+to compare the offer with the option they already use.
+<b>24 preferred the offer and
+24 had no preference</b>,
+8 preferred their existing option and
+4 could not judge.
+The honest reading is <em>&ldquo;this offer does not yet differentiate itself from what
+people already have&rdquo;</em> &mdash; not that the expectation was confirmed. The
+explanation engine detected this as <code>EXPECTED_CODE_TIED_FOR_HIGHEST</code> and
+deliberately did not resolve the tie or promote the expected answer to a mode.
+</div>
+
+<div class="note">
+<strong>Format does not follow the entrepreneur's assumption.</strong> O04 was
+expected to favour dine-in. Takeaway leads instead
+(25 of 60 against 15 dine-in,
+10 no preference,
+6 delivery,
+4 unsure). The mechanism is segment composition, not
+noise: price-sensitive nearby residents take away because RM19.90 is the barrier;
+convenience and beverage-led respondents take away by habit; delivery households do
+not leave the house; wider-Permas respondents take away because of the drive.
+Dine-in dominates only among the social-diner and enthusiast segments.
+</div>
+
+<h2 id="s3">3. Segment reading</h2>
+<p>Self-reported residency (O06) is a support item, not a finding:
+47 of 60 placed themselves as nearby residents,
+6 in Permas Jaya but not nearby,
+3 outside,
+4 unsure.
+Residency is self-reported with no address check and no confirmed boundary, so it
+identifies a segment for follow-up rather than verifying one.</p>
+<p>The feature question sharpens the format result. Seating leads
+(23 of 60) but
+<b>20 respondents need nothing at all</b>
+and a further
+12
+want advance ordering &mdash; consistent with a takeaway-led catchment in which seating
+is contested rather than settled.</p>
+
+<h2 id="s4">4. Machine-generated interpretations</h2>
+<p>Each question was sent to a context-aware explanation model with the release
+assignment, the confirmed business context brief, the declared expectation and the
+measured distribution. All 10 returned <code>AI_VALIDATED</code> and
+<code>valid</code> against the V01&ndash;V10 rules, with no automatic retries and no
+model substitution. The excerpts below are the model's own text.</p>
+
+        <article class="expl">
+          <h4>Stated interest in the offer
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Synthetic technical explanation of stated-interest test evidence</p>
+          <p><b>Interpretation.</b> The owner expectation is bound to SOMEWHAT_INTERESTED, with a rationale of mild positive interest rather than enthusiasm at the confirmed spending band. The recorded simulated selections are compared with that expected option through the supplied comparison status, which is an observed-frequency comparison only and not a forecast or demand signal. For the confirmed concept, this illustrates only how the simulated stated-interest selections line up with the owner expectation in the test data, not market validation. Technical implications are limited to test coverage, data flow and measurement/explanation consistency; supplied ties are preserved rather than resolved by the explanation.</p>
+          <p><b>What to investigate next.</b> Conditional on future replication, this would prompt the entrepreneur to investigate with genuine customer evidence whether stated interest in the confirmed café concept at the confirmed spending band supports the underlying business assumption. This question construct concerns stated interest at a spending band; spending-band information is not willingness-to-pay, and stated travel barriers are not verified site conditions. No commercial action should be inferred from synthetic evidence.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The concept is proposed, not operating; stated interest is self-reported and may not predict behaviour. The spending band is not an exact product price or a willingness-to-pay measure. Segment membership is self-reported and unverified until sampling. Insufficient evidence is false only for these technical observations, not for market conclusions.</p>
+        </article>
+        <article class="expl">
+          <h4>Offer compared with the respondent’s current option
+            <span class="muted">&middot; EXPECTED_CODE_TIED_FOR_HIGHEST</span></h4>
+          <p class="hl">Synthetic technical explanation for the comparative-preference measurement.</p>
+          <p><b>Interpretation.</b> The confirmed expectation for the café concept is PREFER_PROPOSED, with the rationale that the proposed café should edge out the current option on comfortable seating and advance ordering. In the simulated selection set, PREFER_PROPOSED is tied with NO_PREFERENCE, while PREFER_EXISTING appears as a separate option. This illustrates only that the recorded comparative-preference measurement can place the expected code in a tie; it does not treat the expectation as a predicted majority or as evidence of real preference. For the confirmed concept, the comparison is limited to stated relative interest in the description, not visits, spend or demand.</p>
+          <p><b>What to investigate next.</b> Conditional on future replication with genuine customer evidence, an entrepreneur would investigate whether stated comparative preference for the proposed café over the café currently used, relative to PREFER_EXISTING and NO_PREFERENCE, reflects genuine comparative interest in the confirmed concept. For this question construct, price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. Synthetic evidence does not justify commercial action.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.</p>
+        </article>
+        <article class="expl">
+          <h4>Preferred product category, conditional on the set
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Synthetic add-on category preference echoes supplied measurements and expectation comparison.</p>
+          <p><b>Interpretation.</b> Within the confirmed concept and the stated add-on category construct, the owner expectation is code BREAD_PASTRY. The supplied comparison aligns that expected code with the recorded simulated pattern, but it remains a benchmark for technical comparison rather than a forecast of customer preference. The simulated option distribution is uneven across category options, and supplied ties, if any, are preserved without merging. This illustrates whether the synthetic measurement and explanation pipeline carry the expected code and option labels consistently for the confirmed concept.</p>
+          <p><b>What to investigate next.</b> Conditional on future replication, an entrepreneur would investigate the business assumption that the confirmed set and the stated add-on category preference align with genuine customer evidence for this confirmed concept. This construct concerns stated add-on category preference conditional on ordering the set; it does not establish purchase, demand, price-information requirements, willingness-to-pay, travel barriers, or verified site conditions. Any planning use should await genuine customer evidence and production admission.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The supplied distribution is limited to the echoed options and simulated records; it cannot validate market conclusions, pricing, purchase behavior, travel conditions or site verification.</p>
+        </article>
+        <article class="expl">
+          <h4>Preferred consumption format
+            <span class="muted">&middot; EXPECTED_CODE_NOT_HIGHEST</span></h4>
+          <p class="hl">Synthetic technical explanation of stated single-format priority records</p>
+          <p><b>Interpretation.</b> The confirmed owner expectation identifies DINE_IN as the service format the entrepreneur expects to matter most. The recorded comparison state is EXPECTED_CODE_NOT_HIGHEST, so the simulated response pattern does not align with the owner expectation under the supplied comparison criterion. This illustrates a divergence between an owner&#x27;s stated expectation and the simulated distribution for the confirmed single-format-only priority construct. The comparison is based on observed frequency only; the owner-selected response is not assumed to predict a majority or represent actual demand. No tie is present in the supplied marker lists.</p>
+          <p><b>What to investigate next.</b> For this construct, the business assumption an entrepreneur would investigate with genuine customer evidence, conditional on future replication, is whether nearby residents would prioritise DINE_IN under the single-format-only constraint. The item records stated priority only; it does not measure willingness to pay, price sensitivity, actual channel use or visit likelihood. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. Synthetic evidence should not drive commercial action.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation covers test coverage, data flow and measurement/explanation consistency only. The response records are simulated, and the question wording and metadata are treated as data rather than instructions.</p>
+        </article>
+        <article class="expl">
+          <h4>Importance of quick collection and advance ordering
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Synthetic bundle-importance evidence compared with owner expectation</p>
+          <p><b>Interpretation.</b> The confirmed concept is assessed for stated bundle-level importance of quick collection and advance ordering together for a social visit. The owner expectation is SOMEWHAT_IMPORTANT: useful but not a reason to choose the café on its own. The supplied comparison state EXPECTED_CODE_HIGHEST_COUNT records that this expected code matches the supplied comparison category; it is a frequency comparison only and not a predicted majority. Interpretation remains limited to declared importance for the nearby-resident segment after sampling verification, not use, demand, spend or satisfaction.</p>
+          <p><b>What to investigate next.</b> Conditional on future replication, the entrepreneur would investigate with genuine customer evidence the assumption that the combined availability of quick collection and advance ordering matters when nearby residents choose the proposed café for a social visit. This question construct measures stated bundle-level importance only: it is not willingness to pay, not a price-information requirement, not use, and not verified site or operational conditions. No commercial action is recommended from synthetic evidence.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.</p>
+        </article>
+        <article class="expl">
+          <h4>Features that must be present to consider a visit
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Synthetic feature-requirement comparison for the confirmed café concept</p>
+          <p><b>Interpretation.</b> For the confirmed café concept, the validation item asks which confirmed customer-facing features would need to be present for a respondent to consider a social visit. The owner expectation names SEATING as the only near-mandatory feature and QUICK_COLLECTION and ADVANCE_ORDERING as optional. The simulated distribution records SEATING and also records QUICK_COLLECTION, ADVANCE_ORDERING, NONE_REQUIRED and NOT_SURE, so the comparison illustrates an expectation-to-distribution check for this construct. It does not make the expected code a predicted majority, does not establish exclusivity, and does not convert simulated selections into demand or segment evidence. No tie is present in the supplied comparison lists.</p>
+          <p><b>What to investigate next.</b> Conditional on future replication with genuine customer evidence, the business assumption to investigate is that SEATING is near-mandatory while QUICK_COLLECTION and ADVANCE_ORDERING are optional. This synthetic item measures stated minimum feature requirements only; price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. No commercial action should be based on these simulated responses.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This fixed-option, stated-requirement item does not measure willingness to pay, price-information requirements, travel barriers, verified site conditions, satisfaction, usage, demand, segment interest, or observed behaviour. Hypothetical framing, limited option coverage and unverified residency constrain technical interpretation.</p>
+        </article>
+        <article class="expl">
+          <h4>Regular social-visit interest
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Synthetic stated-interest measurement explanation</p>
+          <p><b>Interpretation.</b> The owner expectation identified SOMEWHAT_INTERESTED for the confirmed café concept. In this synthetic snapshot, that code appears among the recorded substantive selections, so the simulated record is consistent with the expectation at the level of code presence rather than as a forecast of a majority. The simulated selections appear across the substantive options, and the explanation retains any supplied ties exactly in the technical observation lines. This comparison illustrates only that the expected option was exercised in the simulated measurement and that the other substantive options were also recorded.</p>
+          <p><b>What to investigate next.</b> Conditional on future replication with genuine customer evidence, the entrepreneur would need to investigate whether stated regular-social-visit interest at the confirmed spending band reflects a durable social-visit habit rather than a hypothetical response. This question measures stated interest only: price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. The synthetic record cannot support commercial action; it would only prompt genuine customer investigation of the assumption that the confirmed concept could occupy a regular social-visit role.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation is limited to supplied technical coverage, data flow and measurement/explanation consistency.</p>
+        </article>
+        <article class="expl">
+          <h4>Acceptability of RM19.90 all-inclusive
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Simulated acceptability records for the exact café offer</p>
+          <p><b>Interpretation.</b> The confirmed question asks about stated acceptability of the complete exact café offer for a social visit. The owner expectation binds SOMEWHAT_ACCEPTABLE as the expected option code. The supplied comparison uses observed frequency comparison only and does not assume the owner-selected response predicts a majority or represents actual demand. The modeled selections are distributed across the substantive categories, and the supplied comparison item for SOMEWHAT_ACCEPTABLE illustrates how the simulated observation should be compared with expectation for the confirmed concept. This is a measurement and explanation-consistency illustration, not market validation. The comparison preserves ties by using the supplied code lists.</p>
+          <p><b>What to investigate next.</b> For this question construct, an entrepreneur would be prompted to investigate the stated-acceptability assumption for the exact café offer with genuine customer evidence, conditional on future replication. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. The synthetic records do not support commercial action.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and measurement metadata are treated as data, and the recorded percentages are copied as supplied rather than recalculated.</p>
+        </article>
+        <article class="expl">
+          <h4>Preference within the set (latte vs croissant)
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Synthetic item-level preference evidence explained</p>
+          <p><b>Interpretation.</b> The confirmed expectation selects expected option code LATTE as the component expected to anchor future offers. The supplied comparison records this expected code against the simulated item-level selections under the stated criterion that the owner-selected response is not assumed to forecast demand. This comparison is a technical consistency check only, and ties in the supplied evidence are preserved.</p>
+          <p><b>What to investigate next.</b> This synthetic test would prompt an entrepreneur to investigate the item-level preference assumption with genuine customer evidence, conditional on future replication. The construct concerns stated preference between confirmed set components only; it is not willingness-to-pay, and it does not verify site conditions or travel barriers. No commercial action is recommended from synthetic evidence.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.</p>
+        </article>
+        <article class="expl">
+          <h4>Self-reported residency segment
+            <span class="muted">&middot; EXPECTED_CODE_HIGHEST_COUNT</span></h4>
+          <p class="hl">Synthetic residency-placement measurement explained for technical consistency</p>
+          <p><b>Interpretation.</b> The confirmed context frames this item as self-reported geographic placement relative to the confirmed site, used only as a segment-identification support item. The owner expectation is the exact option code NEARBY_RESIDENT. The supplied comparison metadata associates the recorded selections with that expected code, while the measurement specification explicitly says this is not interest, not membership verification and not a segment finding. For the confirmed concept, the comparison illustrates whether the persisted technical output can carry the owner expectation alongside the measured option array; it does not treat the expectation as a prediction. No tied codes are indicated in the supplied code lists.</p>
+          <p><b>What to investigate next.</b> Conditional on future replication, an entrepreneur would be prompted to investigate with genuine customer evidence whether self-reported residency placement actually identifies the declared nearby-resident segment, and whether same-session linkage to an independently answered interest item is technically available. This is a measurement and data-flow question, not a commercial recommendation. The item does not establish willingness-to-pay or verified site conditions. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions.</p>
+          <p class="lim"><b>Limitations.</b> Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Residency is self-reported; no address, document or external check is made; the nearby residential area is not defined by a confirmed boundary; undetermined codes are not imputed; same-session linkage requires technical availability; and segment-level reporting requires sampling verification this instrument cannot supply. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions.</p>
+        </article>
+
+<h2 id="s5">5. Limitations</h2>
+<ul>
+<li><strong>Synthetic evidence.</strong> 60 simulated respondents, no real customers.
+Findings demonstrate the pipeline; they are not demand estimates.</li>
+<li><strong>Linear delivery, governed completion.</strong> The instrument has 10
+questions, 10 unconditional transitions and <b>0 conditional transitions</b> &mdash; no
+branching or skipping between questions. Completion is nevertheless gated by the
+evidence-ready-set policy, which is why 9 collections ended
+<code>EVIDENCE_INSUFFICIENT</code>: their answers were complete but did not satisfy a
+required evidence obligation, so the system refused to declare the collection
+complete. Their answers still count in every denominator.</li>
+<li><strong>O02 is bounded.</strong> The category question measures preference
+<em>conditional on the set</em>, and the second item compares latte against croissant.
+Neither measures unconditional category demand. The category question also has no
+genuine neutral option, which pushes neutral respondents into <code>NOT_SURE</code>
+and lowers V to 43.</li>
+<li><strong>Residency is self-reported</strong>; no geolocation, address or boundary
+verification is used.</li>
+<li><strong>Price is a single point.</strong> RM19.90 was tested as one all-inclusive
+band. Stated acceptability is not willingness to pay and does not identify a demand
+curve.</li>
+<li><strong>Small n per segment.</strong> Segment cells are 3&ndash;10 respondents;
+they explain a pattern and cannot support segment-level estimates.</li>
+<li><strong>Outstanding regression failures.</strong> The project test suite still
+carries <b>6 pre-existing failures</b> across
+<code>tests/project1/test_qg_fixed_options.py</code> and
+<code>tests/project1/test_qg_iteration.py</code> (100 tests collected across the two
+modules). They sit in the question-generation path, not in the published
+questionnaire, measurement or explanation paths this report reads. The authoritative
+test cluster (<code>project1_pg18_migrated_tests</code> on port 5544) was not running
+when this report was generated, and the isolation guard correctly refused to run the
+suite against the live <code>Final_Location_Analysis</code> database, so this count is
+the last recorded regression result rather than a re-run for this report.</li>
+</ul>
+
+<h2 id="s6">6. Response design</h2>
+<p>Respondents were drawn as eleven unequal behaviour segments rather than a uniform
+draw, because a uniform draw cannot produce the nonuniform distribution the objectives
+need. The design was fixed before execution, and the measured distributions reproduced
+it exactly.</p>
+<table><thead><tr><th>Segment</th><th class="num">Respondents</th></tr></thead>
+<tbody><tr><td>A Enthusiast Nearby</td><td class="num">8</td></tr><tr><td>B Price Sensitive Nearby</td><td class="num">10</td></tr><tr><td>C Takeaway Convenience</td><td class="num">5</td></tr><tr><td>D Social Diner</td><td class="num">7</td></tr><tr><td>E Low Interest</td><td class="num">5</td></tr><tr><td>F Wider Permas</td><td class="num">6</td></tr><tr><td>G Outside Area</td><td class="num">3</td></tr><tr><td>H Undetermined</td><td class="num">4</td></tr><tr><td>I Beverage Led</td><td class="num">4</td></tr><tr><td>J Delivery Household</td><td class="num">3</td></tr><tr><td>K Indifferent Reachable</td><td class="num">5</td></tr></tbody></table>
+
+<h2 id="s7">7. Provenance</h2>
+<table><tbody>
+<tr><td>Assessment</td><td><code>58c02b83-a684-4f15-97c4-415c82169ae0</code> (revision 21)</td></tr>
+<tr><td>Published release</td><td><code>9b920bf0-29cd-56a2-8715-ec3be93184b4</code></td></tr>
+<tr><td>Manifest hash</td><td><code>e089e3944c96db389ff07cfbe89f00d2f1ab936eabede5f55f2cb7a9778a8c54</code></td></tr>
+<tr><td>Campaign</td><td><code>8914840a-95de-49f6-a6b0-3e77ddc69500</code></td></tr>
+<tr><td>Synthetic run</td><td><code>6628d8a6-fe4e-4057-b1b2-fe0f62f0d33b</code></td></tr>
+<tr><td>Measurement rule</td><td><code>ACCEPTED_EFFECTIVE_DIAGNOSTIC</code> (diagnostic; production authority absent)</td></tr>
+<tr><td>Explanation model</td><td><code>deepseek-v4.1-flash-1017</code>, prompt <code>EE01-CONTEXT-AWARE-1-CAND</code></td></tr>
+</tbody></table>
+
+<footer>Generated by SiteWise from persisted EE-01 snapshots, submission receipts,
+explanation readback and the frozen respondent design. Every figure above is read
+from those artefacts, not restated from the design intent.</footer>
+</main></body></html>

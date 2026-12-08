@@ -1,0 +1,79 @@
+[
+  {
+    "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "release_id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+    "source_class": "SYNTHETIC_FIXTURE",
+    "question_count": 11,
+    "release_assignment": {
+      "revision": 44,
+      "context_id": "aca7ae52-8956-5904-9202-3bfa49d1acf0",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652"
+    },
+    "assessment_current": {
+      "revision": 44,
+      "confirmed_revision": 44
+    },
+    "student_invited": false,
+    "authority_events": []
+  },
+  {
+    "campaign_id": "c7e47323-fcce-4f7c-b477-53f3a33c24e9",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "release_id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+    "source_class": "ADOPTED",
+    "question_count": 11,
+    "release_assignment": {
+      "revision": 44,
+      "context_id": "aca7ae52-8956-5904-9202-3bfa49d1acf0",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652"
+    },
+    "assessment_current": {
+      "revision": 44,
+      "confirmed_revision": 44
+    },
+    "student_invited": false,
+    "authority_events": [
+      [
+        "FIELDING",
+        "AUTHORIZE"
+      ]
+    ]
+  },
+  {
+    "campaign_id": "79f673c2-143c-454e-ad8d-06212b257ea4",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "release_id": "183f5ea8-5ca3-52e0-93c4-54ce4865987f",
+    "source_class": "ADOPTED",
+    "question_count": 2,
+    "release_assignment": {
+      "revision": 44,
+      "context_id": "aca7ae52-8956-5904-9202-3bfa49d1acf0",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652"
+    },
+    "assessment_current": {
+      "revision": 44,
+      "confirmed_revision": 44
+    },
+    "student_invited": false,
+    "authority_events": [
+      [
+        "FIELDING",
+        "REVOKE"
+      ],
+      [
+        "FIELDING",
+        "AUTHORIZE"
+      ]
+    ]
+  }
+]

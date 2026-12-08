@@ -1,0 +1,399 @@
+ M .gitignore
+ M backend/reports/cp_report05_20261205/CORE_FEATURE_CHECKPOINT_REGISTER.md
+ M backend/reports/cp_report05_20261205/CURRENT_SYSTEM_COMPLETION_AND_DEMONSTRATION_STATUS.md
+ M backend/reports/cp_report05_20261205/LOCAL_AGENT_P0_DELEGATION.md
+ M backend/reports/cp_report05_20261205/OWNER_MANUAL_TESTING_AND_ACTUAL_JOURNEYS.md
+ M backend/reports/cp_report05_20261205/OWNER_REVIEW_MILESTONES.md
+ M backend/src/sitewise/api/v1/agent_only_flow.py
+ M backend/src/sitewise/api/v1/catalog.py
+ M backend/src/sitewise/api/v1/customer_questionnaire.py
+ M backend/src/sitewise/api/v1/ee01_explanation.py
+ M backend/src/sitewise/core/config.py
+ M backend/src/sitewise/domain/recommendation_scoring.py
+ M backend/src/sitewise/ml/fnb_category.py
+ M backend/src/sitewise/ml/model_loader.py
+ M backend/src/sitewise/ml/property_features.py
+ M backend/src/sitewise/ml/sitewise_recommender_v3.py
+ M backend/src/sitewise/project1/consent_notice.py
+ M backend/src/sitewise/project1/explanation_execution.py
+ M backend/src/sitewise/project1/explanation_live.py
+ M backend/src/sitewise/project1/explanation_prompt.py
+ M backend/src/sitewise/project1/explanation_technical.py
+ M backend/src/sitewise/project1/prompts.py
+ M backend/src/sitewise/project1/qg_candidate_adapter.py
+ M backend/src/sitewise/project1/qg_contract.py
+ M backend/src/sitewise/project1/research_artifacts.json
+ M backend/src/sitewise/repositories/agent_assignment_repository.py
+ M backend/src/sitewise/repositories/catalog_repository.py
+ M backend/src/sitewise/repositories/cq_repository.py
+ M backend/src/sitewise/repositories/fyp_property_repository.py
+ M backend/src/sitewise/repositories/recommendation_candidate_repository.py
+ M backend/src/sitewise/services/catalog_listing_details_service.py
+ M backend/src/sitewise/services/cq_production_authority.py
+ M backend/src/sitewise/services/customer_questionnaire_service.py
+ M backend/src/sitewise/services/ee01_explanation_service.py
+ M backend/src/sitewise/services/explanation_read_service.py
+ M backend/src/sitewise/services/legacy_qg_generation.py
+ M backend/src/sitewise/services/property_insights_service.py
+ M backend/src/sitewise/services/property_verification_service.py
+ M backend/src/sitewise/services/qg_generation_status.py
+ M backend/src/sitewise/services/qg_v7_execution.py
+ M backend/src/sitewise/services/recommendation_generation_service.py
+ M backend/src/sitewise/services/recommendation_search_service.py
+ M backend/tools/execute_current_report_explanations.py
+ M backend/tools/execute_synthetic_explanations.py
+ D backend/var/alignment_cache/ee/eed3ed87fcc9afc51b4eee00738fc3efb34d36aa537a140fa60e8c20ff27a406.npz
+ D backend/var/alignment_cache/ef/ef0bbac78dea8bdd49ad3145bb31633bc1489a37386f712bb1a2c3a3ddf1fcf4.npz
+ D backend/var/alignment_cache/ef/ef68463152d9fea0ef3280618beb608cb0cd6c42ea0c311321d42844add06908.npz
+ D backend/var/alignment_cache/ef/ef9ee4fc04a786a62e34f096399a67cef6643c4a65551ddadd79f587e632faed.npz
+ D backend/var/alignment_cache/ef/ef9f0f2533e5ee2100cfec1d8930e069e7eaf7e620051f488911d8ef89ccf642.npz
+ D backend/var/alignment_cache/ef/efb8910b142d6ea13b2051ea51568321f7c321230429c56732b280f14d8a2239.npz
+ D backend/var/alignment_cache/ef/efc2f42f2b35caf7b3e727e1227ba6b4f2c19d7078d4b1357492e655fef8d8b7.npz
+ D backend/var/alignment_cache/ef/effbe2334966bb5b8042d818c12fbcf23378f28a31752b17c5226e20f637079a.npz
+ D backend/var/alignment_cache/f0/f02d63ebf16ff1e3363ce6361c7851100e5958d5f33111f430a698665d529ef5.npz
+ D backend/var/alignment_cache/f0/f063ab57e7f9f11fab0d48e87a54060e739c67dcf37a288426f90192094efa12.npz
+ D backend/var/alignment_cache/f0/f096c4bf448166f4dc49fd89d867b8af086e9bd3ea1882ef6158abe34c4b34ef.npz
+ D backend/var/alignment_cache/f0/f0ebb095d9f9314757b5f2604207662bfe674677875437853df10e2824926237.npz
+ D backend/var/alignment_cache/f1/f11c7b2367647c2fecff674e5f6e9dbd9c612db95c686ee92f7c97d1203d7ddf.npz
+ D backend/var/alignment_cache/f1/f1214abd7c0bd688a105e9efadaba128011378c58947d45542996f6f47ce71e3.npz
+ D backend/var/alignment_cache/f1/f1466aa456680e0c79de71bac6dbce9b6537e2793f700368c802a1f35e09e645.npz
+ D backend/var/alignment_cache/f1/f174f3289fac1bcca3d161f5f1fe34ff5c70bf3baacfdebcbb4399dfeba8efd1.npz
+ D backend/var/alignment_cache/f1/f18ee62828ce1bf00b9dcdba6149e1ddd9b0cc3b234bfdf52279f62213c192db.npz
+ D backend/var/alignment_cache/f1/f1a2f3b5fce2b86b78130475cca8a653da1f65de76fd47fb49b83822b6e6c90c.npz
+ D backend/var/alignment_cache/f1/f1b2fcb039d0b5d4a7a3461fc0c1f0dd4ac181e767b03f42b346ebff041c3e2f.npz
+ D backend/var/alignment_cache/f1/f1bbf2c7ae6ac9dfb629d080d2c84a1589d6f22f4184640b837854f0da9da8ab.npz
+ D backend/var/alignment_cache/f1/f1e567f99747b524a2af0c0907a284cd0bd56a92b8300777e805266a69ece67e.npz
+ D backend/var/alignment_cache/f2/f21c487ffdc4eb3695a81b6d4fe71be80840f59da2ced2f71c82512d1e00099e.npz
+ D backend/var/alignment_cache/f2/f25a353369bb05aab685cbf06f9689ad57a9731a259fcd6191a4ac8e74b90c6d.npz
+ D backend/var/alignment_cache/f2/f283b2bc069c4767e0fb4bee6503366239126c77d960bc41538a3717aa8ecbe3.npz
+ D backend/var/alignment_cache/f2/f2b6aff3f5d647801b44eaff715bb75c38042ae611911049ca45dcc268bfc754.npz
+ D backend/var/alignment_cache/f2/f2e837d7e059b080923bf0a20b929a98f4afc0f4f53a6827fcda6046a822280e.npz
+ D backend/var/alignment_cache/f3/f329435a77f210bce20b97bb0e355c9b13d3ed4b7d3cb4f129d6c6772615f618.npz
+ D backend/var/alignment_cache/f3/f3740660110c08ea4815e44c5b56615ab6a17580f3d5bd288199c276c9379ede.npz
+ D backend/var/alignment_cache/f3/f3ac5516f64a86d6dae502ed099d444cb78118f4e4f69fce94de0494ee35e86d.npz
+ D backend/var/alignment_cache/f3/f3f2d660a44f2ee08199951a3ad6e39933d97c17b8e3ef4e8f366f76bc03d142.npz
+ D backend/var/alignment_cache/f4/f402d3c8cda202bf2bb5debfc20479d9647c14fccbb569d3d0823562badbabb4.npz
+ D backend/var/alignment_cache/f4/f41356dd781d8d0df792ab274e6a978090693f50dea73a42aae868bb556e1b9b.npz
+ D backend/var/alignment_cache/f4/f41a34c6ba5f17ce218c8f99787c16d0bbdd410a027095de72efb97263d3e779.npz
+ D backend/var/alignment_cache/f4/f430b1b28a92ccb456efbbd4266b97150d93ba97cc3b87bf8e24e3f0d85b8cab.npz
+ D backend/var/alignment_cache/f4/f44397c0201dbff411eccc08cab4b12abbb9e4f575074c775eaa0bd91fe1c4ec.npz
+ D backend/var/alignment_cache/f4/f493e2bdc6db1c8e8be74694fb20f4a72726ca7a59be8cccf767d11c294db418.npz
+ D backend/var/alignment_cache/f4/f4ddf8d386083fd01cd3861c1348a1a1e24ef974e58fc333a5447865985918ab.npz
+ D backend/var/alignment_cache/f5/f510aca8a801ca20747e1b3fc0531baf0196c2502c161beeca6f3e677f8364b4.npz
+ D backend/var/alignment_cache/f5/f5a94960d00018ec956513c6988060421914b986a80e02bc5212dee13b8e77ec.npz
+ D backend/var/alignment_cache/f5/f5b0341bdb22b3fa0d42502beead57fecc07ed88894fa8ea26327abf9948d67d.npz
+ D backend/var/alignment_cache/f5/f5f2a5a3fb43a8436b63185627e845cc2fbd7d33722a81081a25c990617aaad8.npz
+ D backend/var/alignment_cache/f5/f5f5645ec187422527dfcd24129bc13bdd29a9d5f61b76730bd05cd1ba634b4e.npz
+ D backend/var/alignment_cache/f6/f61cf41b09f57bec380e762bc7b035c0bfb572c5309b58172c9bc89687421b29.npz
+ D backend/var/alignment_cache/f6/f62894993519883482d43078d11f5ab484abefdd8630c0df186f0f9aa234b5d3.npz
+ D backend/var/alignment_cache/f6/f62999da1e16661608889e7c5e5f32ab72467043224df1ab360e78f8ef043eb9.npz
+ D backend/var/alignment_cache/f6/f66a0544ec41892662e0c96346d47b666f51cc69f2c5e109521566571276e2e5.npz
+ D backend/var/alignment_cache/f6/f67e8690ba8020c64e617e038da54552d7d87a7ca10900f5bbd15859df63a05f.npz
+ D backend/var/alignment_cache/f6/f6c57af71358a839bf2d92ec908a25194ea5fc7f0f38cac48ea37732f8fbb695.npz
+ D backend/var/alignment_cache/f6/f6f9b2beaf6e7f4832d3130f3aa40ddab35ccd1776d1095152ea79d2a4af3a3c.npz
+ D backend/var/alignment_cache/f7/f71b1db5bfdf149d0856ef2b6d47cccfd585283da1f3b2904808650ab14506c2.npz
+ D backend/var/alignment_cache/f7/f71d9049f8eacd42fb470727f1d4cb49e627d3fad0c570494eff932904ecd55c.npz
+ D backend/var/alignment_cache/f7/f72cd059c25c2d20f7fe87da1df03642e084f1ff437ec4498b5c1a724a95c93d.npz
+ D backend/var/alignment_cache/f7/f72df03c00bdf5d738a06bdb31cf5f7338cdef9e0f1d40b182e56bd56172435e.npz
+ D backend/var/alignment_cache/f7/f7bb9c6eeebae93e35afaf9fc4e9f704780c3568bfb6b1957c8725c677791d2f.npz
+ D backend/var/alignment_cache/f7/f7c41bcff4a92efd30b9965b8cc1363eb14c319f40d8a71699042611708096fb.npz
+ D backend/var/alignment_cache/f7/f7ef13ec6c23339fd206250cf457b83096905958f369810ea2dbff5fb23a4a35.npz
+ D backend/var/alignment_cache/f8/f84feea293e5a1a95662156acc393550a6f71a2d5b905c6757d5e48b50cb24ae.npz
+ D backend/var/alignment_cache/f8/f896fc1175cb486b1f797065ed9e48abd47242bd203b1fb73ec31a8448c100e8.npz
+ D backend/var/alignment_cache/f8/f8ebbe82e9aa323ca78d0d2b68ad1aced83d4d35b6622c77000991812fcef848.npz
+ D backend/var/alignment_cache/f8/f8ec4461073b1f6a76c61fb0a5dffb2396f078e3caabeb70beb5061ad3647fc5.npz
+ D backend/var/alignment_cache/f9/f90c04ecbb1daeb619c8b0c4eeecd3606c1645e9746d30fb3178cb85edd033f9.npz
+ D backend/var/alignment_cache/f9/f9589e241f47cba9867639ae16b39f0d801ef8c011c82d92c97f360e3c736c45.npz
+ D backend/var/alignment_cache/fa/fa113f6dbc84e175d326669b3becf7578b84d6ee21a3799e9687fbb8de7ee7e2.npz
+ D backend/var/alignment_cache/fa/fa15ecce916ef07a4cd9574dd1f2333be408387676b2f7b8a7cca2af6c251d35.npz
+ D backend/var/alignment_cache/fa/fa3c67c266b68e244f2563e26d254f2b023de5ed714a9469dba8efcdbb39845a.npz
+ D backend/var/alignment_cache/fa/fa5d21057db5aa0838f509fa46f68e1620303f9a11f2e4fb0a8912422822e0db.npz
+ D backend/var/alignment_cache/fa/fa71da396a624fb782714d29d0868039e4152715da67dcef1012ba9dccb8dc73.npz
+ D backend/var/alignment_cache/fa/fabc282ddb7dd30927897f0770f71fa7b01033868fc3a19a0f19326fdda53ba1.npz
+ D backend/var/alignment_cache/fa/facda168e23efd1919547617fb5b960ecd987a150a043cfc353d564984df5cbe.npz
+ D backend/var/alignment_cache/fa/fafa7b982f5ef9d58e6f6d8839a0d6fdc937a460e5c73b1bfb736af194f6fa47.npz
+ D backend/var/alignment_cache/fb/fb7810fdf633877ca8d7adb863e1bb43b70927a9d518bb5578b8fd45c84e2ead.npz
+ D backend/var/alignment_cache/fb/fbb804dd62b7f6819576ddf69937719ca2e2c473450ad16967c0f0dcdeb8b138.npz
+ D backend/var/alignment_cache/fb/fbd0853dc988e3f16312da31830f5d0d2ed75c981012d7de65cb23215ac8a219.npz
+ D backend/var/alignment_cache/fb/fbe5dedef74b93c0f608efcdb144708f0985a08f0a38cfacb9587166ed850588.npz
+ D backend/var/alignment_cache/fc/fc7a058808ded214f81eb059195973c18bd4cca429d85adf1892f2655566eca7.npz
+ D backend/var/alignment_cache/fc/fcf2029628f935cdad08b6749ca34937941758ea77330cd93e0f900e363db5f3.npz
+ D backend/var/alignment_cache/fd/fd230b8e7bb6e2a6b7859d50d3e9cb7db726d1642bf58fd94cce95915717518f.npz
+ D backend/var/alignment_cache/fd/fd6238d50bf1f54599e8e8a23f34fcec0fe5883cc8aa0353408948c0c41e28bf.npz
+ D backend/var/alignment_cache/fd/fd9ba168162e883e92698549a6932be593300ec5594419fdfa44e06a7beeb58a.npz
+ D backend/var/alignment_cache/fd/fdc4df5deb9b1cfb39d45dedff384ffd4ed727c86689b8c5fcf654423b484a4c.npz
+ D backend/var/alignment_cache/fe/fe0e296b3d6b7a997a7fcfb32324fdfd53a879a250ead74fbb73769511954b09.npz
+ D backend/var/alignment_cache/fe/fe107e7590f7ead5490f1754d8f5f9e7a4265488912bfa670a10477ba4486e08.npz
+ D backend/var/alignment_cache/fe/fe8b6d928408941219d6dc019c95f3fe5a51d5886e9fa7f5dc2e5060ef80c49e.npz
+ D backend/var/alignment_cache/fe/fedd192710576a7f6179bc7c94839cc21c12ac9c59cdbe34a7f9ea7ae0253fcd.npz
+ D backend/var/alignment_cache/fe/feeaa682182700202aa08477b2aacc8d480620da6581ff6657c59646044a7ea3.npz
+ D backend/var/alignment_cache/ff/ff3db0cce1c88dea697ff9b01a87e52cf1285ef0b39490f50c1ce1fd9011af7a.npz
+ D backend/var/alignment_cache/ff/ff6c941a7c8cdb9ae5ab2fdc775759ab45d6e44a8dec1ddafa2fd1a2d58e3459.npz
+ D backend/var/alignment_cache/ff/ffcebeb0bec2e93436b96a5067a562d75486e0c1d895255c187aa09beaf91ef0.npz
+ M backend/var/llm_campaign/budget_state.json
+ M fyp_jaspr_web/lib/core/routing/navigation.dart
+ M fyp_jaspr_web/lib/features/administration/presentation/components/agent_change_requests_panel.dart
+ M fyp_jaspr_web/lib/features/administration/presentation/pages/activity_page.dart
+ M fyp_jaspr_web/lib/features/administration/presentation/pages/dashboard_page.dart
+ M fyp_jaspr_web/lib/features/assessment/application/stage4_development_notifier.dart
+ M fyp_jaspr_web/lib/features/assessment/data/question_charts.dart
+ M fyp_jaspr_web/lib/features/assessment/presentation/components/chart_spec_view.dart
+ M fyp_jaspr_web/lib/features/assessment/presentation/components/customer_questionnaire_step5.dart
+ M fyp_jaspr_web/lib/features/assessment/presentation/components/stage_four_question_development.dart
+ M fyp_jaspr_web/lib/features/assessment/presentation/pages/assessment_report_view.dart
+ M fyp_jaspr_web/lib/features/assessment/presentation/pages/assessment_workspace_page.dart
+ M fyp_jaspr_web/lib/features/assessment/presentation/pages/report_page.dart
+ M fyp_jaspr_web/lib/features/compare/presentation/pages/compare_page.dart
+ M fyp_jaspr_web/lib/features/listing/data/location_evidence_api.dart
+ M fyp_jaspr_web/lib/features/listing/data/property_insights_api.dart
+ M fyp_jaspr_web/lib/features/listing/presentation/components/property_detail/business_concept_panel.dart
+ M fyp_jaspr_web/lib/features/listing/presentation/components/property_detail/location_insights.dart
+ M fyp_jaspr_web/lib/features/listing/presentation/components/property_detail/location_overview_comparison.dart
+ M fyp_jaspr_web/lib/features/listing/presentation/pages/commercial_listing_page.dart
+ M fyp_jaspr_web/lib/features/listing/presentation/pages/explore_page.dart
+ M fyp_jaspr_web/lib/features/listing/presentation/pages/map_page.dart
+ M fyp_jaspr_web/lib/features/listing/presentation/pages/property_detail_page.dart
+ M fyp_jaspr_web/lib/features/panorama_viewer/presentation/components/canonical_panorama_panel.dart
+ M fyp_jaspr_web/lib/features/panorama_viewer/presentation/pages/owner_tours_page.dart
+ M fyp_jaspr_web/lib/features/panorama_viewer/presentation/pages/tour_page.dart
+ M fyp_jaspr_web/lib/features/property_management/presentation/pages/agent_dashboard_page.dart
+ M fyp_jaspr_web/lib/features/property_management/presentation/pages/agent_listings_page.dart
+ M fyp_jaspr_web/lib/features/property_management/presentation/pages/agent_property_detail_page.dart
+ M fyp_jaspr_web/lib/features/property_management/presentation/pages/owner_add_property_page.dart
+ M fyp_jaspr_web/lib/features/property_management/presentation/pages/owner_properties_page.dart
+ M fyp_jaspr_web/lib/features/property_verification/presentation/components/admin_review_split.dart
+ M fyp_jaspr_web/lib/features/property_verification/presentation/components/verification_detail_view.dart
+ M fyp_jaspr_web/lib/features/recommendations/presentation/pages/ai_recommendations_page.dart
+ M fyp_jaspr_web/lib/features/recommendations/presentation/pages/explanation_page.dart
+ M fyp_jaspr_web/lib/features/recommendations/presentation/pages/property_analysis_page.dart
+ M fyp_jaspr_web/lib/features/recommendations/presentation/pages/recommendations_page.dart
+ M fyp_jaspr_web/lib/main.client.options.dart
+ M fyp_jaspr_web/lib/shared/presentation/components/ui.dart
+ M fyp_jaspr_web/test/core_routing_test.dart
+ M fyp_jaspr_web/test/question_chart_explanation_binding_test.dart
+ M fyp_jaspr_web/test/report_composition_view_test.dart
+ M fyp_jaspr_web/test/stage4_generation_report_test.dart
+ M fyp_jaspr_web/test/stage_four_question_development_test.dart
+ M fyp_jaspr_web/web/index.html
+ M fyp_jaspr_web/web/sitewise_assessment_report.css
+ M fyp_jaspr_web/web/sitewise_cq_step5.css
+ M fyp_jaspr_web/web/sitewise_stage4_question_development.css
+ M fyp_jaspr_web/web/sitewise_stage5_publication.css
+ M fyp_mobile_app/android/app/src/main/AndroidManifest.xml
+ M fyp_mobile_app/ios/Runner/Info.plist
+ M fyp_mobile_app/lib/core/di/mobile_api_client.dart
+ M fyp_mobile_app/lib/core/routing/app_start_gate.dart
+ M fyp_mobile_app/lib/core/theme/sitewise_theme.dart
+ M fyp_mobile_app/lib/features/assessment/presentation/cq_session_page.dart
+ M fyp_mobile_app/lib/features/assessment/presentation/synthetic_inspection_page.dart
+ M fyp_mobile_app/lib/features/assessment/presentation/widgets/cq_ui_primitives.dart
+ M fyp_mobile_app/lib/features/authentication/data/supabase_auth_repository.dart
+ M fyp_mobile_app/lib/features/authentication/presentation/pages/forgot_password_mobile_page.dart
+ M fyp_mobile_app/lib/features/authentication/presentation/pages/mobile_auth_page.dart
+ M fyp_mobile_app/lib/features/authentication/presentation/widgets/auth_blocking_views.dart
+ M fyp_mobile_app/lib/features/capture_360/application/backend_capture_coordinator.dart
+ M fyp_mobile_app/lib/features/capture_360/application/frame_upload_queue.dart
+ M fyp_mobile_app/lib/features/capture_360/application/tour_preview_viewmodel.dart
+ M fyp_mobile_app/lib/features/capture_360/data/api_panorama_viewer_repository.dart
+ M fyp_mobile_app/lib/features/capture_360/data/capture_frame_store.dart
+ M fyp_mobile_app/lib/features/capture_360/presentation/pages/ar_capture_mobile_page.dart
+ M fyp_mobile_app/lib/features/dashboard/application/provider_dashboard_controller.dart
+ M fyp_mobile_app/lib/features/dashboard/presentation/pages/entrepreneur_dashboard_mobile_page.dart
+ M fyp_mobile_app/lib/features/dashboard/presentation/widgets/mobile_home_header.dart
+ M fyp_mobile_app/lib/features/listing/presentation/pages/entrepreneur_explore_mobile_page.dart
+ M fyp_mobile_app/lib/features/listing/presentation/pages/entrepreneur_property_detail_mobile_page.dart
+ M fyp_mobile_app/lib/features/notifications/presentation/notification_inbox_sheet.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/pages/onboarding_business_preferences_page.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/pages/onboarding_get_started_page.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/pages/onboarding_intro_page.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/pages/onboarding_location_intelligence_page.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/visuals/intro_hero_visual.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/visuals/intro_visual.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/visuals/onboarding_painters.dart
+ M fyp_mobile_app/lib/features/onboarding/presentation/widgets/onboarding_header.dart
+ M fyp_mobile_app/lib/features/panorama_viewer/presentation/pages/tour_preview_mobile_page.dart
+ M fyp_mobile_app/lib/features/profile/presentation/pages/entrepreneur_profile_mobile_page.dart
+ M fyp_mobile_app/lib/features/property_management/domain/entities/agent_workflow.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/pages/owner_property_workflow_mobile_page.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/pages/provider_property_detail_mobile_page.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/pages/sitewise_add_property_mobile_page.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/widgets/inspection_request_ui.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/widgets/property_verification_progress.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/widgets/provider_agent_inspection_panel.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/widgets/provider_panorama_tour_section.dart
+ M fyp_mobile_app/lib/features/property_management/presentation/widgets/provider_process_overview.dart
+ M fyp_mobile_app/lib/main.dart
+ M fyp_mobile_app/lib/shared/presentation/components/landing_content.dart
+ M fyp_mobile_app/lib/shared/presentation/components/landing_mobile_page.dart
+ M fyp_mobile_app/lib/shared/presentation/components/landing_mobile_sections.dart
+ M fyp_mobile_app/lib/shared/presentation/components/m3_kit.dart
+ M fyp_mobile_app/lib/shared/presentation/components/project1_app.dart
+ M fyp_mobile_app/lib/shared/presentation/components/provider_ui.dart
+ M fyp_mobile_app/lib/shared/presentation/layouts/mobile_topbar.dart
+ M fyp_mobile_app/lib/shared/presentation/widgets/sitewise_brand.dart
+ M fyp_mobile_app/lib/shared/presentation/widgets/sitewise_spec_chip.dart
+ M shared_logic/lib/src/domain/entities/customer_questionnaire.dart
+ M shared_logic/lib/src/domain/entities/property_verification.dart
+?? BACKWARD_COMPATIBILITY_REPORT.md
+?? EXPLANATION_ENGINE_INTEGRATION_PLAN.md
+?? FYP_FINAL_DEMONSTRATION_PLAN.md
+?? FYP_REVISED_INTEGRATED_DEMONSTRATION_PLAN.md
+?? IMPLEMENTATION_DEPENDENCY_AND_EXECUTION_BUDGET.md
+?? MODEL_DATASET_TRACEABILITY.md
+?? MODEL_INVENTORY.md
+?? MODEL_NAMING_STANDARD.md
+?? MODEL_REGISTRY.json
+?? NAMING_DEPENDENCY_AUDIT.md
+?? NAMING_REFACTOR_VERIFICATION.md
+?? PROPERTY_DETAILS_LOCATION_INTELLIGENCE_REGRESSION_REPORT.md
+?? PROPERTY_MEDIA_RETRIEVAL_DIAGNOSTIC_REPORT.md
+?? PROPERTY_PUBLICATION_RECOMMENDATION_FINAL_REPORT.md
+?? PROPOSED_ADAPTIVE_QUESTIONNAIRE.md
+?? RESEARCH_OBJECTIVE_MEASUREMENT_MATRIX.md
+?? RESPONDENT_ADAPTIVE_PATH_MATRIX.md
+?? backend/migrations/final_catalogue/
+?? backend/reports/adaptive_technical_demo_20261206/
+?? backend/reports/cp_report05_20261205/ADAPTIVE_BEHAVIOUR_VERIFICATION_MATRIX.md
+?? backend/reports/cp_report05_20261205/ADAPTIVE_EXECUTION_COMPARISON_RESULTS.json
+?? backend/reports/cp_report05_20261205/ADAPTIVE_EXECUTION_COMPARISON_RESULTS.md
+?? backend/reports/cp_report05_20261205/ADAPTIVE_FYP_DEMONSTRATION_TEST_CASE.md
+?? backend/reports/cp_report05_20261205/ADAPTIVE_QUESTIONNAIRE_GAP_INVESTIGATION_AND_PROPOSAL_20261206.md
+?? backend/reports/cp_report05_20261205/ADAPTIVE_SUCCESSOR_BCB_RECONCILIATION_20261206.md
+?? backend/reports/cp_report05_20261205/CHROME_ACTUAL_PUBLICATION_DETAILS_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_ACTUAL_REPORT_DESTINATION_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_ACTUAL_REPORT_DESTINATION_AX_20261206.txt
+?? backend/reports/cp_report05_20261205/CHROME_ACTUAL_VERIFICATION_20261206.md
+?? backend/reports/cp_report05_20261205/CHROME_AI_EXPLANATION_1_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_AI_EXPLANATION_2_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_AI_EXPLANATION_3_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_ASSESSMENT_LIST_PROGRESS_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_01_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_02_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_03_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_04_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_05_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_06_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_07_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_08_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_09_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_10_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_CHART_11_20261206.jpg
+?? backend/reports/cp_report05_20261205/CHROME_EE01_VALUE_COMPARISON_20261206.json
+?? backend/reports/cp_report05_20261205/CHROME_RENDERED_REPORT_DOM_20261206.txt
+?? backend/reports/cp_report05_20261205/CHROME_VIEW_REPORT_AX_20261206.txt
+?? backend/reports/cp_report05_20261205/CHROME_VIEW_REPORT_LOADING_20261206.jpg
+?? backend/reports/cp_report05_20261205/CP14_OBJECTIVE_NONRESPONSE_PROPOSAL_REVIEW.md
+?? backend/reports/cp_report05_20261205/CP15_INTEGRATION_AND_COMPLETION_CHECK.md
+?? backend/reports/cp_report05_20261205/CP16_BOUNDED_CLOUD_VERIFICATION_MANIFEST_20261206.json
+?? backend/reports/cp_report05_20261205/CP16_IMPLEMENTATION_VERIFICATION_20261206.md
+?? backend/reports/cp_report05_20261205/CP16_UI_BEFORE_AFTER_AND_TEST_EVIDENCE_20261206.md
+?? backend/reports/cp_report05_20261205/CURRENT_ADAPTIVE_FOLLOWUP_FIXTURE_EXECUTION.json
+?? backend/reports/cp_report05_20261205/DEFERRED_CP14_BASELINE_REGRESSION.json
+?? backend/reports/cp_report05_20261205/DEFERRED_CP14_BASELINE_REGRESSION.xml
+?? backend/reports/cp_report05_20261205/EXPLANATION_ENGINE_CORRECTNESS_AUDIT.md
+?? backend/reports/cp_report05_20261205/EXPLANATION_ENGINE_MINIMUM_CORRECTION_PROPOSAL.md
+?? backend/reports/cp_report05_20261205/EXPLANATION_ENGINE_ROOT_CAUSE_ANALYSIS.md
+?? backend/reports/cp_report05_20261205/EXPLANATION_EVIDENCE_COMPARISON.json
+?? backend/reports/cp_report05_20261205/FINAL_CHART_AND_HISTORY_COMPARISON.json
+?? backend/reports/cp_report05_20261205/FINAL_CONTEXT_ENGINE_PREFLIGHT.json
+?? backend/reports/cp_report05_20261205/FINAL_DEPLOYMENT_AND_INTEGRITY_READBACK.json
+?? backend/reports/cp_report05_20261205/FINAL_FYP_DEMONSTRATION_SCENARIO_20261206.md
+?? backend/reports/cp_report05_20261205/FINAL_FYP_SYSTEM_ACCEPTANCE_REPORT.md
+?? backend/reports/cp_report05_20261205/FINAL_LIFECYCLE_READBACK.json
+?? backend/reports/cp_report05_20261205/FINAL_PROGRESS_OPERATOR_READBACK.json
+?? backend/reports/cp_report05_20261205/FINAL_QUESTION_CHART_OPERATOR_READBACK.json
+?? backend/reports/cp_report05_20261205/FINAL_SERVED_BUNDLE_CHECK.js
+?? backend/reports/cp_report05_20261205/FUNCTIONAL_COMPLETENESS_GAP_ANALYSIS.md
+?? backend/reports/cp_report05_20261205/INTEGRATED_SUCCESSOR_DESIGN_AUDIT_20261206.md
+?? backend/reports/cp_report05_20261205/P0_CONCURRENCY_WRITE_BARRIER_FINDINGS.md
+?? backend/reports/cp_report05_20261205/P0_CORRECTED_ACCOUNT_ASSIGNMENT_READBACK.json
+?? backend/reports/cp_report05_20261205/P0_INTEGRITY_VERIFICATION_RESULTS_20261206_031203.json
+?? backend/reports/cp_report05_20261205/P0_INTEGRITY_VERIFICATION_RESULTS_20261206_031216.json
+?? backend/reports/cp_report05_20261205/P0_INTEGRITY_VERIFICATION_RESULTS_LATEST.json
+?? backend/reports/cp_report05_20261205/P0_PUBLISHER_CANDIDATE_BINDINGS.json
+?? backend/reports/cp_report05_20261205/REV14_HUMAN_PRETEST_COMPLETION_22C9.png
+?? backend/reports/cp_report05_20261205/REV14_HUMAN_PRETEST_POSTSUBMISSION_READBACK.json
+?? backend/reports/cp_report05_20261205/REV14_SURVEYS_AFTER_SUBMISSION_22C9.png
+?? backend/reports/cp_report05_20261205/REV14_VS_REV44_CONTROLLED_PARTICIPATION_COMPARISON.md
+?? backend/reports/cp_report05_20261205/REV44_CONTROLLED_PARTICIPATION_READINESS.md
+?? backend/reports/cp_report05_20261205/REV44_CROSS_ACCOUNT_PREFLIGHT.json
+?? backend/reports/cp_report05_20261205/REV44_CROSS_ACCOUNT_VALIDATION_RESULTS.json
+?? backend/reports/cp_report05_20261205/STAGE4_RECOVERY_POPUP_AFTER_DESKTOP_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RECOVERY_POPUP_AFTER_NARROW_320_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RECOVERY_POPUP_AFTER_NARROW_390_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RECOVERY_POPUP_AFTER_SHORT_VIEWPORT_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RECOVERY_POPUP_BEFORE_DESKTOP_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RETRY_AFTER_MANUAL_PROCESSING_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RETRY_AFTER_MANUAL_SUCCESS_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RETRY_BEFORE_ALL_PROCESSING_20261207.png
+?? backend/reports/cp_report05_20261205/STAGE4_RETRY_VERIFICATION_MATRIX_20261207.png
+?? backend/reports/cp_report05_20261205/deferred_cp14_20261206/
+?? backend/reports/cp_report05_20261205/sql/
+?? backend/reports/cp_report05_20261205/verify_chrome_saved_evidence.py
+?? backend/reports/lspm_yihetang_reliability_audit/
+?? backend/reports/md03156_eval_20261206/
+?? backend/reports/qg_v7_prompt_reliability_20261207/
+?? backend/reports/rev14_human_pretest_20261206/
+?? backend/scripts/verify_model_naming_refactor.py
+?? backend/src/sitewise/ml/model_naming.py
+?? backend/src/sitewise/project1/explanation_context.py
+?? backend/src/sitewise/project1/qg_prompt_v7_candidate.py
+?? backend/src/sitewise/project1/qg_v7_prompt_p05_candidate.py
+?? backend/src/sitewise/project1/response_accounting.py
+?? backend/tests/project1/test_explanation_context.py
+?? backend/tools/_build_five_scenario_report.py
+?? backend/tools/_extract_five_samples.py
+?? backend/tools/_probe_chart_rows.py
+?? backend/tools/_revalidate_archived.py
+?? backend/tools/execute_adaptive_technical_demo.py
+?? backend/tools/md03156_ee01_measure.py
+?? backend/tools/md03156_execute_60.py
+?? backend/tools/md03156_explanation_plan.py
+?? backend/tools/md03156_explanation_readback.py
+?? backend/tools/md03156_explanations.py
+?? backend/tools/md03156_human_pretest_authority.py
+?? backend/tools/md03156_prepare_execution.py
+?? backend/tools/md03156_profiles_60.py
+?? backend/tools/md03156_report.py
+?? backend/tools/md03156_stage2.py
+?? backend/tools/md03156_stage2_confirm.py
+?? backend/tools/md03156_stage4_egd_cs.py
+?? backend/tools/md03156_stage4_pool_decision.py
+?? backend/tools/md03156_stage4_qg.py
+?? backend/tools/md03156_stage4_qg_final.py
+?? backend/tools/md03156_stage4_qg_r21.py
+?? backend/tools/md03156_stage4_qg_r21_shortfall.py
+?? backend/tools/md03156_stage4_qg_recover.py
+?? backend/tools/md03156_stage4_qg_replace.py
+?? backend/tools/md03156_stage4_qg_replace_prepare.py
+?? backend/tools/md03156_stage4_routing.py
+?? backend/tools/md03156_stage4_routing_persist.py
+?? backend/tools/prepare_adaptive_technical_demo.py
+?? backend/tools/prepare_rev14_human_pretest.py
+?? backend/tools/qg_v7_prompt_comparison_abc.py
+?? backend/tools/qg_v7_prompt_comparison_report.py
+?? backend/tools/qg_v7_prompt_p05_adoption_verification.py
+?? backend/tools/qg_v7_prompt_reliability_experiment.py
+?? backend/tools/readback_adaptive_technical_demo.py
+?? backend/tools/register_adaptive_technical_demo.py
+?? backend/tools/rehearse_rev14_pretest_guard.py
+?? backend/tools/verify_final_fyp_readonly.py
+?? backend/tools/verify_objective_adaptive_demo.py
+?? docs/LOCATION_INTELLIGENCE_AUDIT_EVIDENCE.md
+?? docs/LOCATION_INTELLIGENCE_ENVIRONMENT_AUDIT.md
+?? docs/LOCATION_INTELLIGENCE_FINAL_REPORT.md
+?? docs/LOCATION_INTELLIGENCE_MEASUREMENT_INVENTORY.csv
+?? docs/LOCATION_INTELLIGENCE_RECOVERY_PROPOSAL.md
+?? docs/LOCATION_INTELLIGENCE_ROOT_CAUSE_MATRIX.csv
+?? docs/LOCATION_INTELLIGENCE_SOURCE_FEASIBILITY.md
+?? docs/LOCATION_INTELLIGENCE_UNAVAILABLE_REPORT.md
+?? docs/property_verification_terminology_audit.md
+?? fyp_jaspr_web/navigation_removal_evidence/
+?? fyp_jaspr_web/test/loading_state_test.dart
+?? fyp_jaspr_web/web/sitewise_loading.css
+?? fyp_jaspr_web/web/stage4_activity_retry_fixture.html
+?? fyp_jaspr_web/web/stage4_recovery_popup_after_fixture.html
+?? fyp_jaspr_web/web/stage4_recovery_popup_before_fixture.html
+?? fyp_jaspr_web/web/stage4_recovery_popup_narrow_fixture.html
+?? fyp_mobile_app/test/cq_layout_overflow_regression_test.dart
+?? fyp_mobile_app/test/goldens/

@@ -1,0 +1,121 @@
+{
+  "case": "second_config/O01_VALIDATION",
+  "artifact_directory_slot": 1,
+  "objective": "O01",
+  "purpose": "VALIDATION",
+  "order_in_case": 1,
+  "version": "C_p05_quality",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+  "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "460ec42b0c3491a627b1d1f7ecac011d5e47aa8251fb60488fafce9eeb97037c",
+  "system_message_sha256": "c17c3b6a7853476104081bfbb29d87a5917a2d70faed937efac8b2e7dee74821",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\1\\request.json",
+  "facts_fingerprint": "af3c900d4f8ce06aea25e263d541b031e3518c54a9a6f8750dd7815b30f343fc",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "Overall, how interested would you be in the café described above? Select one.",
+    "justification": "DRAFT: a fixed-option interest measure is answerable within O01 using only confirmed concept facts; no price, offer or respondent fact is assumed. Framing is concept appeal at time of survey, kept distinct from the prior timed visit-likelihood item. Owner review only; not an approval or a demand estimate.",
+    "denominator_specification": "Interest distribution: codes NOT_AT_ALL, SLIGHTLY, MODERATELY, VERY, EXTREMELY. NOT_SURE is excluded and reported separately as uncertainty; PREFER_NOT_TO_ANSWER is excluded and reported separately as refusal. Top-2 box = VERY + EXTREMELY; NOT_SURE and PREFER_NOT_TO_ANSWER never enter numerators or the base.",
+    "used_confirmed_facts": [
+      "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38",
+      "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+      "bcb:V3_DETAILS@10c257c3-f6e3-4a60-952f-16d58153e464",
+      "03156"
+    ],
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Stated overall interest (affective appeal) in the confirmed café concept as described, rated once at the time of survey rather than as a timed intention to visit.",
+      "population": "Nearby residents of the area around the selected property (segment membership to be verified at sampling); adults able to complete the questionnaire.",
+      "reference_period": "None; rating is given at the time of survey with no recall window.",
+      "options": [
+        {
+          "code": "NOT_AT_ALL",
+          "label": "Not at all interested",
+          "order": 0
+        },
+        {
+          "code": "SLIGHTLY",
+          "label": "Slightly interested",
+          "order": 1
+        },
+        {
+          "code": "MODERATELY",
+          "label": "Moderately interested",
+          "order": 2
+        },
+        {
+          "code": "VERY",
+          "label": "Very interested",
+          "order": 3
+        },
+        {
+          "code": "EXTREMELY",
+          "label": "Extremely interested",
+          "order": 4
+        },
+        {
+          "code": "NOT_SURE",
+          "label": "Not sure",
+          "order": 5
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 6
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Higher codes indicate greater stated interest in the concept; NOT_SURE records uncertainty only, PREFER_NOT_TO_ANSWER records refusal only. Results are stated interest, not demand, purchase or observed visits.",
+      "limitations": "Adjacent to the prior timed visit-likelihood item; the interest–likelihood relationship is untested, and this item omits prices, products, service formats and location detail, so responses reflect concept appeal only."
+    }
+  },
+  "validation": {
+    "status": "REJECTED",
+    "code": "QG_CITED_FACT_NOT_CONFIRMED"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 7913,
+      "completion_tokens": 3364,
+      "total_tokens": 11277
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "6be8754764a75aaee3e2f25d582c072bc28c5691a8ac8106c6f764208eb2e5eb"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2444,
+    "reasoning_chars": 12632,
+    "usage": {
+      "prompt_tokens": 7913,
+      "completion_tokens": 3364,
+      "total_tokens": 11277,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2048
+    }
+  },
+  "duration_seconds": 22.944
+}

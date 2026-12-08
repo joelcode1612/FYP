@@ -178,11 +178,11 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   /// panorama section shows this instead of generic capture instructions.
   String get captureRestrictionReason {
     if (loading || busy) {
-      return 'The inspection request is still loading. Capture will be '
+      return 'The verification request is still loading. Capture will be '
           'offered when the authoritative response arrives.';
     }
     if (status == 'requested' || status.isEmpty) {
-      return 'Accept the inspection request before starting a 360° capture.';
+      return 'Accept the verification request before starting a 360° capture.';
     }
     if (!ownerEvidenceAllowsEditing) {
       return 'The Property Owner must submit or correct the ownership evidence '
@@ -303,7 +303,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           canCapture = false;
           error = readableFailure(
             e,
-            fallback: 'The inspection status could not be loaded.',
+            fallback: 'The verification status could not be loaded.',
           );
         });
       }
@@ -535,7 +535,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       if (mounted && announce) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Inspection saved.')));
+        ).showSnackBar(const SnackBar(content: Text('Verification draft saved.')));
       }
       // saveInspection already notified the shared revision; the parent page
       // revalidates from that signal. Re-fetch only this panel's requirements
@@ -547,7 +547,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         setState(
           () => error = readableFailure(
             e,
-            fallback: 'The inspection could not be saved.',
+            fallback: 'The verification draft could not be saved.',
           ),
         );
       }
@@ -719,7 +719,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       if (id is! String || id.isEmpty) {
         setState(
           () => error =
-              'Sync the 360° tour for this inspection before submitting.',
+              'Sync the 360° tour for this verification before submitting.',
         );
         return;
       }
@@ -730,7 +730,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         setState(
           () => error = readableFailure(
             e,
-            fallback: 'Could not check whether the inspection is ready.',
+            fallback: 'Could not check whether the verification is ready.',
           ),
         );
       }
@@ -740,11 +740,11 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     }
     final confirmed = await showSitewiseConfirmDialog(
       context,
-      title: 'Submit inspection?',
+      title: 'Submit verification?',
       message:
           'Send the checklist and 360° tour for Admin review.'
           '${acknowledged ? '\n\nPopulation data is unavailable. Submit without a population figure?' : ''}',
-      confirmLabel: 'Submit inspection',
+      confirmLabel: 'Submit verification',
     );
     if (!confirmed || !mounted || busy) return;
     await command('submit', {
@@ -774,7 +774,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Inspection summary', style: SitewiseM3Type.h2),
+                const Text('Verification summary', style: SitewiseM3Type.h2),
                 const SizedBox(height: 6),
                 const Text(
                   'Review the four on-site checks and 360° tour before submission.',
@@ -822,7 +822,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                 if (note.text.trim().isNotEmpty)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Inspection findings'),
+                    title: const Text('Verification findings'),
                     subtitle: Text(note.text.trim()),
                   ),
                 if (parkingNotes.text.trim().isNotEmpty)
@@ -841,7 +841,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 6),
                     child: Text(
-                      'You have unsaved inspection changes.',
+                      'You have unsaved verification changes.',
                       style: TextStyle(color: SitewiseColors.warning),
                     ),
                   ),
@@ -881,10 +881,10 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             ? providerContent(
                 children: <Widget>[
                   ProviderMessage(
-                    title: 'Inspection unavailable',
+                    title: 'Verification unavailable',
                     body: readableFailure(
                       widget.loadError!,
-                      fallback: 'Unable to load the inspection.',
+                      fallback: 'Unable to load the verification.',
                     ),
                     onRetry: widget.onRetry,
                   ),
@@ -905,8 +905,8 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             : providerContent(
                 children: <Widget>[
                   ProviderMessage(
-                    title: 'Inspection unavailable',
-                    body: error ?? 'The inspection could not be loaded.',
+                    title: 'Verification unavailable',
+                    body: error ?? 'The verification could not be loaded.',
                     onRetry: () => refresh(),
                   ),
                 ],
@@ -1436,7 +1436,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       children: [
         const Text(
           'Update the listing facts this verification depends on. Saved '
-          'inspection evidence is kept.',
+          'verification evidence is kept.',
           style: TextStyle(fontSize: 14, height: 1.4, color: SitewiseM3.muted),
         ),
         const SizedBox(height: 12),
@@ -1839,7 +1839,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         );
       }
       return (
-        'Review and submit the inspection',
+        'Review and submit the verification',
         Icons.fact_check_outlined,
         null,
         previewSummary,
@@ -1864,7 +1864,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     }
     if (text.contains('inspection checks')) {
       return (
-        'Complete Inspection Checklist',
+        'Complete Verification Checklist',
         Icons.checklist_rounded,
         _checklistKey,
         null,
@@ -2124,7 +2124,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                   ),
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  title: const Text('Add inspection notes (optional)'),
+                  title: const Text('Add verification notes (optional)'),
                   children: [
                     optionalInput(note, 'Condition or other findings'),
                     optionalInput(
@@ -2184,7 +2184,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                 ].any((value) => value.trim().isNotEmpty)) ...[
                   const Divider(),
                   const Text(
-                    'Recorded inspection notes',
+                    'Recorded verification notes',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   for (final entry in <(String, String)>[
@@ -2220,7 +2220,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
               ],
               if (status == 'submitted')
                 const Text(
-                  'Submitted for Admin review. Property details and inspection evidence are locked.',
+                  'Submitted for Admin review. Property details and verification evidence are locked.',
                 ),
               if (status == 'declined')
                 const Text('Request declined; Owner can reassign.'),
@@ -2262,11 +2262,11 @@ class _InspectionStatusCard extends StatelessWidget {
         : awaitingOwner
         ? 'Awaiting Owner Correction'
         : switch (status) {
-            'requested' => 'Awaiting Inspection',
+            'requested' => 'Awaiting Verification',
             'submitted' => 'Awaiting Administrator Review',
             'needs_correction' => 'Corrections Required',
             'accepted' =>
-              ready ? 'Ready for Submission' : 'Inspection in Progress',
+              ready ? 'Ready for Submission' : 'Verification in Progress',
             _ => 'Verification status unavailable',
           };
     final historical = status == 'submitted';
@@ -2342,7 +2342,7 @@ class _InspectionStatusCard extends StatelessWidget {
               children: [
                 const Expanded(
                   child: Text(
-                    'Inspection checks',
+                    'Verification checks',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -2368,7 +2368,7 @@ class _InspectionStatusCard extends StatelessWidget {
                 minHeight: 8,
                 backgroundColor: SitewiseM3.line,
                 color: good ? SitewiseM3.green : SitewiseColors.action,
-                semanticsLabel: 'Inspection checks completed',
+                semanticsLabel: 'Verification checks completed',
                 semanticsValue: '$completed of $total',
               ),
             ),

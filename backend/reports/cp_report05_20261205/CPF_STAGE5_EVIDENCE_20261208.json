@@ -1,0 +1,174 @@
+{
+  "contract_version": "cpf-stage5-evidence/1",
+  "observed_at": "2026-12-07T19:05:43.618983+00:00",
+  "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "campaign_id": "45d3f7c4-9485-4c41-8d53-fe292a44cbe2",
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "measurement_policy": "EE01_DYNAMIC_ACCEPTED_EFFECTIVE_V1",
+  "snapshots": [
+    {
+      "slot_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+      "snapshot_id": "04a013d2-3b53-4281-b9c2-5eae956f1c36",
+      "fingerprint": "c6fb1bc2b4650372e80640a1b70740fb5922ba1b4f315d0a11f7ff0bf21003c6",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "scope": "PRODUCTION",
+      "q": 1,
+      "s": 1,
+      "a": 1,
+      "v": 1,
+      "metadata": {
+        "question_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+        "question_version": "ca0cc70bb1aec1ff9da65459875826fbbf137abbc9fa54eed9b31d25d7beae7a",
+        "measurement_authority": "AUTHORIZED",
+        "measurement_authority_event_id": "c1b7651b-d6db-4424-9f41-f6c6d9782b24",
+        "transition_design_digest": "0d44f86f44d8f296948921c0536708a3098a7d1c1c0b913f1ff33637e1c87d91",
+        "report_admission_granted": false
+      },
+      "report_readback": {
+        "status": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+        "context_hash": "a5a0a6704132cd8d58cf5ab29a0446fc571818922829ce5a54bdbef47d67eac5",
+        "findings_included": false,
+        "report_admission_granted": false,
+        "boundary_status": true
+      }
+    },
+    {
+      "slot_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+      "snapshot_id": "2a200117-9809-4fdd-af3b-a20680be3aba",
+      "fingerprint": "edf4a21c120ba093fd4e70b896176e70d6be23da647e68e63ffcdd1bede81d7f",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "scope": "PRODUCTION",
+      "q": 1,
+      "s": 1,
+      "a": 1,
+      "v": 1,
+      "metadata": {
+        "question_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+        "question_version": "09ce9113f49a9d38b35d32d3c50b0ac936b96b3b26a9bdd8e1abf2ee483232e0",
+        "measurement_authority": "AUTHORIZED",
+        "measurement_authority_event_id": "c1b7651b-d6db-4424-9f41-f6c6d9782b24",
+        "transition_design_digest": "0d44f86f44d8f296948921c0536708a3098a7d1c1c0b913f1ff33637e1c87d91",
+        "report_admission_granted": false
+      },
+      "report_readback": {
+        "status": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+        "context_hash": "f5fd591a52f1e9fb49602ee873cd55047ff10fbf26835d3eac2a26cd46243cb9",
+        "findings_included": false,
+        "report_admission_granted": false,
+        "boundary_status": true
+      }
+    },
+    {
+      "slot_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+      "snapshot_id": "091cff96-0c19-44b9-ab5b-6116aaf7c280",
+      "fingerprint": "e984d88ba09a058b8b616d92d051ad891bad7dfc5c872e865c5158f420146087",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "scope": "PRODUCTION",
+      "q": 1,
+      "s": 1,
+      "a": 1,
+      "v": 1,
+      "metadata": {
+        "question_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+        "question_version": "183d8219825ce14b55ffa4a121c4e30cb55d014f8340b584f9874b62405dae17",
+        "measurement_authority": "AUTHORIZED",
+        "measurement_authority_event_id": "c1b7651b-d6db-4424-9f41-f6c6d9782b24",
+        "transition_design_digest": "0d44f86f44d8f296948921c0536708a3098a7d1c1c0b913f1ff33637e1c87d91",
+        "report_admission_granted": false
+      },
+      "report_readback": {
+        "status": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+        "context_hash": "c3b2f3aa1069cbf381dd28309ed998d7e0145461ca05a4757db13b105f152645",
+        "findings_included": false,
+        "report_admission_granted": false,
+        "boundary_status": true
+      }
+    },
+    {
+      "slot_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+      "snapshot_id": "e6f5052d-8d7a-4af9-b11f-44e5c4631820",
+      "fingerprint": "7dff755b30a59c20ff021e40beaa4ac74bc0d05fac04a56cea659ca73a51538d",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "scope": "PRODUCTION",
+      "q": 1,
+      "s": 1,
+      "a": 1,
+      "v": 1,
+      "metadata": {
+        "question_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+        "question_version": "14dd32aeccfbc551888416daf4db879b0aa6d71457e906909a0677df6023924b",
+        "measurement_authority": "AUTHORIZED",
+        "measurement_authority_event_id": "c1b7651b-d6db-4424-9f41-f6c6d9782b24",
+        "transition_design_digest": "0d44f86f44d8f296948921c0536708a3098a7d1c1c0b913f1ff33637e1c87d91",
+        "report_admission_granted": false
+      },
+      "report_readback": {
+        "status": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+        "context_hash": "35aa2e6d866f4a82a36ec298ac3013cd0007cf9d2d7ee54eb18a478f141d626c",
+        "findings_included": false,
+        "report_admission_granted": false,
+        "boundary_status": true
+      }
+    },
+    {
+      "slot_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+      "snapshot_id": "396ebee3-1367-49a5-8c01-1f9f6e5151a9",
+      "fingerprint": "8f19083b3218a50aeb07c0582e8e06386da01c4c79310da04d5ff69c6078b67b",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "scope": "PRODUCTION",
+      "q": 1,
+      "s": 1,
+      "a": 1,
+      "v": 1,
+      "metadata": {
+        "question_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+        "question_version": "5922b4d4aa6db8833463159c8986a5f642ada1a761ad13547217a1c36445f333",
+        "measurement_authority": "AUTHORIZED",
+        "measurement_authority_event_id": "c1b7651b-d6db-4424-9f41-f6c6d9782b24",
+        "transition_design_digest": "0d44f86f44d8f296948921c0536708a3098a7d1c1c0b913f1ff33637e1c87d91",
+        "report_admission_granted": false
+      },
+      "report_readback": {
+        "status": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+        "context_hash": "85dd5ca6fe7fab04c62b0ebfb69cd2c1eedee5e4937d08a31cb80ffaa667d9d5",
+        "findings_included": false,
+        "report_admission_granted": false,
+        "boundary_status": true
+      }
+    }
+  ],
+  "binding": {
+    "campaign_binds_assessment": true,
+    "release_id": "a09eeb27-1255-5d58-9ac1-ba2838bbd2ec",
+    "source_class": "ADOPTED",
+    "manifest_hash": "8160e7475b79277b9abd745f0768040a6b777b02a5c0bab8216c69e7def612f8",
+    "policy_hash": "2185f037a0e9026ae96e75750277b1ba47f097e60e2d39693f4301db4898404f",
+    "slot_count": 5,
+    "sessions": [
+      {
+        "id": "d62e691d-d5c2-4926-94cc-0f3dcf22221c",
+        "state": "SUBMITTED",
+        "consented": "True",
+        "respondent_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "created_at": "2026-12-08 02:57:50.438012+08:00"
+      }
+    ],
+    "receipts": [
+      {
+        "session_id": "d62e691d-d5c2-4926-94cc-0f3dcf22221c",
+        "receipt_hash": "c914271676f01ccbe331675cda58fbb43f57e15b4491a2b4d9a90eb567c51e71",
+        "disposition": "ELIGIBLE",
+        "production_admission": "ELIGIBLE",
+        "evidence_disposition": "NORMAL_COMPLETE",
+        "execution_scope": "PRODUCTION"
+      }
+    ]
+  },
+  "verification": {
+    "five_snapshots": true,
+    "all_production_scope": true,
+    "all_have_authoritative_measurement_event": true,
+    "all_have_q_s_a_v": true,
+    "report_admission_still_false": true
+  }
+}

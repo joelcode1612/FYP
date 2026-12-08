@@ -212,23 +212,30 @@ class Stage5FieldingApi {
     String assessmentId,
     String campaignId,
   ) => _send(assessmentId, campaignId);
+  /// CP-01: the same owner-scoped authority ledger covers three decisions.
+  /// FIELDING admits respondents; MEASUREMENT pins the measurement policy;
+  /// REPORT_MAPPING binds questions to canonical report sections. None of them
+  /// grants report admission, and all require an explicit owner receipt.
   Future<ApiResult<Map<String, dynamic>>> decide(
     String assessmentId,
     String campaignId, {
+    String thisScope = 'FIELDING',
     required String manifestHash,
     required bool authorize,
     String? noticeHash,
+    Map<String, List<String>>? reportMappings,
   }) => _send(
     assessmentId,
     campaignId,
     body: {
-      'scope': 'FIELDING',
+      'scope': thisScope,
       'action': authorize ? 'AUTHORIZE' : 'REVOKE',
       'expected_manifest_hash': manifestHash,
-      if (authorize) 'expected_notice_hash': noticeHash,
+      if (authorize && noticeHash != null) 'expected_notice_hash': noticeHash,
+      if (reportMappings != null) 'report_mappings': reportMappings,
       'receipt': authorize
-          ? 'Owner explicitly approved customer participation in Stage 5 under the displayed authorized privacy policy.'
-          : 'Owner explicitly revoked customer participation in Stage 5.',
+          ? 'Owner explicitly approved $thisScope for this published assessment version in Stage 5.'
+          : 'Owner explicitly revoked $thisScope in Stage 5.',
     },
   );
   Future<ApiResult<Map<String, dynamic>>> _send(
@@ -250,6 +257,53 @@ class Stage5FieldingApi {
         message:
             r['message'] as String? ??
             'Customer participation authority could not be read.',
+      ),
+    );
+  }
+
+  /// CP-02: the release-bound privacy terms the consent notice is built from.
+  ///
+  /// Without a configured draft the server cannot build a notice, so it refuses
+  /// even to read the authority state. Saving terms here is what makes an
+  /// owner fielding decision possible at all.
+  ///
+  /// [terms] is typed `dynamic` because the server validates `retention_period`
+  /// as an integer: sending the text-field value as a string is refused with
+  /// `CQ_PRIVACY_POLICY_TERMS_INVALID`, so the caller converts it.
+  Future<ApiResult<Map<String, dynamic>>> savePrivacyTerms(
+    String assessmentId,
+    String campaignId,
+    Map<String, dynamic> terms,
+  ) => _sendTo(
+    '/api/v1/cq/assessments/$assessmentId/campaigns/$campaignId/privacy-draft',
+    body: {'terms': terms},
+  );
+
+  /// CP-02: invite a customer by the address the entrepreneur actually knows.
+  Future<ApiResult<Map<String, dynamic>>> inviteByEmail(
+    String campaignId,
+    String email,
+  ) => _sendTo(
+    '/api/v1/cq/campaigns/$campaignId/participants/by-email',
+    body: {'email': email},
+  );
+
+  Future<ApiResult<Map<String, dynamic>>> _sendTo(
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final r = await WebAuth.requestDetailed(
+      path,
+      method: body == null ? 'GET' : 'POST',
+      body: body,
+    );
+    if (r['ok'] == true && r['body'] is Map<String, dynamic>)
+      return ApiResult.success(r['body'] as Map<String, dynamic>);
+    return ApiResult.error(
+      AssessmentFailure(
+        status: r['status'] as int?,
+        code: r['code'] as String?,
+        message: r['message'] as String? ?? 'The request was refused.',
       ),
     );
   }

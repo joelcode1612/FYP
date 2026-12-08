@@ -1,0 +1,67 @@
+{
+  "contract_version": "cq-invitations/1",
+  "state": "ready",
+  "code": null,
+  "reason": null,
+  "availability_blockers": [
+    {
+      "code": "CQ_FIELDING_AUTHORIZATION_REQUIRED"
+    }
+  ],
+  "invitations": [
+    {
+      "campaign_id": "79f673c2-143c-454e-ad8d-06212b257ea4",
+      "release_id": "183f5ea8-5ca3-52e0-93c4-54ce4865987f",
+      "manifest_hash": "74f6e94ba4904669bb2a27f63754710e97248a4aa1171929a9b8d64d6085cf19",
+      "title": "Customer questionnaire (2 questions)",
+      "session_id": "3b448531-8900-4ce1-addd-b3cd8d344766",
+      "session_summary": {
+        "status": "SUBMITTED",
+        "lifecycle_status": "COMPLETED",
+        "saved_answer_count": 2,
+        "consented": true,
+        "can_submit": false
+      },
+      "execution_scope": "PRODUCTION",
+      "participant_kind": null,
+      "development_only": false,
+      "research_mode": "CUSTOMER_DEMAND_SURVEY",
+      "development_authority_receipt": null,
+      "production_fielding_authorized": true
+    },
+    {
+      "campaign_id": "c7e47323-fcce-4f7c-b477-53f3a33c24e9",
+      "release_id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+      "manifest_hash": "a3a46a52b285af3cd66c1b1b06457e93f6f04bb1bd4a78b90d20f1747866c53e",
+      "title": "Customer questionnaire (11 questions)",
+      "session_id": "b9e012e8-259d-4451-8466-4d4f0d60e0bf",
+      "session_summary": {
+        "status": "SUBMITTED",
+        "lifecycle_status": "COMPLETED",
+        "saved_answer_count": 11,
+        "consented": true,
+        "can_submit": false
+      },
+      "execution_scope": "PRODUCTION",
+      "participant_kind": null,
+      "development_only": false,
+      "research_mode": "CUSTOMER_DEMAND_SURVEY",
+      "development_authority_receipt": null,
+      "production_fielding_authorized": true
+    },
+    {
+      "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+      "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "title": "SYNTHETIC TECHNICAL TEST \u2014 EGD-CS questionnaire (11 questions)",
+      "session_id": null,
+      "session_summary": null,
+      "execution_scope": "ISOLATED_TEST",
+      "participant_kind": "HUMAN_DEVELOPMENT_PRETEST",
+      "development_only": true,
+      "research_mode": "COGNITIVE_PRETEST",
+      "development_authority_receipt": "eca4f9c3-f1e0-4ed5-ad01-05ee1ea0c9b6",
+      "production_fielding_authorized": false
+    }
+  ]
+}

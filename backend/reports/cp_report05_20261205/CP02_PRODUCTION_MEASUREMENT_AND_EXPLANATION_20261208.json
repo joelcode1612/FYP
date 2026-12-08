@@ -1,0 +1,88 @@
+{
+  "contract_version": "CP02-production-measurement-explanation/1",
+  "observed_at": "2026-12-08T01:00:00+08:00",
+  "assessment_id": "362eacd4-ff42-4215-b551-e1242535ed7e",
+  "campaign_id": "bf18c599-578e-4e33-8d5d-800ad04adc07",
+  "release_id": "4bf40ae2-6d4a-5985-a964-c164b1f8f710",
+  "manifest_hash": "2e45559c484fa98b6c5e1f7b6dd533d326652465b169343d27fd8b6ac5189606",
+  "respondent_provenance": {
+    "session_id": "28d168c1-832d-4d02-97d7-3b45db38b1a9",
+    "respondent_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "classification": "HUMAN_DEVELOPMENT_PRETEST_CONTROLLED_VERIFICATION",
+    "genuine_customer_research_participant": false,
+    "note": "Development respondent account tabhello1612. Evidence proves technical application execution, not population demand."
+  },
+  "authorization": {
+    "fielding": true,
+    "measurement": true,
+    "report_mapping": true,
+    "report_admission": false,
+    "measurement_policy": "EE01_DYNAMIC_ACCEPTED_EFFECTIVE_V1"
+  },
+  "configuration_defects_fixed": [
+    {
+      "defect": "EE01_DATABASE_URL and EXPLANATION_STORE_DATABASE_URL forced default_transaction_read_only=on",
+      "effect": "Ee01Service.build_diagnostic and PostgresExplanationStore.record could not INSERT despite p1_ee01_runtime / p1ai_runtime having INSERT privileges.",
+      "fix": "Removed only the read-only connection option from the two configured DSNs. Target database, host, port, login, SET LOCAL ROLE membership checks and RLS remain unchanged.",
+      "backup": "backend/.env.backup-20261207-164712"
+    },
+    {
+      "defect": "Session consent version used the privacy notice hash instead of the manifest consent_version",
+      "effect": "EE-01 qualification rejected all production sessions; first corrected-build snapshot had q=0 and status NOT_SHOWN.",
+      "fix": "customer_questionnaire_service now records and validates m['consent_version']; ee01_service accepts the historical notice_hash only when the frozen notice still hashes to the recorded value.",
+      "regression_test": "backend/tests/test_ee01_consent_version_binding.py (4 passed)"
+    }
+  ],
+  "failed_intermediate_snapshot": {
+    "id": "520b2319-7e41-4e6e-92a1-e1fc6a6a1dd9",
+    "status": "NOT_SHOWN",
+    "q": 0,
+    "s": 0,
+    "a": 0,
+    "v": 0,
+    "reason": "Consent version identity mismatch before the fix; retained as immutable evidence."
+  },
+  "authoritative_measurement_snapshot": {
+    "id": "488bc3e8-bdae-438c-993f-833372752b70",
+    "slot_id": "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69",
+    "fingerprint": "c48e033633067afadd0f2f009a4ffd4f2e21d25e9683f8cde1d4ccb13fa7efa7",
+    "cutoff": "2026-12-08T00:58:07.891000+08:00",
+    "scope": "PRODUCTION",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 1,
+    "s": 1,
+    "a": 1,
+    "v": 1,
+    "rule": "EE01_DYNAMIC_ACCEPTED_EFFECTIVE_V1",
+    "measurement_authority_event_id": "9a530fdb-19c8-432a-b7d9-8e3a0fb8f1ad",
+    "evidence_disposition": "PRODUCTION SUBSTANTIVE ANSWER MEASURED; FINDINGS WITHHELD PENDING REPORT ADMISSION"
+  },
+  "explanation_candidate": {
+    "result_id": "c11b995d-998a-5f36-99bb-f0344467d7e1",
+    "source_fingerprint": "c48e033633067afadd0f2f009a4ffd4f2e21d25e9683f8cde1d4ccb13fa7efa7",
+    "context_id": "f19398a44bdf2a6c3ad3b686b1773f5b81ad7676c796d2705c1764d977274bfa",
+    "registry_version": "v7-explanation-registry/1/9b98142abfc639db103df4f6770d6539",
+    "registry_sha256": "9b98142abfc639db103df4f6770d65390fc68a4a9bca4fec683c55613345c70a",
+    "ruleset_version": "6ebf7d51141f84f9adec0a1f09a53dc2ef0efcffbbcfc02c2fb448c38f36c359",
+    "task_mode": "CLAIM_EXPLANATION",
+    "execution_kind": "DETERMINISTIC_ONLY",
+    "outcome": "DETERMINISTIC_ONLY",
+    "llm_execution": "NOT_ATTEMPTED",
+    "producer": "EE01-EXPLANATION-QUESTION-REGISTRY-1",
+    "prompt_version": null,
+    "run_id": null,
+    "attempt_no": null,
+    "validation_status": "valid",
+    "authority": "CANDIDATE_UNVERIFIED",
+    "admitted": false,
+    "report_sections": ["R03"],
+    "headline": "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69 — withheld, instrument not authorised",
+    "summary": "The measurement for v7:de303846-ffff-50fb-bfb3-0ae24f09ab69 is not reportable in this state, so no interpretation is offered."
+  },
+  "cloud_llm_determination": {
+    "production_route_attempted_cloud": false,
+    "reason": "The live EE explanation route is deliberately candidate-only: get_explanation_service injects no dispatch, no execution_authorized flag and no production prompt binding. A cloud attempt would require an authorized production explanation prompt and report admission; neither exists.",
+    "status": "BLOCKED_BY_GOVERNED_PRODUCTION_DESIGN_NOT_BY_CONFIGURATION",
+    "do_not_misstate": "Do not describe the deterministic candidate as a cloud LLM result."
+  }
+}

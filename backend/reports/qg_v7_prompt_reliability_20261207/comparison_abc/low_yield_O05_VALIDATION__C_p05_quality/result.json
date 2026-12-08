@@ -1,0 +1,126 @@
+{
+  "case": "low_yield/O05_VALIDATION",
+  "artifact_directory_slot": 7,
+  "objective": "O05",
+  "purpose": "VALIDATION",
+  "order_in_case": 1,
+  "version": "C_p05_quality",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+  "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "093338b7741095e3ca0eb3e3533fecf0954cf2db3d471c08e6b87018e8a900d6",
+  "system_message_sha256": "c17c3b6a7853476104081bfbb29d87a5917a2d70faed937efac8b2e7dee74821",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\7\\request.json",
+  "facts_fingerprint": "4c44c1da769fb0a2195c319de95f0f3ba366346940cadcb33ced04872da06f0d",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "Of the features described above, which one would matter most to you when deciding whether to visit this café? Please select one option.",
+    "justification": "O05 is answerable with confirmed customer-facing features and the stated family segment. Q10 collected per-feature importance, so this item narrows to a single relative-priority pick to avoid an equivalent measure; overlap is disclosed below. No price, product or location claim is made.",
+    "denominator_specification": "Single select; every respondent receives exactly one code. Codes QC, FAM, WS, SEAT form the feature-priority denominator. ALL_EQ, NONE, CANT_JUDGE and NO_ANSWER are excluded from that denominator and reported separately; all eight codes share the same overall base of responding family-group respondents.",
+    "used_confirmed_facts": [
+      "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+      "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+      "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Stated relative priority among the four confirmed customer-facing features (quick collection, family-friendly facilities, workspace/Wi-Fi, comfortable seating) for a prospective café visit.",
+      "population": "Adults who would consider visiting a family-oriented café in the described area; stated target customer group is families; membership verification is a later sampling step.",
+      "reference_period": "",
+      "options": [
+        {
+          "code": "QC",
+          "label": "Quick collection",
+          "order": 0
+        },
+        {
+          "code": "FAM",
+          "label": "Family-friendly facilities",
+          "order": 1
+        },
+        {
+          "code": "WS",
+          "label": "Workspace / Wi-Fi",
+          "order": 2
+        },
+        {
+          "code": "SEAT",
+          "label": "Comfortable seating",
+          "order": 3
+        },
+        {
+          "code": "ALL_EQ",
+          "label": "All of these would matter equally to me",
+          "order": 4
+        },
+        {
+          "code": "NONE",
+          "label": "None of these would matter to me",
+          "order": 5
+        },
+        {
+          "code": "CANT_JUDGE",
+          "label": "I cannot judge",
+          "order": 6
+        },
+        {
+          "code": "NO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 7
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Codes QC, FAM, WS and SEAT indicate which confirmed feature carries the greatest stated weight; ALL_EQ indicates no differentiated priority; NONE indicates no stated feature relevance; CANT_JUDGE and NO_ANSWER are non-substantive and never read as indifference.",
+      "limitations": "Features are confirmed, but the visit itself is prospective and unobserved. A single top pick captures priority, not absolute importance, and partially overlaps prior per-feature importance measurement; no ranking, no trade-off prices and no channel claims are measured."
+    }
+  },
+  "validation": {
+    "status": "VALID",
+    "decision": "DRAFT"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6667,
+      "completion_tokens": 2259,
+      "total_tokens": 8926
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "189855ccbec21e7260ea19c7f6ff55445374b7546db98d77a25cb7a1205c775c"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2645,
+    "reasoning_chars": 7628,
+    "usage": {
+      "prompt_tokens": 6667,
+      "completion_tokens": 2259,
+      "total_tokens": 8926,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4096
+    }
+  },
+  "duration_seconds": 17.362
+}

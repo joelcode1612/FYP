@@ -1,0 +1,173 @@
+{
+  "registry_version": "2026-12-06",
+  "branch": "merge_jed_branch_2",
+  "commit": "0baec68d4d57dd144553a492ddf5338172518c24",
+  "naming_standard": "MODEL_NAMING_STANDARD.md",
+  "models": [
+    {
+      "canonical_name": "Location Suitability Prediction Model",
+      "abbreviation": "LSPM",
+      "internal_identifier": "Expanded64_v2",
+      "legacy_identifiers": ["Expanded64", "Expanded64_v2", "expanded64_v2"],
+      "artifact_path": "backend/src/sitewise/ml/Expanded64_v2.joblib",
+      "artifact_sha256": "03873dd73242fa4b40ed76861d3376397d957152661a2baef8599d48a188a7b4",
+      "model_version": "Expanded64_v2_candidate",
+      "feature_count": 64,
+      "learning_approach": "Positive-Unlabeled (PU) learning",
+      "artifact_type": "bagged_dict_2026_11_15",
+      "evaluation": {
+        "source": "backend/ml_reference/expanded_pu_64_2026_11_15/Expanded_PU_Training_Results.json",
+        "variant": "expanded_age_residential_64",
+        "logistic_mean_auc_p_vs_u": 0.699824,
+        "logistic_std_auc": 0.039046,
+        "logistic_mean_average_precision": 0.6784,
+        "histgb_mean_auc_p_vs_u": 0.685416,
+        "histgb_std_auc": 0.067147,
+        "histgb_mean_average_precision": 0.644539,
+        "note": "Development P-vs-U proxy metrics, not business-success validation."
+      },
+      "deployment_status": "active_runtime",
+      "datasets": [
+        {
+          "name": "Location suitability training dataset",
+          "path": "backend/data/final_datasets/SiteWise_Location_Suitability_Dataset.csv",
+          "sha256": "655e086bb110711b2c9df3b1d1b58505a9cccc2e6001105d455be688d837d164",
+          "rows": 1796,
+          "columns": 69
+        },
+        {
+          "name": "Expanded training bridge",
+          "path": "backend/ml_reference/training_expanded_bridge_1796.csv",
+          "sha256": "d27caf7988f9e31c564d9a394ad7759cebd8225ec18cb9ce8d15c83d6375de26",
+          "rows": 1796,
+          "columns": 25
+        },
+        {
+          "name": "SHAP background (64-feature)",
+          "path": "backend/ml_reference/shap_background_64.csv",
+          "sha256": "04013d63a8da64cb8b7b8e9f5b42cd50dc8c7cb4835641326fa5add3acb13b06",
+          "rows": 100,
+          "columns": 66
+        },
+        {
+          "name": "SHAP background (shared PU 64)",
+          "path": "backend/ml_reference/glsm_shared/SHAP_Background_PU_64.csv",
+          "sha256": "91f1d442d4921f1b80de51665128260013dfda7030af5724e8bdc714462dc519",
+          "rows": 32,
+          "columns": 65
+        }
+      ]
+    },
+    {
+      "canonical_name": "Category-Specific Location Suitability Models",
+      "abbreviation": "CLSM",
+      "internal_identifier": "sitewise_clsm_four_category_pu",
+      "legacy_identifiers": ["Four Category PU", "Final 54", "sitewise_clsm_four_category_pu", "2026_12_clsm_54_v1"],
+      "model_version": "2026_12_clsm_54_v1",
+      "feature_count": 54,
+      "learning_approach": "Four independent binary Positive-Unlabeled models",
+      "deployment_status": "research_only_not_approved_for_production",
+      "category_models": [
+        {
+          "category": "Restaurant",
+          "canonical_name": "Restaurant Location Suitability Model",
+          "artifact_path": "backend/ml_reference/four_category_pu_2026_12/models/SiteWise_Restaurant_PU_RESEARCH_ONLY.joblib",
+          "artifact_sha256": "b6f0aa88c41d73bffbc2ce23beecc911b103191e8a835d8c922778ae8049b69c",
+          "algorithm": "ExtraTreesClassifier",
+          "training_positive": 327,
+          "training_unlabelled": 916,
+          "grid_proxy_auc": 0.7574297444006615,
+          "loso_proxy_auc": 0.7079999261797887
+        },
+        {
+          "category": "Cafe / Coffee",
+          "canonical_name": "Café Location Suitability Model",
+          "artifact_path": "backend/ml_reference/four_category_pu_2026_12/models/SiteWise_Cafe_Coffee_PU_RESEARCH_ONLY.joblib",
+          "artifact_sha256": "e17b323fbe5462a88ff8bf7497ac42dce62727f7eeb068226e479ec7087aea50",
+          "algorithm": "LogisticRegression",
+          "training_positive": 253,
+          "training_unlabelled": 916,
+          "grid_proxy_auc": 0.6894466323503383,
+          "loso_proxy_auc": 0.6324951714473812
+        },
+        {
+          "category": "Bakery / Dessert / Beverage",
+          "canonical_name": "Bakery, Dessert and Beverage Location Suitability Model",
+          "artifact_path": "backend/ml_reference/four_category_pu_2026_12/models/SiteWise_Bakery_Dessert_Beverage_PU_RESEARCH_ONLY.joblib",
+          "artifact_sha256": "62f8f6387b1515ca4df47b0738b6c6f6496c7689b90be84cdb7b3a9d8a180cd7",
+          "algorithm": "HistGradientBoostingClassifier",
+          "training_positive": 183,
+          "training_unlabelled": 916,
+          "grid_proxy_auc": 0.6931249900733685,
+          "loso_proxy_auc": 0.6482805004546126
+        },
+        {
+          "category": "Fast Food / Takeaway",
+          "canonical_name": "Fast Food and Takeaway Location Suitability Model",
+          "artifact_path": "backend/ml_reference/four_category_pu_2026_12/models/SiteWise_Fast_Food_Takeaway_PU_RESEARCH_ONLY.joblib",
+          "artifact_sha256": "3dea629e4b3549c4ec36220c07d97d0ade24acbf93bbbd03771b4047e2cee60d",
+          "algorithm": "HistGradientBoostingClassifier",
+          "training_positive": 117,
+          "training_unlabelled": 916,
+          "grid_proxy_auc": 0.7213319203665655,
+          "loso_proxy_auc": 0.7286862061724406
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Category-specific training dataset",
+          "path": "backend/ml_reference/four_category_pu_2026_12/SiteWise_FNB_Category_61_1796.csv",
+          "sha256": "64292b51f5202c51d2d2f6443a468bb798195e5bffea6197354971cedc4b6f78",
+          "rows": 1796,
+          "columns": 67
+        },
+        {
+          "name": "Business type dataset",
+          "path": "backend/data/final_datasets/SiteWise_Business_Type_Dataset.csv",
+          "sha256": "b57d3504f61e3bb392b6d99d18b763b393a657c3e1bcbc909d7708f1d63a38fe",
+          "rows": 880,
+          "columns": 62
+        }
+      ],
+      "known_discrepancy": "SHA256_MANIFEST.json lists different hashes for the four per-category artifacts; package-level RESEARCH_ONLY artifact matches its manifest entry."
+    },
+    {
+      "canonical_name": "Personalised Property Recommendation Engine",
+      "abbreviation": "PPRE",
+      "internal_identifier": "recommender_v3",
+      "legacy_identifiers": ["Five-Question Recommender V3", "Five Question Recommender V3", "sitewise_rule_based_5q_dosm_v3_2026_11_11", "recommender_v3"],
+      "artifact_path": "backend/src/sitewise/ml/recommender_v3.joblib",
+      "artifact_sha256": "74fe71c37acbeeb4afcab6d0b42387c973487775cd0166ea3d1206eeed70dc43",
+      "model_version": "sitewise_rule_based_5q_dosm_v3_2026_11_11",
+      "engine_kind": "deterministic_rule_based",
+      "trained_recommender": false,
+      "blend_weights": {"location_suitability": 0.70, "entrepreneur_preference": 0.30},
+      "formula": "Final Recommendation Score = (0.70 × Location Suitability Score) + (0.30 × Entrepreneur Preference Score)",
+      "deployment_status": "active_rule_engine",
+      "calibration": {
+        "population_count": 955,
+        "catalogue_fingerprint": "e5b1c7d2926c47e0a7b688920580b1f9858c0d14e1d1582d4397f118522b3e3b",
+        "dataset_status": "standalone_955_row_calibration_csv_not_recovered"
+      },
+      "datasets": []
+    }
+  ],
+  "services": [
+    {
+      "canonical_name": "Location Feature Enrichment Service",
+      "abbreviation": "LFES",
+      "current_identifier": "backend/src/sitewise/services/expanded64_enrichment.py",
+      "legacy_identifiers": ["Expanded64 enrichment", "expanded64_enrichment"],
+      "deployment_status": "active",
+      "rename_status": "descriptive_alias_only"
+    },
+    {
+      "canonical_name": "Geospatial Feature Extractor",
+      "abbreviation": "GFE",
+      "current_identifier": "Expanded64CoordinateExtractor",
+      "legacy_identifiers": ["Expanded64CoordinateExtractor", "expanded64_network", "expanded64_feature_definitions", "expanded64_display"],
+      "deployment_status": "active",
+      "rename_status": "descriptive_alias_only"
+    }
+  ]
+}

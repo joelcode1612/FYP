@@ -1,9 +1,12 @@
 import 'package:jaspr_test/jaspr_test.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_report.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/chart_spec.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_composition.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_measurement.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/pages/assessment_report_view.dart';
+
+import 'fixtures/chart_spec_fixtures.dart';
 
 /// CP-RPT-05/10 — the report renders the backend's composition, not its own guess.
 ///
@@ -182,6 +185,23 @@ AssessmentReportView _view({ReportComposition? composition}) => AssessmentReport
 );
 
 void main() {
+  test('research summary represents tied highest options as a tie', () {
+    final payload = conformanceChartPayload();
+    final options = payload['options'] as List;
+    final defNo = options.firstWhere((option) => option['code'] == 'DEF_NO') as Map;
+    final probNo = options.firstWhere((option) => option['code'] == 'PROB_NO') as Map;
+    defNo['count'] = 14;
+    defNo['percentage'] = '28.0000';
+    probNo['count'] = 7;
+    probNo['percentage'] = '14.0000';
+    payload['highest_options'] = <String>['DEF_NO', 'PROB_YES'];
+    final summary = tieSafeLeadingAnswerSummary(ChartSpecModel.fromJson(payload));
+    expect(summary, contains('tied highest count:'));
+    expect(summary, contains('DEF_NO'));
+    expect(summary, contains('PROB_YES'));
+    expect(summary, isNot(contains(' · highest count:')));
+  });
+
   group('Section 08 renders the composed state of every section', () {
     test('prints each section with a human state label', () {
       final composition = ReportComposition.tryParse(_compositionJson())!;

@@ -1,0 +1,397 @@
+diff --git a/backend/src/sitewise/api/v1/project1_routing_design.py b/backend/src/sitewise/api/v1/project1_routing_design.py
+index 37f68ecb..a234a454 100644
+--- a/backend/src/sitewise/api/v1/project1_routing_design.py
++++ b/backend/src/sitewise/api/v1/project1_routing_design.py
+@@ -694,6 +694,7 @@ class ExecutionPolicyPreparation(BaseModel):
+     expected_revision: int = Field(ge=0)
+     policy: dict
+     terminal_policies: list[dict] = Field(default_factory=list)
++    objective_review_event_id: UUID
+     receipt: str = Field(min_length=8,max_length=200)
+ 
+ 
+@@ -705,6 +706,27 @@ class ExecutionPolicyAdoption(BaseModel):
+     receipt: str = Field(min_length=8,max_length=200)
+ 
+ 
++class ObjectiveEvidenceReview(BaseModel):
++    model_config=ConfigDict(extra='forbid')
++    expected_revision: int = Field(ge=0)
++    obligations: list[dict]
++    eligibility_justifications: list[dict] = Field(default_factory=list)
++    receipt: str = Field(min_length=8,max_length=200)
++
++
++@router.post('/assessments/{assessment_id}/execution-policy/objective-evidence/review')
++def review_objective_evidence(assessment_id: UUID,body: ObjectiveEvidenceReview,user: Owner,session: AppSession):
++    from sitewise.db.m2_session import get_m2_engine
++    from sitewise.services.confirmed_routing_policy import review_objective_obligations
++    _owned_assessment(user,assessment_id)
++    try:
++        result=review_objective_obligations(session,get_m2_engine(),actor_id=user.user_id,
++            assessment_id=assessment_id,expected_revision=body.expected_revision,
++            obligations=body.obligations,eligibility_justifications=body.eligibility_justifications,receipt=body.receipt)
++        session.commit();return result
++    except WorkflowHeld as exc:session.rollback();raise _held(exc) from None
++
++
+ @router.post('/assessments/{assessment_id}/execution-policy/prepare')
+ def prepare_execution_policy(assessment_id: UUID,body: ExecutionPolicyPreparation,user: Owner,session: AppSession):
+     from sitewise.db.m2_session import get_m2_engine
+@@ -712,7 +734,8 @@ def prepare_execution_policy(assessment_id: UUID,body: ExecutionPolicyPreparatio
+     _owned_assessment(user,assessment_id)
+     try:
+         result=prepare(session,get_m2_engine(),actor_id=user.user_id,assessment_id=assessment_id,
+-            expected_revision=body.expected_revision,policy=body.policy,terminal_policies=body.terminal_policies,receipt=body.receipt)
++            expected_revision=body.expected_revision,policy=body.policy,terminal_policies=body.terminal_policies,receipt=body.receipt,
++            objective_review_event_id=body.objective_review_event_id)
+         session.commit();return result
+     except WorkflowHeld as exc:session.rollback();raise _held(exc) from None
+ 
+diff --git a/backend/src/sitewise/project1/routing_design_engine.py b/backend/src/sitewise/project1/routing_design_engine.py
+index 153668d4..dcadc180 100644
+--- a/backend/src/sitewise/project1/routing_design_engine.py
++++ b/backend/src/sitewise/project1/routing_design_engine.py
+@@ -936,7 +936,7 @@ def _execute_transitions(design, *, authority,configuration_id,revision,answers=
+     validate_transition_design(design)
+     fingerprint = transition_digest(design)
+     authorized_type=((isinstance(authority,TransitionTestAuthority) and authority.scope=='INTERNAL_TEST_ONLY')
+-        or (isinstance(authority,TransitionReleaseAuthority) and authority.scope=='PRODUCTION'))
++        or (isinstance(authority,TransitionReleaseAuthority) and authority.scope in {'PRODUCTION','ISOLATED_TEST'}))
+     if (not authorized_type or not isinstance(authority.receipt, str)
+             or not authority.receipt.strip()
+             or authority.design_digest != fingerprint):
+@@ -1176,6 +1176,13 @@ def execute_release_transitions(design, *, grant,release,answers=(),blocked_ques
+     if (bundle.get('design_digest')!=transition_digest(design) or not bundle.get('adoption_ids')
+         or transition_digest(bundle.get('design'))!=transition_digest(design)):
+         raise TransitionRefused('AR_ADOPTED_DESIGN_BINDING_MISMATCH')
++    if bundle.get('execution_semantics_version')==2:
++        from sitewise.services.confirmed_routing_policy import validate_objective_policy
++        from sitewise.project1.contracts import WorkflowHeld
++        binding=bundle.get('objective_evidence_binding')
++        if not binding:raise TransitionRefused('AR_REVIEWED_OBJECTIVE_OBLIGATIONS_REQUIRED')
++        try:validate_objective_policy(design.ready_set_policy,bundle.get('terminal_policies',[]),binding)
++        except WorkflowHeld as exc:raise TransitionRefused(str(exc)) from None
+     policies=()
+     if isinstance(design,ReadySetTransitionDesign):
+         try:
+@@ -1185,6 +1192,7 @@ def execute_release_transitions(design, *, grant,release,answers=(),blocked_ques
+         if not bundle.get('evidence_catalogue_adoption_ids'):
+             raise TransitionRefused('AR_EGD_CATALOGUE_AUTHORITY_REQUIRED')
+     authority=TransitionReleaseAuthority(transition_digest(design),design.configuration_id,
+-        design.revision,grant.receipt,policies)
++        design.revision,grant.receipt,policies,
++        scope=grant.scope if bundle.get('execution_semantics_version')==2 else 'PRODUCTION')
+     return _execute_transitions(design,authority=authority,configuration_id=design.configuration_id,
+         revision=design.revision,answers=answers,blocked_questions=blocked_questions)
+diff --git a/backend/src/sitewise/services/confirmed_routing_policy.py b/backend/src/sitewise/services/confirmed_routing_policy.py
+index f238dc33..3ef6b4d7 100644
+--- a/backend/src/sitewise/services/confirmed_routing_policy.py
++++ b/backend/src/sitewise/services/confirmed_routing_policy.py
+@@ -13,6 +13,110 @@ from sitewise.project1.routing_design_contract import validate_design_candidate
+ from sitewise.project1.routing_design_engine import compile_confirmed_pool_design,transition_digest,TransitionRefused
+ 
+ 
++def selected_objective_ids(pool):
++    """Authoritative scope, including objectives with no question in the pool."""
++    rows=pool['resolution']['objectives']
++    if any(r.get('in_scope') and r.get('evidence_requirement')=='UNRESOLVED' for r in rows):
++        raise WorkflowHeld('AR_OBJECTIVE_SCOPE_UNRESOLVED')
++    ids=sorted(r['objective_id'] for r in rows if r.get('in_scope')
++               and r.get('evidence_requirement')=='QUESTIONNAIRE')
++    if not ids or len(ids)!=len(set(ids)):raise WorkflowHeld('AR_OBJECTIVE_SCOPE_REQUIRED')
++    return ids
++
++
++def validate_objective_review(context,selected,review):
++    """Validate owner-reviewed scientific obligations, not question counts."""
++    if (not isinstance(review,dict) or review.get('contract_version')!='egd-objective-obligations/1'
++        or review.get('context_digest')!=context.digest()
++        or review.get('question_versions')!={q.question_id:q.question_version for q in context.questions}
++        or review.get('selected_objectives')!=sorted(selected)):
++        raise WorkflowHeld('AR_OBJECTIVE_REVIEW_BINDING_INVALID')
++    obligations=review.get('obligations');seen=set();covered=set()
++    if not isinstance(obligations,list) or not obligations:raise WorkflowHeld('AR_OBJECTIVE_OBLIGATIONS_REQUIRED')
++    questions={q.question_id:q for q in context.questions}
++    for row in obligations:
++        oid=row.get('objective_id');rid=row.get('requirement_id');qids=row.get('question_ids')
++        if (oid not in selected or not isinstance(rid,str) or not rid.strip() or rid in seen
++            or not isinstance(qids,list) or not qids or len(set(qids))!=len(qids)
++            or any(q not in questions or oid not in questions[q].objective_ids for q in qids)
++            or not isinstance(row.get('applicability'),list)):
++            raise WorkflowHeld('AR_OBJECTIVE_OBLIGATION_INVALID')
++        for condition in row['applicability']:
++            q=questions.get(condition.get('question_id'))
++            codes=((q.measurement_specification or {}).get('rules') or {}).get('denominator_codes',[]) if q else []
++            if not q or condition.get('operator') not in ('EQ','CONTAINS') or condition.get('code') not in codes:
++                raise WorkflowHeld('AR_OBJECTIVE_APPLICABILITY_INVALID')
++        if row['applicability'] and not str(row.get('applicability_justification') or '').strip():
++            raise WorkflowHeld('AR_OBJECTIVE_APPLICABILITY_JUSTIFICATION_REQUIRED')
++        seen.add(rid);covered.add(oid)
++    if covered!=set(selected):raise WorkflowHeld('AR_SELECTED_OBJECTIVE_MISSING')
++    if not isinstance(review.get('eligibility_justifications'),list):
++        raise WorkflowHeld('AR_ELIGIBILITY_REVIEW_REQUIRED')
++
++
++def validate_objective_policy(policy,terminals,review):
++    """Every pinned obligation stays mandatory, mapped and conditionally intact."""
++    from dataclasses import asdict
++    if (not isinstance(review,dict) or review.get('contract_version')!='egd-objective-obligations/1'
++        or not review.get('selected_objectives') or not review.get('obligations')
++        or {r.get('objective_id') for r in review['obligations']}!=set(review['selected_objectives'])):
++        raise WorkflowHeld('AR_SELECTED_OBJECTIVE_MISSING')
++    reqs={r.requirement_id:r for r in policy.requirements}
++    if policy.allow_incomplete_submission:raise WorkflowHeld('AR_OBJECTIVE_INCOMPLETE_SUBMISSION_FORBIDDEN')
++    for row in review['obligations']:
++        r=reqs.get(row['requirement_id'])
++        if not r:raise WorkflowHeld('AR_REQUIRED_EVIDENCE_OMITTED')
++        if not r.mandatory:raise WorkflowHeld('AR_REQUIRED_EVIDENCE_OPTIONALIZED')
++        if r.evidence_role!='RESEARCH':raise WorkflowHeld('AR_SEGMENT_NOT_ELIGIBILITY')
++        if [asdict(c) for c in r.applicability]!=row['applicability']:
++            raise WorkflowHeld('AR_OBJECTIVE_APPLICABILITY_CHANGED')
++        if {m.question_id for m in policy.mappings if m.requirement_id==r.requirement_id}!=set(row['question_ids']):
++            raise WorkflowHeld('AR_OBJECTIVE_EVIDENCE_MAPPING_CHANGED')
++    justifications=review['eligibility_justifications'];seen=set()
++    for t in terminals:
++        if t['kind']!='SCREEN_OUT':continue
++        matches=[j for j in justifications if j.get('policy_id')==t['policy_id']]
++        if len(matches)!=1:raise WorkflowHeld('AR_EXPLICIT_ELIGIBILITY_JUSTIFICATION_REQUIRED')
++        j=matches[0]
++        if (j.get('basis')!='ELIGIBILITY_NOT_SEGMENT_ONLY' or not str(j.get('justification') or '').strip()
++            or j.get('conditions')!=t['conditions']):
++            raise WorkflowHeld('AR_EXPLICIT_ELIGIBILITY_JUSTIFICATION_REQUIRED')
++        qids={c['question_id'] for c in t['conditions']}
++        qualification={m.question_id for m in policy.mappings
++                       if reqs[m.requirement_id].evidence_role=='RESPONDENT_QUALIFICATION'}
++        if not qids or not qids<=qualification:raise WorkflowHeld('AR_INDEPENDENT_QUALIFICATION_AUTHORITY_REQUIRED')
++        seen.add(t['policy_id'])
++    if seen!={j.get('policy_id') for j in justifications}:
++        raise WorkflowHeld('AR_ELIGIBILITY_REVIEW_MISMATCH')
++
++
++def review_objective_obligations(session,engine,*,actor_id,assessment_id,expected_revision,obligations,
++                                eligibility_justifications,receipt):
++    """Explicit scientific mapping review, appended to the existing owner ledger."""
++    from sitewise.project1.contracts import digest
++    context,pool=_pool(engine,actor_id,assessment_id,expected_revision)
++    review={'contract_version':'egd-objective-obligations/1','context_digest':context.digest(),
++            'selected_objectives':selected_objective_ids(pool),
++            'question_versions':{q.question_id:q.question_version for q in context.questions},
++            'obligations':obligations,'eligibility_justifications':eligibility_justifications}
++    validate_objective_review(context,selected_objective_ids(pool),review)
++    ident=_policy_event(session,assessment_id=assessment_id,actor_id=actor_id,receipt=receipt,
++                       detail={'event_kind':'OBJECTIVE_EVIDENCE_OBLIGATIONS_REVIEWED',
++                               'context_digest':context.digest(),'review':review,'review_sha256':digest(review)})
++    return {'review_event_id':ident,'review_sha256':digest(review),'review':review,'adopted':False}
++
++
++def _objective_review(session,context,pool,actor_id,assessment_id,review_id):
++    from sitewise.project1.contracts import digest
++    row=session.execute(text("SELECT e.detail FROM project1.routing_design_events e JOIN project1.routing_design_candidates c ON c.id=e.candidate_id WHERE e.id::text=:id AND c.assessment_id=:a AND e.actor=:u AND e.detail->>'event_kind'='OBJECTIVE_EVIDENCE_OBLIGATIONS_REVIEWED'"),
++        {'id':str(review_id),'a':str(assessment_id),'u':'user:'+str(actor_id)}).mappings().one_or_none()
++    if not row:raise WorkflowHeld('AR_REVIEWED_OBJECTIVE_OBLIGATIONS_REQUIRED')
++    review=row['detail']['review']
++    if digest(review)!=row['detail']['review_sha256']:raise WorkflowHeld('AR_OBJECTIVE_REVIEW_BINDING_INVALID')
++    validate_objective_review(context,selected_objective_ids(pool),review)
++    return review
++
++
+ def _pool(engine,actor_id,assessment_id,expected_revision,*,allow_empty=False):
+     from sitewise.project1.qg_v7_input import load_confirmed_context
+     from sitewise.db.m2_session import m2_session_for
+@@ -93,7 +197,9 @@ def assemble(session,engine,*,actor_id,assessment_id,expected_revision,include_e
+         'fielding_authorized':False,
+         **({'execution_policy_adoption_id':adopted['event_id'],
+             'evidence_catalogue_adoption_ids':adopted['catalogue_ids'],
+-            'terminal_policies':adopted['terminal_policies']} if adopted else {})}}
++            'terminal_policies':adopted['terminal_policies'],
++            **({'objective_evidence_binding':adopted['objective_evidence_binding'],
++                'execution_semantics_version':2} if adopted.get('objective_evidence_binding') else {})} if adopted else {})}}
+ 
+ 
+ def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,routing_adoption_ids=None):
+@@ -111,7 +217,7 @@ def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,
+     if not row:return None
+     detail=row['detail'];versions={q.question_id:q.question_version for q in context.questions}
+     if (row['receipt'].startswith(store.TEST_ONLY_RECEIPT_PREFIX)
+-        or detail.get('contract_version')!='egd-adopted-execution-policy/1'
++        or detail.get('contract_version') not in ('egd-adopted-execution-policy/1','egd-adopted-execution-policy/2')
+         or detail.get('context_digest')!=context.digest() or detail.get('revision')!=revision
+         or detail.get('question_versions')!=versions or not detail.get('evidence_catalogue_adoption_ids')):
+         raise WorkflowHeld('AR_EGD_ADOPTED_POLICY_BINDING_INVALID')
+@@ -136,7 +242,14 @@ def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,
+         terminal_policies=tuple(AuthorizedTerminalPolicy(v['policy_id'],v['kind'],tuple(AnswerCondition(**c)
+             for c in v['conditions'])) for v in detail.get('terminal_policies',[]))
+     except (KeyError,TypeError):raise WorkflowHeld('AR_POLICY_INVALID') from None
++    if detail.get('contract_version')=='egd-adopted-execution-policy/2':
++        from sitewise.db.m2_session import get_m2_engine
++        _,pool=_pool(get_m2_engine(),actor_id,assessment_id,revision)
++        reviewed=_objective_review(session,context,pool,actor_id,assessment_id,detail.get('objective_review_event_id'))
++        if reviewed!=detail.get('objective_evidence_binding'):raise WorkflowHeld('AR_OBJECTIVE_REVIEW_BINDING_INVALID')
++        validate_objective_policy(p,detail['terminal_policies'],reviewed)
+     return {'policy':p,'event_id':str(row['id']),'catalogue_ids':ids,'manifest_sha256':detail.get('manifest_sha256'),
++        'objective_evidence_binding':detail.get('objective_evidence_binding'),
+         'compiled_terminal_policies':terminal_policies,'terminal_policies':detail.get('terminal_policies',[])}
+ 
+ 
+@@ -204,26 +317,29 @@ def _policy_event(session,*,assessment_id,actor_id,detail,receipt):
+ 
+ 
+ def prepare_execution_policy(session,engine,*,actor_id,assessment_id,expected_revision,policy,terminal_policies,receipt,
+-                             record_preparation=True):
++                             record_preparation=True,objective_review_event_id=None):
+     """Normal owner workflow: prepare an exact review manifest, never approve it."""
+     from sitewise.project1.contracts import digest
+     from sitewise.project1.routing_design_engine import (ready_set_policy_from_dict,transition_design_from_dict,
+         bind_ready_set_policy,AuthorizedTerminalPolicy,AnswerCondition)
+-    context,_=_pool(engine,actor_id,assessment_id,expected_revision)
++    context,pool=_pool(engine,actor_id,assessment_id,expected_revision)
++    review=_objective_review(session,context,pool,actor_id,assessment_id,objective_review_event_id)
+     base=assemble(session,engine,actor_id=actor_id,assessment_id=assessment_id,expected_revision=expected_revision,
+         include_execution_policy=False)
+     if not base['ready']:raise WorkflowHeld('CQ_ADOPTED_WHOLE_POOL_ROUTING_REQUIRED')
+     try:
+         p=ready_set_policy_from_dict(policy)
++        validate_objective_policy(p,terminal_policies,review)
+         terminals=tuple(AuthorizedTerminalPolicy(v['policy_id'],v['kind'],tuple(AnswerCondition(**c)
+             for c in v['conditions'])) for v in terminal_policies)
+         design=bind_ready_set_policy(transition_design_from_dict(base['bundle']['design']),context,p,terminals)
+     except (TransitionRefused,KeyError,TypeError) as exc:raise WorkflowHeld(str(exc)) from None
+-    manifest={'contract_version':'egd-adopted-execution-policy/1','assessment_id':str(assessment_id),
++    manifest={'contract_version':'egd-adopted-execution-policy/2','assessment_id':str(assessment_id),
+         'owner_user_id':str(actor_id),'revision':expected_revision,'context_digest':context.digest(),
+         'question_versions':{q.question_id:q.question_version for q in context.questions},
+         'routing_adoption_ids':base['bundle']['adoption_ids'],
+-        'policy':asdict(p),'terminal_policies':terminal_policies,'compiled_design_digest':transition_digest(design)}
++        'policy':asdict(p),'terminal_policies':terminal_policies,'compiled_design_digest':transition_digest(design),
++        'objective_review_event_id':str(objective_review_event_id),'objective_evidence_binding':review}
+     detail={'event_kind':'EGD_EXECUTION_POLICY_PREPARED','context_digest':context.digest(),
+         'manifest':manifest,'manifest_sha256':digest(manifest),'scientific_approval_granted':False}
+     ident=_policy_event(session,assessment_id=assessment_id,actor_id=actor_id,detail=detail,receipt=receipt) if record_preparation else None
+@@ -248,7 +364,7 @@ def adopt_execution_policy(session,engine,*,actor_id,assessment_id,expected_revi
+     # Recompile against the current owner-confirmed pool immediately before adoption.
+     refreshed=prepare_execution_policy(session,engine,actor_id=actor_id,assessment_id=assessment_id,
+         expected_revision=expected_revision,policy=manifest['policy'],terminal_policies=manifest['terminal_policies'],receipt=receipt,
+-        record_preparation=False)
++        record_preparation=False,objective_review_event_id=manifest.get('objective_review_event_id'))
+     if refreshed['manifest_sha256']!=manifest_sha256:raise WorkflowHeld('AR_EGD_POLICY_DRAFT_BINDING_INVALID')
+     prior=_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision)
+     if prior and prior.get('manifest_sha256')==manifest_sha256:
+diff --git a/backend/src/sitewise/services/customer_questionnaire_service.py b/backend/src/sitewise/services/customer_questionnaire_service.py
+index ec232dc5..e1ef41bb 100644
+--- a/backend/src/sitewise/services/customer_questionnaire_service.py
++++ b/backend/src/sitewise/services/customer_questionnaire_service.py
+@@ -240,6 +240,28 @@ class CustomerQuestionnaireService:
+             lifecycle_status='EVIDENCE_INSUFFICIENT'
+         else:
+             lifecycle_status='IN_PROGRESS'
++        # Reconcile historical engine labels in the read envelope only. Raw
++        # routing rows/receipts stay byte-for-byte hash-verifiable.
++        execution_view=dict(adaptive) if adaptive else None
++        if execution_view and execution_view.get('scope')!=g.scope:
++            execution_view['recorded_execution_scope']=execution_view.get('scope')
++            execution_view['scope']=g.scope
++            execution_view['scope_reconciliation']='GRANT_SCOPE_AUTHORITATIVE; historical routing and receipt unchanged'
++        if s['state']=='WITHDRAWN':
++            adaptive_status='WITHDRAWN'
++            if execution_view:
++                execution_view.update(status='WITHDRAWN',can_submit=False,reason='CONSENT_WITHDRAWN')
++        objective_coverage=[]
++        binding=(p.get('confirmed_pool_transitions') or {}).get('objective_evidence_binding')
++        if binding and adaptive:
++            evidence={e['requirement_id']:e for e in adaptive['evidence']}
++            for oid in binding['selected_objectives']:
++                required=[r['requirement_id'] for r in binding['obligations'] if r['objective_id']==oid]
++                states={rid:evidence.get(rid,{}).get('state','UNRESOLVED') for rid in required}
++                objective_coverage.append({'objective_id':oid,'requirements':states,
++                    'sufficient':s['state']!='WITHDRAWN' and bool(required)
++                        and all(v in {'RESOLVED','INAPPLICABLE'} for v in states.values()),
++                    'consent_state':'WITHDRAWN' if s['state']=='WITHDRAWN' else 'CURRENT'})
+         return {'contract_version':'cq-session/1','session_id':s['id'],'campaign_id':s['campaign_id'],
+             'release_id':s['release_id'],'manifest_hash':release['manifest_hash'],
+             'manifest':m,'execution_scope':g.scope,'production_fielding_authorized':g.production_fielding_authorized,
+@@ -250,12 +272,14 @@ class CustomerQuestionnaireService:
+             'next_stimulus_kind':stimulus,'can_submit':can_act and next_slot is None and stimulus is None
+                 and (adaptive is None or adaptive['can_submit']),
+             'screen_disposition':disposition,'receipt':receipt['payload_json'] if receipt else None,
++            'completion_disposition':adaptive_status,
++            'objective_coverage':objective_coverage,
+             # Additive sibling of the manifest, never part of it: inserting a key into
+             # `m` would break digest(manifest)==release['manifest_hash'].
+             'consent_notice':(consent_notice.synthetic_notice(m,locale=s['locale']) if g.scope=='ISOLATED_TEST'
+                 else (g.measurement_context or {}).get('consent_notice') or consent_notice.build_notice(self.contract,scope=g.scope)),
+             'effective_consent_version':((g.measurement_context or {}).get('consent_notice') or {}).get('notice_hash',m['consent_version']),
+-            **({'adaptive_execution':adaptive} if adaptive else {})}
++            **({'adaptive_execution':execution_view} if execution_view else {})}
+ 
+     def read(self,sid,actor):
+         with self.store.open(actor) as unit:
+@@ -471,7 +495,10 @@ class CustomerQuestionnaireService:
+             payload={'contract_version':'cq-submission-receipt/1','receipt_id':str(uuid4()),
+                 'session_id':str(sid),'campaign_id':str(s['campaign_id']),'manifest_hash':manifest_hash,
+                 'answer_revision':revision,'submitted_revision':revision+1,'decision_hash':decision['decision_hash'],
+-                'disposition':result['screen_disposition'],'effective_answers':result['routing'],
++                'disposition':result.get('completion_disposition') or result['screen_disposition'],
++                'eligibility_disposition':result['screen_disposition'],
++                'completion_disposition':result.get('completion_disposition'),
++                'receipt_semantics_version':2,'effective_answers':result['routing'],
+                 'execution_scope':g.scope,'production_fielding_authorized':g.production_fielding_authorized}
+             if result.get('adaptive_execution'):
+                 payload['adaptive_execution']=result['adaptive_execution']
+diff --git a/backend/src/sitewise/services/dynamic_cq_publication.py b/backend/src/sitewise/services/dynamic_cq_publication.py
+index c4889d8b..4ede8a73 100644
+--- a/backend/src/sitewise/services/dynamic_cq_publication.py
++++ b/backend/src/sitewise/services/dynamic_cq_publication.py
+@@ -18,6 +18,21 @@ def require_publishable_pool(pool, *, synthetic_run_id=None):
+         raise CqRefused('CQ_DEFERRED_RESEARCH_REVIEW_REQUIRED',409,blockers=pool.get('deferred_research_review',[]))
+ 
+ 
++def require_objective_publication_binding(policy):
++    """New releases require the pinned reviewed objectives; legacy reads survive."""
++    from sitewise.services.confirmed_routing_policy import validate_objective_policy
++    from sitewise.project1.routing_design_engine import transition_design_from_dict,TransitionRefused
++    from sitewise.project1.contracts import WorkflowHeld
++    bundle=policy['confirmed_pool_transitions']
++    binding=bundle.get('objective_evidence_binding')
++    if not binding or bundle.get('execution_semantics_version')!=2:
++        raise CqRefused('AR_REVIEWED_OBJECTIVE_OBLIGATIONS_REQUIRED',409)
++    try:
++        validate_objective_policy(transition_design_from_dict(bundle['design']).ready_set_policy,
++                                  bundle.get('terminal_policies',[]),binding)
++    except (WorkflowHeld,TransitionRefused) as exc:raise CqRefused(str(exc),409) from None
++
++
+ class DynamicPublicationService:
+     def __init__(self,legacy):self.legacy=legacy;self.store=legacy.store
+ 
+@@ -119,6 +134,7 @@ class DynamicPublicationService:
+             if fresh is None or digest(fresh[0])!=digest(manifest):raise CqRefused('CQ_PUBLICATION_STALE_PREVIEW',409)
+             existing=unit.release_by_manifest_hash(digest(manifest))
+             if existing is None:
++                require_objective_publication_binding(policy)
+                 bank=unit.bank(manifest['bank_version'])
+                 if bank and bank['content_hash']!=rows['bank']['content_hash']:raise CqRefused('CQ_BANK_VERSION_COLLISION')
+                 if not bank:unit.insert_bank(**rows['bank'])
+diff --git a/backend/tests/project1/test_egd_ready_set.py b/backend/tests/project1/test_egd_ready_set.py
+index 34ae1bd4..1c7587e9 100644
+--- a/backend/tests/project1/test_egd_ready_set.py
++++ b/backend/tests/project1/test_egd_ready_set.py
+@@ -289,10 +289,17 @@ def test_owner_policy_preparation_does_not_approve_and_exact_adoption_is_separat
+     p=replace(p,catalogue_digest=evidence_catalogue_digest(p))
+     events=[]
+     monkeypatch.setattr(service,'_pool',lambda *a,**k:(c,{'confirmation_id':'unit'}))
++    # Objective evidence has its own prior review; this test continues to check
++    # preparation/adoption separation, not the scientific mapping validator.
++    reviewed={'contract_version':'egd-objective-obligations/1','selected_objectives':['UNIT'],
++        'obligations':[{'objective_id':'UNIT','requirement_id':r.requirement_id,
++            'question_ids':[m.question_id for m in p.mappings if m.requirement_id==r.requirement_id],
++            'applicability':[]} for r in p.requirements], 'eligibility_justifications':[]}
++    monkeypatch.setattr(service,'_objective_review',lambda *a,**k:reviewed)
+     monkeypatch.setattr(service,'assemble',lambda *a,**k:{'ready':True,'bundle':{'design':asdict(base),'adoption_ids':['UNIT-ROUTING-ADOPTION']}})
+     monkeypatch.setattr(service,'_policy_event',lambda *a,**k:(events.append(k['detail']),str(len(events)))[1])
+     prepared=service.prepare_execution_policy(None,None,actor_id='unit',assessment_id='unit',expected_revision=1,
+-        policy=asdict(p),terminal_policies=[],receipt='UNIT-REVIEW-PREPARED')
++        policy=asdict(p),terminal_policies=[],receipt='UNIT-REVIEW-PREPARED',objective_review_event_id='UNIT-OBJECTIVE-REVIEW')
+     assert not prepared['adopted'] and events[-1]['scientific_approval_granted'] is False
+     # Preparation and normal assembly must compile exactly the same reviewed design.
+     expected=compile_confirmed_pool_design(c,candidates,revision=1,ready_set_policy=p)

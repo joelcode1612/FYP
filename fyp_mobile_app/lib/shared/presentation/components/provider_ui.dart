@@ -90,7 +90,7 @@ class ProviderPageAppBar extends StatelessWidget
     super.key,
     required this.title,
     this.subtitle,
-    this.eyebrow = 'SITEWISE PROVIDER',
+    this.eyebrow = 'SiteWise PROVIDER',
     this.leading,
     this.subtitleStyle,
     this.systemOverlayStyle,

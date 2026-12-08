@@ -1,0 +1,2628 @@
+{
+  "contract_version": "cpf-stage2-confirm/1",
+  "marketplace_assessment_id": "90ad22e6-6e87-4da2-9f08-566cd048ae0c",
+  "m2_assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "revision": 12,
+  "review": {
+    "id": "0678a030-2185-4761-b39d-2fb576b4c4ba",
+    "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+    "assessment_revision": 12,
+    "actor_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01"
+  },
+  "unresolved_issues": [],
+  "confirmation": {
+    "id": "448f6990-1b2b-4cf7-8dd4-ca5cd23349ba",
+    "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+    "assessment_revision": 12,
+    "actor_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "snapshot_json": {
+      "restored_v3": {
+        "evidence": {
+          "property": {
+            "id": "EP-01051",
+            "title": "Uptown Damansara Corner Mezzanine Shop Office to Let",
+            "address": "Damansara Utama, Selangor; Damansara Utama, 47400 Petaling Jaya, Selangor",
+            "city": "Petaling Jaya",
+            "state": "Selangor",
+            "postcode": "47400",
+            "rental_rm": 11000.0,
+            "size_sqft": 2100.0,
+            "latitude": 3.136559963,
+            "longitude": 101.6230011,
+            "property_type": "Shophouse / Shop-office",
+            "image_url": "https://media.edgeprop.my/s3fs-public/5138_1777348311_5EdgPro5_img_5754_0.jpg",
+            "source_url": "https://www.edgeprop.my/rental/3345763/selangor/damansara_utama/commercial/shophouse/uptown-damansara-corner-mezzanine-shop-office-to-let",
+            "suitability_score": 46.26528603951424,
+            "dataset_validation": "UNVERIFIED_RESEARCH_DATASET",
+            "verification_status": "approved",
+            "is_published": true,
+            "fnb_competitors_500m": 47.0,
+            "nearest_transit_walk_m": 214.5772233816941
+          },
+          "peers": [
+            {
+              "id": "EP-01051",
+              "state": "Selangor",
+              "property_type": "Shophouse / Shop-office",
+              "fnb_competitors_500m": 47.0
+            },
+            {
+              "id": "EP-01058",
+              "state": "Selangor",
+              "property_type": "Shophouse / Shop-office",
+              "fnb_competitors_500m": 18.0
+            },
+            {
+              "id": "EP-01062",
+              "state": "Selangor",
+              "property_type": "Shophouse / Shop-office",
+              "fnb_competitors_500m": 15.0
+            },
+            {
+              "id": "MD-00002",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 56.0
+            },
+            {
+              "id": "MD-00004",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 35.0
+            },
+            {
+              "id": "MD-00018",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00031",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-00032",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 17.0
+            },
+            {
+              "id": "MD-00051",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00078",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-00079",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00082",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-00084",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 25.0
+            },
+            {
+              "id": "MD-00088",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 20.0
+            },
+            {
+              "id": "MD-00095",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00129",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00134",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00136",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00153",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 9.0
+            },
+            {
+              "id": "MD-00157",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00168",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00173",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00178",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00185",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00190",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00192",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00204",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 117.0
+            },
+            {
+              "id": "MD-00205",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 9.0
+            },
+            {
+              "id": "MD-00210",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00211",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00224",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00228",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00230",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00240",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-00241",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 35.0
+            },
+            {
+              "id": "MD-00242",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-00244",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00245",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 10.0
+            },
+            {
+              "id": "MD-00246",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00254",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-00255",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00256",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 19.0
+            },
+            {
+              "id": "MD-00263",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00267",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 45.0
+            },
+            {
+              "id": "MD-00269",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00281",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-00293",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 6.0
+            },
+            {
+              "id": "MD-00296",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00299",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00310",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00320",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-00321",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 23.0
+            },
+            {
+              "id": "MD-00338",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00341",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00344",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-00345",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00346",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 19.0
+            },
+            {
+              "id": "MD-00347",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00349",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 19.0
+            },
+            {
+              "id": "MD-00356",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00371",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00373",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 20.0
+            },
+            {
+              "id": "MD-00376",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00389",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00391",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 16.0
+            },
+            {
+              "id": "MD-00406",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 13.0
+            },
+            {
+              "id": "MD-00408",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00426",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00431",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-00432",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 16.0
+            },
+            {
+              "id": "MD-00450",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00453",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 17.0
+            },
+            {
+              "id": "MD-00457",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00467",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 79.0
+            },
+            {
+              "id": "MD-00487",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 13.0
+            },
+            {
+              "id": "MD-00510",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00513",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 40.0
+            },
+            {
+              "id": "MD-00517",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 10.0
+            },
+            {
+              "id": "MD-00518",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00531",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00555",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 21.0
+            },
+            {
+              "id": "MD-00564",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00599",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-00604",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 10.0
+            },
+            {
+              "id": "MD-00617",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00618",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00619",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 10.0
+            },
+            {
+              "id": "MD-00624",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00631",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-00639",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-00649",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00655",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 32.0
+            },
+            {
+              "id": "MD-00657",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00671",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00672",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 21.0
+            },
+            {
+              "id": "MD-00676",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 30.0
+            },
+            {
+              "id": "MD-00686",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 35.0
+            },
+            {
+              "id": "MD-00696",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00700",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00702",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 7.0
+            },
+            {
+              "id": "MD-00705",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00706",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-00710",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-00713",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-00714",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00718",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 9.0
+            },
+            {
+              "id": "MD-00721",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 41.0
+            },
+            {
+              "id": "MD-00729",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00731",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 25.0
+            },
+            {
+              "id": "MD-00737",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00742",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 35.0
+            },
+            {
+              "id": "MD-00746",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00749",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00752",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 13.0
+            },
+            {
+              "id": "MD-00762",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 12.0
+            },
+            {
+              "id": "MD-00767",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 16.0
+            },
+            {
+              "id": "MD-00779",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00780",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 14.0
+            },
+            {
+              "id": "MD-00781",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 7.0
+            },
+            {
+              "id": "MD-00804",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00810",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00811",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-00814",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00850",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00860",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00865",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 32.0
+            },
+            {
+              "id": "MD-00867",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 9.0
+            },
+            {
+              "id": "MD-00868",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00882",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00883",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-00885",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 7.0
+            },
+            {
+              "id": "MD-00891",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 68.0
+            },
+            {
+              "id": "MD-00910",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 14.0
+            },
+            {
+              "id": "MD-00911",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 6.0
+            },
+            {
+              "id": "MD-00912",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 19.0
+            },
+            {
+              "id": "MD-00913",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 7.0
+            },
+            {
+              "id": "MD-00914",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 16.0
+            },
+            {
+              "id": "MD-00916",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00918",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00920",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-00922",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 12.0
+            },
+            {
+              "id": "MD-00925",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 24.0
+            },
+            {
+              "id": "MD-00933",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-00934",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 17.0
+            },
+            {
+              "id": "MD-00943",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 10.0
+            },
+            {
+              "id": "MD-00952",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-00955",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-00961",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00966",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-00975",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 29.0
+            },
+            {
+              "id": "MD-00987",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 31.0
+            },
+            {
+              "id": "MD-01008",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 14.0
+            },
+            {
+              "id": "MD-01019",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 13.0
+            },
+            {
+              "id": "MD-01020",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 35.0
+            },
+            {
+              "id": "MD-01034",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 12.0
+            },
+            {
+              "id": "MD-01039",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 26.0
+            },
+            {
+              "id": "MD-01054",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 17.0
+            },
+            {
+              "id": "MD-01066",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 6.0
+            },
+            {
+              "id": "MD-01067",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01077",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01082",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01096",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-01099",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 13.0
+            },
+            {
+              "id": "MD-01112",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01114",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01122",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01130",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01133",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01144",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-01160",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01162",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 24.0
+            },
+            {
+              "id": "MD-01178",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 6.0
+            },
+            {
+              "id": "MD-01189",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01202",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-01203",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-01207",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 6.0
+            },
+            {
+              "id": "MD-01212",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01215",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-01221",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 81.0
+            },
+            {
+              "id": "MD-01257",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 20.0
+            },
+            {
+              "id": "MD-01259",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 74.0
+            },
+            {
+              "id": "MD-01272",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 30.0
+            },
+            {
+              "id": "MD-01279",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 15.0
+            },
+            {
+              "id": "MD-01283",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-01286",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 19.0
+            },
+            {
+              "id": "MD-01292",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-01298",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01303",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-01304",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 45.0
+            },
+            {
+              "id": "MD-01307",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-01308",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 93.0
+            },
+            {
+              "id": "MD-01318",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-01332",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-01338",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01339",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-01349",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01350",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01351",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01357",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 13.0
+            },
+            {
+              "id": "MD-01364",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 35.0
+            },
+            {
+              "id": "MD-01374",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01376",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01392",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 16.0
+            },
+            {
+              "id": "MD-01396",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-01405",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-01436",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 7.0
+            },
+            {
+              "id": "MD-01451",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-01457",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01458",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01465",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01475",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 17.0
+            },
+            {
+              "id": "MD-01482",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 12.0
+            },
+            {
+              "id": "MD-01488",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01513",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01514",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-01520",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01522",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01532",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 18.0
+            },
+            {
+              "id": "MD-01540",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01543",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01551",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-01552",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 30.0
+            },
+            {
+              "id": "MD-01566",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 20.0
+            },
+            {
+              "id": "MD-01570",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01587",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01637",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01643",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01645",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 34.0
+            },
+            {
+              "id": "MD-01648",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-01658",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01662",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01667",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-01677",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 3.0
+            },
+            {
+              "id": "MD-01681",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 21.0
+            },
+            {
+              "id": "MD-01692",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01703",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01711",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01715",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01734",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01746",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-01755",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 67.0
+            },
+            {
+              "id": "MD-01758",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-01776",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01782",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 4.0
+            },
+            {
+              "id": "MD-01783",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01787",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01807",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 28.0
+            },
+            {
+              "id": "MD-01822",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 11.0
+            },
+            {
+              "id": "MD-01825",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01826",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-01832",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01837",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 20.0
+            },
+            {
+              "id": "MD-01844",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01853",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01856",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01861",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 8.0
+            },
+            {
+              "id": "MD-01868",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 69.0
+            },
+            {
+              "id": "MD-01891",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01899",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01902",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01922",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-01923",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 23.0
+            },
+            {
+              "id": "MD-01928",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 1.0
+            },
+            {
+              "id": "MD-01939",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01954",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 6.0
+            },
+            {
+              "id": "MD-01955",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            },
+            {
+              "id": "MD-01957",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 2.0
+            },
+            {
+              "id": "MD-01959",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 34.0
+            },
+            {
+              "id": "MD-01963",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 6.0
+            },
+            {
+              "id": "MD-01965",
+              "state": "Selangor",
+              "property_type": "Retail space",
+              "fnb_competitors_500m": 5.0
+            },
+            {
+              "id": "MD-01971",
+              "state": "Selangor",
+              "property_type": "Shop lot",
+              "fnb_competitors_500m": 0.0
+            }
+          ],
+          "state": "CATALOGUE_AND_RECORDED_GEO",
+          "source": "fyp.catalogue_properties.source_data",
+          "property_evidence": {
+            "property": {
+              "id": "EP-01051",
+              "title": "Uptown Damansara Corner Mezzanine Shop Office to Let",
+              "address": "Damansara Utama, Selangor; Damansara Utama, 47400 Petaling Jaya, Selangor",
+              "city": "Petaling Jaya",
+              "state": "Selangor",
+              "postcode": "47400",
+              "rental_rm": 11000.0,
+              "size_sqft": 2100.0,
+              "latitude": 3.136559963,
+              "longitude": 101.6230011,
+              "property_type": "Shophouse / Shop-office",
+              "image_url": "https://media.edgeprop.my/s3fs-public/5138_1777348311_5EdgPro5_img_5754_0.jpg",
+              "source_url": "https://www.edgeprop.my/rental/3345763/selangor/damansara_utama/commercial/shophouse/uptown-damansara-corner-mezzanine-shop-office-to-let",
+              "suitability_score": 46.26528603951424,
+              "dataset_validation": "UNVERIFIED_RESEARCH_DATASET",
+              "verification_status": "approved",
+              "is_published": true,
+              "fnb_competitors_500m": 47.0,
+              "nearest_transit_walk_m": 214.5772233816941
+            },
+            "source": "fyp.catalogue_properties.source_data",
+            "field_mapping": {
+              "fnb_competitors_500m": "source_data.fnb_competitors_500m",
+              "nearest_transit_walk_m": "source_data.nearest_transit_walk_m"
+            },
+            "feature_snapshot_at": null,
+            "inventory_snapshot_at": null,
+            "availability": "VERIFIED_AVAILABLE",
+            "limitation": "Recorded catalogue evidence; neither current inventory nor independently verified business demand."
+          }
+        },
+        "routing": {
+          "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+          "instrument_version": "M2V3-RESTORED-06c074e10dc6",
+          "definition_count": 12,
+          "maximum_adaptive_questions": 2,
+          "fixed_complete": true,
+          "selected_adaptive": [
+            "A1",
+            "A4"
+          ],
+          "visible_question_count": 7,
+          "items": [
+            {
+              "item_key": "F1",
+              "question_text": "Which statement best describes your business experience?",
+              "requiredness": "REQUIRED",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "First F&B business",
+                    "label": "First F&B business"
+                  },
+                  {
+                    "code": "Previous F&B experience",
+                    "label": "Previous F&B experience"
+                  },
+                  {
+                    "code": "Expanding an existing F&B business",
+                    "label": "Expanding an existing F&B business"
+                  },
+                  {
+                    "code": "Experience outside F&B",
+                    "label": "Experience outside F&B"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 1,
+              "applicable": true,
+              "effective_required": true,
+              "effective_options": [
+                "First F&B business",
+                "Previous F&B experience",
+                "Expanding an existing F&B business",
+                "Experience outside F&B"
+              ],
+              "option_labels": {
+                "First F&B business": "First F&B business",
+                "Previous F&B experience": "Previous F&B experience",
+                "Expanding an existing F&B business": "Expanding an existing F&B business",
+                "Experience outside F&B": "Experience outside F&B"
+              }
+            },
+            {
+              "item_key": "F2",
+              "question_text": "What type of F&B business are you planning?",
+              "requiredness": "REQUIRED",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Café",
+                    "label": "Café"
+                  },
+                  {
+                    "code": "Restaurant",
+                    "label": "Restaurant"
+                  },
+                  {
+                    "code": "Fast food",
+                    "label": "Fast food"
+                  },
+                  {
+                    "code": "Bakery, dessert or beverage shop",
+                    "label": "Bakery, dessert or beverage shop"
+                  },
+                  {
+                    "code": "Not decided",
+                    "label": "Not decided"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 2,
+              "applicable": true,
+              "effective_required": true,
+              "effective_options": [
+                "Café",
+                "Restaurant",
+                "Fast food",
+                "Bakery, dessert or beverage shop",
+                "Not decided"
+              ],
+              "option_labels": {
+                "Café": "Café",
+                "Restaurant": "Restaurant",
+                "Fast food": "Fast food",
+                "Bakery, dessert or beverage shop": "Bakery, dessert or beverage shop",
+                "Not decided": "Not decided"
+              }
+            },
+            {
+              "item_key": "F3",
+              "question_text": "Who is your main intended customer group?",
+              "requiredness": "REQUIRED",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Nearby residents",
+                    "label": "Nearby residents"
+                  },
+                  {
+                    "code": "Office workers",
+                    "label": "Office workers"
+                  },
+                  {
+                    "code": "Students",
+                    "label": "Students"
+                  },
+                  {
+                    "code": "Families",
+                    "label": "Families"
+                  },
+                  {
+                    "code": "Visitors",
+                    "label": "Visitors"
+                  },
+                  {
+                    "code": "Not sure",
+                    "label": "Not sure"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 3,
+              "applicable": true,
+              "effective_required": true,
+              "effective_options": [
+                "Nearby residents",
+                "Office workers",
+                "Students",
+                "Families",
+                "Visitors",
+                "Not sure"
+              ],
+              "option_labels": {
+                "Nearby residents": "Nearby residents",
+                "Office workers": "Office workers",
+                "Students": "Students",
+                "Families": "Families",
+                "Visitors": "Visitors",
+                "Not sure": "Not sure"
+              }
+            },
+            {
+              "item_key": "F4",
+              "question_text": "How much do you expect each customer to spend per visit?",
+              "requiredness": "REQUIRED",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Below RM10",
+                    "label": "Below RM10"
+                  },
+                  {
+                    "code": "RM10–19.99",
+                    "label": "RM10–19.99"
+                  },
+                  {
+                    "code": "RM20–29.99",
+                    "label": "RM20–29.99"
+                  },
+                  {
+                    "code": "RM30–49.99",
+                    "label": "RM30–49.99"
+                  },
+                  {
+                    "code": "RM50 and above",
+                    "label": "RM50 and above"
+                  },
+                  {
+                    "code": "Not decided",
+                    "label": "Not decided"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 4,
+              "applicable": true,
+              "effective_required": true,
+              "effective_options": [
+                "Below RM10",
+                "RM10–19.99",
+                "RM20–29.99",
+                "RM30–49.99",
+                "RM50 and above",
+                "Not decided"
+              ],
+              "option_labels": {
+                "Below RM10": "Below RM10",
+                "RM10–19.99": "RM10–19.99",
+                "RM20–29.99": "RM20–29.99",
+                "RM30–49.99": "RM30–49.99",
+                "RM50 and above": "RM50 and above",
+                "Not decided": "Not decided"
+              }
+            },
+            {
+              "item_key": "F5",
+              "question_text": "Which preparations have you completed?",
+              "requiredness": "REQUIRED",
+              "answer_kind": "MULTI",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Customer demand research",
+                    "label": "Customer demand research"
+                  },
+                  {
+                    "code": "Competitor analysis",
+                    "label": "Competitor analysis"
+                  },
+                  {
+                    "code": "Financial planning",
+                    "label": "Financial planning"
+                  },
+                  {
+                    "code": "Pricing research",
+                    "label": "Pricing research"
+                  },
+                  {
+                    "code": "Site inspection",
+                    "label": "Site inspection"
+                  },
+                  {
+                    "code": "None yet",
+                    "label": "None yet"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+                  "exclusive": [
+                    "None yet"
+                  ]
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 5,
+              "applicable": true,
+              "effective_required": true,
+              "effective_options": [
+                "Customer demand research",
+                "Competitor analysis",
+                "Financial planning",
+                "Pricing research",
+                "Site inspection",
+                "None yet"
+              ],
+              "option_labels": {
+                "Customer demand research": "Customer demand research",
+                "Competitor analysis": "Competitor analysis",
+                "Financial planning": "Financial planning",
+                "Pricing research": "Pricing research",
+                "Site inspection": "Site inspection",
+                "None yet": "None yet"
+              }
+            },
+            {
+              "item_key": "A1",
+              "question_text": "Is your stated rental limit flexible?",
+              "requiredness": "CONDITIONAL",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Strict limit",
+                    "label": "Strict limit"
+                  },
+                  {
+                    "code": "Flexible, but not assessed",
+                    "label": "Flexible, but not assessed"
+                  },
+                  {
+                    "code": "Flexible with financial plan",
+                    "label": "Flexible with financial plan"
+                  },
+                  {
+                    "code": "Not sure",
+                    "label": "Not sure"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 6,
+              "applicable": true,
+              "effective_required": true,
+              "effective_options": [
+                "Strict limit",
+                "Flexible, but not assessed",
+                "Flexible with financial plan",
+                "Not sure"
+              ],
+              "option_labels": {
+                "Strict limit": "Strict limit",
+                "Flexible, but not assessed": "Flexible, but not assessed",
+                "Flexible with financial plan": "Flexible with financial plan",
+                "Not sure": "Not sure"
+              },
+              "selection_reason": "Listed rent RM11,000; declared limit RM8,000."
+            },
+            {
+              "item_key": "A4",
+              "question_text": "What evidence supports demand among your intended customers at this property?",
+              "requiredness": "CONDITIONAL",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Direct customer feedback",
+                    "label": "Direct customer feedback"
+                  },
+                  {
+                    "code": "Comparable outlet observations",
+                    "label": "Comparable outlet observations"
+                  },
+                  {
+                    "code": "Personal expectation only",
+                    "label": "Personal expectation only"
+                  },
+                  {
+                    "code": "No evidence yet",
+                    "label": "No evidence yet"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 10,
+              "applicable": true,
+              "effective_required": true,
+              "effective_options": [
+                "Direct customer feedback",
+                "Comparable outlet observations",
+                "Personal expectation only",
+                "No evidence yet"
+              ],
+              "option_labels": {
+                "Direct customer feedback": "Direct customer feedback",
+                "Comparable outlet observations": "Comparable outlet observations",
+                "Personal expectation only": "Personal expectation only",
+                "No evidence yet": "No evidence yet"
+              },
+              "selection_reason": "Customer demand research not reported."
+            },
+            {
+              "item_key": "A2",
+              "question_text": "What is the main factor holding back your business concept decision?",
+              "requiredness": "CONDITIONAL",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Customer demand",
+                    "label": "Customer demand"
+                  },
+                  {
+                    "code": "Competition",
+                    "label": "Competition"
+                  },
+                  {
+                    "code": "Investment cost",
+                    "label": "Investment cost"
+                  },
+                  {
+                    "code": "Not sure",
+                    "label": "Not sure"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 7,
+              "applicable": false,
+              "effective_required": false,
+              "effective_options": [
+                "Customer demand",
+                "Competition",
+                "Investment cost",
+                "Not sure"
+              ],
+              "option_labels": {
+                "Customer demand": "Customer demand",
+                "Competition": "Competition",
+                "Investment cost": "Investment cost",
+                "Not sure": "Not sure"
+              },
+              "selection_reason": "Business concept undecided (F2)."
+            },
+            {
+              "item_key": "A3",
+              "question_text": "How do you intend to differentiate your business from nearby F&B outlets?",
+              "requiredness": "CONDITIONAL",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Price",
+                    "label": "Price"
+                  },
+                  {
+                    "code": "Distinct products",
+                    "label": "Distinct products"
+                  },
+                  {
+                    "code": "Experience or convenience",
+                    "label": "Experience or convenience"
+                  },
+                  {
+                    "code": "No clear strategy yet",
+                    "label": "No clear strategy yet"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 8,
+              "applicable": false,
+              "effective_required": false,
+              "effective_options": [
+                "Price",
+                "Distinct products",
+                "Experience or convenience",
+                "No clear strategy yet"
+              ],
+              "option_labels": {
+                "Price": "Price",
+                "Distinct products": "Distinct products",
+                "Experience or convenience": "Experience or convenience",
+                "No clear strategy yet": "No clear strategy yet"
+              },
+              "selection_reason": "47 mapped outlets within 500m; P75 13 (n=271); competitor analysis reported."
+            },
+            {
+              "item_key": "A5",
+              "question_text": "How do you expect most customers to reach this property?",
+              "requiredness": "CONDITIONAL",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Walking",
+                    "label": "Walking"
+                  },
+                  {
+                    "code": "Public transport",
+                    "label": "Public transport"
+                  },
+                  {
+                    "code": "Private vehicle",
+                    "label": "Private vehicle"
+                  },
+                  {
+                    "code": "Delivery only",
+                    "label": "Delivery only"
+                  },
+                  {
+                    "code": "Not sure",
+                    "label": "Not sure"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 9,
+              "applicable": false,
+              "effective_required": false,
+              "effective_options": [
+                "Walking",
+                "Public transport",
+                "Private vehicle",
+                "Delivery only",
+                "Not sure"
+              ],
+              "option_labels": {
+                "Walking": "Walking",
+                "Public transport": "Public transport",
+                "Private vehicle": "Private vehicle",
+                "Delivery only": "Delivery only",
+                "Not sure": "Not sure"
+              },
+              "selection_reason": "Transit walk 214.58 m; threshold 500m; site inspection not reported; delivery-only no."
+            },
+            {
+              "item_key": "A6",
+              "question_text": "What supports your intended spending range?",
+              "requiredness": "CONDITIONAL",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Local customer feedback",
+                    "label": "Local customer feedback"
+                  },
+                  {
+                    "code": "Competitor price comparison",
+                    "label": "Competitor price comparison"
+                  },
+                  {
+                    "code": "Cost-based estimate",
+                    "label": "Cost-based estimate"
+                  },
+                  {
+                    "code": "Not validated",
+                    "label": "Not validated"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 11,
+              "applicable": false,
+              "effective_required": false,
+              "effective_options": [
+                "Local customer feedback",
+                "Competitor price comparison",
+                "Cost-based estimate",
+                "Not validated"
+              ],
+              "option_labels": {
+                "Local customer feedback": "Local customer feedback",
+                "Competitor price comparison": "Competitor price comparison",
+                "Cost-based estimate": "Cost-based estimate",
+                "Not validated": "Not validated"
+              },
+              "selection_reason": "Pricing research not reported."
+            },
+            {
+              "item_key": "D1",
+              "question_text": "Have local customers confirmed that they value your proposed competitive advantage?",
+              "requiredness": "CONDITIONAL",
+              "answer_kind": "SINGLE",
+              "option_values": {
+                "options": [
+                  {
+                    "code": "Yes, direct feedback",
+                    "label": "Yes, direct feedback"
+                  },
+                  {
+                    "code": "Only informal assumptions",
+                    "label": "Only informal assumptions"
+                  },
+                  {
+                    "code": "No research yet",
+                    "label": "No research yet"
+                  }
+                ],
+                "rules": {
+                  "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+                }
+              },
+              "allowed_states": [
+                "ANSWERED",
+                "NOT_PROVIDED"
+              ],
+              "lifecycle": "ACTIVE",
+              "sort_order": 12,
+              "applicable": false,
+              "effective_required": false,
+              "effective_options": [
+                "Yes, direct feedback",
+                "Only informal assumptions",
+                "No research yet"
+              ],
+              "option_labels": {
+                "Yes, direct feedback": "Yes, direct feedback",
+                "Only informal assumptions": "Only informal assumptions",
+                "No research yet": "No research yet"
+              }
+            }
+          ],
+          "routing": [
+            {
+              "id": "A1",
+              "rank": 100,
+              "title": "Rental budget",
+              "ok": true,
+              "why": "Listed rent RM11,000; declared limit RM8,000.",
+              "q": "Is your stated rental limit flexible?",
+              "opts": [
+                "Strict limit",
+                "Flexible, but not assessed",
+                "Flexible with financial plan",
+                "Not sure"
+              ]
+            },
+            {
+              "id": "A2",
+              "rank": 95,
+              "title": "Concept selection",
+              "ok": false,
+              "why": "Business concept undecided (F2).",
+              "q": "What is the main factor holding back your business concept decision?",
+              "opts": [
+                "Customer demand",
+                "Competition",
+                "Investment cost",
+                "Not sure"
+              ]
+            },
+            {
+              "id": "A3",
+              "rank": 85,
+              "title": "Competition",
+              "ok": false,
+              "why": "47 mapped outlets within 500m; P75 13 (n=271); competitor analysis reported.",
+              "q": "How do you intend to differentiate your business from nearby F&B outlets?",
+              "opts": [
+                "Price",
+                "Distinct products",
+                "Experience or convenience",
+                "No clear strategy yet"
+              ]
+            },
+            {
+              "id": "A5",
+              "rank": 75,
+              "title": "Access",
+              "ok": false,
+              "why": "Transit walk 214.58 m; threshold 500m; site inspection not reported; delivery-only no.",
+              "q": "How do you expect most customers to reach this property?",
+              "opts": [
+                "Walking",
+                "Public transport",
+                "Private vehicle",
+                "Delivery only",
+                "Not sure"
+              ]
+            },
+            {
+              "id": "A4",
+              "rank": 70,
+              "title": "Demand",
+              "ok": true,
+              "why": "Customer demand research not reported.",
+              "q": "What evidence supports demand among your intended customers at this property?",
+              "opts": [
+                "Direct customer feedback",
+                "Comparable outlet observations",
+                "Personal expectation only",
+                "No evidence yet"
+              ]
+            },
+            {
+              "id": "A6",
+              "rank": 65,
+              "title": "Pricing",
+              "ok": true,
+              "why": "Pricing research not reported.",
+              "q": "What supports your intended spending range?",
+              "opts": [
+                "Local customer feedback",
+                "Competitor price comparison",
+                "Cost-based estimate",
+                "Not validated"
+              ]
+            }
+          ],
+          "peer": {
+            "n": 271,
+            "t": 13,
+            "group": "State-wide fallback"
+          },
+          "diagnostic": null
+        },
+        "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+      },
+      "derived_selections": [],
+      "inactive_answer_keys": [
+        "A6"
+      ],
+      "snapshot_contract_version": "m2-confirmation/4",
+      "confirmation_scope": "M2_DECLARATIONS_ONLY",
+      "review_event_id": "0678a030-2185-4761-b39d-2fb576b4c4ba",
+      "review_event_hash": "e56f41f15f0828c53270b5935bba885d580a6a339c62ec840bce7d8e070282a2",
+      "item_definition_hashes": {
+        "9e463d39-ab23-5a71-821a-7c2d89263280": "db3aad9c84a72b8e86c2186d6102ef613164867efe90facf03797ba2440cf775",
+        "129aac29-33be-518e-9435-37430f681249": "e1743d3c5f2ed5b1506c900416911af3d277b797ec60d643ec95b6efdf522f7b",
+        "d7f2ab05-2a35-5e0f-a32e-2fcd1d136f00": "b3b1ddf9e9b6686ab69bc787b3eb4ea56efcd4d6d540a20fffd577d36ee821d1",
+        "8240910a-b39f-532d-a16a-be9c210688d3": "eea0906a9bc4cb6673c39bbed0185f664393bcf54c0120de1150214a1ccf24d0",
+        "b5787aff-fe34-5223-816b-bf0afebb27c2": "18f78b83dc86f9b7da4bae61c936b9bf7fd2cf05483b77a0ad93a14caa75c8d0",
+        "7153d66f-7424-5ec1-b79a-f9e938603a67": "b7312dd53dac9114215e5064dd291f9e75b078354cbb55d5f6ca0c880ed79924",
+        "6e629d16-27c7-518b-97e9-c49068d72bc9": "03b4f6eb569c799cb58722d520d3e2b1163b6efba6974ca94631d2439f63cf13",
+        "bef81c98-b65d-5c16-aa0a-9ac1eb165c87": "821e7c4c3adce348c855de6302775ba3d45a97ed5b22f04a2d0bc4625ee70d19",
+        "b1c33b1e-eb8d-5c2d-bef4-c905cfee99fc": "b18b4b734543ff386c3d78a8a69e2c236f22035927df573a6f05fb7c37cf49a6",
+        "0171f6af-9bf9-50bb-8e03-5fe1369ddc20": "721bc9b91c4d6c6d6295f6da987101bba466143370eef1f95805492c27b12c90",
+        "ddf6990a-4106-5e33-806b-45d602371142": "007b96d0a399dd66ddbfa27d810a5fe5393de0bac314910a58e8345f01c1b746",
+        "aaeafadc-3080-5da0-a537-07f1ae4be040": "63f78591783256af9af29950358cff0e465cb2b5ca30e7a803fd95ef64fd1ea6",
+        "81af6432-1748-5710-8463-75ce3dcddf15": "5a3855ec90422dc1fbe77cd65650858d1477f1d09d7ad996c6d13a0574a159df",
+        "ff3d336a-c8c8-5bab-88ee-c4d3e9f07761": "0d1dad0b6b5e781b884e3abf158b2c94d0cad1f077c4ad61a0f8bea18d8107a5"
+      },
+      "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "instrument_version": "M2V3-RESTORED-06c074e10dc6",
+      "instrument_digest": "2fc19f3af04c454286b31b36c9b7fae7c86aa2c08ec1b8698e5840030d218c30",
+      "assessment_revision": 12,
+      "answer_revisions": [
+        {
+          "item_key": "A1",
+          "answer_revision_id": "4ffcabae-f6dd-4129-a179-23bfa72f2884",
+          "item_version_id": "7153d66f-7424-5ec1-b79a-f9e938603a67",
+          "answer_state": "ANSWERED",
+          "value": "Flexible, but not assessed"
+        },
+        {
+          "item_key": "A4",
+          "answer_revision_id": "4dda2bce-ec36-444b-9a75-00ee066128f3",
+          "item_version_id": "0171f6af-9bf9-50bb-8e03-5fe1369ddc20",
+          "answer_state": "ANSWERED",
+          "value": "Personal expectation only"
+        },
+        {
+          "item_key": "A6",
+          "answer_revision_id": "3da349d8-868d-4f01-ac94-d33d25c88aa2",
+          "item_version_id": "ddf6990a-4106-5e33-806b-45d602371142",
+          "answer_state": "NOT_PROVIDED",
+          "value": null
+        },
+        {
+          "item_key": "F1",
+          "answer_revision_id": "3d95e244-6ba0-4908-b744-e83aacef2347",
+          "item_version_id": "9e463d39-ab23-5a71-821a-7c2d89263280",
+          "answer_state": "ANSWERED",
+          "value": "First F&B business"
+        },
+        {
+          "item_key": "F2",
+          "answer_revision_id": "4e1142d3-f453-437e-90b1-9615a877fba7",
+          "item_version_id": "129aac29-33be-518e-9435-37430f681249",
+          "answer_state": "ANSWERED",
+          "value": "Café"
+        },
+        {
+          "item_key": "F3",
+          "answer_revision_id": "b223a99c-570c-48fc-98cb-16926da4c07f",
+          "item_version_id": "d7f2ab05-2a35-5e0f-a32e-2fcd1d136f00",
+          "answer_state": "ANSWERED",
+          "value": "Nearby residents"
+        },
+        {
+          "item_key": "F4",
+          "answer_revision_id": "dd85cc75-6d55-4415-9602-d029df1222e5",
+          "item_version_id": "8240910a-b39f-532d-a16a-be9c210688d3",
+          "answer_state": "ANSWERED",
+          "value": "RM20–29.99"
+        },
+        {
+          "item_key": "F5",
+          "answer_revision_id": "b681c0bd-d074-4a48-91f7-d22e214db1bd",
+          "item_version_id": "b5787aff-fe34-5223-816b-bf0afebb27c2",
+          "answer_state": "ANSWERED",
+          "value": [
+            "Competitor analysis"
+          ]
+        },
+        {
+          "item_key": "V3_DETAILS",
+          "answer_revision_id": "dd815dac-77f6-4fd3-be9d-09fb29e44079",
+          "item_version_id": "81af6432-1748-5710-8463-75ce3dcddf15",
+          "answer_state": "ANSWERED",
+          "value": {
+            "products": [
+              "Coffee and tea",
+              "Bread and pastries",
+              "Cakes and desserts",
+              "Snacks"
+            ],
+            "services": [
+              "Dine-in",
+              "Takeaway",
+              "Delivery"
+            ],
+            "features": [
+              "Comfortable seating",
+              "Quick collection",
+              "Advance ordering"
+            ],
+            "occasion": "Social visit",
+            "exact": "NO"
+          }
+        },
+        {
+          "item_key": "V3_SETUP",
+          "answer_revision_id": "aa6c6f9f-0f53-470e-b7c7-591436aea347",
+          "item_version_id": "ff3d336a-c8c8-5bab-88ee-c4d3e9f07761",
+          "answer_state": "ANSWERED",
+          "value": {
+            "budget": "8000"
+          }
+        }
+      ],
+      "unresolved_candidate_findings": [],
+      "finding_decision_event_refs": {},
+      "research_uncertainty_confirmed": false,
+      "qj_handoff_authorized": false,
+      "ai_processing": {
+        "contract_version": "ai-processing-consent/1",
+        "decision": "GRANTED",
+        "provider": "tokenharbor",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "purpose": "Derive research objectives for this assessment from its confirmed business declarations, using an external AI model.",
+        "data_shared": [
+          "m2_answers",
+          "business_description",
+          "sections",
+          "confirmed_uncertainty",
+          "unknowns",
+          "supporting_sources",
+          "geography",
+          "identity"
+        ],
+        "entire_context_packet": true,
+        "single_attempt": true,
+        "max_attempts": 1,
+        "granted_by": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "consent_digest": "408897fc5688b1331da8f307334472929e2080c85e97a974f02b4ab7ec1f0cdc"
+      },
+      "ai_processing_qg": {
+        "contract_version": "ai-processing-consent-qg/1",
+        "decision": "GRANTED",
+        "provider": "tokenharbor",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "purpose": "Generate candidate customer questions for one admitted research objective from this assessment's confirmed business facts, using an external AI model. Candidate questions are reviewed by you, are not sent to customers and are not scientifically approved.",
+        "data_shared": [
+          "confirmed_facts",
+          "objective",
+          "measurement_specification",
+          "source_refs"
+        ],
+        "entire_context_packet": false,
+        "single_attempt": true,
+        "max_attempts": 1,
+        "granted_by": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "consent_digest": "a0ae3e4bc9787d4ac1acfa2bce9d4ce1426229937e61791d5b31a8c6cf0f7fa9"
+      }
+    },
+    "snapshot_digest": "84084553b9c847c22c34016be1ef00389de338ac1e919aa4c6301a82d6308c76",
+    "acknowledged_issue_ids": []
+  },
+  "confirmation_id": "448f6990-1b2b-4cf7-8dd4-ca5cd23349ba"
+}

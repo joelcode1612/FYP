@@ -114,8 +114,8 @@ class ExplanationDispatch:
 
     def __call__(self, packet: dict) -> ExplanationOutput:
         self.calls += 1
-        from sitewise.project1.explanation_technical import output_type,PROMPT_VERSION as TECHNICAL_PROMPT
-        type_=(output_type(packet) if getattr(getattr(self.runner,'prompts',{}).get(STAGE),'version',None)==TECHNICAL_PROMPT else ExplanationOutput)
+        from sitewise.project1.explanation_technical import output_type,SUPPORTED_PROMPTS
+        type_=(output_type(packet) if getattr(getattr(self.runner,'prompts',{}).get(STAGE),'version',None) in SUPPORTED_PROMPTS else ExplanationOutput)
         return self.runner(STAGE, packet, type_, prompt_key=STAGE,
                            attempt_slot=self.attempt_slot)
 
@@ -140,6 +140,11 @@ def prepare_dispatch(*, engine, actor_id: UUID, run_id: UUID,
     if not operator_receipt or not str(operator_receipt).strip():
         raise WorkflowHeld('EXPLANATION_OPERATOR_RECEIPT_ABSENT')
     version = prompt_version or explanation_prompt.PROMPT_VERSION
+    from sitewise.project1.explanation_technical import (CONTEXT_PROMPT_VERSION,
+                                                         ENTREPRENEUR_VERSIONS)
+    if (version in (CONTEXT_PROMPT_VERSION, *ENTREPRENEUR_VERSIONS)
+            and getattr(provider, 'mode', None) != 'json_schema'):
+        raise WorkflowHeld('EXPLANATION_CONTEXT_STRUCTURED_MODE_REQUIRED')
     authorization = SyntheticExplanationAuthorization(
         run_id=str(run_id),
         source_fingerprint=source_fingerprint,

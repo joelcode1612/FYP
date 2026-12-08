@@ -323,7 +323,7 @@ class _NotificationInboxSheetState extends State<NotificationInboxSheet> {
         ),
         SizedBox(height: 8),
         Text(
-          'New property updates and inspection requests will appear here.',
+          'New property updates and verification requests will appear here.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontFamily: kFontFamily,

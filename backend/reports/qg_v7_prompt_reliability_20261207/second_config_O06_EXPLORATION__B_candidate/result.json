@@ -1,0 +1,95 @@
+{
+  "case": "second_config/O06_EXPLORATION",
+  "version": "B_candidate",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+  "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "930ff17a672a5f16332565d90e5872f603ad845075face43454151d4153158ee",
+  "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\5\\request.json",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "Do you currently live in the neighbourhood near the proposed café location at Permas Avenue, Permas Jaya, Johor? Select one.",
+    "justification": "O06 needs a segment classifier before segment interest can be reported; the declared segment (nearby residents) supports a self-reported membership item with a non-membership and prefer-not-to-say option. This is a support item only and must be linked same-session to an independently answered interest item; it does not itself measure interest or verify membership externally.",
+    "denominator_specification": "Codes LIVES_NEARBY and DOES_NOT_LIVE_NEARBY form the self-reported segment denominator. Code PREFER_NOT_TO_SAY is excluded from that denominator and reported separately as item non-response; no option is routed or skipped.",
+    "used_confirmed_facts": [
+      "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+      "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394",
+      "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38"
+    ],
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Self-reported current membership in the declared customer segment (nearby residents), used only as a classifier for later linkage to a separately answered interest item",
+      "population": "Adults reachable in the area around selected property MD-03156 who may or may not belong to the declared nearby-residents segment; membership is self-reported, not verified.",
+      "reference_period": "Current place of residence at the time of answering.",
+      "options": [
+        {
+          "code": "LIVES_NEARBY",
+          "label": "Yes, I currently live in the neighbourhood near that location",
+          "order": 0
+        },
+        {
+          "code": "DOES_NOT_LIVE_NEARBY",
+          "label": "No, I do not currently live in that neighbourhood",
+          "order": 1
+        },
+        {
+          "code": "PREFER_NOT_TO_SAY",
+          "label": "Prefer not to say",
+          "order": 2
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "LIVES_NEARBY identifies self-reported segment members for linkage to a separately answered interest item; DOES_NOT_LIVE_NEARBY provides the comparison group. Selection is self-reported segment membership only, never verified membership and never an interest finding.",
+      "limitations": "No geographic catchment boundary for 'nearby' is defined, so self-reports may not match any sampling frame. Segment interest must come from a separate item linked in the same session; this item alone cannot support a segment-interest estimate."
+    }
+  },
+  "validation": {
+    "status": "REJECTED",
+    "code": "QG_CITED_FACT_NOT_CONFIRMED"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 7636,
+      "completion_tokens": 1124,
+      "total_tokens": 8760
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "f9f7d1c1857e01ee65fb0eedbde727e65815fc1430e35370a7debd75f745e67f"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2446,
+    "reasoning_chars": 1992,
+    "usage": {
+      "prompt_tokens": 7636,
+      "completion_tokens": 1124,
+      "total_tokens": 8760,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4096
+    }
+  },
+  "duration_seconds": 9.188
+}

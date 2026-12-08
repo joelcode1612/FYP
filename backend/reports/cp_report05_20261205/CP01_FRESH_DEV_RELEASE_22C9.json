@@ -1,0 +1,32 @@
+{
+  "contract_version": "cp01-fresh-dev-release/1",
+  "assessment_id": "362eacd4-ff42-4215-b551-e1242535ed7e",
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "respondent_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+  "synthetic_run_id": "d2bf62b2-93e0-5e4e-8ea9-e569e0ad041d",
+  "release_id": "69f5ec90-e95d-5753-999c-04bd053cbe4c",
+  "campaign_id": "8a8a311f-66cf-4df7-8f31-b8b5ba6dbc30",
+  "manifest_hash": "d5e97d939a46621c794285beafe54b358e610e21721e421c5cce17d5c846fc81",
+  "question_count": 2,
+  "source_class": "SYNTHETIC_FIXTURE",
+  "fielding_authorized": false,
+  "authority_event_id": "1a1636a7-2400-4367-99b2-636080170b97",
+  "authority_policy_version": "CQ_BOUNDED_HUMAN_DEVELOPMENT_PRETEST/1",
+  "consent_notice_hash": "0d94902af53e57cd88a8a4f5364b52d42d19573f8d1b6d73ee3c776ed1207b21",
+  "invitation": {
+    "campaign_id": "8a8a311f-66cf-4df7-8f31-b8b5ba6dbc30",
+    "release_id": "69f5ec90-e95d-5753-999c-04bd053cbe4c",
+    "manifest_hash": "d5e97d939a46621c794285beafe54b358e610e21721e421c5cce17d5c846fc81",
+    "title": "SYNTHETIC TECHNICAL TEST \u2014 EGD-CS questionnaire (2 questions)",
+    "session_id": null,
+    "session_summary": null,
+    "execution_scope": "ISOLATED_TEST",
+    "participant_kind": "HUMAN_DEVELOPMENT_PRETEST",
+    "development_only": true,
+    "research_mode": "COGNITIVE_PRETEST",
+    "development_authority_receipt": "1a1636a7-2400-4367-99b2-636080170b97",
+    "production_fielding_authorized": false
+  },
+  "receipt": "Owner authorized a bounded substantive-answer human development pretest retest on device 22c9eedb; no production fielding, no customer-demand evidence, no new cloud generation.",
+  "production_fielding_authorized": false
+}

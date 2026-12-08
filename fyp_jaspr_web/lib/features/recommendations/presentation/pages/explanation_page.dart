@@ -75,10 +75,7 @@ class _ExplanationPageState extends State<ExplanationPage> {
         if (snap.connectionState != ConnectionState.done) {
           return _page(
             title: 'Why this score',
-            child: div(classes: 'loading', [
-              span(classes: 'spinner', []),
-              Component.text('Loading explanation…'),
-            ]),
+            child: loadingState('Loading explanation…'),
           );
         }
 

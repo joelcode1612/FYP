@@ -8,7 +8,7 @@ import 'package:fyp/features/onboarding/presentation/widgets/onboarding_next_but
 import 'package:fyp/features/onboarding/presentation/widgets/onboarding_page_indicator.dart';
 
 /// Onboarding step 3 of 5 — Location Intelligence. Shows the four geospatial
-/// signals Sitewise evaluates: population, accessibility, competition, demand.
+/// signals SiteWise evaluates: population, accessibility, competition, demand.
 
 class OnboardingLocationIntelligencePage extends StatelessWidget {
   final VoidCallback onSkip;

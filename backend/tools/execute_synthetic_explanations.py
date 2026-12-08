@@ -43,6 +43,11 @@ WORKERS=3
 MARKETPLACE=UUID('bd70d7c6-cc80-4f95-98f5-f71b08d2f6f2')
 
 
+def marketplace(plan):
+    """Plan-supplied marketplace assessment; falls back to the original demo."""
+    return UUID(plan.get('marketplace_assessment_id') or MARKETPLACE)
+
+
 def components(plan):
     actor=UUID(plan['owner_user_id']);who=SimpleNamespace(user_id=actor)
     cap=SyntheticPreviewAuthorization(UUID(plan['run_id']),developer_user_id=actor)
@@ -58,9 +63,20 @@ def prepare(plan):
     if {str(c['session_id']) for c in grants['cases']}!={c['session_id'] for c in plan['cases']}:
         raise WorkflowHeld('EXPLANATION_SYNTHETIC_CASE_GRANT_MISMATCH')
     with ee.connection(actor) as c:
-        states=list(c.execute(text('SELECT state,count(*) FROM cq_sessions WHERE campaign_id=:c GROUP BY state'),{'c':UUID(plan['campaign_id'])}))
-    if states!=[('SUBMITTED',len(plan['cases']))]:raise WorkflowHeld('EXPLANATION_SYNTHETIC_COHORT_INCOMPLETE')
-    inventory=build_question_charts(ee,who,MARKETPLACE,resolve_m2=lambda:UUID(plan['assessment_id']))
+        states=dict(c.execute(text('SELECT state,count(*) FROM cq_sessions WHERE campaign_id=:c GROUP BY state'),{'c':UUID(plan['campaign_id'])}).all())
+        # Completeness is answer coverage, not submission. A session whose governed
+        # ready set reported EVIDENCE_INSUFFICIENT keeps its answers and its
+        # rendered exposures, so it still contributes to every EE-01 denominator;
+        # it simply cannot be submitted. Requiring SUBMITTED for all cases would
+        # discard those respondents from the explanation cohort for a reason that
+        # has nothing to do with the evidence being explained.
+        complete=c.execute(text('SELECT count(*) FROM cq_sessions s WHERE s.campaign_id=:c '
+            'AND (SELECT count(*) FROM cq_effective_answers a WHERE a.session_id=s.id)='
+            "(SELECT count(*) FROM jsonb_array_elements(CAST(:q AS jsonb))))"),
+            {'c':UUID(plan['campaign_id']),'q':json.dumps([q['id'] for q in plan['manifest']['questions']])}).scalar()
+    if complete!=len(plan['cases']):raise WorkflowHeld('EXPLANATION_SYNTHETIC_COHORT_INCOMPLETE')
+    if set(states)-{'SUBMITTED','ACTIVE'}:raise WorkflowHeld('EXPLANATION_SYNTHETIC_COHORT_INCOMPLETE')
+    inventory=build_question_charts(ee,who,marketplace(plan),resolve_m2=lambda:UUID(plan['assessment_id']))
     if inventory['campaign_id']!=plan['campaign_id']:raise WorkflowHeld('EXPLANATION_CAMPAIGN_CHANGED')
     rows=[q for q in inventory['questions'] if q['question_id'].startswith('v7:')]
     if len(rows)!=len(plan['manifest']['questions']) or {q['question_id'] for q in rows}!={q['id'] for q in plan['manifest']['questions']}:
@@ -116,7 +132,7 @@ def prepare(plan):
             'max_output_tokens':output_limit,'payload_bytes':len(body),'payload_sha256':hashlib.sha256(body).hexdigest(),
             'packet':packet,'entry':bundle.raw_entry,'messages':messages,'schema':schema})
     manifest={'version':'ee01-synthetic-technical-execution/1','owner_user_id':str(actor),
-        'assessment_id':plan['assessment_id'],'marketplace_assessment_id':str(MARKETPLACE),
+        'assessment_id':plan['assessment_id'],'marketplace_assessment_id':str(marketplace(plan)),
         'assessment_revision':revision,'withheld_questions':withheld,'existing_results':existing_results,
         'campaign_id':plan['campaign_id'],'release_id':plan['release_id'],'manifest_hash':plan['manifest_hash'],
         'synthetic_run_id':plan['run_id'],'provider':'Token Harbor','endpoint':ENDPOINT,'model':MODEL,
@@ -204,7 +220,7 @@ def main():
         return result
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         results=list(pool.map(execute,entries))
-    inventory=build_question_charts(ee,who,MARKETPLACE,resolve_m2=lambda:UUID(plan['assessment_id']))
+    inventory=build_question_charts(ee,who,marketplace(plan),resolve_m2=lambda:UUID(plan['assessment_id']))
     (OUT/'REPORT_API_READBACK.json').write_text(json.dumps(inventory,indent=2,default=str))
     summary={'wall_clock_seconds':round(time.monotonic()-batch_start,3),'manifest':mh,'results':results}
     (OUT/'EXECUTION_RESULTS.json').write_text(json.dumps(summary,indent=2,default=str))

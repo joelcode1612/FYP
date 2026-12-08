@@ -4,7 +4,7 @@ import 'package:fyp/core/theme/sitewise_theme.dart';
 
 /// A single read-only specification chip — icon plus label.
 ///
-/// The reference mockup used "4 Bedrooms / 4 Bathrooms / A Kitchen". Sitewise
+/// The reference mockup used "4 Bedrooms / 4 Bathrooms / A Kitchen". SiteWise
 /// properties are commercial units, so the labels come from real
 /// [CommercialProperty] fields: `sizeSqft`, `propertyType`, and the
 /// `requirements` list ("Ground Floor", "F&B Suitable", …).

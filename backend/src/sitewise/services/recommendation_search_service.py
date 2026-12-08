@@ -1160,12 +1160,19 @@ class RecommendationSearchService:
         return rows
 
     def _catalogue_revision(self) -> str:
-        """Cheap fingerprint of the catalogue's current content.
+        """Fingerprint every input that can change search/facet results.
 
-        Count + newest import timestamp is enough to invalidate on re-import.
-        Rental/price edits without a re-import are caught by the 30 s TTL on
-        the whole cache entry (see :meth:`_cache_get`).
+        The imported-catalogue fingerprint alone is insufficient for
+        operational properties. This folds in the same candidate revision used
+        by personalised recommendations, covering publication/unpublication,
+        rental/size/attribute changes, geographical measurement snapshots and
+        feature freshness. Consequently a newly published property cannot
+        remain invisible behind a search cache entry.
         """
+        from sitewise.repositories.recommendation_candidate_repository import (
+            RecommendationCandidateRepository,
+        )
+
         row = self.session.execute(
             text(
                 "SELECT count(*) AS total, max(imported_at) AS newest, "
@@ -1174,7 +1181,8 @@ class RecommendationSearchService:
                 "FROM fyp.catalogue_properties"
             )
         ).mappings().first()
-        return f"{int(row['total'])}:{row['newest']}:{row['publication_revision']}"
+        candidate_revision = RecommendationCandidateRepository(self.session).candidate_revision()
+        return f"{int(row['total'])}:{row['newest']}:{row['publication_revision']}:{candidate_revision}"
 
     @staticmethod
     def _cache_key(criteria: SearchCriteria, revision: str, model_token: str = "") -> str:

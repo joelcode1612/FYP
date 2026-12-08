@@ -1,0 +1,112 @@
+{
+  "contract_version": "cp09-assessment-to-report-chain/1",
+  "observed_at": "2026-12-07T17:38:02.637043+00:00",
+  "identity": {
+    "assessment_id": "362eacd4-ff42-4215-b551-e1242535ed7e",
+    "campaign_id": "bf18c599-578e-4e33-8d5d-800ad04adc07",
+    "release_id": "4bf40ae2-6d4a-5995-a964-c164b1f8f710",
+    "session_id": "28d168c1-832d-4d02-97d7-3b45db38b1a9",
+    "snapshot_id": "488bc3e8-bdae-438c-993f-833372752b70",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "release_id_readback": "4bf40ae2-6d4a-5995-a964-c164b1f8f710"
+  },
+  "single_assessment_guard": {
+    "campaign_binds_assessment": true,
+    "release_matches_expected": true,
+    "owner": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "revision": 17,
+    "confirmed_revision": 17
+  },
+  "stations": {
+    "1_release": {
+      "present": true,
+      "source_class": "ADOPTED",
+      "manifest_hash": "2e45559c484fa98b6c5e1f7b6dd533d326652465b169343d27fd8b6ac5189606",
+      "policy_hash": "090df8737cc93a6017f4f240ae38b195e49fe32fdd6c62e8c7a49dde04d378ff",
+      "created_at": "2026-12-07 20:03:44.079987+08:00"
+    },
+    "2_authority_ledger": [
+      {
+        "scope": "FIELDING",
+        "action": "AUTHORIZE",
+        "policy_hash": "239e72fb189ad34b90190c0c7734a4a1980632f12553c04a7d4fc3989711aa98",
+        "receipt": "Owner explicitly authorised customer participation for the adopted EP-02341 questionnaire release on 2026-12-07; consent remains the respondent decision.",
+        "created_at": "2026-12-07 23:52:48.516022+08:00",
+        "report_admission_granted": false
+      },
+      {
+        "scope": "MEASUREMENT",
+        "action": "AUTHORIZE",
+        "policy_hash": "a3d5f7780ef3c9c1c8ef6f7ae1a66f979c489d3af7978b72128eb5c4bd4a34f3",
+        "receipt": "Owner authorized the server-computed measurement policy for the adopted EP-02341 release on 2026-12-08; report admission remains held.",
+        "created_at": "2026-12-08 00:41:55.626216+08:00",
+        "report_admission_granted": false
+      },
+      {
+        "scope": "REPORT_MAPPING",
+        "action": "AUTHORIZE",
+        "policy_hash": "5bb3068825f3f152e9a23cf0d5944e5b8273b8e2cf62387ce92bcbd67dc2e944",
+        "receipt": "Owner mapped both adopted questions to canonical measurement line R03 on 2026-12-08; R03 remains SPECIFICATION_ONLY until report admission gates close, and R12 synthetic-preview placement is not used.",
+        "created_at": "2026-12-08 00:43:18.500755+08:00",
+        "report_admission_granted": false
+      }
+    ],
+    "3_session": {
+      "present": true,
+      "state": "SUBMITTED",
+      "consented": true,
+      "consent_version": "5bd0be556f8fea551a1c69bf5e82070956144c2e9ef8d2b3d7d25382547883ba",
+      "created_at": "2026-12-08 00:03:15.295740+08:00"
+    },
+    "3_receipt": {
+      "present": true,
+      "receipt_hash": "2b0505bb813179c8a4087feac070a741b23a451f38b4dbd26d3a09ce0c5190c3",
+      "disposition": "ELIGIBLE",
+      "production_admission": "ELIGIBLE",
+      "evidence_disposition": "NORMAL_COMPLETE",
+      "execution_scope": "PRODUCTION"
+    },
+    "4_measurement": {
+      "present": true,
+      "id": "488bc3e8-bdae-438c-993f-833372752b70",
+      "assessment_id": "362eacd4-ff42-4215-b551-e1242535ed7e",
+      "campaign_id": "bf18c599-578e-4e33-8d5d-800ad04adc07",
+      "slot_id": "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69",
+      "fingerprint": "c48e033633067afadd0f2f009a4ffd4f2e21d25e9683f8cde1d4ccb13fa7efa7",
+      "status": "WITHHELD_NOT_AUTHORIZED",
+      "scope": "PRODUCTION",
+      "q": 1,
+      "s": 1,
+      "a": 1,
+      "v": 1,
+      "rules_hash": "16d57a9540c568deaceb64c88b24470b1e1028fcf2063597556b166bd342117a",
+      "cutoff": "2026-12-08 00:58:07.891000+08:00"
+    },
+    "5_explanation": [
+      {
+        "result_id": "c11b995d-998a-5f36-99bb-f0344467d7e1",
+        "source_fingerprint": "c48e033633067afadd0f2f009a4ffd4f2e21d25e9683f8cde1d4ccb13fa7efa7",
+        "execution_kind": "DETERMINISTIC_ONLY",
+        "outcome": "DETERMINISTIC_ONLY",
+        "validation_status": "valid",
+        "authority": "CANDIDATE_UNVERIFIED",
+        "admitted": false,
+        "report_sections": [
+          "R03"
+        ],
+        "model_requested": null,
+        "prompt_version": null,
+        "run_id": null
+      }
+    ],
+    "6_report_readback": {
+      "present": true,
+      "snapshot_id": "488bc3e8-bdae-438c-993f-833372752b70",
+      "status": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+      "context_hash": "f19398a44bdf2a6c3ad3b686b1773f5b81ad7676c796d2705c1764d977274bfa",
+      "findings_included": false,
+      "report_admission_granted": false,
+      "boundary": "Report context is read back with verified integrity; findings are withheld because report admission is false by governed design."
+    }
+  }
+}

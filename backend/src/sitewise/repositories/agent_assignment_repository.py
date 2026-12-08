@@ -292,7 +292,7 @@ class AgentAssignmentRepository:
             WHERE listing_id=:id FOR UPDATE
         """), {"id": listing_id}).scalar()
         if row[0] in ("approved", "verified", "pending", "under_review") or state in ("accepted", "needs_correction", "submitted"):
-            raise ConflictError("Inspection evidence is protected. Use the correction workflow.")
+            raise ConflictError("Verification evidence is protected. Use the correction workflow.")
         if replacing and state == "requested":
             raise ConflictError("An Agent request is already pending. Cancel it before reassigning.")
         return True

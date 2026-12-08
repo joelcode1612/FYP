@@ -1,0 +1,2452 @@
+{
+  "run_id": "1eeaaac7-d572-5cf3-b7aa-09d527c2a22c",
+  "assessment_id": "728b6bd0-4124-5c4b-addd-c13fed1df981",
+  "campaign_id": "93cb5433-f94b-5fe3-a4e3-77eb1b09911f",
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+  "questions": [
+    {
+      "id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+      "section": "B_ADDITIONAL",
+      "source": "DETERMINISTIC_TECHNICAL_FIXTURE",
+      "type": "nominal_single",
+      "codes": [
+        "YES",
+        "NO",
+        "REFUSED"
+      ],
+      "validation": {
+        "id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+        "type": "nominal_single",
+        "codes": [
+          "YES",
+          "NO",
+          "REFUSED"
+        ],
+        "measurement_rules": {
+          "construct": "Self-reported recent takeaway-collection experience; qualification only.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Self-reported recent takeaway-collection experience; qualification only.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "denominator_codes": [
+            "YES",
+            "NO"
+          ],
+          "non_substantive_codes": [
+            "REFUSED"
+          ]
+        },
+        "measurement_specification": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "construct": "Self-reported recent takeaway-collection experience; qualification only.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Self-reported recent takeaway-collection experience; qualification only.",
+          "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "options": [
+            {
+              "code": "YES",
+              "label": "Yes",
+              "order": 0,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO",
+              "label": "No",
+              "order": 1,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "REFUSED",
+              "label": "Prefer not to answer",
+              "order": 2,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "question_obligation": "REQUIRED",
+        "exclusive_codes": [],
+        "substantive_codes": [
+          "YES",
+          "NO"
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "option_to_state_map": {
+          "YES": "ANSWERED_SUBSTANTIVE",
+          "NO": "ANSWERED_SUBSTANTIVE",
+          "REFUSED": "REFUSED"
+        }
+      },
+      "required_for_presentation": true,
+      "required_for_answer": true,
+      "wording": {
+        "EN": "In the past 30 days, have you personally collected a food or drink order for takeaway?"
+      },
+      "labels": {
+        "EN": {
+          "YES": "Yes",
+          "NO": "No",
+          "REFUSED": "Prefer not to answer"
+        }
+      },
+      "dependencies": [],
+      "stimulus_dependencies": [],
+      "feature_ids": [],
+      "version": "abe74a2fb37505f0dc0ce3d5e57916c0f62c7e9faef035c01e16af1617a70f32",
+      "gate_token": "ADOPTED_TRANSITION_DESIGN",
+      "objective_id": "TECH.QUALIFICATION",
+      "measurement_id": "TECH.QUALIFICATION",
+      "measurement_specification": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "SINGLE_CHOICE",
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "construct": "Self-reported recent takeaway-collection experience; qualification only.",
+        "population": "Technical synthetic respondents; recent collectors for research items",
+        "interpretation": "Self-reported recent takeaway-collection experience; qualification only.",
+        "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+        "reference_period": "Most recent takeaway collection in the past 30 days",
+        "options": [
+          {
+            "code": "YES",
+            "label": "Yes",
+            "order": 0,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NO",
+            "label": "No",
+            "order": 1,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "REFUSED",
+            "label": "Prefer not to answer",
+            "order": 2,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ]
+      },
+      "question_purpose": "EXPLORATION"
+    },
+    {
+      "id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+      "section": "B_ADDITIONAL",
+      "source": "DETERMINISTIC_TECHNICAL_FIXTURE",
+      "type": "nominal_single",
+      "codes": [
+        "APP",
+        "COUNTER",
+        "OTHER",
+        "REFUSED"
+      ],
+      "validation": {
+        "id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+        "type": "nominal_single",
+        "codes": [
+          "APP",
+          "COUNTER",
+          "OTHER",
+          "REFUSED"
+        ],
+        "measurement_rules": {
+          "construct": "Ordering channel for one recalled collection; OTHER is substantive, not missing.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Ordering channel for one recalled collection; OTHER is substantive, not missing.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "denominator_codes": [
+            "APP",
+            "COUNTER",
+            "OTHER"
+          ],
+          "non_substantive_codes": [
+            "REFUSED"
+          ]
+        },
+        "measurement_specification": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "construct": "Ordering channel for one recalled collection; OTHER is substantive, not missing.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Ordering channel for one recalled collection; OTHER is substantive, not missing.",
+          "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "options": [
+            {
+              "code": "APP",
+              "label": "Through an app or website before collection",
+              "order": 0,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COUNTER",
+              "label": "In person at the counter",
+              "order": 1,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTHER",
+              "label": "Another way",
+              "order": 2,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "REFUSED",
+              "label": "Prefer not to answer",
+              "order": 3,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "question_obligation": "REQUIRED",
+        "exclusive_codes": [],
+        "substantive_codes": [
+          "APP",
+          "COUNTER",
+          "OTHER"
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "option_to_state_map": {
+          "APP": "ANSWERED_SUBSTANTIVE",
+          "COUNTER": "ANSWERED_SUBSTANTIVE",
+          "OTHER": "ANSWERED_SUBSTANTIVE",
+          "REFUSED": "REFUSED"
+        }
+      },
+      "required_for_presentation": true,
+      "required_for_answer": true,
+      "wording": {
+        "EN": "Thinking only about your most recent takeaway collection in the past 30 days, how did you place that order?"
+      },
+      "labels": {
+        "EN": {
+          "APP": "Through an app or website before collection",
+          "COUNTER": "In person at the counter",
+          "OTHER": "Another way",
+          "REFUSED": "Prefer not to answer"
+        }
+      },
+      "dependencies": [],
+      "stimulus_dependencies": [],
+      "feature_ids": [],
+      "version": "550bede933a6c75917d243bdc47638c2e5977c35c20c68a909345aa357691cbc",
+      "gate_token": "ADOPTED_TRANSITION_DESIGN",
+      "objective_id": "TECH.CHANNEL",
+      "measurement_id": "TECH.CHANNEL",
+      "measurement_specification": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "SINGLE_CHOICE",
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "construct": "Ordering channel for one recalled collection; OTHER is substantive, not missing.",
+        "population": "Technical synthetic respondents; recent collectors for research items",
+        "interpretation": "Ordering channel for one recalled collection; OTHER is substantive, not missing.",
+        "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+        "reference_period": "Most recent takeaway collection in the past 30 days",
+        "options": [
+          {
+            "code": "APP",
+            "label": "Through an app or website before collection",
+            "order": 0,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "COUNTER",
+            "label": "In person at the counter",
+            "order": 1,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "OTHER",
+            "label": "Another way",
+            "order": 2,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "REFUSED",
+            "label": "Prefer not to answer",
+            "order": 3,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ]
+      },
+      "question_purpose": "EXPLORATION"
+    },
+    {
+      "id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+      "section": "B_ADDITIONAL",
+      "source": "DETERMINISTIC_TECHNICAL_FIXTURE",
+      "type": "nominal_single",
+      "codes": [
+        "EASY",
+        "NEUTRAL",
+        "DIFFICULT",
+        "REFUSED"
+      ],
+      "validation": {
+        "id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+        "type": "nominal_single",
+        "codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT",
+          "REFUSED"
+        ],
+        "measurement_rules": {
+          "construct": "Perceived online ordering ease for the recalled event; applies only to APP.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Perceived online ordering ease for the recalled event; applies only to APP.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "denominator_codes": [
+            "EASY",
+            "NEUTRAL",
+            "DIFFICULT"
+          ],
+          "non_substantive_codes": [
+            "REFUSED"
+          ]
+        },
+        "measurement_specification": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "construct": "Perceived online ordering ease for the recalled event; applies only to APP.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Perceived online ordering ease for the recalled event; applies only to APP.",
+          "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "options": [
+            {
+              "code": "EASY",
+              "label": "Easy",
+              "order": 0,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEUTRAL",
+              "label": "Neither easy nor difficult",
+              "order": 1,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DIFFICULT",
+              "label": "Difficult",
+              "order": 2,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "REFUSED",
+              "label": "Prefer not to answer",
+              "order": 3,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "question_obligation": "REQUIRED",
+        "exclusive_codes": [],
+        "substantive_codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT"
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "option_to_state_map": {
+          "EASY": "ANSWERED_SUBSTANTIVE",
+          "NEUTRAL": "ANSWERED_SUBSTANTIVE",
+          "DIFFICULT": "ANSWERED_SUBSTANTIVE",
+          "REFUSED": "REFUSED"
+        }
+      },
+      "required_for_presentation": true,
+      "required_for_answer": true,
+      "wording": {
+        "EN": "For that most recent order placed through an app or website, how easy or difficult was placing the order?"
+      },
+      "labels": {
+        "EN": {
+          "EASY": "Easy",
+          "NEUTRAL": "Neither easy nor difficult",
+          "DIFFICULT": "Difficult",
+          "REFUSED": "Prefer not to answer"
+        }
+      },
+      "dependencies": [],
+      "stimulus_dependencies": [],
+      "feature_ids": [],
+      "version": "951a7ac8e275561163080cacb0f8d98046d1208236adc0f054c6b2f5aa8cbdc0",
+      "gate_token": "ADOPTED_TRANSITION_DESIGN",
+      "objective_id": "TECH.APP",
+      "measurement_id": "TECH.APP",
+      "measurement_specification": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "SINGLE_CHOICE",
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "construct": "Perceived online ordering ease for the recalled event; applies only to APP.",
+        "population": "Technical synthetic respondents; recent collectors for research items",
+        "interpretation": "Perceived online ordering ease for the recalled event; applies only to APP.",
+        "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+        "reference_period": "Most recent takeaway collection in the past 30 days",
+        "options": [
+          {
+            "code": "EASY",
+            "label": "Easy",
+            "order": 0,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NEUTRAL",
+            "label": "Neither easy nor difficult",
+            "order": 1,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "DIFFICULT",
+            "label": "Difficult",
+            "order": 2,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "REFUSED",
+            "label": "Prefer not to answer",
+            "order": 3,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ]
+      },
+      "question_purpose": "EXPLORATION"
+    },
+    {
+      "id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+      "section": "B_ADDITIONAL",
+      "source": "DETERMINISTIC_TECHNICAL_FIXTURE",
+      "type": "nominal_single",
+      "codes": [
+        "EASY",
+        "NEUTRAL",
+        "DIFFICULT",
+        "REFUSED"
+      ],
+      "validation": {
+        "id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+        "type": "nominal_single",
+        "codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT",
+          "REFUSED"
+        ],
+        "measurement_rules": {
+          "construct": "Perceived in-person ordering ease for the recalled event; applies only to COUNTER. Not pooled with app ease.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Perceived in-person ordering ease for the recalled event; applies only to COUNTER. Not pooled with app ease.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "denominator_codes": [
+            "EASY",
+            "NEUTRAL",
+            "DIFFICULT"
+          ],
+          "non_substantive_codes": [
+            "REFUSED"
+          ]
+        },
+        "measurement_specification": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "construct": "Perceived in-person ordering ease for the recalled event; applies only to COUNTER. Not pooled with app ease.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Perceived in-person ordering ease for the recalled event; applies only to COUNTER. Not pooled with app ease.",
+          "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "options": [
+            {
+              "code": "EASY",
+              "label": "Easy",
+              "order": 0,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEUTRAL",
+              "label": "Neither easy nor difficult",
+              "order": 1,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DIFFICULT",
+              "label": "Difficult",
+              "order": 2,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "REFUSED",
+              "label": "Prefer not to answer",
+              "order": 3,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "question_obligation": "REQUIRED",
+        "exclusive_codes": [],
+        "substantive_codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT"
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "option_to_state_map": {
+          "EASY": "ANSWERED_SUBSTANTIVE",
+          "NEUTRAL": "ANSWERED_SUBSTANTIVE",
+          "DIFFICULT": "ANSWERED_SUBSTANTIVE",
+          "REFUSED": "REFUSED"
+        }
+      },
+      "required_for_presentation": true,
+      "required_for_answer": true,
+      "wording": {
+        "EN": "For that most recent order placed in person, how easy or difficult was placing the order at the counter?"
+      },
+      "labels": {
+        "EN": {
+          "EASY": "Easy",
+          "NEUTRAL": "Neither easy nor difficult",
+          "DIFFICULT": "Difficult",
+          "REFUSED": "Prefer not to answer"
+        }
+      },
+      "dependencies": [],
+      "stimulus_dependencies": [],
+      "feature_ids": [],
+      "version": "06ce0b5a53a1037756bf3e29bd5268b3efbd73a37838df6d3d494b974dae373a",
+      "gate_token": "ADOPTED_TRANSITION_DESIGN",
+      "objective_id": "TECH.COUNTER",
+      "measurement_id": "TECH.COUNTER",
+      "measurement_specification": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "SINGLE_CHOICE",
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "construct": "Perceived in-person ordering ease for the recalled event; applies only to COUNTER. Not pooled with app ease.",
+        "population": "Technical synthetic respondents; recent collectors for research items",
+        "interpretation": "Perceived in-person ordering ease for the recalled event; applies only to COUNTER. Not pooled with app ease.",
+        "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+        "reference_period": "Most recent takeaway collection in the past 30 days",
+        "options": [
+          {
+            "code": "EASY",
+            "label": "Easy",
+            "order": 0,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NEUTRAL",
+            "label": "Neither easy nor difficult",
+            "order": 1,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "DIFFICULT",
+            "label": "Difficult",
+            "order": 2,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "REFUSED",
+            "label": "Prefer not to answer",
+            "order": 3,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ]
+      },
+      "question_purpose": "EXPLORATION"
+    },
+    {
+      "id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+      "section": "B_ADDITIONAL",
+      "source": "DETERMINISTIC_TECHNICAL_FIXTURE",
+      "type": "nominal_single",
+      "codes": [
+        "SHORT",
+        "FULL",
+        "REFUSED"
+      ],
+      "validation": {
+        "id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+        "type": "nominal_single",
+        "codes": [
+          "SHORT",
+          "FULL",
+          "REFUSED"
+        ],
+        "measurement_rules": {
+          "construct": "Choice of optional feedback scope; no demand or preference inference.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Choice of optional feedback scope; no demand or preference inference.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "denominator_codes": [
+            "SHORT",
+            "FULL"
+          ],
+          "non_substantive_codes": [
+            "REFUSED"
+          ]
+        },
+        "measurement_specification": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "construct": "Choice of optional feedback scope; no demand or preference inference.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Choice of optional feedback scope; no demand or preference inference.",
+          "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "options": [
+            {
+              "code": "SHORT",
+              "label": "Finish after the core questions",
+              "order": 0,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FULL",
+              "label": "Answer the optional question",
+              "order": 1,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "REFUSED",
+              "label": "Prefer not to answer",
+              "order": 2,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "question_obligation": "REQUIRED",
+        "exclusive_codes": [],
+        "substantive_codes": [
+          "SHORT",
+          "FULL"
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "option_to_state_map": {
+          "SHORT": "ANSWERED_SUBSTANTIVE",
+          "FULL": "ANSWERED_SUBSTANTIVE",
+          "REFUSED": "REFUSED"
+        }
+      },
+      "required_for_presentation": true,
+      "required_for_answer": true,
+      "wording": {
+        "EN": "The core questions are complete. Would you like to answer one optional question about improving takeaway collection?"
+      },
+      "labels": {
+        "EN": {
+          "SHORT": "Finish after the core questions",
+          "FULL": "Answer the optional question",
+          "REFUSED": "Prefer not to answer"
+        }
+      },
+      "dependencies": [],
+      "stimulus_dependencies": [],
+      "feature_ids": [],
+      "version": "f64460612abf62a2607ddb37445fb76007d94dfc6026bad3d8048a83e2dea80b",
+      "gate_token": "ADOPTED_TRANSITION_DESIGN",
+      "objective_id": "TECH.SCOPE",
+      "measurement_id": "TECH.SCOPE",
+      "measurement_specification": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "SINGLE_CHOICE",
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "construct": "Choice of optional feedback scope; no demand or preference inference.",
+        "population": "Technical synthetic respondents; recent collectors for research items",
+        "interpretation": "Choice of optional feedback scope; no demand or preference inference.",
+        "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+        "reference_period": "Most recent takeaway collection in the past 30 days",
+        "options": [
+          {
+            "code": "SHORT",
+            "label": "Finish after the core questions",
+            "order": 0,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "FULL",
+            "label": "Answer the optional question",
+            "order": 1,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "REFUSED",
+            "label": "Prefer not to answer",
+            "order": 2,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ]
+      },
+      "question_purpose": "EXPLORATION"
+    },
+    {
+      "id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+      "section": "B_ADDITIONAL",
+      "source": "DETERMINISTIC_TECHNICAL_FIXTURE",
+      "type": "nominal_single",
+      "codes": [
+        "WAIT",
+        "STATUS",
+        "LOCATION",
+        "NONE",
+        "OTHER",
+        "REFUSED"
+      ],
+      "validation": {
+        "id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+        "type": "nominal_single",
+        "codes": [
+          "WAIT",
+          "STATUS",
+          "LOCATION",
+          "NONE",
+          "OTHER",
+          "REFUSED"
+        ],
+        "measurement_rules": {
+          "construct": "Optional exploratory collection improvement; NONE and OTHER are substantive. May be omitted only by explicit short-route policy.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Optional exploratory collection improvement; NONE and OTHER are substantive. May be omitted only by explicit short-route policy.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "denominator_codes": [
+            "WAIT",
+            "STATUS",
+            "LOCATION",
+            "NONE",
+            "OTHER"
+          ],
+          "non_substantive_codes": [
+            "REFUSED"
+          ]
+        },
+        "measurement_specification": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "construct": "Optional exploratory collection improvement; NONE and OTHER are substantive. May be omitted only by explicit short-route policy.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "interpretation": "Optional exploratory collection improvement; NONE and OTHER are substantive. May be omitted only by explicit short-route policy.",
+          "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+          "reference_period": "Most recent takeaway collection in the past 30 days",
+          "options": [
+            {
+              "code": "WAIT",
+              "label": "A shorter wait at collection",
+              "order": 0,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "STATUS",
+              "label": "Clearer order-ready information",
+              "order": 1,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "LOCATION",
+              "label": "A clearer collection point",
+              "order": 2,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "No change needed",
+              "order": 3,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTHER",
+              "label": "Another change",
+              "order": 4,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "REFUSED",
+              "label": "Prefer not to answer",
+              "order": 5,
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "question_obligation": "OPTIONAL",
+        "exclusive_codes": [],
+        "substantive_codes": [
+          "WAIT",
+          "STATUS",
+          "LOCATION",
+          "NONE",
+          "OTHER"
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "option_to_state_map": {
+          "WAIT": "ANSWERED_SUBSTANTIVE",
+          "STATUS": "ANSWERED_SUBSTANTIVE",
+          "LOCATION": "ANSWERED_SUBSTANTIVE",
+          "NONE": "ANSWERED_SUBSTANTIVE",
+          "OTHER": "ANSWERED_SUBSTANTIVE",
+          "REFUSED": "REFUSED"
+        }
+      },
+      "required_for_presentation": true,
+      "required_for_answer": false,
+      "wording": {
+        "EN": "For that most recent takeaway collection, which one change would have helped you most?"
+      },
+      "labels": {
+        "EN": {
+          "WAIT": "A shorter wait at collection",
+          "STATUS": "Clearer order-ready information",
+          "LOCATION": "A clearer collection point",
+          "NONE": "No change needed",
+          "OTHER": "Another change",
+          "REFUSED": "Prefer not to answer"
+        }
+      },
+      "dependencies": [],
+      "stimulus_dependencies": [],
+      "feature_ids": [],
+      "version": "8f615353a231eaa0bcf3006fb23801167a329c3177b09af7e47892262c839478",
+      "gate_token": "ADOPTED_TRANSITION_DESIGN",
+      "objective_id": "TECH.DETAIL",
+      "measurement_id": "TECH.DETAIL",
+      "measurement_specification": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "SINGLE_CHOICE",
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "construct": "Optional exploratory collection improvement; NONE and OTHER are substantive. May be omitted only by explicit short-route policy.",
+        "population": "Technical synthetic respondents; recent collectors for research items",
+        "interpretation": "Optional exploratory collection improvement; NONE and OTHER are substantive. May be omitted only by explicit short-route policy.",
+        "limitations": "Technical demonstration only; synthetic data are not customer findings.",
+        "reference_period": "Most recent takeaway collection in the past 30 days",
+        "options": [
+          {
+            "code": "WAIT",
+            "label": "A shorter wait at collection",
+            "order": 0,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "STATUS",
+            "label": "Clearer order-ready information",
+            "order": 1,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "LOCATION",
+            "label": "A clearer collection point",
+            "order": 2,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NONE",
+            "label": "No change needed",
+            "order": 3,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "OTHER",
+            "label": "Another change",
+            "order": 4,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "REFUSED",
+            "label": "Prefer not to answer",
+            "order": 5,
+            "value": null,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ]
+      },
+      "question_purpose": "EXPLORATION"
+    }
+  ],
+  "design": {
+    "configuration_id": "TECH-TAKEAWAY/1",
+    "revision": 1,
+    "start": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+    "questions": [
+      {
+        "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+        "codes": [
+          "YES",
+          "NO",
+          "REFUSED"
+        ],
+        "required": true,
+        "applicability": [],
+        "resolution_codes": [
+          "YES",
+          "NO"
+        ]
+      },
+      {
+        "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+        "codes": [
+          "APP",
+          "COUNTER",
+          "OTHER",
+          "REFUSED"
+        ],
+        "required": true,
+        "applicability": [
+          {
+            "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+            "operator": "EQ",
+            "code": "YES"
+          }
+        ],
+        "resolution_codes": [
+          "APP",
+          "COUNTER",
+          "OTHER"
+        ]
+      },
+      {
+        "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+        "codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT",
+          "REFUSED"
+        ],
+        "required": true,
+        "applicability": [
+          {
+            "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+            "operator": "EQ",
+            "code": "APP"
+          }
+        ],
+        "resolution_codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT"
+        ]
+      },
+      {
+        "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+        "codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT",
+          "REFUSED"
+        ],
+        "required": true,
+        "applicability": [
+          {
+            "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+            "operator": "EQ",
+            "code": "COUNTER"
+          }
+        ],
+        "resolution_codes": [
+          "EASY",
+          "NEUTRAL",
+          "DIFFICULT"
+        ]
+      },
+      {
+        "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+        "codes": [
+          "SHORT",
+          "FULL",
+          "REFUSED"
+        ],
+        "required": true,
+        "applicability": [
+          {
+            "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+            "operator": "EQ",
+            "code": "YES"
+          }
+        ],
+        "resolution_codes": [
+          "SHORT",
+          "FULL"
+        ]
+      },
+      {
+        "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+        "codes": [
+          "WAIT",
+          "STATUS",
+          "LOCATION",
+          "NONE",
+          "OTHER",
+          "REFUSED"
+        ],
+        "required": false,
+        "applicability": [
+          {
+            "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+            "operator": "EQ",
+            "code": "YES"
+          }
+        ],
+        "resolution_codes": [
+          "WAIT",
+          "STATUS",
+          "LOCATION",
+          "NONE",
+          "OTHER"
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "source": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+        "destination": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+        "conditions": []
+      },
+      {
+        "source": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+        "destination": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+        "conditions": []
+      },
+      {
+        "source": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+        "destination": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+        "conditions": []
+      },
+      {
+        "source": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+        "destination": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+        "conditions": []
+      },
+      {
+        "source": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+        "destination": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+        "conditions": []
+      },
+      {
+        "source": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+        "destination": "normal",
+        "conditions": []
+      }
+    ],
+    "terminals": [
+      {
+        "terminal_id": "normal",
+        "kind": "NORMAL_COMPLETE",
+        "reason": "All applicable collection obligations complete",
+        "policy_id": ""
+      },
+      {
+        "terminal_id": "screen",
+        "kind": "SCREEN_OUT",
+        "reason": "No recalled collection in the qualification window",
+        "policy_id": "TECH-SCREEN/1"
+      },
+      {
+        "terminal_id": "early",
+        "kind": "EARLY_COMPLETE",
+        "reason": "Core evidence sufficient; optional detail explicitly declined",
+        "policy_id": "TECH-SHORT/1"
+      }
+    ],
+    "version": "ar-transition-egd/1",
+    "execution_mode": "EGD_CS_READY_SET/1",
+    "ready_set_policy": {
+      "version": "egd-cs-policy/1",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "catalogue_id": "TECH-TAKEAWAY-CATALOGUE",
+      "catalogue_version": "1",
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "catalogue_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "requirements": [
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "construct": "Self-reported recent takeaway-collection experience; qualification only.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "mandatory": true,
+          "applicability": [],
+          "unavailable_reason": "",
+          "evidence_role": "RESPONDENT_QUALIFICATION"
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "construct": "Ordering channel for one recalled collection; OTHER is substantive, not missing.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "mandatory": true,
+          "applicability": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "operator": "EQ",
+              "code": "YES"
+            }
+          ],
+          "unavailable_reason": "",
+          "evidence_role": "RESEARCH"
+        },
+        {
+          "requirement_id": "TECH.APP",
+          "construct": "Perceived online ordering ease for the recalled event; applies only to APP.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "mandatory": true,
+          "applicability": [
+            {
+              "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+              "operator": "EQ",
+              "code": "APP"
+            }
+          ],
+          "unavailable_reason": "",
+          "evidence_role": "RESEARCH"
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "construct": "Perceived in-person ordering ease for the recalled event; applies only to COUNTER. Not pooled with app ease.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "mandatory": true,
+          "applicability": [
+            {
+              "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+              "operator": "EQ",
+              "code": "COUNTER"
+            }
+          ],
+          "unavailable_reason": "",
+          "evidence_role": "RESEARCH"
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "construct": "Choice of optional feedback scope; no demand or preference inference.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "mandatory": true,
+          "applicability": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "operator": "EQ",
+              "code": "YES"
+            }
+          ],
+          "unavailable_reason": "",
+          "evidence_role": "RESEARCH"
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "construct": "Optional exploratory collection improvement; NONE and OTHER are substantive. May be omitted only by explicit short-route policy.",
+          "population": "Technical synthetic respondents; recent collectors for research items",
+          "mandatory": false,
+          "applicability": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "operator": "EQ",
+              "code": "YES"
+            }
+          ],
+          "unavailable_reason": "",
+          "evidence_role": "RESEARCH"
+        }
+      ],
+      "mappings": [
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "requirement_id": "TECH.QUALIFICATION",
+          "substantive_codes": [
+            "YES",
+            "NO"
+          ],
+          "approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "requirement_id": "TECH.CHANNEL",
+          "substantive_codes": [
+            "APP",
+            "COUNTER",
+            "OTHER"
+          ],
+          "approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "requirement_id": "TECH.APP",
+          "substantive_codes": [
+            "EASY",
+            "NEUTRAL",
+            "DIFFICULT"
+          ],
+          "approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "requirement_id": "TECH.COUNTER",
+          "substantive_codes": [
+            "EASY",
+            "NEUTRAL",
+            "DIFFICULT"
+          ],
+          "approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+        },
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "requirement_id": "TECH.SCOPE",
+          "substantive_codes": [
+            "SHORT",
+            "FULL"
+          ],
+          "approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "requirement_id": "TECH.DETAIL",
+          "substantive_codes": [
+            "WAIT",
+            "STATUS",
+            "LOCATION",
+            "NONE",
+            "OTHER"
+          ],
+          "approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+        }
+      ],
+      "question_rules": [
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "item_obligation": "ASK_WHEN_APPLICABLE",
+          "priority": 0,
+          "stimulus_versions": [],
+          "availability": "AVAILABLE",
+          "unavailable_reason": ""
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "item_obligation": "ASK_WHEN_APPLICABLE",
+          "priority": 1,
+          "stimulus_versions": [],
+          "availability": "AVAILABLE",
+          "unavailable_reason": ""
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "item_obligation": "ASK_WHEN_APPLICABLE",
+          "priority": 2,
+          "stimulus_versions": [],
+          "availability": "AVAILABLE",
+          "unavailable_reason": ""
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "item_obligation": "ASK_WHEN_APPLICABLE",
+          "priority": 3,
+          "stimulus_versions": [],
+          "availability": "AVAILABLE",
+          "unavailable_reason": ""
+        },
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "item_obligation": "ASK_WHEN_APPLICABLE",
+          "priority": 4,
+          "stimulus_versions": [],
+          "availability": "AVAILABLE",
+          "unavailable_reason": ""
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "item_obligation": "EVIDENCE_ONLY",
+          "priority": 5,
+          "stimulus_versions": [],
+          "availability": "AVAILABLE",
+          "unavailable_reason": ""
+        }
+      ],
+      "hard_dependencies": [
+        [
+          "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2"
+        ],
+        [
+          "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451"
+        ],
+        [
+          "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb"
+        ],
+        [
+          "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+        ],
+        [
+          "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+        ],
+        [
+          "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451"
+        ],
+        [
+          "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb"
+        ],
+        [
+          "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+        ],
+        [
+          "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+        ],
+        [
+          "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+        ],
+        [
+          "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+        ]
+      ],
+      "priority_mode": "ORDINAL_ASCENDING",
+      "equivalence_approval_refs": [],
+      "alternative_attempt_policy_refs": [],
+      "evidence_completion_policy_id": "TECH-SHORT/1",
+      "allow_supplementary_omission": true,
+      "allow_incomplete_submission": false,
+      "group_policy_id": "",
+      "burden_policy_id": ""
+    }
+  },
+  "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+  "terminal_policies": [
+    {
+      "policy_id": "TECH-SCREEN/1",
+      "kind": "SCREEN_OUT",
+      "conditions": [
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "operator": "EQ",
+          "code": "NO"
+        }
+      ]
+    },
+    {
+      "policy_id": "TECH-SHORT/1",
+      "kind": "EARLY_COMPLETE",
+      "conditions": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "operator": "EQ",
+          "code": "SHORT"
+        }
+      ]
+    }
+  ],
+  "preparation_checks": {
+    "start": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+      "configuration_id": "TECH-TAKEAWAY/1",
+      "revision": 1,
+      "authority_receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "AWAITING_ANSWER",
+      "next_question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+      "reason": "GOVERNED_READY_SET",
+      "policy_id": null,
+      "can_submit": false,
+      "ready_set": [
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065"
+      ],
+      "ranking": [
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "rank": [
+            0,
+            0,
+            "v7:c759eb9f-83a5-523a-aee8-a7541210d065"
+          ]
+        }
+      ],
+      "eligibility": {
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "TEMPORARILY_BLOCKED",
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "TEMPORARILY_BLOCKED",
+        "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "TEMPORARILY_BLOCKED",
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "TEMPORARILY_BLOCKED",
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ELIGIBLE",
+        "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "TEMPORARILY_BLOCKED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "TECH.APP",
+          "state": "APPLICABILITY_UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "state": "APPLICABILITY_UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "state": "APPLICABILITY_UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "state": "APPLICABILITY_UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "state": "UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "state": "APPLICABILITY_UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [
+        "TECH.APP",
+        "TECH.CHANNEL",
+        "TECH.COUNTER",
+        "TECH.QUALIFICATION",
+        "TECH.SCOPE"
+      ],
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "trace": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "state": "TEMPORARILY_BLOCKED"
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "state": "TEMPORARILY_BLOCKED"
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "state": "TEMPORARILY_BLOCKED"
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "state": "TEMPORARILY_BLOCKED"
+        },
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "state": "ELIGIBLE"
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "state": "TEMPORARILY_BLOCKED"
+        }
+      ],
+      "execution_digest": "7280da2e325b8270fac321cccf33becb50d2ebed28295ce695832786d0f07e2c"
+    },
+    "branch": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+      "configuration_id": "TECH-TAKEAWAY/1",
+      "revision": 1,
+      "authority_receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "a8afc1f985e2ea103b89f5b195c153397a55a0ff13da8fc39f8a2f4bd4a70541",
+      "status": "AWAITING_ANSWER",
+      "next_question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+      "reason": "GOVERNED_READY_SET",
+      "policy_id": null,
+      "can_submit": false,
+      "ready_set": [
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451"
+      ],
+      "ranking": [
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "rank": [
+            0,
+            2,
+            "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451"
+          ]
+        }
+      ],
+      "eligibility": {
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "TEMPORARILY_BLOCKED",
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "ELIGIBLE",
+        "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "TEMPORARILY_BLOCKED",
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+        "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "TECH.APP",
+          "state": "UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+              "event_id": "channel-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "event_id": "qualification-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "state": "UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [
+        "TECH.APP",
+        "TECH.SCOPE"
+      ],
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "trace": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "state": "TEMPORARILY_BLOCKED"
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "state": "ELIGIBLE"
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "state": "TEMPORARILY_BLOCKED"
+        },
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "qualification-preparation"
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "channel-preparation"
+        }
+      ],
+      "execution_digest": "7f8e1499c5ff04193b85ca9a244f24bf63092de722914a5c4d424a8d68ea63e4"
+    },
+    "skip": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+      "configuration_id": "TECH-TAKEAWAY/1",
+      "revision": 1,
+      "authority_receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "bfa682ebd451a77e4b5137b7c294252aa671ae4b2441cf262835ee7d270c9771",
+      "status": "AWAITING_ANSWER",
+      "next_question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+      "reason": "GOVERNED_READY_SET",
+      "policy_id": null,
+      "can_submit": false,
+      "ready_set": [
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+      ],
+      "ranking": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "rank": [
+            0,
+            4,
+            "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+          ]
+        }
+      ],
+      "eligibility": {
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "ELIGIBLE",
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "INAPPLICABLE",
+        "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "TEMPORARILY_BLOCKED",
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+        "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "TECH.APP",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+              "event_id": "channel-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "event_id": "qualification-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "state": "UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [
+        "TECH.SCOPE"
+      ],
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "trace": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "state": "ELIGIBLE"
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "state": "TEMPORARILY_BLOCKED"
+        },
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "qualification-preparation"
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "channel-preparation"
+        }
+      ],
+      "execution_digest": "4d5e9b52f1d9af6f6fa54cefb936ce95027797ec5c70c26f294ae271e856c976"
+    },
+    "early": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+      "configuration_id": "TECH-TAKEAWAY/1",
+      "revision": 1,
+      "authority_receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "eb46e3b689b87b15e6900abcd2ce0bf5948959453eeacf48c0cdc11b3db54d7f",
+      "status": "EARLY_COMPLETE",
+      "next_question_id": null,
+      "reason": "ADOPTED_EVIDENCE_SUFFICIENCY",
+      "policy_id": "TECH-SHORT/1",
+      "can_submit": true,
+      "ready_set": [
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+      ],
+      "ranking": [
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "rank": [
+            1,
+            5,
+            "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+          ]
+        }
+      ],
+      "eligibility": {
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "ATTEMPT_RESOLVED",
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "ATTEMPT_RESOLVED",
+        "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "ELIGIBLE",
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+        "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "TECH.APP",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+              "event_id": "app-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+              "event_id": "channel-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "event_id": "qualification-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+              "event_id": "scope-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "trace": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "scope-preparation"
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "app-preparation"
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "state": "ELIGIBLE"
+        },
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "qualification-preparation"
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "channel-preparation"
+        }
+      ],
+      "execution_digest": "cb0d59c4d521c47f37b1c5708c0a599cf0eb4847ec4e84cb1b77b0f85862620d"
+    },
+    "normal": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+      "configuration_id": "TECH-TAKEAWAY/1",
+      "revision": 1,
+      "authority_receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "63dd24e30910164b767cbef3cff3f88449678bd9b2a8c80413cf9f56020dd53d",
+      "status": "NORMAL_COMPLETE",
+      "next_question_id": null,
+      "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+      "policy_id": null,
+      "can_submit": true,
+      "ready_set": [],
+      "ranking": [],
+      "eligibility": {
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "ATTEMPT_RESOLVED",
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "INAPPLICABLE",
+        "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "ATTEMPT_RESOLVED",
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "ATTEMPT_RESOLVED",
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+        "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "TECH.APP",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+              "event_id": "channel-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+              "event_id": "counter-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+              "event_id": "detail-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "event_id": "qualification-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+              "event_id": "scope-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "trace": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "scope-preparation"
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "counter-preparation"
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "detail-preparation"
+        },
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "qualification-preparation"
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "channel-preparation"
+        }
+      ],
+      "execution_digest": "2cb4f0937bc48aea26aa142041be79d8f05118d0c538bd5c4866dc13b6cd5f80"
+    },
+    "screen": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+      "configuration_id": "TECH-TAKEAWAY/1",
+      "revision": 1,
+      "authority_receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "b6ba2dfb47985ee39fafbd0e0461a106cb03133e579e9e7ae82bdc017d0792df",
+      "status": "SCREEN_OUT",
+      "next_question_id": null,
+      "reason": "INDEPENDENT_QUALIFICATION_POLICY",
+      "policy_id": "TECH-SCREEN/1",
+      "can_submit": true,
+      "ready_set": [],
+      "ranking": [],
+      "eligibility": {
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "INAPPLICABLE",
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "INAPPLICABLE",
+        "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "INAPPLICABLE",
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+        "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "INAPPLICABLE"
+      },
+      "evidence": [
+        {
+          "requirement_id": "TECH.APP",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "state": "INAPPLICABLE",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "event_id": "qualification-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "trace": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "qualification-preparation"
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "state": "SKIP_NOT_APPLICABLE"
+        }
+      ],
+      "execution_digest": "1cf2b9eb3dac1c6a3ec29d4434490753067d89ea7defff0c95fa2034cdfe34d4"
+    },
+    "insufficient": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+      "configuration_id": "TECH-TAKEAWAY/1",
+      "revision": 1,
+      "authority_receipt": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes.",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "19141cdee2bf1b6e48877d3871c0f230c6873a9831e658a78b5ce5761bc453ae",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "next_question_id": null,
+      "reason": "NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS",
+      "policy_id": null,
+      "can_submit": false,
+      "ready_set": [],
+      "ranking": [],
+      "eligibility": {
+        "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "ATTEMPT_RESOLVED",
+        "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "INAPPLICABLE",
+        "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "ATTEMPT_RESOLVED",
+        "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+        "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "TECH.APP",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.CHANNEL",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+              "event_id": "channel-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.COUNTER",
+          "state": "INAPPLICABLE",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.DETAIL",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+              "event_id": "detail-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.QUALIFICATION",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+              "event_id": "qualification-preparation",
+              "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "TECH.SCOPE",
+          "state": "UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [
+        "TECH.SCOPE"
+      ],
+      "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+      "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+      "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+      "trace": [
+        {
+          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "scope-preparation"
+        },
+        {
+          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "detail-preparation"
+        },
+        {
+          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "qualification-preparation"
+        },
+        {
+          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "channel-preparation"
+        }
+      ],
+      "execution_digest": "90e2f2c460c63496320fbc1207438b55a13f40f237069e9320470c16c4110c94"
+    }
+  },
+  "classification": "TEST_ONLY / NOT_FIELD_DATA",
+  "cloud_requests": 0,
+  "review_status": "DETERMINISTIC_WORDING_AND_MAPPING_REVIEW_PASSED",
+  "adopted": false,
+  "published": false
+}

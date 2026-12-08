@@ -394,7 +394,9 @@ class FypPropertyRepository:
 
         The imported catalogue rows in ``fyp.rental_properties`` carry their
         canonical text id in ``listing_id``; that mapping is used as a fallback
-        when a verified link is absent. Exactly ONE numeric target
+        when a verified link is absent. A numeric operational id is also
+        accepted directly for owner-created published properties that have no
+        research catalogue identity. Exactly ONE numeric target
         is chosen (verified link first, then canonical row, lowest id wins), so
         photos of different properties can never be combined. No publication
         filter is applied: these are catalogue research images, not the
@@ -417,6 +419,12 @@ class FypPropertyRepository:
                     FROM fyp.rental_properties p
                     WHERE p.listing_id = :pid
                       AND p.owner_id IS NULL
+                    UNION ALL
+                    SELECT p.id, 2 AS priority
+                    FROM fyp.rental_properties p
+                    WHERE p.id::text = :pid
+                      AND p.is_published IS TRUE
+                      AND p.verification_status = 'approved'
                 ), target AS (
                     SELECT property_id FROM candidates
                     ORDER BY priority, property_id
@@ -449,7 +457,8 @@ class FypPropertyRepository:
 
         Same resolution chain and tie-breaks as :meth:`get_catalogue_photos`
         (verified subject link first, then the canonical ownerless
-        ``rental_properties`` row; exactly ONE numeric target per catalogue
+        ``rental_properties`` row, then a directly addressed published
+        operational id; exactly ONE numeric target per catalogue
         id; primary photo first, then id ascending; blanks and duplicates
         dropped). Ids with no resolved photos are simply absent from the
         mapping. Used by the recommendation search response so a page of
@@ -474,6 +483,12 @@ class FypPropertyRepository:
                     JOIN requested r
                       ON (r.cid = p.listing_id OR r.cid = p.catalogue_id)
                     WHERE p.owner_id IS NULL
+                    UNION ALL
+                    SELECT r.cid, p.id, 2 AS priority
+                    FROM fyp.rental_properties p
+                    JOIN requested r ON r.cid = p.id::text
+                    WHERE p.is_published IS TRUE
+                      AND p.verification_status = 'approved'
                 ), target AS (
                     SELECT DISTINCT ON (cid) cid, property_id
                     FROM candidates

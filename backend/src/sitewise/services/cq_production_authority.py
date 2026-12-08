@@ -7,6 +7,64 @@ from sitewise.domain.customer_questionnaire import digest
 
 TABLE='public.cq_release_authority_events'
 MEASUREMENT_POLICY='EE01_DYNAMIC_ACCEPTED_EFFECTIVE_V1'
+HUMAN_PRETEST_POLICY='CQ_BOUNDED_HUMAN_DEVELOPMENT_PRETEST/1'
+
+
+def validate_human_pretest(policy,release,campaign,actor_id,operation,now):
+    """Exact, revocable development grant; never promotes a release to production."""
+    from datetime import datetime
+    try:
+        expiry=datetime.fromisoformat(policy['expires_at'])
+        recipients=policy['respondent_user_ids']
+        owner=str(campaign['owner_user_id'])
+        if (policy['version']!=HUMAN_PRETEST_POLICY or policy['production_fielding_authorized'] is not False
+            or policy['development_only'] is not True or policy['research_mode']!='COGNITIVE_PRETEST'
+            or policy['campaign_id']!=str(campaign['id']) or policy['owner_user_id']!=owner
+            or policy['release_id']!=str(release['id']) or policy['manifest_hash']!=release['manifest_hash']
+            or release['source_class']!='SYNTHETIC_FIXTURE' or not isinstance(recipients,list)
+            or not recipients or len(recipients)!=len(set(recipients)) or owner in recipients
+            or expiry.tzinfo is None or expiry<=now):
+            raise ValueError('scope')
+        allowed=recipients if operation=='participate' else recipients+[owner]
+        if str(actor_id) not in allowed:raise ValueError('recipient')
+        notice=policy['consent_notice']
+        if (not notice.get('human_development_pretest') or notice.get('approval_state')!='APPROVED'
+            or notice.get('approved_for_scope') is not True or not notice.get('disclosures')
+            or digest({k:v for k,v in notice.items() if k!='notice_hash'})!=notice['notice_hash']):
+            raise ValueError('notice')
+        run=(release['manifest_json'].get('synthetic_test') or {}).get('run_id')
+        if not run or policy['synthetic_instrument_run_id']!=run:raise ValueError('run')
+    except (KeyError,TypeError,ValueError):
+        raise CqRefused('CQ_CONTROLLED_PRETEST_NOT_AUTHORIZED',403) from None
+    return notice
+
+
+def record_human_pretest(conn,*,actor_id,assessment_id,campaign_id,respondent_id,expires_at,notice,receipt):
+    """Owner-authorized operator decision in the existing append-only ledger."""
+    from datetime import datetime,timezone,timedelta
+    from sitewise.db.m2_session import bind_m2_actor
+    bind_m2_actor(conn,actor_id)
+    campaign=conn.execute(text('SELECT * FROM cq_campaigns WHERE id=:c AND assessment_id=:a AND owner_user_id=:u'),
+        {'c':campaign_id,'a':assessment_id,'u':actor_id}).mappings().one_or_none()
+    if not campaign:raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
+    release=conn.execute(text('SELECT * FROM cq_manifest_releases WHERE id=:r'),{'r':campaign['release_id']}).mappings().one()
+    if not conn.scalar(text("SELECT 1 FROM users WHERE user_id=:u AND account_status='active'"),{'u':respondent_id}):
+        raise CqRefused('CQ_PRETEST_RESPONDENT_NOT_ACTIVE',409)
+    now=datetime.now(timezone.utc)
+    if not now<expires_at<=now+timedelta(hours=24) or not 8<=len(receipt.strip())<=1000:
+        raise CqRefused('CQ_PRETEST_BOUNDED_AUTHORITY_REQUIRED',422)
+    policy={'version':HUMAN_PRETEST_POLICY,'development_only':True,'production_fielding_authorized':False,
+        'research_mode':'COGNITIVE_PRETEST','campaign_id':str(campaign_id),'owner_user_id':str(actor_id),
+        'release_id':str(release['id']),'manifest_hash':release['manifest_hash'],
+        'respondent_user_ids':[str(respondent_id)],'expires_at':expires_at.isoformat(),
+        'synthetic_instrument_run_id':(release['manifest_json'].get('synthetic_test') or {}).get('run_id'),
+        'consent_notice':notice}
+    validate_human_pretest(policy,release,campaign,actor_id,'invite',now)
+    ident=uuid4()
+    conn.execute(text(f'INSERT INTO {TABLE}(event_id,campaign_id,release_id,assessment_id,owner_user_id,manifest_hash,scope,action,policy_json,policy_hash,receipt) VALUES(:id,:c,:r,:a,:u,:mh,\'FIELDING\',\'AUTHORIZE\',CAST(:p AS jsonb),:ph,:receipt)'),
+        {'id':ident,'c':campaign_id,'r':release['id'],'a':assessment_id,'u':actor_id,
+         'mh':release['manifest_hash'],'p':json.dumps(policy),'ph':digest(policy),'receipt':receipt})
+    return {'event_id':str(ident),'policy':policy,'production_fielding_authorized':False}
 
 def owner_notice(campaign_id):
     """Configured disclosure; activation still requires an explicit FIELDING event."""
@@ -82,11 +140,32 @@ def require_report_mapping(conn,*,campaign_id,release,question_id,question_versi
 class ReleaseAuthorityService:
     def __init__(self,store):self.store=store
 
+    def _owned_release(self,actor,assessment_id,campaign_id):
+        """Owner and exact-release binding, without requiring a notice to exist.
+
+        CP-02: `privacy_draft` used to validate by calling `read()`, but `read()`
+        builds the notice from the draft file. On a fresh campaign that file does
+        not exist yet, so `CQ_PRIVACY_CONFIGURATION_REQUIRED` was raised by the
+        very call that was supposed to create it. The draft could therefore never
+        be written, no notice could ever be approved, and production fielding was
+        unreachable from the application. These are the same two checks `read()`
+        performs, factored out so saving the draft does not depend on its result.
+        """
+        with self.store.open(actor) as unit:
+            campaign=unit.campaign(campaign_id)
+            if (not campaign or str(campaign['owner_user_id'])!=str(actor)
+                    or str(campaign['assessment_id'])!=str(assessment_id)):
+                raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
+            release=unit.release(campaign['release_id'])
+            if not release or digest(release['manifest_json'])!=release['manifest_hash']:
+                raise CqRefused('CQ_RELEASE_AUTHORITY_BINDING_INVALID',503)
+            return dict(campaign),dict(release)
+
     def privacy_draft(self,actor,assessment_id,campaign_id,terms=None):
         # Draft configuration only: never consumed by production authority.
         from pathlib import Path
         import os
-        self.read(actor,assessment_id,campaign_id) # owner + exact release checks
+        self._owned_release(actor,assessment_id,campaign_id)
         path=Path(__file__).resolve().parents[3]/'var'/'privacy_drafts'/f'{campaign_id}.json'
         if terms is not None:
             if (not isinstance(terms,dict) or not terms or len(json.dumps(terms))>12000
@@ -198,10 +277,26 @@ class ProductionCqAuthority:
         from sitewise.services.ports.cq_store_port import CqGrant
         from sitewise.project1 import consent_notice
         from sitewise.services.customer_questionnaire_candidate import load_sources
-        if release['source_class']!='ADOPTED':raise CqRefused('PRODUCTION_FIELDING_HOLD',503)
         campaign=unit.campaign_for_release(release['id'])
         if not campaign:raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
         row=current(unit.session,campaign_id=campaign['id'],scope='FIELDING',release=release)
+        if row['policy_json'].get('version')==HUMAN_PRETEST_POLICY:
+            from datetime import datetime,timezone
+            from sitewise.core.config import settings
+            from sqlalchemy.engine import make_url
+            target=make_url(settings.database_url)
+            if target.host not in ('localhost','127.0.0.1','::1') or not settings.cq_synthetic_preview_enabled:
+                raise CqRefused('CQ_CONTROLLED_PRETEST_LOCAL_ONLY',403)
+            notice=validate_human_pretest(row['policy_json'],release,campaign,actor_id,operation,datetime.now(timezone.utc))
+            consent_notice.require_approved(notice)
+            return CqGrant('ISOLATED_TEST',str(row['event_id']),False,{
+                'source_class':'SYNTHETIC_FIXTURE','research_mode':'COGNITIVE_PRETEST',
+                'participant_kind':'HUMAN_DEVELOPMENT_PRETEST','real_reportable':False,
+                'eligibility':'ELIGIBLE','qualification_version':'OWNER_BOUNDED_HUMAN_PRETEST/1',
+                'receipt':str(row['event_id']),'consent_notice':notice,
+                'allowed_respondent_ids':row['policy_json']['respondent_user_ids'],
+                'synthetic_execution_run_id':row['policy_json']['synthetic_instrument_run_id']})
+        if release['source_class']!='ADOPTED':raise CqRefused('PRODUCTION_FIELDING_HOLD',503)
         notice=row['policy_json'].get('consent_notice')
         if not notice or digest({k:v for k,v in notice.items() if k!='notice_hash'})!=notice.get('notice_hash'):
             raise CqRefused('CQ_FIELDING_NOTICE_BINDING_INVALID',409)

@@ -49,12 +49,19 @@ class CqSession {
     r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
   );
   static final _hash = RegExp(r'^[0-9a-f]{64}$');
+  static bool humanDevelopmentPretest(Map<String, dynamic> d) =>
+      d['execution_scope'] == 'ISOLATED_TEST' &&
+      d['production_fielding_authorized'] == false &&
+      d['participant_kind'] == 'HUMAN_DEVELOPMENT_PRETEST' &&
+      d['research_mode'] == 'COGNITIVE_PRETEST' &&
+      d['development_only'] == true &&
+      _uuid.hasMatch(d['development_authority_receipt'] as String? ?? '');
   static void authority(Map<String, dynamic> data, bool allowIsolatedTesting) {
     final scope = data['execution_scope'];
     if (!(scope == 'PRODUCTION' &&
             data['production_fielding_authorized'] == true) &&
         !(scope == 'ISOLATED_TEST' &&
-            allowIsolatedTesting &&
+            (allowIsolatedTesting || humanDevelopmentPretest(data)) &&
             data['production_fielding_authorized'] == false)) {
       throw const FormatException(
         'Customer participation is held pending authorization.',
@@ -94,6 +101,20 @@ class CqSession {
     // FormatException before a single question was shown.
     final dynamicPool = m['contract_version'] == 'cq-dynamic-manifest/1';
     final syntheticBinding = m['synthetic_test'];
+    final humanPretest = humanDevelopmentPretest(d);
+    if (humanPretest) {
+      final notice = d['consent_notice'];
+      if (notice is! Map || notice['human_development_pretest'] != true ||
+          notice['approved_for_scope'] != true || notice['approval_state'] != 'APPROVED' ||
+          syntheticBinding is! Map ||
+          syntheticBinding['run_id'] != d['development_instrument_run_id']) {
+        throw const FormatException('Human development pretest binding failed.');
+      }
+      final body = Map<String, dynamic>.from(notice)..remove('notice_hash');
+      if (cqDigest(body) != notice['notice_hash']) {
+        throw const FormatException('Human test notice integrity failed.');
+      }
+    }
     final authorizedSyntheticDynamic =
         allowIsolatedTesting &&
         d['execution_scope'] == 'ISOLATED_TEST' &&
@@ -137,7 +158,7 @@ class CqSession {
         (dynamicPool &&
             (questions.isEmpty ||
                 (d['execution_scope'] != 'PRODUCTION' &&
-                    !authorizedSyntheticDynamic) ||
+                    !authorizedSyntheticDynamic && !humanPretest) ||
                 m['lane'] != 'ENTREPRENEUR_SPECIFIC')) ||
         (extended && questions.length != 14))
       throw const FormatException('Incomplete CQ instrument.');

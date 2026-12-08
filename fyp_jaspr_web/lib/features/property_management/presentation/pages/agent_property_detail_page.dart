@@ -622,10 +622,7 @@ class _AgentPropertyDetailPageState extends State<AgentPropertyDetailPage> {
 
   Component _body() {
     if (_loading) {
-      return div(classes: 'loading', [
-        span(classes: 'spinner', []),
-        Component.text('Loading listing…'),
-      ]);
+      return loadingState('Loading listing…');
     }
     if (_loadError == 'invalid-id') {
       return _stateCard(
@@ -1422,10 +1419,7 @@ class _AgentPropertyDetailPageState extends State<AgentPropertyDetailPage> {
         'Audit history',
       ),
       if (!_historyLoaded)
-        div(classes: 'loading', [
-          span(classes: 'spinner', []),
-          Component.text('Loading history…'),
-        ])
+        loadingState('Loading history…')
       else if (_activity.isEmpty)
         EmptyState(
           title: 'No recorded activity yet',
@@ -1679,10 +1673,7 @@ class _AgentPropertyDetailPageState extends State<AgentPropertyDetailPage> {
 
   Component _historyList() {
     if (!_historyLoaded) {
-      return div(classes: 'loading', [
-        span(classes: 'spinner', []),
-        Component.text('Loading history…'),
-      ]);
+      return loadingState('Loading history…');
     }
     if (_history.isEmpty) {
       return p(classes: 'swpm-sub', [

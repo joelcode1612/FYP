@@ -37,7 +37,13 @@ from sitewise.project1.contracts import WorkflowHeld, digest
 from sitewise.project1.prompts import PROMPTS
 from sitewise.project1.qg_v7 import PERMANENT
 from sitewise.services.qg_recovery import MAX_RECOVERY_ROUNDS
-PROMPT_KEY = 'QG_FIXED_OPTION_COMPACT'
+# Same adopted prompt as the active legacy generator after the bounded A/B/C
+# comparison. B is the immediate rollback; A remains the historical rollback.
+# A new fingerprint means every execution-consent slot must be freshly prepared
+# and granted; old slots cannot be reused.
+PROMPT_KEY = 'QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1'
+ROLLBACK_PROMPT_KEY = 'QG_FIXED_OPTION_COMPACT_RELIABILITY_1'
+HISTORICAL_ROLLBACK_PROMPT_KEY = 'QG_FIXED_OPTION_COMPACT'
 
 TABLE = 'public.m2_qg_v7_execution_consents'
 CONTRACT = 'qg-v7-execution-consent/2'

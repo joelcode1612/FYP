@@ -1,0 +1,704 @@
+{
+  "contract_version": "cpf-stage4-qg-candidatec/1",
+  "observed_at": "2026-12-07T18:30:19.746816+00:00",
+  "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "confirmation_id": "448f6990-1b2b-4cf7-8dd4-ca5cd23349ba",
+  "context_id": "dd6cf099-28f9-5fef-85cf-f7a1d65b0435",
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "expected_prompt_fingerprint": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+  "expected_prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+  "objective_ids": [
+    "O01",
+    "O02",
+    "O03",
+    "O04",
+    "O05",
+    "O06"
+  ],
+  "requested_questions": 6,
+  "model": "deepseek-v4.1-flash-1017",
+  "no_manual_substitution": true,
+  "prepare": {
+    "manifest_sha256": "475674e080523b218ec0a9c8ff6f4d8bfcac59d896cf96b6cc29a8eb12348208",
+    "schema_adopted": true,
+    "ready_for_consent": true,
+    "calls_planned": 18,
+    "held": [],
+    "dispatched_prompt_sha256": [
+      "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30"
+    ],
+    "dispatched_prompt_version": [
+      "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1"
+    ],
+    "fingerprint_matches_candidate_c": true,
+    "version_matches_candidate_c": true
+  },
+  "grant": {
+    "granted": true,
+    "consent_slots": 18,
+    "consent_ids": [
+      {
+        "objective_id": "O01",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "60321aa2-e845-442f-bec4-f0b21e814b14"
+      },
+      {
+        "objective_id": "O01",
+        "round": 1,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "937242ed-00d2-4942-b0b7-ff2dcbe5954a"
+      },
+      {
+        "objective_id": "O01",
+        "round": 2,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "d22354df-2aa1-40c9-962f-5cf755e70d01"
+      },
+      {
+        "objective_id": "O02",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "b7cb2550-4683-4cbf-9781-18dbfb8f009e"
+      },
+      {
+        "objective_id": "O02",
+        "round": 1,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "2908c857-243a-4461-ac47-e4c1c06e0aa0"
+      },
+      {
+        "objective_id": "O02",
+        "round": 2,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "3951dd4d-9fde-43d8-aae8-fa7e05a23d51"
+      },
+      {
+        "objective_id": "O03",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "f128b1a5-7173-441a-82cd-65f3aa809440"
+      },
+      {
+        "objective_id": "O03",
+        "round": 1,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "a85c8f0a-bde8-46f5-b870-b1a1facbdcec"
+      },
+      {
+        "objective_id": "O03",
+        "round": 2,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "f217369c-a1e8-487c-b8a7-5b876a7311e2"
+      },
+      {
+        "objective_id": "O04",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "bee205d2-28e6-48ae-90a5-c66d60fb3ba6"
+      },
+      {
+        "objective_id": "O04",
+        "round": 1,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "2729a159-db70-45e1-9eee-a0ad3dffd1fb"
+      },
+      {
+        "objective_id": "O04",
+        "round": 2,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "4280a5f3-5dee-40c9-aeb5-d7d20452f1b7"
+      },
+      {
+        "objective_id": "O05",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "8c5a6658-3372-43b6-bee1-4b164129c452"
+      },
+      {
+        "objective_id": "O05",
+        "round": 1,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "492b91f8-5937-49de-b011-a6c6f995b1a6"
+      },
+      {
+        "objective_id": "O05",
+        "round": 2,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "d6c513bd-c241-4589-aaa4-df26bdf3b97a"
+      },
+      {
+        "objective_id": "O06",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "670b5a63-5fa3-4cdb-b0f8-350e16d78584"
+      },
+      {
+        "objective_id": "O06",
+        "round": 1,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "77586944-6fd9-420c-8a5c-b220a9640be8"
+      },
+      {
+        "objective_id": "O06",
+        "round": 2,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "d4bc64ff-776b-46e2-90e8-10f965746a75"
+      }
+    ]
+  },
+  "generation": {
+    "generated_count": 4,
+    "shortfall": 2,
+    "persisted_question_ids": [
+      "e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+      "4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+      "e9da8123-c8b4-552f-857d-2f4d78de4b81",
+      "bc90bb4e-9696-5131-9cb0-44073d02085f"
+    ],
+    "run_id": "a092ec08-849e-5e80-999f-6f23d6f4e397",
+    "execution": {
+      "execution_mode": "LIVE",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "sequential": false,
+      "maximum_concurrency": 10,
+      "automatic_retries": false,
+      "automatic_recovery_rounds": 2,
+      "recovery_rounds_used": 0,
+      "total_seconds": 111.949,
+      "dispatches": 6,
+      "budget": {
+        "maximum_provider_calls": 18,
+        "provider_calls_used": 6,
+        "provider_calls_remaining": 12,
+        "maximum_total_tokens": 72000,
+        "total_tokens_used": 12160,
+        "total_tokens_remaining": 59840,
+        "calls_by_objective": {
+          "O01": 1,
+          "O02": 1,
+          "O03": 1,
+          "O04": 1,
+          "O05": 1,
+          "O06": 1
+        },
+        "token_budget_basis": "OUTPUT_TOKENS_WITH_CONSERVATIVE_RESERVATIONS",
+        "reserved_calls": 6,
+        "attempted_calls": 6,
+        "pending_reservations": 0,
+        "not_dispatched_reservations": 0,
+        "unknown_usage_calls": 0,
+        "known_usage": {
+          "prompt_tokens": 39927,
+          "completion_tokens": 12160,
+          "total_tokens": 52087
+        }
+      }
+    },
+    "rounds": [
+      {
+        "round": 0,
+        "label": "Initial",
+        "requested": 6,
+        "dispatched": 6,
+        "persisted": 4,
+        "held": 0,
+        "accounting": {
+          "requested_count": 6,
+          "planned_executable": 6,
+          "terminal_executable": 6,
+          "persisted_count": 4,
+          "shortfall": 2,
+          "over_delivered": 0,
+          "outcomes": [
+            {
+              "request_number": 1,
+              "outcome": "PROVIDER_EXECUTION_FAILED",
+              "objective_id": "O01",
+              "purpose": "EXPLORATION",
+              "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+              "authorization_id": "3f47f736-58a2-4473-90e7-7752e7b7fca9",
+              "question_ids": []
+            },
+            {
+              "request_number": 2,
+              "outcome": "SUCCESSFULLY_PERSISTED",
+              "objective_id": "O02",
+              "purpose": "EXPLORATION",
+              "reason": null,
+              "authorization_id": "dccdcacd-9961-4b7f-8ee3-88e2a1c0a64d",
+              "question_ids": [
+                "e6e169b5-bdfd-551a-a2b9-a7327a09b01a"
+              ]
+            },
+            {
+              "request_number": 3,
+              "outcome": "VALIDATION_REJECTED",
+              "objective_id": "O03",
+              "purpose": "EXPLORATION",
+              "reason": "QG_ABSTENTION_WITHOUT_MISSING_FACTS",
+              "authorization_id": "081f9159-8b4f-441d-9e33-17343dbe5fe7",
+              "question_ids": []
+            },
+            {
+              "request_number": 4,
+              "outcome": "SUCCESSFULLY_PERSISTED",
+              "objective_id": "O04",
+              "purpose": "EXPLORATION",
+              "reason": null,
+              "authorization_id": "7f37cb27-070c-4cee-84c2-cd9de97e11f3",
+              "question_ids": [
+                "4f9d3d47-f7a7-5064-a5e7-28d2e2565962"
+              ]
+            },
+            {
+              "request_number": 5,
+              "outcome": "SUCCESSFULLY_PERSISTED",
+              "objective_id": "O05",
+              "purpose": "EXPLORATION",
+              "reason": null,
+              "authorization_id": "1bd9c10d-2250-4cce-a420-565c17711ca1",
+              "question_ids": [
+                "e9da8123-c8b4-552f-857d-2f4d78de4b81"
+              ]
+            },
+            {
+              "request_number": 6,
+              "outcome": "SUCCESSFULLY_PERSISTED",
+              "objective_id": "O06",
+              "purpose": "EXPLORATION",
+              "reason": null,
+              "authorization_id": "7ccbca2c-25b9-4d1e-ac0a-c5b4a29467fc",
+              "question_ids": [
+                "bc90bb4e-9696-5131-9cb0-44073d02085f"
+              ]
+            }
+          ],
+          "outcome_counts": {
+            "HELD_BEFORE_DISPATCH": 0,
+            "PENDING": 0,
+            "RUNNING": 0,
+            "SUCCESSFULLY_PERSISTED": 4,
+            "ALREADY_EXISTED": 0,
+            "PROVIDER_EXECUTION_FAILED": 1,
+            "VALIDATION_REJECTED": 1,
+            "DUPLICATE_REJECTED": 0,
+            "ABSTAINED": 0,
+            "PERSISTENCE_FAILED": 0,
+            "CANCELLED_OR_INTERRUPTED": 0
+          },
+          "execution_percent": 100,
+          "yield_percent": 67
+        },
+        "verdicts": [
+          {
+            "outcome": "PROVIDER_EXECUTION_FAILED",
+            "category": "CORRECTABLE_VALIDATION",
+            "label": "Response did not meet the measurement contract",
+            "disposition": "RECOVERABLE",
+            "recoverable": true,
+            "request_number": 1,
+            "objective_id": "O01",
+            "purpose": "EXPLORATION"
+          },
+          {
+            "outcome": "SUCCESSFULLY_PERSISTED",
+            "category": "COMPLETE",
+            "label": "Question generated and saved",
+            "disposition": "COMPLETE",
+            "recoverable": false,
+            "request_number": 2,
+            "objective_id": "O02",
+            "purpose": "EXPLORATION"
+          },
+          {
+            "outcome": "VALIDATION_REJECTED",
+            "category": "CORRECTABLE_VALIDATION",
+            "label": "Response did not meet the measurement contract",
+            "disposition": "RECOVERABLE",
+            "recoverable": true,
+            "request_number": 3,
+            "objective_id": "O03",
+            "purpose": "EXPLORATION"
+          },
+          {
+            "outcome": "SUCCESSFULLY_PERSISTED",
+            "category": "COMPLETE",
+            "label": "Question generated and saved",
+            "disposition": "COMPLETE",
+            "recoverable": false,
+            "request_number": 4,
+            "objective_id": "O04",
+            "purpose": "EXPLORATION"
+          },
+          {
+            "outcome": "SUCCESSFULLY_PERSISTED",
+            "category": "COMPLETE",
+            "label": "Question generated and saved",
+            "disposition": "COMPLETE",
+            "recoverable": false,
+            "request_number": 5,
+            "objective_id": "O05",
+            "purpose": "EXPLORATION"
+          },
+          {
+            "outcome": "SUCCESSFULLY_PERSISTED",
+            "category": "COMPLETE",
+            "label": "Question generated and saved",
+            "disposition": "COMPLETE",
+            "recoverable": false,
+            "request_number": 6,
+            "objective_id": "O06",
+            "purpose": "EXPLORATION"
+          }
+        ],
+        "outcome_counts": {
+          "HELD_BEFORE_DISPATCH": 0,
+          "PENDING": 0,
+          "RUNNING": 0,
+          "SUCCESSFULLY_PERSISTED": 4,
+          "ALREADY_EXISTED": 0,
+          "PROVIDER_EXECUTION_FAILED": 1,
+          "VALIDATION_REJECTED": 1,
+          "DUPLICATE_REJECTED": 0,
+          "ABSTAINED": 0,
+          "PERSISTENCE_FAILED": 0,
+          "CANCELLED_OR_INTERRUPTED": 0
+        },
+        "remaining_after": {
+          "O01": 1,
+          "O02": 0,
+          "O03": 1,
+          "O04": 0,
+          "O05": 0,
+          "O06": 0
+        },
+        "stopped_because": null
+      },
+      {
+        "round": 1,
+        "label": "Recovery 1",
+        "skipped": true,
+        "stopped_because": "ASSESSMENT_BINDING_CHANGED",
+        "detail": "The confirmed assessment, revision or context changed during the campaign."
+      }
+    ],
+    "yield": {
+      "requested": 6,
+      "persisted": 4,
+      "shortfall": 2,
+      "over_delivered": 0,
+      "percent": 67,
+      "outcome": "PARTIAL",
+      "by_objective": [
+        {
+          "objective_id": "O01",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O02",
+          "requested": 1,
+          "persisted": 1,
+          "shortfall": 0
+        },
+        {
+          "objective_id": "O03",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O04",
+          "requested": 1,
+          "persisted": 1,
+          "shortfall": 0
+        },
+        {
+          "objective_id": "O05",
+          "requested": 1,
+          "persisted": 1,
+          "shortfall": 0
+        },
+        {
+          "objective_id": "O06",
+          "requested": 1,
+          "persisted": 1,
+          "shortfall": 0
+        }
+      ]
+    },
+    "questions": [
+      {
+        "objective_id": "O02",
+        "question_id": null,
+        "stem": "Which of these suggested categories would you most prefer the proposed café to offer for a social visit?",
+        "options": [
+          {
+            "code": "COFFEE_TEA",
+            "label": "Coffee and tea",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "BREAD_PASTRIES",
+            "label": "Bread and pastries",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "CAKES_DESSERTS",
+            "label": "Cakes and desserts",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "SNACKS",
+            "label": "Snacks",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NONE",
+            "label": "None of these categories",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NOT_SURE",
+            "label": "Not sure",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "exclusive": false,
+            "basis": null
+          }
+        ]
+      },
+      {
+        "objective_id": "O04",
+        "question_id": null,
+        "stem": "If the proposed café opened nearby, which service format would you most prefer for a social visit?",
+        "options": [
+          {
+            "code": "DINE_IN",
+            "label": "Dine-in",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "TAKEAWAY",
+            "label": "Takeaway",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "DELIVERY",
+            "label": "Delivery",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "label": "No preference among these",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge from the description",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "exclusive": false,
+            "basis": null
+          }
+        ]
+      },
+      {
+        "objective_id": "O05",
+        "question_id": null,
+        "stem": "Which one of these planned café features would matter most to you when choosing a café to visit?",
+        "options": [
+          {
+            "code": "SEATING",
+            "label": "Comfortable seating",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "QUICK_COLLECTION",
+            "label": "Quick collection",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "ADVANCE_ORDERING",
+            "label": "Advance ordering",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NONE",
+            "label": "None of these would matter to me",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NOT_SURE",
+            "label": "Not sure",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "PREFER_NOT_ANSWER",
+            "label": "Prefer not to answer",
+            "exclusive": false,
+            "basis": null
+          }
+        ]
+      },
+      {
+        "objective_id": "O06",
+        "question_id": null,
+        "stem": "Do you currently live in the Damansara Utama area?",
+        "options": [
+          {
+            "code": "RESIDENT",
+            "label": "Yes, I currently live in the Damansara Utama area",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NOT_RESIDENT",
+            "label": "No, I do not currently live in the Damansara Utama area",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "PREFER_NOT_TO_SAY",
+            "label": "Prefer not to say",
+            "exclusive": false,
+            "basis": null
+          }
+        ]
+      }
+    ]
+  },
+  "authoritative_runs": [
+    {
+      "run_id": "a092ec08-849e-5e80-999f-6f23d6f4e397",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+      "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "execution_mode": "LIVE",
+      "contract_version": "qg-v7-draft-02",
+      "context_id": "dd6cf099-28f9-5fef-85cf-f7a1d65b0435",
+      "created_at": "2026-12-08 02:30:56.489756+08:00"
+    },
+    {
+      "run_id": "e9e75341-aa92-5280-8544-2181af31c770",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+      "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "execution_mode": "LIVE",
+      "contract_version": "qg-v7-draft-02",
+      "context_id": "dd6cf099-28f9-5fef-85cf-f7a1d65b0435",
+      "created_at": "2026-12-08 02:31:18.929046+08:00"
+    },
+    {
+      "run_id": "56327dd5-ba68-5e77-b107-2ac1d9fd6166",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+      "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "execution_mode": "LIVE",
+      "contract_version": "qg-v7-draft-02",
+      "context_id": "dd6cf099-28f9-5fef-85cf-f7a1d65b0435",
+      "created_at": "2026-12-08 02:31:25.800426+08:00"
+    },
+    {
+      "run_id": "bba2d662-9430-5d83-9438-df4299156248",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+      "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "execution_mode": "LIVE",
+      "contract_version": "qg-v7-draft-02",
+      "context_id": "dd6cf099-28f9-5fef-85cf-f7a1d65b0435",
+      "created_at": "2026-12-08 02:31:53.290383+08:00"
+    },
+    {
+      "run_id": "2dd5adcf-2a1a-5aa4-85f5-1e6f66dd5b39",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+      "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "execution_mode": "LIVE",
+      "contract_version": "qg-v7-draft-02",
+      "context_id": "dd6cf099-28f9-5fef-85cf-f7a1d65b0435",
+      "created_at": "2026-12-08 02:32:04.721023+08:00"
+    },
+    {
+      "run_id": "b4f8c66f-4efa-5d00-a58a-ad19366e071f",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+      "prompt_sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "execution_mode": "LIVE",
+      "contract_version": "qg-v7-draft-02",
+      "context_id": "dd6cf099-28f9-5fef-85cf-f7a1d65b0435",
+      "created_at": "2026-12-08 02:32:17.509672+08:00"
+    }
+  ],
+  "verification": {
+    "runs_count": 6,
+    "dispatched_prompt_sha256": [
+      "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30"
+    ],
+    "dispatched_prompt_version": [
+      "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1"
+    ],
+    "model_provider": [
+      "tokenharbor"
+    ],
+    "model_returned": [
+      "deepseek-v4.1-flash-1017"
+    ],
+    "fingerprint_verified": true,
+    "cloud_generation_verified": true
+  }
+}

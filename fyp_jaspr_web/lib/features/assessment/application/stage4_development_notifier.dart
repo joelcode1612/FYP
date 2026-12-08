@@ -175,6 +175,42 @@ final stage4DevelopmentPortsProvider = Provider<Stage4DevelopmentPorts>(
   (ref) => const Stage4DevelopmentPorts(),
 );
 
+/// The execution an authorized generation request is currently running.
+///
+/// This is deliberately separate from [Stage4DevelopmentState.recovery]: a
+/// campaign report describes what the server already knows, while this states
+/// which single activity is allowed to claim "Processing". A retry starts a new
+/// execution without erasing the rounds the previous campaign actually ran.
+enum Stage4ExecutionKind { initial, automaticRecovery, manualRecovery }
+
+final class Stage4ActiveExecution {
+  const Stage4ActiveExecution({
+    required this.kind,
+    required this.quantity,
+    this.round,
+    this.campaignId,
+  });
+
+  final Stage4ExecutionKind kind;
+  final int quantity;
+
+  /// The campaign round this execution belongs to, when the server's round
+  /// contract establishes one. A manual retry is a new campaign and has no
+  /// round in the original campaign's activity list.
+  final int? round;
+  final String? campaignId;
+
+  bool get isManual => kind == Stage4ExecutionKind.manualRecovery;
+
+  Stage4ActiveExecution copyWith({String? campaignId}) =>
+      Stage4ActiveExecution(
+        kind: kind,
+        quantity: quantity,
+        round: round,
+        campaignId: campaignId ?? this.campaignId,
+      );
+}
+
 /// One question as the surface shows it.
 ///
 /// A thin view over [QgCandidate] rather than a copy: the card needs the wording,
@@ -233,6 +269,9 @@ final class Stage4DevelopmentState {
     this.generating = false,
     this.batch,
     this.recovery,
+    this.activeExecution,
+    this.priorRecovery,
+    this.priorCampaignId,
     this.generationMessage,
     this.generationFailed = false,
     this.questions = const [],
@@ -246,6 +285,7 @@ final class Stage4DevelopmentState {
     this.confirmed = false,
     this.consentRequired,
     this.consentGrantedFor,
+    this.consentQuantity,
     this.consentBusy = false,
     this.consentAcknowledged = false,
     this.consentError,
@@ -300,6 +340,16 @@ final class Stage4DevelopmentState {
   /// because the status read returns the same shape.
   final QgRecoveryReport? recovery;
 
+  /// The one execution that may currently claim "Processing". A terminal
+  /// status read clears this while leaving the campaign report in place.
+  final Stage4ActiveExecution? activeExecution;
+
+  /// The campaign report superseded by a manual retry. It is kept so the
+  /// original rounds stay truthful and a separately accounted retry is shown
+  /// as its own scope rather than silently merged into the first campaign.
+  final QgRecoveryReport? priorRecovery;
+  final String? priorCampaignId;
+
   /// The sentence under the Generate control, reporting what came back.
   final String? generationMessage;
 
@@ -342,6 +392,13 @@ final class Stage4DevelopmentState {
   /// The manifest hash the owner explicitly granted, if any. A change in the
   /// request produces a different hash and therefore a fresh decision.
   final String? consentGrantedFor;
+
+  /// The exact number of questions this disclosure may create.
+  ///
+  /// Kept outside the manifest because the manifest hash is byte-bound and
+  /// must not be edited. A retry whose eligible scope is smaller than the
+  /// shortfall shows this number instead of the original missing count.
+  final int? consentQuantity;
 
   final bool consentBusy;
 
@@ -421,6 +478,12 @@ final class Stage4DevelopmentState {
     bool? generating,
     QgBatchResult? batch,
     QgRecoveryReport? recovery,
+    Stage4ActiveExecution? activeExecution,
+    bool clearActiveExecution = false,
+    QgRecoveryReport? priorRecovery,
+    bool clearPriorRecovery = false,
+    String? priorCampaignId,
+    bool clearPriorCampaignId = false,
     String? generationMessage,
     bool clearGenerationMessage = false,
     bool clearBatch = false,
@@ -441,6 +504,8 @@ final class Stage4DevelopmentState {
     bool clearConsentRequired = false,
     String? consentGrantedFor,
     bool clearConsentGrantedFor = false,
+    int? consentQuantity,
+    bool clearConsentQuantity = false,
     bool? consentBusy,
     bool? consentAcknowledged,
     String? consentError,
@@ -459,6 +524,15 @@ final class Stage4DevelopmentState {
     generating: generating ?? this.generating,
     batch: clearBatch ? null : (batch ?? this.batch),
     recovery: clearRecovery ? null : (recovery ?? this.recovery),
+    activeExecution: clearActiveExecution
+        ? null
+        : (activeExecution ?? this.activeExecution),
+    priorRecovery: clearPriorRecovery
+        ? null
+        : (priorRecovery ?? this.priorRecovery),
+    priorCampaignId: clearPriorCampaignId
+        ? null
+        : (priorCampaignId ?? this.priorCampaignId),
     generationMessage: clearGenerationMessage
         ? null
         : (generationMessage ?? this.generationMessage),
@@ -482,6 +556,9 @@ final class Stage4DevelopmentState {
     consentGrantedFor: clearConsentGrantedFor
         ? null
         : (consentGrantedFor ?? this.consentGrantedFor),
+    consentQuantity: clearConsentQuantity
+        ? null
+        : (consentQuantity ?? this.consentQuantity),
     consentBusy: consentBusy ?? this.consentBusy,
     consentAcknowledged: consentAcknowledged ?? this.consentAcknowledged,
     requiredInputs: requiredInputs ?? this.requiredInputs,
@@ -500,6 +577,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   List<String> _consentObjectives = const [];
   int _consentQuantity = 0;
   String? _consentRequestId;
+  Stage4ExecutionKind? _pendingExecutionKind;
   int _pollEpoch = 0;
 
   /// Revisions this notifier has already refreshed after its own write.
@@ -611,7 +689,10 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         await refreshQuestions();
         if (!ref.mounted || state.binding != args || epoch != _pollEpoch)
           return;
-        await _reconcileGeneration(args);
+        // The epoch guards the response, not just the caller. A status read
+        // that was already in flight when a retry finished must not publish a
+        // pre-terminal report over the newer one.
+        await _reconcileGeneration(args, epoch: epoch);
         if (!state.generating) return;
       }
     }());
@@ -686,6 +767,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       }
       return;
     }
+    ++_pollEpoch;
+    _previousCampaign = null;
+    _pendingExecutionKind = null;
     state = Stage4DevelopmentState.initial.copyWith(
       marketplaceAssessmentId: marketplaceAssessmentId,
       loading: true,
@@ -1018,6 +1102,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   Future<bool> _reconcileGeneration(
     Stage4DevelopmentArgs args, {
     bool refresh = false,
+    int? epoch,
   }) async {
     final transport = _ports.generation;
     if (transport is! QgExecutionStatusPort) return false;
@@ -1026,6 +1111,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       confirmationId: args.confirmationId,
       contextId: args.contextId,
     );
+    // A late response belongs to an old poll epoch. Ignore it completely:
+    // publishing even its "generating" flag would undo a terminal retry read.
+    if (epoch != null && epoch != _pollEpoch) return false;
     if (!ref.mounted || state.binding != args) return true;
     if (!result.ok) {
       state = state.copyWith(
@@ -1036,9 +1124,15 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       return true;
     }
     final data = result.value!;
-    if (_dispatchInFlight &&
-        (data['campaign_id'] == null ||
-            data['campaign_id'] == _previousCampaign))
+    final campaignId = data['campaign_id'] as String?;
+    if (_dispatchInFlight && (campaignId == null || campaignId == _previousCampaign))
+      return true;
+    // While a newly authorized execution is being tracked, a status read for
+    // the superseded campaign is history, not progress. It must not replace the
+    // current execution's activity or its rounds.
+    if (state.activeExecution != null &&
+        _previousCampaign != null &&
+        campaignId == _previousCampaign)
       return true;
     final unresolved = data['unresolved'] == true;
     final accounting = Map<String, dynamic>.from(
@@ -1049,11 +1143,29 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         (data['reserved_attempts'] as num?)?.toInt() ??
         0;
     if (count == 0) return false;
+    // The status read returns the same report shape, so a reload shows the
+    // rounds the campaign actually ran rather than an empty panel.
+    final report = QgRecoveryReport.fromJson(data);
+    var active = state.activeExecution;
+    if (unresolved) {
+      final current = report?.currentRound;
+      active = active?.copyWith(campaignId: campaignId) ??
+          Stage4ActiveExecution(
+            kind: current != null && current.isRecovery
+                ? Stage4ExecutionKind.automaticRecovery
+                : Stage4ExecutionKind.initial,
+            quantity: current?.requested ?? count,
+            round: current?.round ?? 0,
+            campaignId: campaignId,
+          );
+    }
     state = state.copyWith(
       generating: unresolved,
-      // The status read returns the same report shape, so a reload shows the
-      // rounds the campaign actually ran rather than an empty panel.
-      recovery: QgRecoveryReport.fromJson(data),
+      // Only the active execution may claim "Processing"; once the status is
+      // terminal that claim is withdrawn while the report and saved cards stay.
+      activeExecution: active,
+      clearActiveExecution: !unresolved,
+      recovery: report,
       batch: QgBatchResult(
         contractVersion: 'generation-status/1',
         accounting: accounting,
@@ -1086,6 +1198,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       ),
       generationFailed: data['status'] == 'COMPLETED_WITH_ERRORS',
       clearConsentGrantedFor: true,
+      clearConsentQuantity: true,
       generationMessage: unresolved
           ? 'Checking the existing execution. No repeat request will be sent.'
           : '${data['persisted_questions']} new questions saved. Review them below.',
@@ -1340,6 +1453,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     // resolves one that the owner granted for precisely these bytes. Without
     // this preflight the owner only saw a bare 409 and had no way to grant it
     // from this page.
+    _pendingExecutionKind = Stage4ExecutionKind.initial;
     state = state.copyWith(generating: true, clearGenerationMessage: true);
     final preview = await _ports.generation.executionPreview(
       assessmentId: args.assessmentId,
@@ -1348,6 +1462,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     );
     if (!ref.mounted || state.binding != args) return;
     if (!preview.ok) {
+      _pendingExecutionKind = null;
       state = state.copyWith(
         generating: false,
         generationFailed: true,
@@ -1359,6 +1474,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     }
     final manifest = preview.value!;
     if (manifest['ready_for_consent'] != true) {
+      _pendingExecutionKind = null;
       state = state.copyWith(
         generating: false,
         generationFailed: true,
@@ -1367,6 +1483,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
             'measurement for generation. The disclosure reports the '
             'holds.',
         consentRequired: manifest,
+        consentQuantity: requestedQuantity,
       );
       return;
     }
@@ -1377,6 +1494,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     state = state.copyWith(
       generating: false,
       consentRequired: manifest,
+      consentQuantity: requestedQuantity,
       consentAcknowledged: false,
       clearConsentGrantedFor: true,
       clearConsentError: true,
@@ -1390,8 +1508,27 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     int requestedQuantity,
   ) async {
     if (_dispatchInFlight || state.binding != args) return;
-    state = state.copyWith(generating: true, clearGenerationMessage: true);
-    _previousCampaign = state.batch?.campaignId;
+    final kind = _pendingExecutionKind ?? Stage4ExecutionKind.initial;
+    _pendingExecutionKind = null;
+    final supersededCampaign = state.batch?.campaignId;
+    final supersededReport = state.recovery;
+    _previousCampaign = supersededCampaign;
+    state = state.copyWith(
+      generating: true,
+      clearGenerationMessage: true,
+      activeExecution: Stage4ActiveExecution(
+        kind: kind,
+        quantity: requestedQuantity,
+        round: kind == Stage4ExecutionKind.initial ? 0 : null,
+        campaignId: null,
+      ),
+      // A manual retry starts a new campaign. Keep the previous campaign's
+      // rounds and counts visible, but never let them claim this execution.
+      priorRecovery: kind == Stage4ExecutionKind.manualRecovery ? supersededReport : null,
+      clearPriorRecovery: kind == Stage4ExecutionKind.manualRecovery ? false : state.priorRecovery != null,
+      priorCampaignId: kind == Stage4ExecutionKind.manualRecovery ? supersededCampaign : null,
+      clearPriorCampaignId: kind == Stage4ExecutionKind.manualRecovery ? false : state.priorCampaignId != null,
+    );
     _dispatchInFlight = true;
     state = state.copyWith(clearBatch: true);
     _watchProgress(args);
@@ -1416,6 +1553,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           code == 'QG_CONSENT_ALREADY_CONSUMED';
       state = state.copyWith(
         generating: false,
+        clearActiveExecution: true,
         generationFailed: true,
         generationMessage:
             '$code: ${result.failure?.message ?? 'Generation refused.'}',
@@ -1432,6 +1570,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (!ref.mounted || state.binding != args) return;
     state = state.copyWith(
       generating: false,
+      clearActiveExecution: true,
       batch: QgBatchResult(
         contractVersion: 'P1-QG-FIXED-OPTION-1.0',
         accounting: run.accounting,
@@ -1454,6 +1593,161 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           '${run.generatedCount} new questions saved. Review them below.',
       generationFailed: false,
     );
+  }
+
+  /// Prepares a bounded retry of the outstanding eligible scope.
+  ///
+  /// Nothing is dispatched here. The current campaign is re-read first, the
+  /// server's recoverable verdicts name the only objectives that may be asked
+  /// again, and the existing execution-preview route decides how many of them
+  /// are actually executable. A fresh, explicit consent is still required
+  /// before [grantExecutionConsent] can dispatch it.
+  Future<void> retryShortfall() async {
+    final args = state.binding;
+    if (args == null ||
+        state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null) {
+      return;
+    }
+    if (await _reconcileGeneration(args, refresh: true)) return;
+
+    final report = state.recovery;
+    if (report == null || report.remaining <= 0) {
+      state = state.copyWith(
+        generationMessage: 'There is no outstanding shortfall to retry.',
+        generationFailed: false,
+      );
+      return;
+    }
+
+    // The backend's `recoverable` verdict is the authority. A retry never
+    // widens the scope to objectives the server classified as terminal.
+    final objectiveIds = <String>[];
+    for (final round in report.rounds.reversed) {
+      for (final verdict in round.verdicts) {
+        final id = verdict.objectiveId.trim();
+        if (verdict.recoverable && id.isNotEmpty && !objectiveIds.contains(id)) {
+          objectiveIds.add(id);
+        }
+      }
+    }
+    // Deduplicate newest-first, then present a stable order to the governed
+    // preview/consent flow. Objective order is not a priority signal here; the
+    // recoverable verdict is. Stable ordering keeps the manifest digest
+    // predictable across rebuilds of the same server report.
+    objectiveIds.sort();
+    if (objectiveIds.isEmpty) {
+      state = state.copyWith(
+        generationFailed: true,
+        generationMessage:
+            'Retry is not available for the remaining questions. '
+            '${_retryBlockReason(report)}',
+      );
+      return;
+    }
+
+    final requested = report.remaining < objectiveIds.length
+        ? report.remaining
+        : objectiveIds.length;
+    _pendingExecutionKind = Stage4ExecutionKind.manualRecovery;
+    state = state.copyWith(
+      generating: true,
+      clearGenerationMessage: true,
+      generationFailed: false,
+    );
+    final preview = await _ports.generation.executionPreview(
+      assessmentId: args.assessmentId,
+      objectiveIds: objectiveIds,
+      quantity: requested,
+    );
+    if (!ref.mounted || state.binding != args) return;
+    if (!preview.ok) {
+      _pendingExecutionKind = null;
+      state = state.copyWith(
+        generating: false,
+        generationFailed: true,
+        generationMessage:
+            preview.failure?.message ??
+            'The retry scope could not be checked. No request was sent.',
+      );
+      return;
+    }
+
+    final manifest = preview.value!;
+    // The preview route wraps the governed disclosure in `manifest`; the
+    // consent panel reads the same nested object. Reading `calls` from the
+    // wrapper would silently over-authorize a partial retry.
+    final disclosure = Map<String, dynamic>.from(manifest['manifest'] as Map? ?? {});
+    final calls = (disclosure['calls'] as List? ?? []).length;
+    // One governed call persists at most one question. If the server can only
+    // authorize part of the missing count, say and grant that smaller number.
+    final dispatchable = calls > 0 && calls < requested ? calls : requested;
+    final ready = manifest['ready_for_consent'] == true && calls > 0;
+    if (!ready) {
+      _pendingExecutionKind = null;
+      state = state.copyWith(
+        generating: false,
+        generationFailed: true,
+        consentRequired: manifest,
+        consentQuantity: requested,
+        consentAcknowledged: false,
+        generationMessage: _retryNotReadyMessage(manifest),
+      );
+      return;
+    }
+
+    _consentBinding = args;
+    _consentObjectives = List<String>.unmodifiable(objectiveIds);
+    _consentQuantity = dispatchable;
+    _consentRequestId = _newRequestId();
+    state = state.copyWith(
+      generating: false,
+      consentRequired: manifest,
+      consentQuantity: dispatchable,
+      consentAcknowledged: false,
+      clearConsentGrantedFor: true,
+      clearConsentError: true,
+      clearGenerationMessage: true,
+      generationFailed: false,
+    );
+  }
+
+  String _retryBlockReason(QgRecoveryReport report) {
+    final reasons = <String>{};
+    for (final round in report.rounds.reversed) {
+      for (final verdict in round.verdicts) {
+        final reason = verdict.reason?.trim() ?? '';
+        final label = verdict.label.trim();
+        final text = reason.isNotEmpty ? reason : label;
+        if (text.isNotEmpty) reasons.add(text);
+      }
+    }
+    if (reasons.isEmpty) {
+      for (final entry in report.failureCategories.entries) {
+        reasons.add('${entry.key} (${entry.value})');
+      }
+    }
+    if (reasons.isEmpty) {
+      return 'The server reported no eligible remaining scope.';
+    }
+    return reasons.join('; ');
+  }
+
+  String _retryNotReadyMessage(Map<String, dynamic> preview) {
+    final disclosure = Map<String, dynamic>.from(preview['manifest'] as Map? ?? {});
+    final held = disclosure['held'] as List? ?? const [];
+    final reasons = <String>{};
+    for (final row in held) {
+      if (row is! Map) continue;
+      final text = (row['reason'] ?? row['code'] ?? row['scope'])?.toString().trim();
+      if (text != null && text.isNotEmpty) reasons.add(text);
+    }
+    if (reasons.isEmpty) {
+      return 'No executable retry scope is available. No request was sent.';
+    }
+    return 'No executable retry scope is available: ${reasons.join('; ')}. '
+        'No request was sent.';
   }
 
   /// What the pass produced, stated in the terms the owner asked in.
@@ -1498,11 +1792,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     _consentBinding = null;
     _consentObjectives = const [];
     _consentRequestId = null;
+    _pendingExecutionKind = null;
     state = state.copyWith(
       clearConsentRequired: true,
       clearConsentError: true,
       consentAcknowledged: false,
       clearConsentGrantedFor: true,
+      clearConsentQuantity: true,
     );
   }
 
@@ -1559,6 +1855,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       consentGrantedFor: manifestSha,
       clearConsentRequired: true,
       consentAcknowledged: false,
+      clearConsentQuantity: true,
       clearGenerationMessage: true,
       generationFailed: false,
     );

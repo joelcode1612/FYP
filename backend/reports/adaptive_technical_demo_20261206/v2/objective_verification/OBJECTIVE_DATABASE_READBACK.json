@@ -1,0 +1,544 @@
+{
+  "source": "READ_ONLY_DATABASE",
+  "new_cases": [
+    {
+      "case": {
+        "session_id": "a3740f2d-67d1-502d-b77f-76634a800e6a",
+        "profile": "NEGATIVE_CORE_SUFFICIENT",
+        "case_key": "objective-negative_core_sufficient"
+      },
+      "session": {
+        "id": "a3740f2d-67d1-502d-b77f-76634a800e6a",
+        "release_id": "819f0c53-9c08-50c5-bc16-a0d1f1481d03",
+        "campaign_id": "93cb5433-f94b-5fe3-a4e3-77eb1b09911f",
+        "state": "SUBMITTED",
+        "revision": 6
+      },
+      "answers": [
+        {
+          "id": "6c3f8438-bf2a-4506-8319-24523df5a419",
+          "slot_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "revision": 2,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "YES"
+        },
+        {
+          "id": "7362bb87-5be3-4b34-8fcb-08e71a0cfde9",
+          "slot_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "revision": 3,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "APP"
+        },
+        {
+          "id": "58ea72a0-e45f-47f0-b5be-ae1c9233e202",
+          "slot_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "revision": 4,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "DIFFICULT"
+        },
+        {
+          "id": "e76c24d3-eaf6-4806-9dcc-618f3fd7cf0c",
+          "slot_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "revision": 5,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "SHORT"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "cafe96f0-b0bb-45dc-a3a9-fac2d3029738",
+          "session_id": "a3740f2d-67d1-502d-b77f-76634a800e6a",
+          "request_id": "3feec21f-d8d0-413b-8f81-89107974ba15",
+          "request_hash": "63940cb22ba78c99e02360c3e13ab6b74033d8d3161b9c2ac4d077b7ba1f9a27",
+          "revision": 6,
+          "receipt_hash": "ecaccfba33ec8d03bf0f7f8e1ab9c909437583d3453bb916344a0ecd4ad14a41",
+          "payload_json": {
+            "receipt_id": "cafe96f0-b0bb-45dc-a3a9-fac2d3029738",
+            "session_id": "a3740f2d-67d1-502d-b77f-76634a800e6a",
+            "campaign_id": "93cb5433-f94b-5fe3-a4e3-77eb1b09911f",
+            "disposition": "UNRESOLVED",
+            "receipt_hash": "ecaccfba33ec8d03bf0f7f8e1ab9c909437583d3453bb916344a0ecd4ad14a41",
+            "decision_hash": "c923ccd395816b44d3780158a05e9180fc197e6fd0fbe7a77f21ca4451cfd2ef",
+            "manifest_hash": "fcf52e9e0a091b84502b8dd2de3e9f63568e40b2cb4ee60043fe44ed680a0d4a",
+            "answer_revision": 5,
+            "execution_scope": "ISOLATED_TEST",
+            "contract_version": "cq-submission-receipt/1",
+            "effective_answers": [
+              {
+                "gate": "ADOPTED_TRANSITION_DESIGN",
+                "facts": {},
+                "state": "ANSWERED_SUBSTANTIVE",
+                "value": "YES",
+                "reason": "AR_RESOLVED",
+                "slot_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+                "verdict": "SHOWN",
+                "event_id": "6c3f8438-bf2a-4506-8319-24523df5a419",
+                "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+                "egd_execution": {
+                  "scope": "PRODUCTION",
+                  "trace": [
+                    {
+                      "state": "ATTEMPT_RESOLVED",
+                      "event_id": "e76c24d3-eaf6-4806-9dcc-618f3fd7cf0c",
+                      "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+                    },
+                    {
+                      "state": "ATTEMPT_RESOLVED",
+                      "event_id": "58ea72a0-e45f-47f0-b5be-ae1c9233e202",
+                      "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451"
+                    },
+                    {
+                      "state": "SKIP_NOT_APPLICABLE",
+                      "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb"
+                    },
+                    {
+                      "state": "ELIGIBLE",
+                      "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+                    },
+                    {
+                      "state": "ATTEMPT_RESOLVED",
+                      "event_id": "6c3f8438-bf2a-4506-8319-24523df5a419",
+                      "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065"
+                    },
+                    {
+                      "state": "ATTEMPT_RESOLVED",
+                      "event_id": "7362bb87-5be3-4b34-8fcb-08e71a0cfde9",
+                      "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2"
+                    }
+                  ],
+                  "reason": "ADOPTED_EVIDENCE_SUFFICIENCY",
+                  "status": "EARLY_COMPLETE",
+                  "ranking": [
+                    {
+                      "rank": [
+                        1,
+                        5,
+                        "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+                      ],
+                      "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+                    }
+                  ],
+                  "version": "ar-transition-egd/1",
+                  "evidence": [
+                    {
+                      "proof": [
+                        {
+                          "event_id": "58ea72a0-e45f-47f0-b5be-ae1c9233e202",
+                          "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+                          "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                        }
+                      ],
+                      "state": "RESOLVED",
+                      "reason": null,
+                      "mandatory": true,
+                      "requirement_id": "TECH.APP"
+                    },
+                    {
+                      "proof": [
+                        {
+                          "event_id": "7362bb87-5be3-4b34-8fcb-08e71a0cfde9",
+                          "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+                          "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                        }
+                      ],
+                      "state": "RESOLVED",
+                      "reason": null,
+                      "mandatory": true,
+                      "requirement_id": "TECH.CHANNEL"
+                    },
+                    {
+                      "proof": [],
+                      "state": "INAPPLICABLE",
+                      "reason": null,
+                      "mandatory": true,
+                      "requirement_id": "TECH.COUNTER"
+                    },
+                    {
+                      "proof": [],
+                      "state": "UNRESOLVED",
+                      "reason": null,
+                      "mandatory": false,
+                      "requirement_id": "TECH.DETAIL"
+                    },
+                    {
+                      "proof": [
+                        {
+                          "event_id": "6c3f8438-bf2a-4506-8319-24523df5a419",
+                          "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+                          "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                        }
+                      ],
+                      "state": "RESOLVED",
+                      "reason": null,
+                      "mandatory": true,
+                      "requirement_id": "TECH.QUALIFICATION"
+                    },
+                    {
+                      "proof": [
+                        {
+                          "event_id": "e76c24d3-eaf6-4806-9dcc-618f3fd7cf0c",
+                          "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+                          "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                        }
+                      ],
+                      "state": "RESOLVED",
+                      "reason": null,
+                      "mandatory": true,
+                      "requirement_id": "TECH.SCOPE"
+                    }
+                  ],
+                  "revision": 1,
+                  "policy_id": "TECH-SHORT/1",
+                  "ready_set": [
+                    "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+                  ],
+                  "can_submit": true,
+                  "eligibility": {
+                    "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "ATTEMPT_RESOLVED",
+                    "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "ATTEMPT_RESOLVED",
+                    "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+                    "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "ELIGIBLE",
+                    "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+                    "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+                  },
+                  "answer_digest": "cb3f6f4c67567dbae11cac80debde89b0d01babff0482ac65a8b05feed7104a3",
+                  "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+                  "execution_mode": "EGD_CS_READY_SET/1",
+                  "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+                  "configuration_id": "TECH-TAKEAWAY/1",
+                  "execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d",
+                  "next_question_id": null,
+                  "authority_receipt": "EXPLICIT_NONHUMAN_DEVELOPER_EXECUTION",
+                  "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+                  "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+                  "unresolved_mandatory": []
+                },
+                "context_digest": "eb8f5a8a7d7f24d192fb2e9054dae0229cb35463d9f3e109117ec87f16be8ff6",
+                "runtime_version": "cq-dynamic-manifest/1",
+                "transition_execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d"
+              },
+              {
+                "gate": "ADOPTED_TRANSITION_DESIGN",
+                "facts": {},
+                "state": "ANSWERED_SUBSTANTIVE",
+                "value": "APP",
+                "reason": "AR_RESOLVED",
+                "slot_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+                "verdict": "SHOWN",
+                "event_id": "7362bb87-5be3-4b34-8fcb-08e71a0cfde9",
+                "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+                "context_digest": "f57e78ffeaba59889a9d58dba58a1605a17e145a28babbc911273794dd692b4d",
+                "runtime_version": "cq-dynamic-manifest/1",
+                "transition_execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d"
+              },
+              {
+                "gate": "ADOPTED_TRANSITION_DESIGN",
+                "facts": {},
+                "state": "ANSWERED_SUBSTANTIVE",
+                "value": "DIFFICULT",
+                "reason": "AR_RESOLVED",
+                "slot_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+                "verdict": "SHOWN",
+                "event_id": "58ea72a0-e45f-47f0-b5be-ae1c9233e202",
+                "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+                "context_digest": "3cd23fe840ee31ec6efc3395157cbb0d829a7c5d6c3c92247dc5b20e5ad69679",
+                "runtime_version": "cq-dynamic-manifest/1",
+                "transition_execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d"
+              },
+              {
+                "gate": "ADOPTED_TRANSITION_DESIGN",
+                "facts": {},
+                "state": "NOT_SHOWN",
+                "value": null,
+                "reason": "AR_EGD_INAPPLICABLE",
+                "slot_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+                "verdict": "NOT_SHOWN",
+                "event_id": null,
+                "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+                "context_digest": "c1517c76f3fa6959154735b8ffb864f74bf938f9d0871169527bff343ff6809d",
+                "runtime_version": "cq-dynamic-manifest/1",
+                "transition_execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d"
+              },
+              {
+                "gate": "ADOPTED_TRANSITION_DESIGN",
+                "facts": {},
+                "state": "ANSWERED_SUBSTANTIVE",
+                "value": "SHORT",
+                "reason": "AR_RESOLVED",
+                "slot_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+                "verdict": "SHOWN",
+                "event_id": "e76c24d3-eaf6-4806-9dcc-618f3fd7cf0c",
+                "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+                "context_digest": "caf8d89fb8f193065c1caa90c7db9a51729f7f00218d2a246fe701e7ae356e23",
+                "runtime_version": "cq-dynamic-manifest/1",
+                "transition_execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d"
+              },
+              {
+                "gate": "ADOPTED_TRANSITION_DESIGN",
+                "facts": {},
+                "state": "NOT_SHOWN",
+                "value": null,
+                "reason": "AR_EGD_ELIGIBLE",
+                "slot_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+                "verdict": "NOT_SHOWN",
+                "event_id": null,
+                "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+                "context_digest": "65e40cfa8761a4a5b3ca7287e4656d5ebc02df7b1434a8bfdb7681ff444b75d3",
+                "runtime_version": "cq-dynamic-manifest/1",
+                "transition_execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d"
+              }
+            ],
+            "adaptive_execution": {
+              "scope": "PRODUCTION",
+              "trace": [
+                {
+                  "state": "ATTEMPT_RESOLVED",
+                  "event_id": "e76c24d3-eaf6-4806-9dcc-618f3fd7cf0c",
+                  "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6"
+                },
+                {
+                  "state": "ATTEMPT_RESOLVED",
+                  "event_id": "58ea72a0-e45f-47f0-b5be-ae1c9233e202",
+                  "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451"
+                },
+                {
+                  "state": "SKIP_NOT_APPLICABLE",
+                  "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb"
+                },
+                {
+                  "state": "ELIGIBLE",
+                  "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+                },
+                {
+                  "state": "ATTEMPT_RESOLVED",
+                  "event_id": "6c3f8438-bf2a-4506-8319-24523df5a419",
+                  "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065"
+                },
+                {
+                  "state": "ATTEMPT_RESOLVED",
+                  "event_id": "7362bb87-5be3-4b34-8fcb-08e71a0cfde9",
+                  "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2"
+                }
+              ],
+              "reason": "ADOPTED_EVIDENCE_SUFFICIENCY",
+              "status": "EARLY_COMPLETE",
+              "ranking": [
+                {
+                  "rank": [
+                    1,
+                    5,
+                    "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+                  ],
+                  "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+                }
+              ],
+              "version": "ar-transition-egd/1",
+              "evidence": [
+                {
+                  "proof": [
+                    {
+                      "event_id": "58ea72a0-e45f-47f0-b5be-ae1c9233e202",
+                      "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+                      "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                    }
+                  ],
+                  "state": "RESOLVED",
+                  "reason": null,
+                  "mandatory": true,
+                  "requirement_id": "TECH.APP"
+                },
+                {
+                  "proof": [
+                    {
+                      "event_id": "7362bb87-5be3-4b34-8fcb-08e71a0cfde9",
+                      "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+                      "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                    }
+                  ],
+                  "state": "RESOLVED",
+                  "reason": null,
+                  "mandatory": true,
+                  "requirement_id": "TECH.CHANNEL"
+                },
+                {
+                  "proof": [],
+                  "state": "INAPPLICABLE",
+                  "reason": null,
+                  "mandatory": true,
+                  "requirement_id": "TECH.COUNTER"
+                },
+                {
+                  "proof": [],
+                  "state": "UNRESOLVED",
+                  "reason": null,
+                  "mandatory": false,
+                  "requirement_id": "TECH.DETAIL"
+                },
+                {
+                  "proof": [
+                    {
+                      "event_id": "6c3f8438-bf2a-4506-8319-24523df5a419",
+                      "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+                      "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                    }
+                  ],
+                  "state": "RESOLVED",
+                  "reason": null,
+                  "mandatory": true,
+                  "requirement_id": "TECH.QUALIFICATION"
+                },
+                {
+                  "proof": [
+                    {
+                      "event_id": "e76c24d3-eaf6-4806-9dcc-618f3fd7cf0c",
+                      "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+                      "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+                    }
+                  ],
+                  "state": "RESOLVED",
+                  "reason": null,
+                  "mandatory": true,
+                  "requirement_id": "TECH.SCOPE"
+                }
+              ],
+              "revision": 1,
+              "policy_id": "TECH-SHORT/1",
+              "ready_set": [
+                "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+              ],
+              "can_submit": true,
+              "eligibility": {
+                "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "ATTEMPT_RESOLVED",
+                "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "ATTEMPT_RESOLVED",
+                "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+                "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "ELIGIBLE",
+                "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+                "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+              },
+              "answer_digest": "cb3f6f4c67567dbae11cac80debde89b0d01babff0482ac65a8b05feed7104a3",
+              "design_digest": "459751c5f44794004b2f3a4da2f41a19c91d76cdeda9e9d917b685992a5acbef",
+              "execution_mode": "EGD_CS_READY_SET/1",
+              "catalogue_digest": "d3dd4eba4ded21b24c019f28e858d68cb5e9190d512eedba0b468486d37bcba0",
+              "configuration_id": "TECH-TAKEAWAY/1",
+              "execution_digest": "64278102abc0bda25faa1b176da380b35d4a4ccef41349ca35388d78798f6c9d",
+              "next_question_id": null,
+              "authority_receipt": "EXPLICIT_NONHUMAN_DEVELOPER_EXECUTION",
+              "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+              "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+              "unresolved_mandatory": []
+            },
+            "submitted_revision": 6,
+            "production_fielding_authorized": false
+          },
+          "created_at": "2026-12-06 03:13:00.571556+08:00"
+        }
+      ]
+    },
+    {
+      "case": {
+        "session_id": "078d19f6-a751-574e-bbbb-7e5b95f5fd0d",
+        "profile": "NEGATIVE_CORE_INSUFFICIENT",
+        "case_key": "objective-negative_core_insufficient"
+      },
+      "session": {
+        "id": "078d19f6-a751-574e-bbbb-7e5b95f5fd0d",
+        "release_id": "819f0c53-9c08-50c5-bc16-a0d1f1481d03",
+        "campaign_id": "93cb5433-f94b-5fe3-a4e3-77eb1b09911f",
+        "state": "ACTIVE",
+        "revision": 6
+      },
+      "answers": [
+        {
+          "id": "2957265c-8731-4bd8-87bf-00a2fb08a38e",
+          "slot_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+          "revision": 2,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "YES"
+        },
+        {
+          "id": "6f9268f4-c99c-4457-bb31-162792b4532d",
+          "slot_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+          "revision": 3,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "APP"
+        },
+        {
+          "id": "0428c9f6-19ee-4ae3-b079-22b6e7f88e8e",
+          "slot_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+          "revision": 4,
+          "state": "REFUSED",
+          "value_json": "REFUSED"
+        },
+        {
+          "id": "a77d4134-7170-4f69-88c1-123bf577b4b6",
+          "slot_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+          "revision": 5,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "SHORT"
+        },
+        {
+          "id": "e07b90d3-5fe4-446c-9c28-81bdc97818dc",
+          "slot_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+          "revision": 6,
+          "state": "ANSWERED_SUBSTANTIVE",
+          "value_json": "NONE"
+        }
+      ],
+      "receipts": []
+    }
+  ],
+  "literal_negative_interest_original_release": {
+    "session_id": "361bf53a-cd44-5e89-ac95-17172fee45e0",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "interest_answer": {
+      "id": "d30ac701-349f-43a1-a5ed-82f3353fd297",
+      "slot_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "revision": 6,
+      "value_json": "NOT_AT_ALL_INTERESTED"
+    },
+    "later_answers": [
+      {
+        "id": "c1db0e03-329b-4a3d-9977-f8a8e20ae611",
+        "slot_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+        "revision": 7,
+        "value_json": "NEITHER"
+      },
+      {
+        "id": "c2f0712e-a483-4b84-b355-0a8518ab87d8",
+        "slot_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+        "revision": 8,
+        "value_json": "VERY_EASY"
+      },
+      {
+        "id": "ec320cbc-5627-411b-9bce-8037614ecdf2",
+        "slot_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+        "revision": 9,
+        "value_json": [
+          "TRANSIT"
+        ]
+      },
+      {
+        "id": "59432c5e-012b-4442-9a30-8fb884fb785e",
+        "slot_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+        "revision": 10,
+        "value_json": [
+          "MANDATORY_CHARGES"
+        ]
+      },
+      {
+        "id": "09dd7dba-1bc4-4099-904c-f2becf1a1c51",
+        "slot_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+        "revision": 11,
+        "value_json": "EXISTING_CAFE"
+      },
+      {
+        "id": "aa10bc7f-c343-4022-9a05-a28ed2cdc682",
+        "slot_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+        "revision": 12,
+        "value_json": "NO_USUAL_ALTERNATIVE"
+      }
+    ],
+    "final_state": "SUBMITTED",
+    "source_trace": "current_respondent_traces/kota14-04.json"
+  }
+}

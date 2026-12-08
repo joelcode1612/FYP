@@ -211,8 +211,5 @@ class _Loading extends StatelessComponent {
   const _Loading();
 
   @override
-  Component build(BuildContext context) => div(classes: 'loading', [
-    span(classes: 'spinner', []),
-    Component.text('Loading listings…'),
-  ]);
+  Component build(BuildContext context) => loadingState('Loading listings…');
 }

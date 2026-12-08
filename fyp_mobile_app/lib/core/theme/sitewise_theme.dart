@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 /// adding the asset later is a one-line `pubspec.yaml` change with no Dart edits.
 const String kFontFamily = 'Archivo';
 
-/// Single source of truth for the Sitewise visual language.
+/// Single source of truth for the SiteWise visual language.
 ///
 /// Token values are taken from the new UI design's `sitewise-roles/theme.css`
 /// `:root` block. Every existing token *name* is preserved — only the values

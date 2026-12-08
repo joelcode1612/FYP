@@ -310,10 +310,10 @@ class _CanonicalPanoramaPanelState extends State<CanonicalPanoramaPanel> {
       div(classes: 'admin-pano-review__header', [
         div(classes: 'admin-pano-review__heading', [
           span(classes: 'admin-pano-review__eyebrow', [
-            Component.text('Inspection evidence'),
+            Component.text('Verification evidence'),
           ]),
           h2(classes: 'admin-pano-review__title', [
-            Component.text('360° property inspection'),
+            Component.text('360° Virtual Tour'),
           ]),
           p(classes: 'admin-pano-review__copy', [
             Component.text(
@@ -328,7 +328,7 @@ class _CanonicalPanoramaPanelState extends State<CanonicalPanoramaPanel> {
       ]),
       if (_loading)
         div(classes: 'admin-pano-review__empty', [
-          p([Component.text('Loading inspection panorama…')]),
+          p([Component.text('Loading 360° Virtual Tour…')]),
         ])
       else if (_error != null)
         div(classes: 'notice notice-danger stack', [
@@ -373,7 +373,7 @@ class _CanonicalPanoramaPanelState extends State<CanonicalPanoramaPanel> {
             SphericalPanoramaFrame(
               imageUrl: _viewUrl!,
               title:
-                  '360 degree property inspection. Drag or use arrow keys to look around.',
+                  '360° Virtual Tour. Drag or use arrow keys to look around.',
             ),
           ],
         ),

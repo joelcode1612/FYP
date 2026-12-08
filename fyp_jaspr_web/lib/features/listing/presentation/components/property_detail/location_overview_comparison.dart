@@ -206,9 +206,7 @@ class LocationOverviewComparison extends StatelessComponent {
     if (loading) {
       return section(classes: 'sw-loccmp', [
         h2([const Component.text('Location overview')]),
-        div(classes: 'loading', [
-          const Component.text('Loading location measurements…'),
-        ]),
+        loadingState('Loading location measurements…'),
       ]);
     }
     final result = evidence;

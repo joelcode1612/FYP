@@ -25,10 +25,17 @@ SELECT p.id, p.description, p.floor_level, p.floor_description,
        p.available_from, p.rental_deposit_myr, p.title_type,
        p.landlord_fnb_permission,
        p.has_parking, p.parking_owner_declared, p.is_corner_lot, p.is_freehold
-FROM fyp.property_subject_links AS l
-JOIN fyp.rental_properties AS p ON p.id = l.property_id
-WHERE l.sitewise_property_id = :pid
-  AND l.match_verified IS TRUE
+FROM fyp.rental_properties AS p
+WHERE (
+        (:pid ~ '^[0-9]+$' AND p.id::text = :pid)
+        OR EXISTS (
+            SELECT 1
+            FROM fyp.property_subject_links AS l
+            WHERE l.property_id = p.id
+              AND l.sitewise_property_id = :pid
+              AND l.match_verified IS TRUE
+        )
+      )
   AND p.is_published IS TRUE
   AND p.verification_status = 'approved'
 LIMIT 2

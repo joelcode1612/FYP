@@ -1,0 +1,51 @@
+{
+  "status": "DEFERRED_BY_OWNER \u2014 CONDITIONAL_FUTURE_EXECUTION",
+  "patch_sha256": "334d207eb36ff1edb58f82c07da30fdef0fbbd8a86954742bf02aa32edf0de55",
+  "files": [
+    {
+      "path": "backend/src/sitewise/api/v1/project1_routing_design.py",
+      "snapshot": "backend__src__sitewise__api__v1__project1_routing_design.py.snapshot",
+      "sha256": "5ee9a53004b8b0b68405671b739fca85c3655569d5dcc7f43565c34d6520bcd1",
+      "snapshot_verified": true
+    },
+    {
+      "path": "backend/src/sitewise/project1/routing_design_engine.py",
+      "snapshot": "backend__src__sitewise__project1__routing_design_engine.py.snapshot",
+      "sha256": "8c10364afa3ea84a12f05baaf4b52624d86d2f3a13ac654a37d5ae59414faa63",
+      "snapshot_verified": true
+    },
+    {
+      "path": "backend/src/sitewise/services/confirmed_routing_policy.py",
+      "snapshot": "backend__src__sitewise__services__confirmed_routing_policy.py.snapshot",
+      "sha256": "21c952a66152cd827e98e73238bbe095b06159880b472cf41f1c59dfa6f9b00d",
+      "snapshot_verified": true
+    },
+    {
+      "path": "backend/src/sitewise/services/customer_questionnaire_service.py",
+      "snapshot": "backend__src__sitewise__services__customer_questionnaire_service.py.snapshot",
+      "sha256": "91f1c1843434debc081a434384cf9cc1fb86d93e57cf5c2e48ccdefd435eb943",
+      "snapshot_verified": true
+    },
+    {
+      "path": "backend/src/sitewise/services/dynamic_cq_publication.py",
+      "snapshot": "backend__src__sitewise__services__dynamic_cq_publication.py.snapshot",
+      "sha256": "d4c6264ced4329d3cbc7cdbd7bc7ae5fe9807cc8a15050f4ca8f43761f76052d",
+      "snapshot_verified": true
+    },
+    {
+      "path": "backend/tests/project1/test_egd_ready_set.py",
+      "snapshot": "backend__tests__project1__test_egd_ready_set.py.snapshot",
+      "sha256": "c8e65ac36f7f89f2869885d6fda3ac086a975d730a4dfc61a916e78d29f64223",
+      "snapshot_verified": true
+    },
+    {
+      "path": "backend/tests/test_objective_evidence_guard.py",
+      "snapshot": "backend__tests__test_objective_evidence_guard.py.snapshot",
+      "sha256": "64b2114f45efba62b3cf7f62b3f48b0b9fda3be444d4796d945e795677eec3ea",
+      "snapshot_verified": true
+    }
+  ],
+  "active_source_cp14_delta": "",
+  "database_changes": 0,
+  "backend_reload": false
+}

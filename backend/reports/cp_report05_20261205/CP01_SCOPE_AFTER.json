@@ -1,0 +1,14 @@
+{
+  "session_id": "f443521f-a4fe-489f-a160-76e9458a5d85",
+  "status": "SUBMITTED",
+  "lifecycle_status": "COMPLETED",
+  "execution_scope": "ISOLATED_TEST",
+  "production_fielding_authorized": false,
+  "screen_disposition": "UNRESOLVED",
+  "adaptive_execution_scope": "ISOLATED_TEST",
+  "adaptive_execution_status": "NORMAL_COMPLETE",
+  "adaptive_execution_digest": "2a21aea8e6807a9f3d696a59666d29a84c556d7c56d7606ce08faada685ed4f8",
+  "receipt_disposition": "UNRESOLVED",
+  "receipt_execution_scope": "ISOLATED_TEST",
+  "receipt_sealed_adaptive_scope": "PRODUCTION"
+}

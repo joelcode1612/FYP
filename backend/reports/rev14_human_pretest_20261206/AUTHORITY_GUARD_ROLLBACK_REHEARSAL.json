@@ -1,0 +1,54 @@
+{
+  "results": [
+    {
+      "case": "valid_bounded",
+      "accepted": true,
+      "expected": true,
+      "status": "PASS"
+    },
+    {
+      "case": "production_promotion",
+      "accepted": false,
+      "expected": false,
+      "status": "PASS"
+    },
+    {
+      "case": "customer_demand",
+      "accepted": false,
+      "expected": false,
+      "status": "PASS"
+    },
+    {
+      "case": "measurement_scope",
+      "accepted": false,
+      "expected": false,
+      "status": "PASS"
+    },
+    {
+      "case": "report_scope",
+      "accepted": false,
+      "expected": false,
+      "status": "PASS"
+    },
+    {
+      "case": "unbounded_recipients",
+      "accepted": false,
+      "expected": false,
+      "status": "PASS"
+    },
+    {
+      "case": "expired",
+      "accepted": false,
+      "expected": false,
+      "status": "PASS"
+    },
+    {
+      "case": "wrong_release_binding",
+      "accepted": false,
+      "expected": false,
+      "status": "PASS"
+    }
+  ],
+  "transaction": "ROLLED_BACK",
+  "original_function_restored": true
+}

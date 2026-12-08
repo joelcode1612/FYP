@@ -93,7 +93,7 @@ class MobileApiClient implements ApiClient {
       // Host not listening / no route — a "backend unavailable" state, not
       // a server-side error and not a client misconfiguration.
       throw NetworkFailure.transport(
-        'Could not connect to the Sitewise service. '
+        'Could not connect to the SiteWise service. '
         'Check that the API server is running.',
         outcomeUnknown: method != 'GET',
       );
@@ -101,7 +101,7 @@ class MobileApiClient implements ApiClient {
       // A pooled keep-alive connection dying mid-request (server restarted
       // between two calls) is the same transport-level state for the user.
       throw NetworkFailure.transport(
-        'Could not connect to the Sitewise service. '
+        'Could not connect to the SiteWise service. '
         'Check that the API server is running.',
         outcomeUnknown: method != 'GET',
       );

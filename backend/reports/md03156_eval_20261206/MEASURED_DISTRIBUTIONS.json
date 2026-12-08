@@ -1,0 +1,289 @@
+{
+  "campaign_id": "8914840a-95de-49f6-a6b0-3e77ddc69500",
+  "questions": [
+    {
+      "question": "O01_interest",
+      "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f",
+      "expected": "SOMEWHAT_INTERESTED",
+      "design_modal": "SOMEWHAT_INTERESTED",
+      "design_margin": 12,
+      "measured_modal": "SOMEWHAT_INTERESTED",
+      "measured_count": 26,
+      "V": 56,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "SOMEWHAT_INTERESTED": 26,
+        "VERY_INTERESTED": 14,
+        "NEITHER_INTERESTED_NOR_UNINTERESTED": 11,
+        "NOT_AT_ALL_INTERESTED": 5,
+        "CANNOT_JUDGE": 4
+      },
+      "design_distribution": {
+        "VERY_INTERESTED": 14,
+        "SOMEWHAT_INTERESTED": 26,
+        "NEITHER_INTERESTED_NOR_UNINTERESTED": 11,
+        "NOT_AT_ALL_INTERESTED": 5,
+        "CANNOT_JUDGE": 4
+      },
+      "agrees": true
+    },
+    {
+      "question": "O01_versus",
+      "question_id": "v7:90fdecf5-01f6-5482-afeb-ca67f11feca1",
+      "expected": "PREFER_PROPOSED",
+      "design_modal": "PREFER_PROPOSED",
+      "design_margin": 0,
+      "measured_modal": "PREFER_PROPOSED",
+      "measured_count": 24,
+      "V": 56,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "PREFER_PROPOSED": 24,
+        "NO_PREFERENCE": 24,
+        "PREFER_EXISTING": 8,
+        "CANNOT_JUDGE": 4
+      },
+      "design_distribution": {
+        "PREFER_PROPOSED": 24,
+        "NO_PREFERENCE": 24,
+        "PREFER_EXISTING": 8,
+        "CANNOT_JUDGE": 4
+      },
+      "agrees": true
+    },
+    {
+      "question": "O02_category",
+      "question_id": "v7:bf8499fc-97c1-5b8f-b6e2-5cb614c83919",
+      "expected": "BREAD_PASTRY",
+      "design_modal": "BREAD_PASTRY",
+      "design_margin": 11,
+      "measured_modal": "BREAD_PASTRY",
+      "measured_count": 23,
+      "V": 43,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "BREAD_PASTRY": 23,
+        "NOT_SURE": 12,
+        "COFFEE_TEA": 9,
+        "CAKES_DESSERTS": 8,
+        "NONE_SET_ONLY": 5,
+        "SNACKS": 3
+      },
+      "design_distribution": {
+        "BREAD_PASTRY": 23,
+        "CAKES_DESSERTS": 8,
+        "COFFEE_TEA": 9,
+        "NONE_SET_ONLY": 5,
+        "NOT_SURE": 12,
+        "SNACKS": 3
+      },
+      "agrees": true
+    },
+    {
+      "question": "O02_component",
+      "question_id": "v7:97e5c361-aa08-522f-bfa1-cf70659d43ab",
+      "expected": "LATTE",
+      "design_modal": "LATTE",
+      "design_margin": 12,
+      "measured_modal": "LATTE",
+      "measured_count": 25,
+      "V": 51,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "LATTE": 25,
+        "NO_PREF": 13,
+        "CROISSANT": 13,
+        "NOT_SURE": 9
+      },
+      "design_distribution": {
+        "LATTE": 25,
+        "NO_PREF": 13,
+        "CROISSANT": 13,
+        "NOT_SURE": 9
+      },
+      "agrees": true
+    },
+    {
+      "question": "O03_acceptability",
+      "question_id": "v7:82a39f6c-c950-5bb4-b380-9837c0a50662",
+      "expected": "SOMEWHAT_ACCEPTABLE",
+      "design_modal": "SOMEWHAT_ACCEPTABLE",
+      "design_margin": 13,
+      "measured_modal": "SOMEWHAT_ACCEPTABLE",
+      "measured_count": 23,
+      "V": 56,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "SOMEWHAT_ACCEPTABLE": 23,
+        "SOMEWHAT_UNACCEPTABLE": 10,
+        "VERY_UNACCEPTABLE": 8,
+        "NEITHER_ACCEPTABLE_NOR_UNACCEPTABLE": 8,
+        "VERY_ACCEPTABLE": 7,
+        "CANNOT_JUDGE": 4
+      },
+      "design_distribution": {
+        "VERY_ACCEPTABLE": 7,
+        "SOMEWHAT_ACCEPTABLE": 23,
+        "SOMEWHAT_UNACCEPTABLE": 10,
+        "VERY_UNACCEPTABLE": 8,
+        "NEITHER_ACCEPTABLE_NOR_UNACCEPTABLE": 8,
+        "CANNOT_JUDGE": 4
+      },
+      "agrees": true
+    },
+    {
+      "question": "O04_format",
+      "question_id": "v7:ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3",
+      "expected": "DINE_IN",
+      "design_modal": "TAKEAWAY",
+      "design_margin": 10,
+      "measured_modal": "TAKEAWAY",
+      "measured_count": 25,
+      "V": 56,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "TAKEAWAY": 25,
+        "DINE_IN": 15,
+        "NO_PREFERENCE": 10,
+        "DELIVERY": 6,
+        "NOT_SURE": 4
+      },
+      "design_distribution": {
+        "DINE_IN": 15,
+        "TAKEAWAY": 25,
+        "NO_PREFERENCE": 10,
+        "DELIVERY": 6,
+        "NOT_SURE": 4
+      },
+      "agrees": true
+    },
+    {
+      "question": "O05_importance",
+      "question_id": "v7:e40b90fb-ab32-52f3-8628-0c24d565ceec",
+      "expected": "SOMEWHAT_IMPORTANT",
+      "design_modal": "SOMEWHAT_IMPORTANT",
+      "design_margin": 9,
+      "measured_modal": "SOMEWHAT_IMPORTANT",
+      "measured_count": 21,
+      "V": 56,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "SOMEWHAT_IMPORTANT": 21,
+        "VERY_IMPORTANT": 12,
+        "NOT_VERY_IMPORTANT": 10,
+        "NEITHER": 8,
+        "NOT_IMPORTANT_AT_ALL": 5,
+        "CANNOT_JUDGE": 4
+      },
+      "design_distribution": {
+        "VERY_IMPORTANT": 12,
+        "SOMEWHAT_IMPORTANT": 21,
+        "NOT_VERY_IMPORTANT": 10,
+        "NOT_IMPORTANT_AT_ALL": 5,
+        "NEITHER": 8,
+        "CANNOT_JUDGE": 4
+      },
+      "agrees": true
+    },
+    {
+      "question": "O05_necessity",
+      "question_id": "v7:e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183",
+      "expected": "SEATING",
+      "design_modal": "SEATING",
+      "design_margin": 3,
+      "measured_modal": "SEATING",
+      "measured_count": 23,
+      "V": 60,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "SEATING": 23,
+        "NONE_REQUIRED": 20,
+        "ADVANCE_ORDERING": 7,
+        "QUICK_COLLECTION|ADVANCE_ORDERING": 5,
+        "NOT_SURE": 4,
+        "SEATING|QUICK_COLLECTION": 1
+      },
+      "design_distribution": {
+        "SEATING": 23,
+        "SEATING|QUICK_COLLECTION": 1,
+        "NONE_REQUIRED": 20,
+        "QUICK_COLLECTION|ADVANCE_ORDERING": 5,
+        "NOT_SURE": 4,
+        "ADVANCE_ORDERING": 7
+      },
+      "agrees": true
+    },
+    {
+      "question": "O06_residency",
+      "question_id": "v7:75478fe4-0ec9-538d-a5ab-5afecc6c6678",
+      "expected": "NEARBY_RESIDENT",
+      "design_modal": "NEARBY_RESIDENT",
+      "design_margin": 41,
+      "measured_modal": "NEARBY_RESIDENT",
+      "measured_count": 47,
+      "V": 56,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "NEARBY_RESIDENT": 47,
+        "PERMAS_JAYA_NOT_NEARBY": 6,
+        "NOT_SURE": 4,
+        "OUTSIDE_PERMAS_JAYA": 3
+      },
+      "design_distribution": {
+        "NEARBY_RESIDENT": 47,
+        "PERMAS_JAYA_NOT_NEARBY": 6,
+        "OUTSIDE_PERMAS_JAYA": 3,
+        "NOT_SURE": 4
+      },
+      "agrees": true
+    },
+    {
+      "question": "O06_regular",
+      "question_id": "v7:5008296a-f332-55f0-8ef3-e99f891ff658",
+      "expected": "SOMEWHAT_INTERESTED",
+      "design_modal": "SOMEWHAT_INTERESTED",
+      "design_margin": 16,
+      "measured_modal": "SOMEWHAT_INTERESTED",
+      "measured_count": 26,
+      "V": 56,
+      "Q": 60,
+      "S": 60,
+      "A": 60,
+      "distribution": {
+        "SOMEWHAT_INTERESTED": 26,
+        "SOMEWHAT_UNINTERESTED": 10,
+        "NEITHER_INTERESTED_NOR_UNINTERESTED": 8,
+        "VERY_INTERESTED": 7,
+        "NOT_AT_ALL_INTERESTED": 5,
+        "CANNOT_JUDGE": 4
+      },
+      "design_distribution": {
+        "VERY_INTERESTED": 7,
+        "SOMEWHAT_INTERESTED": 26,
+        "SOMEWHAT_UNINTERESTED": 10,
+        "NEITHER_INTERESTED_NOR_UNINTERESTED": 8,
+        "NOT_AT_ALL_INTERESTED": 5,
+        "CANNOT_JUDGE": 4
+      },
+      "agrees": true
+    }
+  ]
+}

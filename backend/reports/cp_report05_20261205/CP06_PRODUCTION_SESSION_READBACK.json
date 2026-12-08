@@ -1,0 +1,70 @@
+{
+  "contract_version": "cp06-cp07-production-session/1",
+  "session_id": "28d168c1-832d-4d02-97d7-3b45db38b1a9",
+  "campaign_id": "bf18c599-578e-4e33-8d5d-800ad04adc07",
+  "release_id": "4bf40ae2-6d4a-5995-a964-c164b1f8f710",
+  "manifest_hash": "2e45559c484fa98b6c5e1f7b6dd533d326652465b169343d27fd8b6ac5189606",
+  "status": "SUBMITTED",
+  "lifecycle_status": "COMPLETED",
+  "consented": true,
+  "execution_scope": "PRODUCTION",
+  "production_fielding_authorized": true,
+  "screen_disposition": "ELIGIBLE",
+  "adaptive_execution": {
+    "scope": "PRODUCTION",
+    "status": "NORMAL_COMPLETE",
+    "unresolved_mandatory": [],
+    "execution_digest": "643f232078ca98bc6e45bd5fd2a2984b8c16526e56dcdf93997c9d7a2c340090",
+    "evidence": [
+      {
+        "requirement_id": "EV_O02",
+        "state": "RESOLVED",
+        "mandatory": true,
+        "proof": [
+          {
+            "question_id": "v7:cbcabc8b-b20b-5778-ae62-934da9136bc0",
+            "event_id": "b8132997-2504-4c82-a840-71494a50dc3a",
+            "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 17"
+          }
+        ],
+        "reason": null
+      },
+      {
+        "requirement_id": "EV_O04",
+        "state": "RESOLVED",
+        "mandatory": true,
+        "proof": [
+          {
+            "question_id": "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69",
+            "event_id": "58168031-6eaa-4fc5-8c25-55ffdbe46970",
+            "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 17"
+          }
+        ],
+        "reason": null
+      }
+    ]
+  },
+  "receipt": {
+    "disposition": "ELIGIBLE",
+    "production_admission": "ELIGIBLE",
+    "evidence_disposition": "NORMAL_COMPLETE",
+    "execution_scope": "PRODUCTION",
+    "production_fielding_authorized": true,
+    "adaptive_scope": "PRODUCTION",
+    "adaptive_status": "NORMAL_COMPLETE"
+  },
+  "answers": [
+    {
+      "slot_id": "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69",
+      "verdict": "SHOWN",
+      "state": "ANSWERED_SUBSTANTIVE",
+      "value": "DINE_IN"
+    },
+    {
+      "slot_id": "v7:cbcabc8b-b20b-5778-ae62-934da9136bc0",
+      "verdict": "SHOWN",
+      "state": "ANSWERED_SUBSTANTIVE",
+      "value": "OTHER_BEVERAGES"
+    }
+  ]
+}

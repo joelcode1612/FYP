@@ -1425,7 +1425,7 @@ class AdminPropertyReviewService:
                 or not assignment["submitted_at"] or not assignment["inspection_updated_at"]
                 or any((assignment["inspection_data"] or {}).get(key) is not True
                        for key in REQUIRED_INSPECTION)):
-            blockers.append("Submit a completed Agent inspection checklist.")
+            blockers.append("Submit a completed Agent verification checklist.")
         if (not panorama or panorama["verification_status"] == "rejected"
                 or not panorama["height"] or panorama["width"] != 2 * panorama["height"]
                 or not 512 <= panorama["width"] <= 8192):

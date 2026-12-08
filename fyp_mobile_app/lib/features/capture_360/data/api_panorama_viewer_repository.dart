@@ -246,7 +246,7 @@ class ApiPanoramaViewerRepository {
       return url;
     }
     throw const ResponseFormatFailure(
-      'The Sitewise service stored the panorama but returned no viewing URL.',
+      'The SiteWise service stored the panorama but returned no viewing URL.',
     );
   }
 

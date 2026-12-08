@@ -114,7 +114,7 @@ class UploadsIncompleteFailure implements Exception {
 
   @override
   String toString() =>
-      '$confirmed of $count photographs are confirmed on Sitewise.';
+      '$confirmed of $count photographs are confirmed on SiteWise.';
 }
 
 /// The outcome of following one panorama job.
@@ -233,7 +233,7 @@ class BackendCaptureCoordinator {
   /// One sentence a person can act on. HTTP statuses, storage codes and SDK
   /// text are logged by [_friendlyFailure] and never reach the capture screen.
   static const _syncFallback =
-      'The photographs could not be synchronized with Sitewise. They are '
+      'The photographs could not be synchronized with SiteWise. They are '
       'kept on this device — retry the synchronization.';
 
   static BackendHandoffFailure _friendlyFailure(Object error) {
@@ -289,7 +289,7 @@ class BackendCaptureCoordinator {
         ? null
         : await _checksum(panoramaPath);
 
-    onStage?.call('Preparing the Sitewise session...');
+    onStage?.call('Preparing the SiteWise session...');
     final backendSessionId = await ensureSession(
       stationId: stationId,
       propertyId: propertyId,
@@ -506,7 +506,7 @@ class BackendCaptureCoordinator {
     final id = created['sessionId'] as String?;
     if (id == null || id.isEmpty) {
       throw const BackendHandoffFailure(
-        'The Sitewise service accepted the capture session but returned no '
+        'The SiteWise service accepted the capture session but returned no '
         'session id.',
       );
     }
@@ -799,7 +799,7 @@ class BackendCaptureCoordinator {
           // The panorama EXISTS on the server. This must never trigger another
           // stitching job — only another download.
           return PanoramaFollowResult.failed(
-            'Your panorama is ready on Sitewise but could not be saved to '
+            'Your panorama is ready on SiteWise but could not be saved to '
             'this device yet. Retry to download it again — the panorama does '
             'not need to be generated twice.',
             panoramaId: job['panoramaId'] as String?,
@@ -1355,7 +1355,7 @@ class BackendCaptureCoordinator {
     final uploads = issued['uploads'];
     if (uploads is! List) {
       throw const BackendHandoffFailure(
-        'The Sitewise service returned no upload permissions.',
+        'The SiteWise service returned no upload permissions.',
       );
     }
     final byTarget = <int, Map<String, dynamic>>{
@@ -1368,7 +1368,7 @@ class BackendCaptureCoordinator {
     for (final target in targets) {
       if (!byTarget.containsKey(target)) {
         throw BackendHandoffFailure(
-          'The Sitewise service returned no upload permission for target '
+          'The SiteWise service returned no upload permission for target '
           '$target.',
         );
       }
@@ -1408,14 +1408,14 @@ class BackendCaptureCoordinator {
     final storagePath = issued['storagePath'] as String?;
     if (storagePath == null || storagePath.isEmpty) {
       throw const BackendHandoffFailure(
-        'The Sitewise service returned no panorama upload permission.',
+        'The SiteWise service returned no panorama upload permission.',
       );
     }
     final uploadUrl = issued['uploadUrl'] as String?;
     final alreadyStored = issued['alreadyStored'] == true;
     if (!alreadyStored && (uploadUrl == null || uploadUrl.isEmpty)) {
       throw const BackendHandoffFailure(
-        'The Sitewise service returned no panorama upload permission.',
+        'The SiteWise service returned no panorama upload permission.',
       );
     }
     return <String, dynamic>{
@@ -1479,7 +1479,7 @@ class BackendCaptureCoordinator {
           );
         case _PutOutcome.fatal:
           throw BackendHandoffFailure(
-            'Target $target could not be uploaded to Sitewise. Your '
+            'Target $target could not be uploaded to SiteWise. Your '
             'photographs are kept — retry the synchronization.',
           );
         case _PutOutcome.stored:
@@ -1577,7 +1577,7 @@ class BackendCaptureCoordinator {
   }) async {
     if (permission == null) {
       throw BackendHandoffFailure(
-        'The Sitewise service returned no upload permission for target '
+        'The SiteWise service returned no upload permission for target '
         '${frame.targetId}.',
       );
     }

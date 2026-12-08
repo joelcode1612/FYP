@@ -1,0 +1,118 @@
+{
+  "case": "low_yield/O02_VALIDATION",
+  "artifact_directory_slot": 3,
+  "objective": "O02",
+  "purpose": "VALIDATION",
+  "order_in_case": 1,
+  "version": "A_original",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+  "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "29914282a7dd64ca94ff156e8cd78248128c52863b6dff4c2e47320050e5814a",
+  "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\3\\request.json",
+  "facts_fingerprint": "c69f36d9b5086d59f36be4dc61d888e9e9038d9e2e9edb441646eb822948f2f5",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "Which one of these planned product categories would your family most prefer at a planned restaurant in Johor Bahru?",
+    "justification": "O02 supports stated preference among confirmed planned product categories. A single-choice fixed-option item with an explicit no-preference option provides a stable denominator without inventing named menu items, prices, quantities or service offers. It differs from prior category-interest items by requiring one most-preferred category.",
+    "denominator_specification": "Codes COFFEE_TEA, BREAD_PASTRIES, CAKES_DESSERTS, OTHER_BEVERAGES and NO_PREFERENCE are all included in the single-choice denominator. No option code is excluded; item nonresponse is excluded from category shares and reported separately.",
+    "unresolved_assumptions": [
+      "Family-segment membership must be operationalized during sampling.",
+      "Broad category labels are not named menu products.",
+      "Johor Bahru is used from the confirmed property location, not as a defined customer catchment."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+      "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+      "bcb:restored_v3@bb00fe4db2841fa8ec23d96513682cfdabe00fe6d9ee5ed1508eca5b18d9e91b",
+      "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Stated most-preferred planned product category among four confirmed broad categories, with an explicit no-preference option.",
+      "population": "Families in Johor Bahru (target customer segment; membership verification occurs during sampling).",
+      "options": [
+        {
+          "code": "COFFEE_TEA",
+          "label": "Coffee and tea",
+          "order": 0
+        },
+        {
+          "code": "BREAD_PASTRIES",
+          "label": "Bread and pastries",
+          "order": 1
+        },
+        {
+          "code": "CAKES_DESSERTS",
+          "label": "Cakes and desserts",
+          "order": 2
+        },
+        {
+          "code": "OTHER_BEVERAGES",
+          "label": "Other beverages",
+          "order": 3
+        },
+        {
+          "code": "NO_PREFERENCE",
+          "label": "No preference among these categories",
+          "order": 4
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "A single selection identifies the respondent's most preferred confirmed broad category, or no preference. It does not measure purchase intent, demand, exact product choice or willingness to pay.",
+      "limitations": "Category labels are broad and are not named menu items. No price, quantity, service format or occasion is specified, so results indicate relative category preference only. Family membership and representativeness are not verified at item level.",
+      "unit": "SINGLE_CHOICE"
+    }
+  },
+  "validation": {
+    "status": "VALID",
+    "decision": "DRAFT"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6303,
+      "completion_tokens": 3334,
+      "total_tokens": 9637
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "127391c7e95cf0183dcba3946283ded8e736c3d40e2ddf0cc8e7b651e443108b"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2579,
+    "reasoning_chars": 11883,
+    "usage": {
+      "prompt_tokens": 6303,
+      "completion_tokens": 3334,
+      "total_tokens": 9637,
+      "prompt_tokens_details": {
+        "cached_tokens": 6272
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6272
+    }
+  },
+  "duration_seconds": 21.363
+}

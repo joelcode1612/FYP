@@ -1,0 +1,389 @@
+{
+  "contract_version": "cpf-stage4-ar-cloud/1",
+  "observed_at": "2026-12-07T18:48:28.952710+00:00",
+  "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "expected_revision": 12,
+  "independent_reference": {
+    "method": "Explicit stored applicability references only; no semantic inference added.",
+    "question_count": 5,
+    "explicit_edges": [],
+    "questions": [
+      {
+        "question_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+        "objective_id": "O02",
+        "stem": "Which of these suggested categories would you most prefer the proposed café to offer for a social visit?",
+        "codes": [
+          "COFFEE_TEA",
+          "BREAD_PASTRIES",
+          "CAKES_DESSERTS",
+          "SNACKS",
+          "NONE",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "construct": "Stated single-category product preference for a hypothetical social-visit suggestion.",
+        "stored_applicability": [],
+        "reference_disposition": "INDEPENDENT_QUESTION",
+        "reference_basis": "No stored applicability rule references another question"
+      },
+      {
+        "question_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+        "objective_id": "O04",
+        "stem": "If the proposed café opened nearby, which service format would you most prefer for a social visit?",
+        "codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "DELIVERY",
+          "NO_PREFERENCE",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "construct": "Stated preference among the three confirmed service fulfilment formats for a social visit, with explicit no-preference and cannot-judge categories.",
+        "stored_applicability": [],
+        "reference_disposition": "INDEPENDENT_QUESTION",
+        "reference_basis": "No stored applicability rule references another question"
+      },
+      {
+        "question_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+        "objective_id": "O05",
+        "stem": "Which one of these planned café features would matter most to you when choosing a café to visit?",
+        "codes": [
+          "SEATING",
+          "QUICK_COLLECTION",
+          "ADVANCE_ORDERING",
+          "NONE",
+          "NOT_SURE",
+          "PREFER_NOT_ANSWER"
+        ],
+        "construct": "Relative priority among the three planned customer-facing features (comfortable seating, quick collection, advance ordering); not per-feature importance, satisfaction or likelihood to visit.",
+        "stored_applicability": [],
+        "reference_disposition": "INDEPENDENT_QUESTION",
+        "reference_basis": "No stored applicability rule references another question"
+      },
+      {
+        "question_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+        "objective_id": "O06",
+        "stem": "Do you currently live in the Damansara Utama area?",
+        "codes": [
+          "RESIDENT",
+          "NOT_RESIDENT",
+          "PREFER_NOT_TO_SAY"
+        ],
+        "construct": "Self-reported current residency in the declared nearby-resident segment, as a classification support item only.",
+        "stored_applicability": [],
+        "reference_disposition": "INDEPENDENT_QUESTION",
+        "reference_basis": "No stored applicability rule references another question"
+      },
+      {
+        "question_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+        "objective_id": "O01",
+        "stem": "If the proposed café opened nearby, how likely would you be to visit it for a social visit?",
+        "codes": [
+          "DEF_YES",
+          "PROB_YES",
+          "UNSURE",
+          "PROB_NO",
+          "DEF_NO",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "construct": "Stated likelihood of visiting the proposed café for a social visit.",
+        "stored_applicability": [],
+        "reference_disposition": "INDEPENDENT_QUESTION",
+        "reference_basis": "No stored applicability rule references another question"
+      }
+    ],
+    "all_independent": true
+  },
+  "preview": {
+    "manifest_sha256": "e5ad46d8360d7063eae753f4791e7197645bf74499b049a5759a25e7e5c63a15",
+    "ready_for_consent": true,
+    "blockers": [],
+    "question_count": 5,
+    "prompt_version": "AR-LT-PROMPT-4-POOL-2",
+    "prompt_sha256": "4a32a14254b26e9e364c5cebd92dfc34c0cf39037e0243abd5f0e6a6cd7887f1",
+    "serialized_request_bytes": 52886
+  },
+  "no_local_candidate_generation": true,
+  "no_provider_response_substitution": true,
+  "owner_consent": {
+    "authorization_id": "181edd3d-b9dc-500b-97f5-c30e81fc1126",
+    "already_recorded": false,
+    "expires_at": "2026-12-07T19:48:29.728772+00:00"
+  },
+  "cloud_result": {
+    "authorization_id": "181edd3d-b9dc-500b-97f5-c30e81fc1126",
+    "prompt_sha256": "4a32a14254b26e9e364c5cebd92dfc34c0cf39037e0243abd5f0e6a6cd7887f1",
+    "model_returned": null,
+    "provider_status": null,
+    "structural_validation": [
+      {
+        "candidate_id": "ABS_2C7F90B5_INDEPENDENT",
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "outcome": "ACCEPTED",
+        "codes": [],
+        "defects": [],
+        "semantics": null
+      },
+      {
+        "candidate_id": "ABS_E6E169B5_INDEPENDENT",
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "outcome": "ACCEPTED",
+        "codes": [],
+        "defects": [],
+        "semantics": null
+      },
+      {
+        "candidate_id": "ABS_4F9D3D47_INDEPENDENT",
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "outcome": "ACCEPTED",
+        "codes": [],
+        "defects": [],
+        "semantics": null
+      },
+      {
+        "candidate_id": "ABS_E9DA8123_INDEPENDENT",
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "outcome": "ACCEPTED",
+        "codes": [],
+        "defects": [],
+        "semantics": null
+      },
+      {
+        "candidate_id": "ABS_BC90BB4E_INDEPENDENT",
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "outcome": "ACCEPTED",
+        "codes": [],
+        "defects": [],
+        "semantics": null
+      }
+    ],
+    "parsed_response_summary": {
+      "proposals": 0,
+      "abstentions": 5
+    },
+    "transition_design": {
+      "validation": "VALID",
+      "design": {
+        "configuration_id": "POOL:c865218805a529605bcfa0ed8ae461a5911bf64709117886af4774a2494890a0",
+        "revision": 12,
+        "start": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+        "questions": [
+          {
+            "question_id": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+            "codes": [
+              "COFFEE_TEA",
+              "BREAD_PASTRIES",
+              "CAKES_DESSERTS",
+              "SNACKS",
+              "NONE",
+              "NOT_SURE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "COFFEE_TEA",
+              "BREAD_PASTRIES",
+              "CAKES_DESSERTS",
+              "SNACKS",
+              "NONE",
+              "NOT_SURE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+            "codes": [
+              "DINE_IN",
+              "TAKEAWAY",
+              "DELIVERY",
+              "NO_PREFERENCE",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "DINE_IN",
+              "TAKEAWAY",
+              "DELIVERY",
+              "NO_PREFERENCE",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+            "codes": [
+              "SEATING",
+              "QUICK_COLLECTION",
+              "ADVANCE_ORDERING",
+              "NONE",
+              "NOT_SURE",
+              "PREFER_NOT_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "SEATING",
+              "QUICK_COLLECTION",
+              "ADVANCE_ORDERING",
+              "NONE",
+              "NOT_SURE",
+              "PREFER_NOT_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+            "codes": [
+              "RESIDENT",
+              "NOT_RESIDENT",
+              "PREFER_NOT_TO_SAY"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "RESIDENT",
+              "NOT_RESIDENT",
+              "PREFER_NOT_TO_SAY"
+            ]
+          },
+          {
+            "question_id": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+            "codes": [
+              "DEF_YES",
+              "PROB_YES",
+              "UNSURE",
+              "PROB_NO",
+              "DEF_NO",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "DEF_YES",
+              "PROB_YES",
+              "UNSURE",
+              "PROB_NO",
+              "DEF_NO",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          }
+        ],
+        "transitions": [
+          {
+            "source": "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a",
+            "destination": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+            "conditions": []
+          },
+          {
+            "source": "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962",
+            "destination": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+            "conditions": []
+          },
+          {
+            "source": "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81",
+            "destination": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+            "conditions": []
+          },
+          {
+            "source": "v7:bc90bb4e-9696-5131-9cb0-44073d02085f",
+            "destination": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+            "conditions": []
+          },
+          {
+            "source": "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896",
+            "destination": "POOL_COMPLETE",
+            "conditions": []
+          }
+        ],
+        "terminals": [
+          {
+            "terminal_id": "POOL_COMPLETE",
+            "kind": "NORMAL_COMPLETE",
+            "reason": "All applicable confirmed-pool questions resolved.",
+            "policy_id": ""
+          }
+        ],
+        "version": "ar-transition-test/1"
+      },
+      "design_digest": "40ca5999c0b8f0c80de0c003527a7f4efc611835542eacdcdfdf748a13638b8b",
+      "adopted": false
+    }
+  },
+  "persistence": {
+    "persisted_candidate_ids": [
+      "0fb65fe5-16be-433d-b9b2-d5531eb22738",
+      "481db6e7-4571-45b6-8ec3-ecbdfbcf34f0",
+      "4ed37e4a-866c-4eee-b294-599ef5eab44b",
+      "2c45a561-906b-4da8-b16d-5b45c5799956",
+      "0da590ca-7954-4431-88c6-d3209800550e"
+    ],
+    "count": 5,
+    "adopted": false,
+    "published": false
+  },
+  "dispositions": [
+    {
+      "disposition": "ABSTAIN",
+      "related_questions": [
+        "v7:2c7f90b5-5a6a-5ee2-bc5e-25d661d03896"
+      ],
+      "candidate_id": "ABS_2C7F90B5_INDEPENDENT",
+      "cause_conditions": null,
+      "routing_effects": null,
+      "justification": "This is the core stated-likelihood item (visit likelihood for a social visit) and is asked of every screened-in respondent; it is the first substantive item of the block, so nothing earlier in the questionnaire could gate it. Its construct can be reported on its own without knowing any other answer. A rule could only be built from the answer codes of another supplied question, and none of the remaining items is a plausible prerequisite for stating visit likelihood, so no applicability condition is proposed."
+    },
+    {
+      "disposition": "ABSTAIN",
+      "related_questions": [
+        "v7:e6e169b5-bdfd-551a-a2b9-a7327a09b01a"
+      ],
+      "candidate_id": "ABS_E6E169B5_INDEPENDENT",
+      "cause_conditions": null,
+      "routing_effects": null,
+      "justification": "The product-category preference item is a stated single-choice preference about a hypothetical café and applies unconditionally to all screened-in respondents. Its construct is reportable without knowing any other answer. A dependency would have to be a condition such as 'only respondents who said they would probably or definitely visit', which needs either of two answer codes to hold; that is an OR, which this interpreter cannot express, and approximating it with a single code on the likelihood item would wrongly narrow the denominator. No condition is therefore proposed."
+    },
+    {
+      "disposition": "ABSTAIN",
+      "related_questions": [
+        "v7:4f9d3d47-f7a7-5064-a5e7-28d2e2565962"
+      ],
+      "candidate_id": "ABS_4F9D3D47_INDEPENDENT",
+      "cause_conditions": null,
+      "routing_effects": null,
+      "justification": "The service-format preference item (dine-in, takeaway, delivery, with explicit no-preference and cannot-judge categories) is asked of everyone screened in and can be answered and reported without knowing any other answer. No earlier supplied question establishes a prerequisite for it: residency is a classification item and visit likelihood is not a condition of stating a format preference. Any rule would either be an OR across several answer codes or a narrowing that removes respondents the questionnaire intends to include, so no applicability condition is proposed."
+    },
+    {
+      "disposition": "ABSTAIN",
+      "related_questions": [
+        "v7:e9da8123-c8b4-552f-857d-2f4d78de4b81"
+      ],
+      "candidate_id": "ABS_E9DA8123_INDEPENDENT",
+      "cause_conditions": null,
+      "routing_effects": null,
+      "justification": "The planned-feature priority item is a single forced choice among three features with NONE, NOT_SURE and PREFER_NOT_ANSWER retained, and it applies unconditionally to all screened-in respondents. Its construct is a top-priority preference that does not presuppose any other answer in this pool, and its own measurement specification states it is not a likelihood-to-visit or per-feature importance item, so gating it on those constructs would change what it measures. No applicability condition is proposed."
+    },
+    {
+      "disposition": "ABSTAIN",
+      "related_questions": [
+        "v7:bc90bb4e-9696-5131-9cb0-44073d02085f"
+      ],
+      "candidate_id": "ABS_BC90BB4E_INDEPENDENT",
+      "cause_conditions": null,
+      "routing_effects": null,
+      "justification": "The self-reported residency item is a classification support item asked of everyone in the pool; by construction it cannot depend on another question, because its own answer is what any downstream segment rule would read. It applies unconditionally and is reportable on its own. A rule that would gate residency on another item would invert the direction of the dependency, so no condition is proposed."
+    }
+  ],
+  "verification": {
+    "genuine_provider_result": true,
+    "all_dispositions_structurally_accepted": true,
+    "transition_design_valid": true,
+    "persisted_count_matches_dispositions": true,
+    "independent_reference_all_independent": true
+  }
+}

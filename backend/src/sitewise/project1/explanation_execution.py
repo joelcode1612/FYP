@@ -118,6 +118,9 @@ _SUBSTANTIVE_NEGATION = (
     'is not', 'are not', 'was not', 'were not', 'never', 'no evidence', 'no finding',
     'no claim', 'not establish', 'not measure', 'not show', 'not indicate',
     'not support', 'outside what', 'unable to', 'nothing here',
+    # "read this ... not as evidence that anyone wants ..." is a denial of the
+    # claim that follows it, and it is the phrasing a limitation needs.
+    'not as evidence', 'not evidence',
 )
 
 #: Minimum share of the deterministic baseline's limitation vocabulary that an AI
@@ -314,8 +317,13 @@ def _v10_substantive_without_evidence(candidate: ExplanationOutput, *,
     Negation-aware on purpose. V04 refuses a literal list and therefore also
     refuses the *limitation* ("this item cannot establish demand"), which is a
     known weakness the owner has not yet authorised changing. V10 does not repeat
-    that mistake: it examines only the text before the verb, so a denial passes
-    and an assertion does not.
+    that mistake: a denial passes and an assertion does not.
+
+    The denial is read in the text before the verb *and* inside the match itself.
+    Restricting it to the prefix alone rejected "…not as evidence that anyone
+    wants the cafe", where the noun comes first and the negation sits between the
+    noun and the verb — a denial, which the rule intends to allow. An assertion
+    has no negation in either position, so nothing asserted becomes admissible.
     """
     if claim_count > 0:
         # With an authorized claim cited, a preference sentence may be a correct
@@ -326,8 +334,9 @@ def _v10_substantive_without_evidence(candidate: ExplanationOutput, *,
         lowered = sentence.casefold()
         for pattern, code in SUBSTANTIVE_CLAIM_PATTERNS:
             for match in re.finditer(pattern, lowered):
-                prefix = lowered[:match.start()]
-                if any(marker in prefix for marker in _SUBSTANTIVE_NEGATION):
+                if any(marker in lowered[:match.start()] for marker in _SUBSTANTIVE_NEGATION):
+                    continue
+                if any(marker in match.group(0) for marker in _SUBSTANTIVE_NEGATION):
                     continue
                 return ValidationFinding(
                     'V10', False, code,
@@ -458,6 +467,13 @@ def validate_authoritative(candidate: ExplanationOutput, *, packet: dict,
         if code:
             rule='V04' if code.endswith('PRODUCTION_CLAIM') else 'V08' if code.endswith('LIMITATION_MISSING') else 'V02'
             by_rule[rule]=ValidationFinding(rule,False,code,'Synthetic evidence binding failed')
+    from sitewise.project1.explanation_technical import CONTEXT_PROMPT_VERSION
+    if prompt_version == CONTEXT_PROMPT_VERSION:
+        from sitewise.project1.explanation_context import validate_execution_context
+        code = validate_execution_context(candidate, packet)
+        if code:
+            by_rule['V07'] = ValidationFinding('V07', False, code,
+                'Context-aware expectation or source binding failed')
     return [by_rule[rule_id] for rule_id in VALIDATION_RULES]
 
 
@@ -624,6 +640,17 @@ class ExplanationExecutionService:
                                    rejection_code='EXPLANATION_SCHEMA_INVALID',
                                    ledger=self._ledger_snapshot('returned'),
                                    detail=str(exc)[:200])
+
+        # A mandatory limitation is a disclosure control, not model prose. Add
+        # any that the provider omitted before validation and persistence, so
+        # an adopted-evidence explanation cannot silently drop its evidence-class
+        # disclaimer merely because the approved system prompt names the older
+        # synthetic one.
+        mandatory = [str(item) for item in (packet.get('mandatory_limitations') or ())
+                     if isinstance(item, str) and item.strip()]
+        missing = [item for item in mandatory if item not in ai.limitations]
+        if missing:
+            ai.limitations = '\n'.join([ai.limitations, *missing])
 
         findings = validate_authoritative(
             ai, packet=packet, baseline=baseline, effective_state=effective_state,

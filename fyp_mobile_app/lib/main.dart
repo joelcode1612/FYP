@@ -65,7 +65,7 @@ class SitewiseApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Sitewise — F&B Location Intelligence',
+      title: 'SiteWise — F&B Location Intelligence',
       debugShowCheckedModeBanner: false,
       theme: sitewiseTheme(),
       initialRoute: '/',

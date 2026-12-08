@@ -1,0 +1,441 @@
+{
+  "consent_granted": true,
+  "consent_scope": "owner explicit execution consent for exactly two bounded AR cloud calls",
+  "calls": [
+    {
+      "pool": "A",
+      "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "revision": 14,
+      "authorization_id": "a4ffa648-2df0-58e2-baac-e5984de7f05f",
+      "request_id": "0a7bc42e-2d8f-4a3e-ac0e-220deb033277",
+      "manifest_sha256": "05ccd4d1a6d8e7b82827c682ba278381924e060132b9918926f4ef044f157080",
+      "prompt_version": "AR-LT-PROMPT-4-POOL-2",
+      "prompt_fingerprint": "7bd5fdf6e175416db6407e70fe1f5bda6101b8dff08853e051a94a53c6120faa",
+      "prompt_sha256": "c649efca0ac9ffa20b6e04006bd6fbf844fc6314089275ade835e6371cb1bfb7",
+      "context_digest": "dd818827e3b03a5cf6ca469ac6035a68e0300f6b2041a72a6407ad0636d57733",
+      "request_sha256": "80c4fb92f84a04006a74d13e8d89554b6179d78092697de6b64ed066ed694f00",
+      "provider": "https://tokenharbor.ai/v1/chat/completions",
+      "requested_model": "deepseek-v4.1-flash-1017",
+      "returned_model": "deepseek-v4.1-flash-1017",
+      "identity": {
+        "requested_model": "deepseek-v4.1-flash-1017",
+        "returned_model": "deepseek-v4.1-flash-1017",
+        "classification": "EXACT_MATCH",
+        "identity_verified": true
+      },
+      "dispatch_receipt": {
+        "dispatched": true,
+        "http_status": 200,
+        "response_sha256": "c7c1e381964d2ac1d1e964d16e7f1c67e64773f08355a0c39b5ec43c7aa29352",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 37449,
+          "completion_tokens": 4832,
+          "total_tokens": 42281
+        },
+        "model_returned": "deepseek-v4.1-flash-1017"
+      },
+      "validation": {
+        "result": "PARSED"
+      },
+      "set_level": {
+        "proposals": 0,
+        "abstentions": 11,
+        "both_populated": false,
+        "admitted": 11,
+        "note": "Both lists populated is recorded as a disagreement, not a parse failure: refusing the envelope would discard two readable answers to report one inconsistency."
+      },
+      "structural_validation": [
+        {
+          "candidate_id": "ABST-4849FD63",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-78D3C3FC",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-0FF44E7C",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-86FF52CE",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-F32D2F67",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-912AED5C",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-FFF75DD7",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-B6A9E66B",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-B8D27CD5",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-70352098",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABST-B2A78522",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        }
+      ],
+      "seconds": 40.644,
+      "elapsed_seconds": 42.939,
+      "raw_response": "{\"proposals\": [], \"abstentions\": [{\"candidate_id\": \"ABST-4849FD63\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. The most-preferred product-category question is asked of every respondent who reaches this point in the confirmed pool; its single-choice result is reportable without knowing any other answer in the packet. No supplied option-code fact acts as a screening condition for it, and only ADMIT is executable here, so no exclusion of takeaway-only, delivery-only or non-office respondents could be expressed even if one were wanted. A rule would need a governed screening item establishing category-relevant eligibility, which this configuration does not contain.\", \"related_questions\": [\"v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d\"]}, {\"candidate_id\": \"ABST-78D3C3FC\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. Interest in the described café concept is a single stimulus question asked of all respondents; the concept is described in the stem, so no prior answer has to be read before it can be answered. Segment membership is self-reported and verified at sampling rather than used as a gate, so a rule keyed on the office-worker classifier would contradict the item's own measurement note that interest is answered independently and linked afterwards. Only ADMIT is available, so a rule would add respondents rather than restrict them, changing nothing.\", \"related_questions\": [\"v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec\"]}, {\"candidate_id\": \"ABST-0FF44E7C\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. The takeaway-versus-delivery preference is a self-contained occasion question; both formats are described in the stem and the neutral and non-substantive codes are inside the item, so nothing else in the packet has to be known for a respondent to be asked it. A rule would require a governed condition such as a verified channel or travel-mode fact, which is not supplied. With only ADMIT executable, any condition drawn from the supplied option-code facts would enlarge rather than narrow who sees the item.\", \"related_questions\": [\"v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008\"]}, {\"candidate_id\": \"ABST-86FF52CE\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. This is a second, narrower concept-interest rating; the stem carries the full concept description including advance ordering and quick collection, so applicability does not depend on any earlier response. Its overlap with the broader interest item is deliberate redundancy, not a routing relation, and no supplied option-code fact represents a precondition for seeing it. A rule would need an unresolved design fact, such as a confirmed exposure to the advance-ordering proposition, which this packet does not supply.\", \"related_questions\": [\"v7:86ff52ce-581b-563c-8362-0b6881ac7159\"]}, {\"candidate_id\": \"ABST-F32D2F67\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. This question is itself the segment classifier: it is asked of all adults in the study area and its own measurement note states its responses serve only as a self-reported grouping variable linked within the same session to an independently answered interest item. Gating it on any other answer would invert that design and would treat self-report as verified membership, which the packet forbids. A rule would need an externally verified employment or catchment fact, which is absent.\", \"related_questions\": [\"v7:f32d2f67-da5e-5236-84b6-5917abe58578\"]}, {\"candidate_id\": \"ABST-912AED5C\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. Perceived ease of reaching the confirmed location is a perception rating asked of every respondent; the location is named in the stem and the inability-to-judge code is inside the item, so no prior answer is required for applicability. A rule would need a governed travel-mode, origin or catchment fact to establish who can meaningfully rate access, and none is supplied. Only ADMIT is executable, so a condition built from the available option facts would add respondents rather than restrict them.\", \"related_questions\": [\"v7:912aed5c-117f-592c-be56-23dbb064d2c5\"]}, {\"candidate_id\": \"ABST-FFF75DD7\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. The concept-versus-usual-alternative choice already absorbs the one plausible precondition internally: respondents without an existing alternative answer NO_USUAL_ALTERNATIVE within the same item, so possession of an alternative is a response code rather than a gate. The companion alternative-source question therefore cannot be used to admit this one without double-counting and without contradicting the item's own statement that possession of an alternative is screened and verified at sampling, not asserted here.\", \"related_questions\": [\"v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211\"]}, {\"candidate_id\": \"ABST-B6A9E66B\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. The price-information-needs question is a multiple-choice exploratory item asked of all respondents, with all-listed, none-needed and non-substantive codes inside it. The delivery-fee option is described as applying where delivery applies, but that is an option-level note about a single code, not an applicability condition for the question; routing the whole question on a delivery preference would drop takeaway respondents and would require a withholding authority that this evaluation does not support. A rule would need a confirmed exposure or offer fact that is not supplied.\", \"related_questions\": [\"v7:b6a9e66b-9725-543b-bc55-587372e13b67\"]}, {\"candidate_id\": \"ABST-B8D27CD5\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. The usual-alternative-source question is a supporting classification screen asked of all respondents, and it already contains a no-usual-alternative code plus a refusal code, so the absence of an alternative is handled inside the item rather than by routing. It reads no other answer and no supplied option-code fact is a precondition for it. A rule would require a governed competitor or catchment fact establishing who has a relevant alternative, which this packet does not provide.\", \"related_questions\": [\"v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189\"]}, {\"candidate_id\": \"ABST-70352098\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. Importance of advance ordering combined with quick collection is a hypothetical importance rating asked of every respondent; the hypothetical social visit is set in the stem, so no other answer must be read before it can be asked. A rule would need a governed fact showing exposure to, or availability of, the convenience capability for a given respondent, and no such fact is supplied; interest and service-mode options are measures, not conditions. Only ADMIT is executable, so any candidate rule would enlarge rather than narrow the base.\", \"related_questions\": [\"v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa\"]}, {\"candidate_id\": \"ABST-B2A78522\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"Unconditional item. Perceived location obstacles are asked of all respondents with a substantive no-barrier code and an inability-to-judge code contained in the item, so nothing else in the packet conditions applicability. A rule would need a governed travel-mode or verified catchment fact to decide who faces which access barrier, and none is supplied; the perceived-ease item is a parallel measure, not a gate, and using its codes would conflate perception with eligibility. No executable condition can be derived without inventing one.\", \"related_questions\": [\"v7:b2a78522-53fc-5505-8e62-7e22dae945b0\"]}]}",
+      "parsed_response": {
+        "contract_version": "p1-routing-design/1.2",
+        "proposals": [],
+        "abstentions": [
+          {
+            "candidate_id": "ABST-4849FD63",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. The most-preferred product-category question is asked of every respondent who reaches this point in the confirmed pool; its single-choice result is reportable without knowing any other answer in the packet. No supplied option-code fact acts as a screening condition for it, and only ADMIT is executable here, so no exclusion of takeaway-only, delivery-only or non-office respondents could be expressed even if one were wanted. A rule would need a governed screening item establishing category-relevant eligibility, which this configuration does not contain.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d"
+            ]
+          },
+          {
+            "candidate_id": "ABST-78D3C3FC",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. Interest in the described café concept is a single stimulus question asked of all respondents; the concept is described in the stem, so no prior answer has to be read before it can be answered. Segment membership is self-reported and verified at sampling rather than used as a gate, so a rule keyed on the office-worker classifier would contradict the item's own measurement note that interest is answered independently and linked afterwards. Only ADMIT is available, so a rule would add respondents rather than restrict them, changing nothing.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec"
+            ]
+          },
+          {
+            "candidate_id": "ABST-0FF44E7C",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. The takeaway-versus-delivery preference is a self-contained occasion question; both formats are described in the stem and the neutral and non-substantive codes are inside the item, so nothing else in the packet has to be known for a respondent to be asked it. A rule would require a governed condition such as a verified channel or travel-mode fact, which is not supplied. With only ADMIT executable, any condition drawn from the supplied option-code facts would enlarge rather than narrow who sees the item.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008"
+            ]
+          },
+          {
+            "candidate_id": "ABST-86FF52CE",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. This is a second, narrower concept-interest rating; the stem carries the full concept description including advance ordering and quick collection, so applicability does not depend on any earlier response. Its overlap with the broader interest item is deliberate redundancy, not a routing relation, and no supplied option-code fact represents a precondition for seeing it. A rule would need an unresolved design fact, such as a confirmed exposure to the advance-ordering proposition, which this packet does not supply.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:86ff52ce-581b-563c-8362-0b6881ac7159"
+            ]
+          },
+          {
+            "candidate_id": "ABST-F32D2F67",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. This question is itself the segment classifier: it is asked of all adults in the study area and its own measurement note states its responses serve only as a self-reported grouping variable linked within the same session to an independently answered interest item. Gating it on any other answer would invert that design and would treat self-report as verified membership, which the packet forbids. A rule would need an externally verified employment or catchment fact, which is absent.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:f32d2f67-da5e-5236-84b6-5917abe58578"
+            ]
+          },
+          {
+            "candidate_id": "ABST-912AED5C",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. Perceived ease of reaching the confirmed location is a perception rating asked of every respondent; the location is named in the stem and the inability-to-judge code is inside the item, so no prior answer is required for applicability. A rule would need a governed travel-mode, origin or catchment fact to establish who can meaningfully rate access, and none is supplied. Only ADMIT is executable, so a condition built from the available option facts would add respondents rather than restrict them.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:912aed5c-117f-592c-be56-23dbb064d2c5"
+            ]
+          },
+          {
+            "candidate_id": "ABST-FFF75DD7",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. The concept-versus-usual-alternative choice already absorbs the one plausible precondition internally: respondents without an existing alternative answer NO_USUAL_ALTERNATIVE within the same item, so possession of an alternative is a response code rather than a gate. The companion alternative-source question therefore cannot be used to admit this one without double-counting and without contradicting the item's own statement that possession of an alternative is screened and verified at sampling, not asserted here.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+            ]
+          },
+          {
+            "candidate_id": "ABST-B6A9E66B",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. The price-information-needs question is a multiple-choice exploratory item asked of all respondents, with all-listed, none-needed and non-substantive codes inside it. The delivery-fee option is described as applying where delivery applies, but that is an option-level note about a single code, not an applicability condition for the question; routing the whole question on a delivery preference would drop takeaway respondents and would require a withholding authority that this evaluation does not support. A rule would need a confirmed exposure or offer fact that is not supplied.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:b6a9e66b-9725-543b-bc55-587372e13b67"
+            ]
+          },
+          {
+            "candidate_id": "ABST-B8D27CD5",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. The usual-alternative-source question is a supporting classification screen asked of all respondents, and it already contains a no-usual-alternative code plus a refusal code, so the absence of an alternative is handled inside the item rather than by routing. It reads no other answer and no supplied option-code fact is a precondition for it. A rule would require a governed competitor or catchment fact establishing who has a relevant alternative, which this packet does not provide.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189"
+            ]
+          },
+          {
+            "candidate_id": "ABST-70352098",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. Importance of advance ordering combined with quick collection is a hypothetical importance rating asked of every respondent; the hypothetical social visit is set in the stem, so no other answer must be read before it can be asked. A rule would need a governed fact showing exposure to, or availability of, the convenience capability for a given respondent, and no such fact is supplied; interest and service-mode options are measures, not conditions. Only ADMIT is executable, so any candidate rule would enlarge rather than narrow the base.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa"
+            ]
+          },
+          {
+            "candidate_id": "ABST-B2A78522",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "Unconditional item. Perceived location obstacles are asked of all respondents with a substantive no-barrier code and an inability-to-judge code contained in the item, so nothing else in the packet conditions applicability. A rule would need a governed travel-mode or verified catchment fact to decide who faces which access barrier, and none is supplied; the perceived-ease item is a parallel measure, not a gate, and using its codes would conflate perception with eligibility. No executable condition can be derived without inventing one.",
+            "related_objectives": [],
+            "related_questions": [
+              "v7:b2a78522-53fc-5505-8e62-7e22dae945b0"
+            ]
+          }
+        ]
+      },
+      "transition_design_validation": "VALID",
+      "persisted_candidate_ids": [
+        "27d87020-3e86-4f88-b8bb-e21bbdc8627a",
+        "63f08d75-1d0b-4653-aebe-5396b4e186d5",
+        "79968582-f706-41d1-aedb-8ed799cdaa2c",
+        "878cf805-7ded-4a5c-99d3-3dd6b2e4a390",
+        "88b123dc-6592-45ad-911b-1430444c6291",
+        "d226ac49-6fcd-4acc-8c20-f76b933327e8",
+        "6448f8d7-7a47-4724-ab2c-d0401673ff0b",
+        "c52c561a-b4ef-4e71-8b40-49006972f42e",
+        "74e42ac0-6c29-411e-9b8d-6b1335b15846",
+        "a4d4a29e-a03c-40b0-a4be-338fa2242bd9",
+        "0156b2bf-1052-4728-8fa6-ed9f579d8f00"
+      ]
+    },
+    {
+      "pool": "B",
+      "assessment_id": "362eacd4-ff42-4215-b551-e1242535ed7e",
+      "revision": 17,
+      "authorization_id": "3af4914d-a27a-557b-ae15-82ca1666c6e7",
+      "request_id": "7e0c7ac6-acec-4046-b18d-0a05efc67785",
+      "manifest_sha256": "71193ccab023a6e7d6501cd461030dcf04dc1881f04fe6d912117203dcf1e092",
+      "prompt_version": "AR-LT-PROMPT-4-POOL-2",
+      "prompt_fingerprint": "7bd5fdf6e175416db6407e70fe1f5bda6101b8dff08853e051a94a53c6120faa",
+      "prompt_sha256": "8d4f1a08a3240bfd5f570a550107ee379a6182cb4200d240f599dcb49ffde545",
+      "context_digest": "492dfca252813257adccc4d815d7f9d5c59f4f2afc966981efc7bb5150f45893",
+      "request_sha256": "3fe6a628fe03f61645b8c4848cebfd92b8c16472537f7824a021c7cd99e62ab2",
+      "provider": "https://tokenharbor.ai/v1/chat/completions",
+      "requested_model": "deepseek-v4.1-flash-1017",
+      "returned_model": "deepseek-v4.1-flash-1017",
+      "identity": {
+        "requested_model": "deepseek-v4.1-flash-1017",
+        "returned_model": "deepseek-v4.1-flash-1017",
+        "classification": "EXACT_MATCH",
+        "identity_verified": true
+      },
+      "dispatch_receipt": {
+        "dispatched": true,
+        "http_status": 200,
+        "response_sha256": "55c967778b1e945874b92c7852a001680928055b223a849c7415f3c105a28280",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 8368,
+          "completion_tokens": 516,
+          "total_tokens": 8884
+        },
+        "model_returned": "deepseek-v4.1-flash-1017"
+      },
+      "validation": {
+        "result": "PARSED"
+      },
+      "set_level": {
+        "proposals": 0,
+        "abstentions": 2,
+        "both_populated": false,
+        "admitted": 2,
+        "note": "Both lists populated is recorded as a disagreement, not a parse failure: refusing the envelope would discard two readable answers to report one inconsistency."
+      },
+      "structural_validation": [
+        {
+          "candidate_id": "ABS-CBCABC8B-CATEGORY-PREF",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        },
+        {
+          "candidate_id": "ABS-DE303846-FORMAT-PREF",
+          "decision": "ABSTAIN_NEEDS_REVIEW",
+          "outcome": "ACCEPTED",
+          "codes": [],
+          "defects": [],
+          "semantics": null
+        }
+      ],
+      "seconds": 10.612,
+      "elapsed_seconds": 11.819,
+      "raw_response": "{\"proposals\": [], \"abstentions\": [{\"candidate_id\": \"ABS-CBCABC8B-CATEGORY-PREF\", \"contract_version\": \"p1-routing-design/1.2\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"This is a single-category stated-preference item asked of every screened-in household respondent. Its construct (which of the four confirmed planned product categories the household most prefers, including an explicit no-preference option) can be reported without reading any other answer, and no listed fact conditions its applicability. The only facts supplied for it are its own option codes, which cannot make the question itself applicable. A rule would need an external eligibility or screening fact (e.g. verified target-family membership or prior category exposure), and none exists in this configuration, so the item is treated as unconditional.\", \"related_objectives\": [\"O02\"], \"related_questions\": [\"v7:cbcabc8b-b20b-5778-ae62-934da9136bc0\"]}, {\"candidate_id\": \"ABS-DE303846-FORMAT-PREF\", \"contract_version\": \"p1-routing-design/1.2\", \"abstention_code\": \"INDEPENDENT_QUESTION\", \"abstention_reason\": \"This is a stated service-format preference item for a breakfast family visit, asked of every screened-in household respondent. Its construct (dine-in vs takeaway vs either equally, with non-offering codes reported separately) can be reported without reading any other answer. The only supplied facts are its own option codes, which cannot gate the question's applicability, and no screening, eligibility or prior-visit fact is present here. Determining whether it should be asked only of, say, respondents who report a breakfast occasion or verified family membership would require such a fact, which this configuration does not contain.\", \"related_objectives\": [\"O04\"], \"related_questions\": [\"v7:de303846-ffff-50fb-bfb3-0ae24f09ab69\"]}]}",
+      "parsed_response": {
+        "contract_version": "p1-routing-design/1.2",
+        "proposals": [],
+        "abstentions": [
+          {
+            "candidate_id": "ABS-CBCABC8B-CATEGORY-PREF",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "This is a single-category stated-preference item asked of every screened-in household respondent. Its construct (which of the four confirmed planned product categories the household most prefers, including an explicit no-preference option) can be reported without reading any other answer, and no listed fact conditions its applicability. The only facts supplied for it are its own option codes, which cannot make the question itself applicable. A rule would need an external eligibility or screening fact (e.g. verified target-family membership or prior category exposure), and none exists in this configuration, so the item is treated as unconditional.",
+            "related_objectives": [
+              "O02"
+            ],
+            "related_questions": [
+              "v7:cbcabc8b-b20b-5778-ae62-934da9136bc0"
+            ]
+          },
+          {
+            "candidate_id": "ABS-DE303846-FORMAT-PREF",
+            "contract_version": "p1-routing-design/1.2",
+            "abstention_code": "INDEPENDENT_QUESTION",
+            "abstention_reason": "This is a stated service-format preference item for a breakfast family visit, asked of every screened-in household respondent. Its construct (dine-in vs takeaway vs either equally, with non-offering codes reported separately) can be reported without reading any other answer. The only supplied facts are its own option codes, which cannot gate the question's applicability, and no screening, eligibility or prior-visit fact is present here. Determining whether it should be asked only of, say, respondents who report a breakfast occasion or verified family membership would require such a fact, which this configuration does not contain.",
+            "related_objectives": [
+              "O04"
+            ],
+            "related_questions": [
+              "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69"
+            ]
+          }
+        ]
+      },
+      "transition_design_validation": "VALID",
+      "persisted_candidate_ids": [
+        "c45d8125-6a76-4f11-bff8-ea24f2c401ac",
+        "d9e02517-7ba9-441a-b078-8d3dbeaaa820"
+      ]
+    }
+  ],
+  "budget_before": {
+    "authorized_limit": 120,
+    "state_limit": 120,
+    "limit_matches_authorized": true,
+    "spent": 76,
+    "remaining": 44,
+    "attempts_preserved": 76,
+    "cost_ceiling_usd": 0.5,
+    "cost_ceiling_adopted": true,
+    "cost_ceiling_source": "provider configuration (spending.describe())",
+    "max_output_tokens": 4000,
+    "attempts_with_reported_cost": 0,
+    "actual_cost_observed_usd": null,
+    "accounting": {
+      "reserved_slots": 76,
+      "attempts_recorded": 76,
+      "dispatched": 1,
+      "completed": 1,
+      "provider_refused": 0,
+      "transport_failed": 0,
+      "not_dispatched": 0,
+      "unsettled": 75,
+      "reported_cost_usd": null,
+      "cost_unknown_slots": 1,
+      "cost_complete": false,
+      "tokens": {
+        "prompt_tokens": 14857,
+        "completion_tokens": 5486,
+        "total_tokens": 20343
+      },
+      "tokens_unknown_slots": 0,
+      "settlements_recorded": 1
+    }
+  },
+  "budget_after": {
+    "authorized_limit": 120,
+    "state_limit": 120,
+    "limit_matches_authorized": true,
+    "spent": 78,
+    "remaining": 42,
+    "attempts_preserved": 78,
+    "cost_ceiling_usd": 0.5,
+    "cost_ceiling_adopted": true,
+    "cost_ceiling_source": "provider configuration (spending.describe())",
+    "max_output_tokens": 4000,
+    "attempts_with_reported_cost": 0,
+    "actual_cost_observed_usd": null,
+    "accounting": {
+      "reserved_slots": 78,
+      "attempts_recorded": 78,
+      "dispatched": 1,
+      "completed": 1,
+      "provider_refused": 0,
+      "transport_failed": 0,
+      "not_dispatched": 0,
+      "unsettled": 77,
+      "reported_cost_usd": null,
+      "cost_unknown_slots": 1,
+      "cost_complete": false,
+      "tokens": {
+        "prompt_tokens": 14857,
+        "completion_tokens": 5486,
+        "total_tokens": 20343
+      },
+      "tokens_unknown_slots": 0,
+      "settlements_recorded": 1
+    }
+  }
+}

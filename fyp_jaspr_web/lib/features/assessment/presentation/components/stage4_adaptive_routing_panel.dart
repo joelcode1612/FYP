@@ -1,0 +1,603 @@
+/// Stage 4 — the missing Adaptive Routing preparation surface.
+///
+/// Every control here calls a governed backend act. Preparation and reads do
+/// not call a model; consent only records a decision; the cloud provider is
+/// called by one explicitly labelled control after that decision exists.
+/// Design adoption, independent-question confirmation and EGD-CS policy
+/// adoption remain separate owner acts with their own receipts.
+library;
+
+import 'dart:convert';
+
+import 'package:jaspr/dom.dart';
+import 'package:jaspr/jaspr.dart';
+import 'package:jaspr_riverpod/jaspr_riverpod.dart';
+
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
+import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
+
+class Stage4AdaptiveRoutingPanel extends StatelessComponent {
+  const Stage4AdaptiveRoutingPanel({
+    super.key,
+    required this.args,
+    required this.questionsConfirmed,
+  });
+
+  final Stage4DevelopmentArgs args;
+
+  /// The server's confirmed-pool verdict from the question notifier.
+  ///
+  /// The routing panel must never start from a selection that has not been
+  /// recorded as confirmed. This is a display gate only: every execution route
+  /// independently re-reads the authoritative pool.
+  final bool questionsConfirmed;
+
+  @override
+  Component build(BuildContext context) {
+    final state = context.watch(stage4AdaptiveRoutingProvider);
+    final notifier = context.read(stage4AdaptiveRoutingProvider.notifier);
+    if (state.binding != args) {
+      Future.microtask(() => notifier.bind(args));
+    }
+
+    return section(
+      classes: 'panel s4d-ar',
+      attributes: const {'id': 'stage4-adaptive-routing'},
+      [
+      div(classes: 's4d-ar__head', [
+        div([
+          h3([Component.text('Adaptive Routing design')]),
+          p(classes: 'muted', [
+            Component.text(
+              'Prepare the confirmed question pool, review the exact execution '
+              'disclosure, then review and adopt each routing disposition separately.',
+            ),
+          ]),
+        ]),
+        _badge(
+          state.policyAdopted
+              ? 'Execution policy adopted'
+              : state.wholePoolReady
+                  ? 'Pool routing complete'
+                  : 'Preparation required',
+          state.policyAdopted ? 'ok' : state.wholePoolReady ? 'info' : 'held',
+        ),
+      ]),
+      if (!questionsConfirmed)
+        div(classes: 's4d-ar__gate', [
+          strong([Component.text('Confirm the question pool first')]),
+          p([
+            Component.text(
+              'Adaptive Routing starts from the confirmed pool. Tick the questions '
+              'and intended answers you want, then use Confirm selection above. '
+              'Nothing here infers a pool from saved candidates.',
+            ),
+          ]),
+        ]),
+      if (state.loading && state.binding == null)
+        loadingState(
+          'Reading the Adaptive Routing preparation state…',
+          mode: LoadingMode.inline,
+          classes: 's4d-loading',
+        ),
+      if (state.sourceErrors.isNotEmpty)
+        div(
+          classes: 's4d-ar__errors',
+          attributes: const {'role': 'alert'},
+          [
+            for (final entry in state.sourceErrors.entries)
+              p([
+                strong([Component.text('${_sourceLabel(entry.key)}: ')]),
+                Component.text(entry.value),
+              ]),
+          ],
+        ),
+      if (state.message != null)
+        p(
+          classes: state.actionFailed ? 'status-text error' : 'status-text success',
+          attributes: {'role': state.actionFailed ? 'alert' : 'status'},
+          [Component.text(state.message!)],
+        ),
+      if (state.busy != null)
+        loadingState(state.busy!, mode: LoadingMode.inline, classes: 's4d-loading'),
+      _preparation(state, notifier, questionsConfirmed),
+      _execution(state, notifier),
+      _review(state, notifier),
+      _egdPolicy(state, notifier),
+      _contract(state),
+    ]);
+  }
+
+  Component _preparation(
+    Stage4AdaptiveRoutingState state,
+    Stage4AdaptiveRoutingNotifier notifier,
+    bool questionsConfirmed,
+  ) {
+    final input = state.poolInput;
+    final blockers = state.blockers;
+    return div(classes: 's4d-ar__stage', [
+      h4([Component.text('1. Prepare the confirmed pool')]),
+      if (input == null)
+        p(classes: 'muted', [
+          Component.text(
+            'The confirmed-pool preparation has not been read for this revision.',
+          ),
+        ])
+      else ...[
+        div(classes: 's4d-ar__facts', [
+          _fact('Confirmed questions', '${input['confirmed_question_count'] ?? 0}'),
+          _fact('Revision', '${input['revision'] ?? args.expectedRevision}'),
+          _fact(
+            'Routing prompt',
+            '${(input['prompt_registration'] as Map?)?['version'] ?? 'Not registered'}',
+          ),
+          _fact(
+            'Cloud dispatch',
+            input['ready_for_cloud_dispatch'] == true
+                ? 'Ready'
+                : 'Not ready — consent required',
+          ),
+        ]),
+        if (input['context'] is Map)
+          details([
+            summary([Component.text('Prepared context and prompt')]),
+            pre(classes: 's4d-ar__code', [
+              Component.text(
+                const JsonEncoder.withIndent('  ').convert({
+                  'context': input['context'],
+                  'prompt': {
+                    'prompt_version': (input['prompt'] as Map?)?['prompt_version'],
+                    'prompt_sha256': (input['prompt'] as Map?)?['prompt_sha256'],
+                  },
+                }),
+              ),
+            ]),
+          ]),
+      ],
+      if (blockers.isNotEmpty) _blockers(blockers),
+      div(classes: 's4d-ar__actions', [
+        button(
+          classes: 'primary',
+          attributes: _attrs(
+            disabled: !questionsConfirmed || state.busy != null,
+          ),
+          events: events(onClick: notifier.refresh),
+          [Component.text('Refresh preparation')],
+        ),
+      ]),
+    ]);
+  }
+
+  Component _execution(
+    Stage4AdaptiveRoutingState state,
+    Stage4AdaptiveRoutingNotifier notifier,
+  ) {
+    final preview = state.executionPreview;
+    final manifest = (preview?['manifest'] as Map?) ?? const {};
+    final authorization = state.authorizationId;
+    return div(classes: 's4d-ar__stage', [
+      h4([Component.text('2. Consent and execute')]),
+      if (preview == null)
+        p(classes: 'muted', [
+          Component.text(
+            'No exact execution disclosure has been read. Refresh preparation to '
+            'inspect what a genuine Adaptive Routing call would send.',
+          ),
+        ])
+      else ...[
+        div(classes: 's4d-ar__facts', [
+          _fact('Provider', '${manifest['provider'] ?? 'Not read'}'),
+          _fact('Model', '${manifest['model'] ?? 'Not read'}'),
+          _fact('Endpoint', '${manifest['endpoint'] ?? 'Not read'}'),
+          _fact(
+            'Questions in scope',
+            '${manifest['question_count'] ?? 0}',
+          ),
+          _fact('Maximum calls', '${manifest['maximum_calls'] ?? 0}'),
+          _fact(
+            'Serialized request',
+            '${preview['serialized_request_bytes'] ?? 0} bytes',
+          ),
+        ]),
+        details([
+          summary([Component.text('Exact disclosure and manifest')]),
+          pre(classes: 's4d-ar__code', [
+            Component.text(
+              const JsonEncoder.withIndent('  ').convert(preview),
+            ),
+          ]),
+        ]),
+        p(classes: 'muted', [
+          Component.text(
+            'Manifest SHA-256: ${preview['manifest_sha256'] ?? 'not read'}',
+          ),
+        ]),
+        label(classes: 's4d-ar__check', [
+          input(
+            checked: state.consentAcknowledged,
+            attributes: _attrs(
+              type: 'checkbox',
+              disabled: state.busy != null ||
+                  preview['ready_for_consent'] != true ||
+                  authorization != null,
+              ariaLabel:
+                  'I have reviewed the exact Adaptive Routing execution disclosure',
+            ),
+            events: events(
+              onChange: (_) => notifier.setConsentAcknowledged(
+                !state.consentAcknowledged,
+              ),
+            ),
+          ),
+          Component.text(
+            'I have reviewed this exact disclosure and grant one owner execution '
+            'consent for it.',
+          ),
+        ]),
+        div(classes: 's4d-ar__actions', [
+          button(
+            attributes: _attrs(
+              disabled: state.busy != null || preview['ready_for_consent'] != true,
+            ),
+            events: events(onClick: notifier.previewExecution),
+            [Component.text('Re-read disclosure')],
+          ),
+          button(
+            classes: 'primary',
+            attributes: _attrs(
+              disabled: state.busy != null ||
+                  !state.consentAcknowledged ||
+                  preview['ready_for_consent'] != true ||
+                  authorization != null,
+            ),
+            events: events(onClick: notifier.grantConsent),
+            [Component.text('Record execution consent')],
+          ),
+        ]),
+      ],
+      if (authorization != null) ...[
+        div(classes: 's4d-ar__grant', [
+          strong([Component.text('Owner consent recorded')]),
+          p([Component.text('Authorization: $authorization')]),
+          p(classes: 'muted', [
+            Component.text(
+              'No cloud call has been made by recording consent. The next control '
+              'is the only one that sends the request to the provider.',
+            ),
+          ]),
+          label(classes: 's4d-ar__check', [
+            input(
+              checked: state.executeAcknowledged,
+              attributes: _attrs(
+                type: 'checkbox',
+                disabled: state.busy != null,
+                ariaLabel:
+                    'I approve executing the recorded Adaptive Routing consent',
+              ),
+              events: events(
+                onChange: (_) => notifier.setExecuteAcknowledged(
+                  !state.executeAcknowledged,
+                ),
+              ),
+            ),
+            Component.text(
+              'I approve using this recorded consent for one genuine Adaptive '
+              'Routing cloud call now.',
+            ),
+          ]),
+          div(classes: 's4d-ar__actions', [
+            button(
+              classes: 'primary',
+              attributes: _attrs(
+                disabled: state.busy != null || !state.executeAcknowledged,
+              ),
+              events: events(onClick: notifier.executeCloudDesign),
+              [Component.text('Execute Adaptive Routing design')],
+            ),
+          ]),
+        ]),
+      ],
+      if (state.executionResult != null)
+        _executionResult(state.executionResult!),
+    ]);
+  }
+
+  Component _executionResult(Map<String, dynamic> result) {
+    final transition = (result['transition_design'] as Map?) ?? const {};
+    return div(classes: 's4d-ar__result', [
+      strong([Component.text('Execution readback')]),
+      _fact('Validation', '${transition['validation'] ?? 'Not recorded'}'),
+      _fact(
+        'Design digest',
+        '${transition['design_digest'] ?? 'Not recorded'}',
+      ),
+      _fact(
+        'Persisted candidates',
+        '${(result['persisted_candidate_ids'] as List?)?.length ?? 0}',
+      ),
+      details([
+        summary([Component.text('Full execution readback')]),
+        pre(classes: 's4d-ar__code', [
+          Component.text(const JsonEncoder.withIndent('  ').convert(result)),
+        ]),
+      ]),
+    ]);
+  }
+
+  Component _review(
+    Stage4AdaptiveRoutingState state,
+    Stage4AdaptiveRoutingNotifier notifier,
+  ) {
+    final rows = state.reviewCandidates;
+    return div(classes: 's4d-ar__stage', [
+      h4([Component.text('3. Review routing dispositions')]),
+      p(classes: 'muted', [
+        Component.text(
+          'One current owner disposition is required for every confirmed question: '
+          'an adopted conditional rule or a confirmed independent applicability. '
+          'No disposition is inferred from a model proposal.',
+        ),
+      ]),
+      if (rows.isEmpty)
+        p(classes: 'muted', [
+          Component.text(
+            state.sourceErrors.containsKey('candidates')
+                ? 'The review queue could not be read.'
+                : 'No candidate is awaiting a decision.',
+          ),
+        ])
+      else
+        div(classes: 's4d-ar__candidates', [
+          for (final row in rows) _candidate(row, state, notifier),
+        ]),
+      h4([Component.text('Recorded adaptive designs')]),
+      AdaptiveDesignCards(
+        designs: state.designs,
+        note: state.sourceErrors['designs'],
+        onConfirmIndependent: (design) {
+          final id = design.provenance['candidate_id'];
+          if (id is String && id.isNotEmpty) {
+            notifier.confirmIndependentCandidate(id);
+          }
+        },
+      ),
+    ]);
+  }
+
+  Component _candidate(
+    Map<String, dynamic> row,
+    Stage4AdaptiveRoutingState state,
+    Stage4AdaptiveRoutingNotifier notifier,
+  ) {
+    final id = '${row['candidate_id'] ?? row['id'] ?? ''}';
+    final action = stage4RoutingCandidateAction(row);
+    final busy = state.busyCandidates.contains(id);
+    return div(classes: 's4d-ar__candidate', [
+      div(classes: 's4d-ar__candidate-head', [
+        strong([Component.text('${row['question_id'] ?? 'Unknown question'}')]),
+        _badge('${row['status'] ?? 'UNKNOWN'}', _statusTone('${row['status']}')),
+      ]),
+      div(classes: 's4d-ar__facts', [
+        _fact('Candidate', id),
+        _fact('Decision', '${row['decision'] ?? 'Not recorded'}'),
+        _fact('Semantic state', '${row['semantic_state'] ?? 'Not recorded'}'),
+        if (row['abstention_code'] != null)
+          _fact('Abstention', '${row['abstention_code']}'),
+      ]),
+      if (action.isNotEmpty)
+        div(classes: 's4d-ar__actions', [
+          button(
+            classes: action == 'review' ? '' : 'primary',
+            attributes: _attrs(disabled: busy || state.busy != null),
+            events: events(
+              onClick: switch (action) {
+                'review' => () => notifier.reviewCandidate(id),
+                'adopt' => () => notifier.adoptCandidate(id),
+                _ => () => notifier.confirmIndependentCandidate(id),
+              },
+            ),
+            [
+              Component.text(
+                busy
+                    ? 'Saving…'
+                    : switch (action) {
+                        'review' => 'Open for review',
+                        'adopt' => 'Adopt routing rule',
+                        _ => 'Confirm independent question',
+                      },
+              ),
+            ],
+          ),
+        ]),
+    ]);
+  }
+
+  Component _egdPolicy(
+    Stage4AdaptiveRoutingState state,
+    Stage4AdaptiveRoutingNotifier notifier,
+  ) {
+    final draft = state.policyDraft;
+    final prepared = state.preparedPolicy;
+    final policy = (draft?['policy'] as Map?) ?? const {};
+    return div(classes: 's4d-ar__stage', [
+      h4([Component.text('4. Review EGD-CS execution policy')]),
+      p(classes: 'muted', [
+        Component.text(
+          'This scientific review is separate from routing adoption. It is shown '
+          'only when the whole confirmed pool has one current disposition per question.',
+        ),
+      ]),
+      div(classes: 's4d-ar__actions', [
+        button(
+          attributes: _attrs(
+            disabled: !state.wholePoolReady || state.busy != null,
+          ),
+          events: events(onClick: notifier.previewPolicy),
+          [Component.text('Review exact evidence catalogue')],
+        ),
+      ]),
+      if (draft != null) ...[
+        div(classes: 's4d-ar__facts', [
+          _fact('Questions', '${draft['question_count'] ?? 0}'),
+          _fact('Requirements', '${draft['requirement_count'] ?? 0}'),
+          _fact('Catalogue', '${policy['catalogue_id'] ?? 'Not recorded'}'),
+          _fact('Manifest digest', '${draft['manifest_digest'] ?? 'Not recorded'}'),
+        ]),
+        details([
+          summary([Component.text('Exact EGD-CS policy')]),
+          pre(classes: 's4d-ar__code', [
+            Component.text(const JsonEncoder.withIndent('  ').convert(draft)),
+          ]),
+        ]),
+        label(classes: 's4d-ar__check', [
+          input(
+            checked: state.policyAcknowledged,
+            attributes: _attrs(
+              type: 'checkbox',
+              disabled: state.busy != null,
+              ariaLabel:
+                  'I have reviewed the exact EGD-CS evidence catalogue',
+            ),
+            events: events(
+              onChange: (_) => notifier.setPolicyAcknowledged(
+                !state.policyAcknowledged,
+              ),
+            ),
+          ),
+          Component.text(
+            'I have reviewed the exact mappings and item obligations for this policy.',
+          ),
+        ]),
+        div(classes: 's4d-ar__actions', [
+          button(
+            classes: 'primary',
+            attributes: _attrs(
+              disabled: !state.policyAcknowledged || state.busy != null,
+            ),
+            events: events(onClick: notifier.preparePolicy),
+            [Component.text('Prepare execution policy')],
+          ),
+        ]),
+      ],
+      if (prepared != null) ...[
+        div(classes: 's4d-ar__grant', [
+          strong([Component.text('Prepared policy manifest')]),
+          p([
+            Component.text('SHA-256: ${prepared['manifest_sha256'] ?? 'not recorded'}'),
+          ]),
+          p(classes: 'muted', [
+            Component.text(
+              'Adoption is a separate explicit scientific approval. It does not '
+              'authorize fielding and does not change a published release.',
+            ),
+          ]),
+          button(
+            classes: 'primary',
+            attributes: _attrs(
+              disabled: !state.policyAcknowledged || state.busy != null,
+            ),
+            events: events(onClick: notifier.adoptPolicy),
+            [Component.text('Adopt execution policy')],
+          ),
+        ]),
+      ],
+    ]);
+  }
+
+  Component _contract(Stage4AdaptiveRoutingState state) {
+    final contract = state.executionContract;
+    final blockers = state.blockers;
+    return div(classes: 's4d-ar__stage', [
+      h4([Component.text('5. Stage 5 execution contract')]),
+      if (contract == null)
+        p(classes: 'muted', [
+          Component.text('The execution contract has not been read.'),
+        ])
+      else ...[
+        div(classes: 's4d-ar__facts', [
+          _fact(
+            'Compilation mode',
+            '${contract['future_compilation_mode'] ?? 'Not recorded'}',
+          ),
+          _fact(
+            'Policy adopted',
+            contract['ready_set_policy_adopted'] == true ? 'Yes' : 'No',
+          ),
+          _fact(
+            'Confirmed questions',
+            '${contract['confirmed_question_count'] ?? 0}',
+          ),
+          _fact(
+            'Publication authorized',
+            contract['publication_authorized'] == true ? 'Yes' : 'No',
+          ),
+        ]),
+        if (blockers.isEmpty)
+          p(classes: 's4d-ar__ok', [
+            Component.text('No execution-contract blocker is reported by the server.'),
+          ])
+        else
+          _blockers(blockers),
+      ],
+    ]);
+  }
+
+  Component _blockers(List<Map<String, dynamic>> blockers) => div(
+    classes: 's4d-ar__blockers',
+    attributes: const {'role': 'status'},
+    [
+      strong([Component.text('Server-reported requirements')]),
+      for (final row in blockers)
+        p([
+          Component.text(
+            row['reason'] is String
+                ? '${row['reason']}'
+                : '${row['reason'] ?? 'Unnamed requirement'}',
+          ),
+          if (row['question_id'] != null)
+            Component.text(' — question ${row['question_id']}'),
+          if (row['available'] != null)
+            Component.text(' (available: ${row['available']})'),
+        ]),
+    ],
+  );
+
+  Component _fact(String label, String value) => div(classes: 's4d-ar__fact', [
+    span([Component.text(label)]),
+    strong([Component.text(value.isEmpty ? 'Not recorded' : value)]),
+  ]);
+
+  Component _badge(String label, String tone) => span(
+    classes: 's4d-ar__badge s4d-ar__badge--$tone',
+    [Component.text(label)],
+  );
+
+  String _statusTone(String status) => switch (status) {
+    'ADOPTED' => 'ok',
+    'UNDER_REVIEW' => 'info',
+    _ => 'held',
+  };
+
+  String _sourceLabel(String key) => switch (key) {
+    'pool' => 'Confirmed pool',
+    'consent' => 'Execution disclosure',
+    'candidates' => 'Review queue',
+    'designs' => 'Adaptive designs',
+    'policy' => 'Whole-pool policy',
+    'contract' => 'Execution contract',
+    'draft' => 'EGD-CS draft',
+    _ => key,
+  };
+
+  Map<String, String> _attrs({
+    String type = 'button',
+    bool disabled = false,
+    String? ariaLabel,
+  }) => {
+    'type': type,
+    if (disabled) 'disabled': 'true',
+    ...?ariaLabel == null ? null : {'aria-label': ariaLabel},
+  };
+}

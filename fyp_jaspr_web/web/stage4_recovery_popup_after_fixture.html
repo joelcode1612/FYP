@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage 4 recovery popup — after</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/sitewise_stage4_question_development.css">
+  <style>
+    /* Fixture chrome only. The dialog below uses the shipped shared styles and
+       the shipped scoped Stage 4 stylesheet with no local overrides. */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      background: #e8eef7;
+      color: var(--ink);
+    }
+    .fixture-label {
+      position: fixed;
+      inset: 12px auto auto 12px;
+      z-index: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fff;
+      font: 700 12px/1.4 var(--font-body);
+    }
+  </style>
+</head>
+<body>
+  <div class="fixture-label">AFTER — corrected popup · 10 / 2 / 8 / 3</div>
+  <div class="s4d">
+    <div class="overlay">
+      <div class="dialog s4d-recovery-dialog" role="dialog" aria-modal="true" aria-label="Question generation shortfall">
+        <div class="dialog__title">Complete your question generation</div>
+        <div class="s4d-recovery">
+          <div class="s4d-recovery__header">
+            <div class="s4d-recovery__heading">
+              <h3>Complete your question generation</h3>
+              <span class="s4d-recovery__status">Recovery available</span>
+            </div>
+            <button class="btn btn--ghost s4d-recovery__close" type="button" aria-label="Close recovery dialog">&times;</button>
+          </div>
+          <p class="s4d-recovery__description">
+            You requested 10 questions. After automatic recovery, 2 questions have been successfully generated and saved.
+          </p>
+          <div class="s4d-recovery__metrics">
+            <div class="s4d-gen__metric"><strong>10</strong><span>Requested</span></div>
+            <div class="s4d-gen__metric"><strong>2</strong><span>Generated</span></div>
+            <div class="s4d-gen__metric"><strong>8</strong><span>Missing</span></div>
+          </div>
+          <p class="s4d-recovery__support">
+            Your 2 saved questions will be preserved. Retrying will only target the remaining eligible questions.
+          </p>
+          <div class="s4d-recovery__scope">
+            <p>3 questions available for retry.</p>
+            <p>The other 5 missing questions are not currently eligible for recovery.</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn--accent" type="button">Retry 3 missing questions</button>
+          <a class="btn btn--secondary s4d-recovery__review" href="#s4d-generated-questions">Review generated questions</a>
+          <button class="btn btn--ghost" type="button">Decide later</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

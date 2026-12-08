@@ -132,7 +132,7 @@ class CaptureFrameStore {
       );
     } catch (_) {
       // A corrupt record reads as "never attempted", which re-offers the
-      // upload instead of claiming a panorama Sitewise never received.
+      // upload instead of claiming a panorama SiteWise never received.
       return null;
     }
   }
@@ -153,7 +153,7 @@ class CaptureFrameStore {
 
 /// One panorama's upload state, kept in the tour directory.
 ///
-/// The device always owns the stitched file; Sitewise only gets a copy. A
+/// The device always owns the stitched file; SiteWise only gets a copy. A
 /// record whose [uploadedAt] is null means "sent, not accepted", which is what
 /// lets the review screen finish the job after a failure or a killed app
 /// without touching a single frame. The byte count identifies the panorama, so

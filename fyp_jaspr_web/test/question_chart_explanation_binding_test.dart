@@ -118,8 +118,61 @@ Map<String, dynamic> _envelope(
         : 'Explanation candidates require an admitted measurement, a '
               'disclosure adapter and a reviewed attempt ledger row.',
   },
+  'dynamic_question_binding': {
+    'status': 'READ',
+    'release_id': 'release-0001',
+    'manifest_hash': 'manifest-0001',
+    'released_question_count': questions.length,
+  },
   'questions': questions,
 };
+
+Map<String, dynamic> _contextAwareDemo(Map<String, dynamic> chart) {
+  final measurement = Map<String, dynamic>.from(chart['measurement'] as Map);
+  final expected = (chart['options'] as List).firstWhere((row) => row['code'] == 'DEF_YES') as Map;
+  return {
+    'contract_version': 'ee01-context-explanation/1',
+    'source_label': 'SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION',
+    'llm_execution': 'NOT_ATTEMPTED',
+    'admitted': false,
+    'real_reportable': false,
+    'context_version': 'EE01-CONTEXT-AWARE/1',
+    'context_hash': 'context-hash-1',
+    'bindings': {
+      'assessment_id': _assessmentId,
+      'release_id': 'release-0001',
+      'release_manifest_hash': 'manifest-0001',
+      'campaign_id': 'de3121ff-8e96-46dc-9330-1cc438b143a5',
+      'question_id': 'Q01',
+      'question_version': chart['question_version'],
+      'snapshot_id': '669c440c-0000-0000-0000-000000000000',
+      'evidence_context_hash': _chartHash,
+    },
+    'comparison': {
+      'state': 'EXPECTED_CODE_NOT_HIGHEST',
+      'expected_codes': ['DEF_YES'],
+      'criterion': 'Observed frequency comparison only.',
+      'measurement': measurement,
+      'items': [
+        {
+          'code': 'DEF_YES',
+          'label': expected['label'] ?? 'DEF YES',
+          'count': expected['count'],
+          'percentage': expected['percentage'],
+          'denominator': measurement['V'],
+          'status': 'EXPECTED_CODE_NOT_HIGHEST',
+        },
+      ],
+    },
+    'sections': {
+      'customer_research_findings': 'The expected response has 8 of 50 substantive selections.',
+      'expectation_comparison': 'The selected expectation is not the highest-count option.',
+      'research_interpretation': 'This is a synthetic question-level demonstration.',
+      'business_implications': 'No business recommendation is generated from synthetic evidence.',
+      'limitations': ['Synthetic responses are not market findings.'],
+    },
+  };
+}
 
 AssessmentRecord _record() => AssessmentRecord.fromJson({
   'assessment_id': _assessmentId,
@@ -284,6 +337,106 @@ void main() {
       expect(row.isDrawable, isFalse);
       expect(row.explanationProse, isNull);
       expect(row.explanationLine, contains('no chart was drawn'));
+    });
+  });
+
+  group('context-aware comparison binding', () {
+    test('genuine label requires execution provenance and exact chart bindings', () {
+      final rowData = _row(questionId: 'Q01', spec: syntheticPreviewChartPayload());
+      final chart = Map<String, dynamic>.from(rowData['spec'] as Map);
+      final context = _contextAwareDemo(chart);
+      context['llm_execution'] = 'RETURNED_VALIDATED';
+      rowData['context_aware_explanation'] = context;
+      var row = _single(rowData);
+      expect(row.contextAwareExplanation!.isGenuineLlm, isFalse);
+      expect(row.contextAwareExplanation!.boundTo(row), isFalse);
+      context['execution'] = {
+        'execution_kind': 'AI_ATTEMPTED', 'outcome': 'AI_VALIDATED',
+        'validation_status': 'valid', 'prompt_version': 'EE01-CONTEXT-AWARE-1-CAND',
+        'model_requested': 'deepseek-v4.1-flash-1017', 'model_returned': 'deepseek-v4.1-flash-1017',
+        'result_id': 'offline-test-result', 'run_id': 'offline-test-run', 'attempt_no': 1,
+        'request_sha256': List.filled(64, 'b').join(),
+      };
+      row = _single(rowData);
+      expect(row.contextAwareExplanation!.isGenuineLlm, isTrue);
+      expect(row.contextAwareExplanation!.boundTo(row), isTrue);
+      (context['bindings'] as Map)['release_id'] = 'stale';
+      row = _single(rowData);
+      expect(row.contextAwareExplanation!.boundTo(row), isFalse);
+    });
+    testComponents('validated genuine context result is labelled separately from offline prose', (tester) {
+      final rowData = _row(questionId: 'Q01', spec: syntheticPreviewChartPayload());
+      final chart = Map<String, dynamic>.from(rowData['spec'] as Map);
+      final context = _contextAwareDemo(chart);
+      context['llm_execution'] = 'RETURNED_VALIDATED';
+      context['execution'] = {
+        'execution_kind': 'AI_ATTEMPTED', 'outcome': 'AI_VALIDATED',
+        'validation_status': 'valid', 'prompt_version': 'EE01-CONTEXT-AWARE-1-CAND',
+        'model_requested': 'deepseek-v4.1-flash-1017', 'model_returned': 'deepseek-v4.1-flash-1017',
+        'result_id': 'offline-component-test', 'run_id': 'offline-test', 'attempt_no': 1,
+        'request_sha256': List.filled(64, 'b').join(),
+      };
+      rowData['context_aware_explanation'] = context;
+      tester.pumpComponent(_view(_parse([rowData])));
+      expect(find.text('LLM-generated interpretation'), findsOneComponent);
+      expect(find.text('Deterministic offline interpretation'), findsNothing);
+      expect(find.textContaining('not admitted as a market finding'), findsComponents);
+    });
+
+    test('uses released M2 identity while retaining marketplace envelope check', () {
+      final rowData = _row(questionId: 'Q01', spec: syntheticPreviewChartPayload());
+      final chart = Map<String, dynamic>.from(rowData['spec'] as Map);
+      final context = _contextAwareDemo(chart);
+      (context['bindings'] as Map)['assessment_id'] = 'm2-research-assessment';
+      rowData['context_aware_explanation'] = context;
+      final envelope = _envelope([rowData]);
+      (envelope['dynamic_question_binding'] as Map)['assessment_id'] = 'm2-research-assessment';
+      final parsed = QuestionCharts.tryParse(envelope, assessmentId: _assessmentId)!;
+      expect(parsed.questions.single.contextAwareExplanation!.boundTo(parsed.questions.single), isTrue);
+      expect(QuestionCharts.tryParse(envelope, assessmentId: 'another-marketplace-assessment'), isNull);
+      (envelope['dynamic_question_binding'] as Map)['assessment_id'] = 'another-m2-assessment';
+      final mismatch = QuestionCharts.tryParse(envelope, assessmentId: _assessmentId)!;
+      expect(mismatch.questions.single.contextAwareExplanation!.boundTo(mismatch.questions.single), isFalse);
+    });
+
+    test('accepts exact versioned synthetic comparison and preserves EE-01 values', () {
+      final rowData = _row(questionId: 'Q01', spec: syntheticPreviewChartPayload());
+      final chart = Map<String, dynamic>.from(rowData['spec'] as Map);
+      rowData['context_aware_explanation'] = _contextAwareDemo(chart);
+      final row = _single(rowData);
+      expect(row.contextAwareExplanation, isNotNull);
+      expect(row.contextAwareExplanation!.boundTo(row), isTrue);
+      expect(row.contextAwareExplanation!.hasExpectationComparison, isTrue);
+      expect(row.contextAwareExplanation!.comparison['items'][0]['count'], 8);
+    });
+
+    test('rejects stale release and numerical mismatch without rendering comparison', () {
+      final rowData = _row(questionId: 'Q01', spec: syntheticPreviewChartPayload());
+      final chart = Map<String, dynamic>.from(rowData['spec'] as Map);
+      final stale = _contextAwareDemo(chart);
+      (stale['bindings'] as Map)['release_id'] = 'old-release';
+      rowData['context_aware_explanation'] = stale;
+      var row = _single(rowData);
+      expect(row.contextAwareExplanation!.boundTo(row), isFalse);
+
+      final mismatch = _contextAwareDemo(chart);
+      ((mismatch['comparison'] as Map)['items'] as List).first['count'] = 999;
+      rowData['context_aware_explanation'] = mismatch;
+      row = _single(rowData);
+      expect(row.contextAwareExplanation!.boundTo(row), isFalse);
+    });
+
+    testComponents('renders comparison before chart with clear synthetic source label', (tester) {
+      final rowData = _row(questionId: 'Q01', spec: syntheticPreviewChartPayload());
+      final chart = Map<String, dynamic>.from(rowData['spec'] as Map);
+      rowData['context_aware_explanation'] = _contextAwareDemo(chart);
+      tester.pumpComponent(_view(_parse([rowData])));
+      expect(find.text('Entrepreneur expectation and observed comparison'), findsOneComponent);
+      expect(find.textContaining('DEF YES: 8 of 50 substantive responses · 16.0000%'), findsOneComponent);
+      expect(find.text('Deterministic offline interpretation'), findsOneComponent);
+      expect(find.textContaining('Other options received more selections'), findsOneComponent);
+      expect(find.textContaining('no LLM execution'), findsOneComponent);
+      expect(find.text('Technical evidence and provenance'), findsOneComponent);
     });
   });
 

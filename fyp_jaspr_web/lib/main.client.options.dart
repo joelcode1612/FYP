@@ -226,6 +226,7 @@ ClientOptions get defaultClientOptions => ClientOptions(
     'business_concept_panel': ClientLoader(
       (p) => _business_concept_panel.BusinessConceptPanel(
         propertyId: p['propertyId'] as String,
+        businessType: p['businessType'] as String,
       ),
       loader: _business_concept_panel.loadLibrary,
     ),

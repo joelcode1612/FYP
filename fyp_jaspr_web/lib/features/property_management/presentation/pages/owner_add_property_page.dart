@@ -7,6 +7,7 @@ import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/address_preview_map.dart';
+import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
 
 /// Live owner listing wizard. All values use the shared form vocabulary and
@@ -708,10 +709,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
     subtitle:
         'Property details are saved as a private draft until the existing verification process is completed.',
     child: _loading
-        ? div(classes: 'loading', [
-            span(classes: 'spinner', []),
-            Component.text('Loading property…'),
-          ])
+        ? loadingState('Loading property…')
         : (_recoveryFailed ||
               (component.editingId != null && !_loadedExisting && !_locked))
         ? div(classes: 'card stack', [

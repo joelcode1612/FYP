@@ -12,7 +12,7 @@ import 'package:fyp/shared/presentation/layouts/entrepreneur_tab_scope.dart';
 /// Compact mobile header.
 ///
 /// `m3: true` renders the Material 3 reference `.app-head`: paper background,
-/// the real Sitewise brand lockup, rounded utility buttons and a hairline
+/// the real SiteWise brand lockup, rounded utility buttons and a hairline
 /// bottom border. Back navigation, caller [actions] and the demo role menu are
 /// preserved so detail pages keep every affordance they had.
 ///
@@ -22,7 +22,7 @@ class MobileTopBar extends ConsumerWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
 
-  /// Render the Sitewise wordmark instead of the text title (used on Home).
+  /// Render the SiteWise wordmark instead of the text title (used on Home).
   final bool brandTitle;
 
   /// Opt into the Material 3 post-sign-in chrome.

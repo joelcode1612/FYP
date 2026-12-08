@@ -1,0 +1,1151 @@
+{
+  "contract": "QG-V7-PROMPT-RELIABILITY-AB/1",
+  "generated_at": "2026-12-07T06:47:56.129124+00:00",
+  "live": true,
+  "provider_calls": 12,
+  "maximum_provider_calls": 12,
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "original_prompt": {
+    "version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+    "sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5"
+  },
+  "candidate_prompt": {
+    "version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+    "sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8"
+  },
+  "cases": [
+    {
+      "case": "low_yield/O02_VALIDATION",
+      "version": "A_original",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "29914282a7dd64ca94ff156e8cd78248128c52863b6dff4c2e47320050e5814a",
+      "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\3\\request.json",
+      "outcome": "FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "max_tokens": 4000,
+        "identity_verified": false,
+        "http_status": null,
+        "usage": null,
+        "finish_reason": null,
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatched": null,
+        "dispatch_attempted": true,
+        "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "failure_detail": "ReadTimeout"
+      },
+      "provider_evidence": {},
+      "duration_seconds": 44.409
+    },
+    {
+      "case": "low_yield/O02_VALIDATION",
+      "version": "B_candidate",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+      "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "29914282a7dd64ca94ff156e8cd78248128c52863b6dff4c2e47320050e5814a",
+      "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\3\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "If you visited the planned restaurant for breakfast, which one of these product categories would you be most likely to choose? Select one.",
+        "justification": "Within O02, asks a forced single choice among source-confirmed product categories, narrowed to the confirmed breakfast occasion. Excludes named-item, price and demand claims.",
+        "denominator_specification": "Included in primary denominator: OTHER_BEVERAGES, COFFEE_TEA, BREAD_PASTRIES, CAKES_DESSERTS, NO_PREFERENCE. Excluded and reported separately: PREFER_NOT_TO_ANSWER. Each respondent counted once.",
+        "unresolved_assumptions": [
+          "Respondents interpret category labels consistently.",
+          "Families segment membership is verified during sampling, not by this item."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+          "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+          "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated first-choice preference among source-confirmed product categories for breakfast.",
+          "population": "Families, the confirmed target customer segment for the planned restaurant.",
+          "reference_period": "No time window; current stated preference.",
+          "options": [
+            {
+              "code": "OTHER_BEVERAGES",
+              "label": "Other beverages",
+              "order": 0
+            },
+            {
+              "code": "COFFEE_TEA",
+              "label": "Coffee and tea",
+              "order": 1
+            },
+            {
+              "code": "BREAD_PASTRIES",
+              "label": "Bread and pastries",
+              "order": 2
+            },
+            {
+              "code": "CAKES_DESSERTS",
+              "label": "Cakes and desserts",
+              "order": 3
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these categories",
+              "order": 4
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 5
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Reports the share selecting each category as the single most likely breakfast choice; NO_PREFERENCE indicates no category preference.",
+          "limitations": "Category-level only; not named items, prices or purchases. Breakfast narrowing limits inference to that occasion. Hypothetical preference does not establish demand, profit or segment membership.",
+          "unit": ""
+        }
+      },
+      "validation": {
+        "status": "VALID",
+        "decision": "DRAFT"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6418,
+          "completion_tokens": 3247,
+          "total_tokens": 9665
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "7669cc0708113c365c709e65b776f09aaf5388889113008618ece529e5f88d63"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 2177,
+        "reasoning_chars": 12270,
+        "usage": {
+          "prompt_tokens": 6418,
+          "completion_tokens": 3247,
+          "total_tokens": 9665
+        }
+      },
+      "duration_seconds": 24.04
+    },
+    {
+      "case": "low_yield/O02_EXPLORATION",
+      "version": "A_original",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "5f772836b3eb7a9845e9c9c99283e97f484d836e8839d6fc5c1cea6dbe30398d",
+      "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\4\\request.json",
+      "outcome": "FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "max_tokens": 4000,
+        "identity_verified": false,
+        "http_status": null,
+        "usage": null,
+        "finish_reason": null,
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatched": null,
+        "dispatch_attempted": true,
+        "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "failure_detail": "ReadTimeout"
+      },
+      "provider_evidence": {},
+      "duration_seconds": 32.529
+    },
+    {
+      "case": "low_yield/O02_EXPLORATION",
+      "version": "B_candidate",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+      "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "5f772836b3eb7a9845e9c9c99283e97f484d836e8839d6fc5c1cea6dbe30398d",
+      "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\4\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "If the proposed restaurant were to offer a breakfast menu, which one of these product categories would you most want available? Select one.",
+        "justification": "DRAFT: O02 is measurable with a forced single choice among the four confirmed categories in the confirmed breakfast occasion. It is comparative and distinct from Q06's up-to-three interest measure; no prices, items or service formats are introduced.",
+        "denominator_specification": "Preference denominator: codes OB, CT, BP and CD (all substantive category choices). Codes NONE and NOT_SURE are excluded from preference shares and reported separately. No other exclusions.",
+        "unresolved_assumptions": [
+          "Category labels are confirmed as categories, not exact menu items.",
+          "Availability of these categories on a breakfast menu is hypothetical.",
+          "Family membership is self-reported and not verified before fielding."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d",
+          "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+          "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Forced-choice stated preference for the product category most wanted if a breakfast menu were offered; comparative, not multi-select category interest.",
+          "population": "Target customer segment: families.",
+          "reference_period": "Not applicable; current hypothetical preference.",
+          "options": [
+            {
+              "code": "OB",
+              "label": "Other beverages",
+              "order": 0
+            },
+            {
+              "code": "CT",
+              "label": "Coffee and tea",
+              "order": 1
+            },
+            {
+              "code": "BP",
+              "label": "Bread and pastries",
+              "order": 2
+            },
+            {
+              "code": "CD",
+              "label": "Cakes and desserts",
+              "order": 3
+            },
+            {
+              "code": "NONE",
+              "label": "None of these",
+              "order": 4
+            },
+            {
+              "code": "NOT_SURE",
+              "label": "Not sure",
+              "order": 5
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Higher shares for a substantive code indicate stronger relative stated preference for that category in a hypothetical breakfast menu; NONE and NOT_SURE capture no preference or uncertainty.",
+          "limitations": "Hypothetical category availability; labels are broad categories, not named items or prices. Family membership is self-reported and unverified. No demand or purchase claim is made."
+        }
+      },
+      "validation": {
+        "status": "VALID",
+        "decision": "DRAFT"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6427,
+          "completion_tokens": 2822,
+          "total_tokens": 9249
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "0ea70b8fa2beb7d501121f5878a52b1c4cffeaac2eae1e3f678f79341d3326a0"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 2288,
+        "reasoning_chars": 10444,
+        "usage": {
+          "prompt_tokens": 6427,
+          "completion_tokens": 2822,
+          "total_tokens": 9249,
+          "prompt_tokens_details": {
+            "cached_tokens": 4096
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 4096
+        }
+      },
+      "duration_seconds": 22.023
+    },
+    {
+      "case": "low_yield/O03_EXPLORATION",
+      "version": "A_original",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "8055885eff18741cacbe1e7c8f7e937be9ceecd11f8d5c363f20a1480061f494",
+      "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\5\\request.json",
+      "outcome": "FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "max_tokens": 4000,
+        "identity_verified": false,
+        "http_status": null,
+        "usage": null,
+        "finish_reason": null,
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatched": null,
+        "dispatch_attempted": true,
+        "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN"
+      },
+      "provider_evidence": {},
+      "duration_seconds": 30.836
+    },
+    {
+      "case": "low_yield/O03_EXPLORATION",
+      "version": "B_candidate",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+      "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "8055885eff18741cacbe1e7c8f7e937be9ceecd11f8d5c363f20a1480061f494",
+      "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\5\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "Before deciding whether a breakfast visit to the planned family restaurant is good value, which price information would you need? Select up to three.",
+        "justification": "EXPLORATION intent authorises measurement of pricing-information needs, which is answerable from confirmed concept, occasion, formats and segment without an exact offer. Exact-offer acceptability (price, product, portion, charges all unconfirmed) is deliberately not measured. None of the prior items covers pre-purchase price-information needs.",
+        "denominator_specification": "Codes PRICE_PER_ITEM, PRICE_PER_PERSON, PORTION_SIZE, PRICE_INCLUSIONS, COMPULSORY_CHARGES and FORMAT_PRICE_PARITY are in the information-need denominator: all respondents answering the item (multi-select, up to three). Codes NONE_EXTRA and PREFER_NOT_TO_ANSWER are excluded and reported separately.",
+        "used_confirmed_facts": [
+          "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d",
+          "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+          "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+          "bcb:restored_v3@bb00fe4db2841fa8ec23d96513682cfdabe00fe6d9ee5ed1508eca5b18d9e91b"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "MULTIPLE_CHOICE",
+          "construct": "Stated price and charge information a customer would need before judging value of a breakfast visit to the planned family restaurant.",
+          "population": "Families in the Johor Bahru area who would consider a breakfast visit to the planned restaurant; membership verified at sampling, not here.",
+          "reference_period": "Not applicable; forward-looking information preference with no recall window.",
+          "options": [
+            {
+              "code": "PRICE_PER_ITEM",
+              "label": "The price of each item I would order",
+              "order": 0
+            },
+            {
+              "code": "PRICE_PER_PERSON",
+              "label": "The total I would pay per person",
+              "order": 1
+            },
+            {
+              "code": "PORTION_SIZE",
+              "label": "The portion size or serving quantity",
+              "order": 2
+            },
+            {
+              "code": "PRICE_INCLUSIONS",
+              "label": "What each price includes (for example a drink or side)",
+              "order": 3
+            },
+            {
+              "code": "COMPULSORY_CHARGES",
+              "label": "Any compulsory charges that would be added to the price",
+              "order": 4
+            },
+            {
+              "code": "FORMAT_PRICE_PARITY",
+              "label": "Whether takeaway and dine-in are priced the same",
+              "order": 5
+            },
+            {
+              "code": "NONE_EXTRA",
+              "label": "None of these; the item price alone would be enough for me",
+              "order": 6
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 7
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 3,
+          "exclusive_codes": [
+            "NONE_EXTRA",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "interpretation": "Each selected code indicates that the respondent needs that information before judging value; codes are not mutually exclusive and up to three may be chosen.",
+          "limitations": "Measures information preference only, not exact-offer acceptability, willingness to pay or price fairness. No price, product, quantity or charge is shown because none is confirmed; segment membership is not verified by this item."
+        }
+      },
+      "validation": {
+        "status": "VALID",
+        "decision": "DRAFT"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6529,
+          "completion_tokens": 2706,
+          "total_tokens": 9235
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "d1fa12c6758f1a1aa6bc32a9a46f11e1fb38faf25105177d605e1f1dc0e49bde"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 2919,
+        "reasoning_chars": 8395,
+        "usage": {
+          "prompt_tokens": 6529,
+          "completion_tokens": 2706,
+          "total_tokens": 9235,
+          "prompt_tokens_details": {
+            "cached_tokens": 4096
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 4096
+        }
+      },
+      "duration_seconds": 19.049
+    },
+    {
+      "case": "low_yield/O05_VALIDATION",
+      "version": "A_original",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "093338b7741095e3ca0eb3e3533fecf0954cf2db3d471c08e6b87018e8a900d6",
+      "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\7\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "Suppose a café offered quick collection of orders, where your order is ready to pick up without a long wait. Thinking about a breakfast visit with family, how important would quick collection be to you when choosing where to eat?",
+        "justification": "O05 (stated preference for experience features) is answerable from confirmed material: 'Quick collection' is a confirmed customer-facing feature, breakfast the confirmed occasion, families the confirmed segment, Johor Bahru the confirmed location. The item measures importance of the confirmed convenience emphasis as a single ordered rating, which is a stated preference, not an observed satisfaction or demand estimate. Narrowing to one feature is disclosed in construct and limitations; the feature-set matrix in prior Q10 is duplicate-check data only, and this item differs by single confirmed feature plus occasion framing. No price, product, package size or respondent attribute is asserted.",
+        "denominator_specification": "Importance denominator = all respondents choosing NOT_AT_ALL_IMPORTANT, SLIGHTLY_IMPORTANT, MODERATELY_IMPORTANT, VERY_IMPORTANT or EXTREMELY_IMPORTANT (these five codes form one shared base). Code CANNOT_JUDGE is excluded from that base and reported separately with its own count. No option is mutually exclusive with another; reporting is one code per respondent.",
+        "unresolved_assumptions": [
+          "'Families' is a declared target segment; respondent membership must be verified at sampling, not by this item.",
+          "'Quick collection' has no confirmed operational definition (speed, counter, or pre-order pickup); the stimulus paraphrase is a proposal only.",
+          "Occasion framing uses confirmed 'Breakfast' but does not restrict respondents to breakfast-only café users.",
+          "Ordered labels are treated as ordinal; no interval spacing or profitability inference is claimed.",
+          "Hypothetical wording does not assert the café, feature or offer exists or is approved."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+          "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+          "bcb:restored_v3@bb00fe4db2841fa8ec23d96513682cfdabe00fe6d9ee5ed1508eca5b18d9e91b"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "ORDERED_SCALE",
+          "construct": "Stated importance of quick collection, one confirmed customer-facing convenience feature, for a hypothetical breakfast family visit (narrowed from the full four-feature set).",
+          "population": "Adults in the Johor Bahru area who would visit a café as part of a family group; target segment 'families' as declared, with membership verified at sampling.",
+          "reference_period": "None required; single stated-preference judgement at time of survey about a hypothetical breakfast visit.",
+          "options": [
+            {
+              "code": "NOT_AT_ALL_IMPORTANT",
+              "label": "Not at all important",
+              "order": 0
+            },
+            {
+              "code": "SLIGHTLY_IMPORTANT",
+              "label": "Slightly important",
+              "order": 1
+            },
+            {
+              "code": "MODERATELY_IMPORTANT",
+              "label": "Moderately important",
+              "order": 2
+            },
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "order": 3
+            },
+            {
+              "code": "EXTREMELY_IMPORTANT",
+              "label": "Extremely important",
+              "order": 4
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge / prefer not to answer",
+              "order": 5
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Higher codes indicate greater stated importance of quick collection when choosing where to eat for a breakfast family visit. Only the first five codes contribute to the importance distribution; CANNOT_JUDGE is a separate non-substantive count. Results describe stated preference for one hypothesised convenience feature and are not observed behaviour, satisfaction, willingness to pay, demand or viability.",
+          "limitations": "Covers one of four confirmed features only; family-friendly facilities, workspace/Wi-Fi and comfortable seating are out of scope here. The 'quick collection' paraphrase is unverified as an operational definition. Hypothetical framing may inflate stated importance. Segment and non-probability sampling limit generalisation beyond the sampled group; catchment is not defined by the property address. Private-vehicle travel is expected mode and is not measured. Prior feature-importance matrix differs in scope and is not replicated.",
+          "unit": ""
+        }
+      },
+      "validation": {
+        "status": "VALID",
+        "decision": "DRAFT"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6284,
+          "completion_tokens": 2952,
+          "total_tokens": 9236
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "78abb18612bd2d6678f68ecc22a04d7f6159ebdd7cfdb0c531e73de1c2c2d0ef"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 4288,
+        "reasoning_chars": 8605,
+        "usage": {
+          "prompt_tokens": 6284,
+          "completion_tokens": 2952,
+          "total_tokens": 9236,
+          "prompt_tokens_details": {
+            "cached_tokens": 6272
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6272
+        }
+      },
+      "duration_seconds": 20.936
+    },
+    {
+      "case": "low_yield/O05_VALIDATION",
+      "version": "B_candidate",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+      "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "093338b7741095e3ca0eb3e3533fecf0954cf2db3d471c08e6b87018e8a900d6",
+      "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\7\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "Thinking about visiting this proposed restaurant with your family, which one of these features would be most important to you?",
+        "justification": "VALIDATION of stated experience preference across the four confirmed features with the confirmed family segment; a single fixed pick uses only confirmed features and avoids free text, matrices and ranking. The forced trade-off differs in response meaning from the Q10 per-feature rating.",
+        "denominator_specification": "Codes QUICK_COLLECTION, FAMILY_FRIENDLY_FACILITIES, WORKSPACE_WIFI and COMFORTABLE_SEATING form the feature-choice denominator. Codes CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are excluded from that denominator and reported separately.",
+        "unresolved_assumptions": [
+          "That these four confirmed features are interpretable as family-relevant experience attributes.",
+          "That respondents can express a single most-important feature without ties.",
+          "That a single pick is sufficiently distinct from the earlier per-feature importance grid."
+        ],
+        "used_confirmed_facts": [
+          "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+          "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+          "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d"
+        ],
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Relative stated importance of confirmed customer-facing experience features, captured as a single most-important pick.",
+          "population": "Families in Johor Bahru, Johor; family status verified later at sampling.",
+          "reference_period": "",
+          "options": [
+            {
+              "code": "QUICK_COLLECTION",
+              "label": "Quick collection",
+              "order": 0
+            },
+            {
+              "code": "FAMILY_FRIENDLY_FACILITIES",
+              "label": "Family-friendly facilities",
+              "order": 1
+            },
+            {
+              "code": "WORKSPACE_WIFI",
+              "label": "Workspace / Wi-Fi",
+              "order": 2
+            },
+            {
+              "code": "COMFORTABLE_SEATING",
+              "label": "Comfortable seating",
+              "order": 3
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 4
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 5
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "The selected code names the one confirmed feature the respondent says would matter most; it is not per-feature importance, overall rating or satisfaction.",
+          "limitations": "A single forced pick allows no ties and discards per-feature importance; features are confirmed but not validated as family-relevant; overlap with the earlier importance grid is narrowed to a trade-off response."
+        }
+      },
+      "validation": {
+        "status": "VALID",
+        "decision": "DRAFT"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6399,
+          "completion_tokens": 1516,
+          "total_tokens": 7915
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "1d45513c9b07040abc2066c68f550f41eaa72522c5363d807c6090d91c494f05"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 2425,
+        "reasoning_chars": 4041,
+        "usage": {
+          "prompt_tokens": 6399,
+          "completion_tokens": 1516,
+          "total_tokens": 7915,
+          "prompt_tokens_details": {
+            "cached_tokens": 4096
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 4096
+        }
+      },
+      "duration_seconds": 12.239
+    },
+    {
+      "case": "second_config/O01_VALIDATION",
+      "version": "A_original",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "460ec42b0c3491a627b1d1f7ecac011d5e47aa8251fb60488fafce9eeb97037c",
+      "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\1\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "The café described above is planned for Permas Jaya, Johor. It would offer coffee and tea, bread and pastries, cakes and desserts, and snacks, with dine-in, takeaway and delivery, for social visits, at a typical spend band of RM20–29.99 per person. How interested would you be in visiting this café? Select one.",
+        "justification": "O01 (stated concept interest) is measurable from confirmed stimulus: café concept, selected property location, four planned product categories, three fulfilment formats, social-visit occasion and a spending band. The item is framed as interest, not visit likelihood within a fixed window, to keep response meaning separable from the legacy visit-intent wording in the duplicate-check set; that legacy text carries no recorded construct or population, so it is treated as duplicate-check data only. No named menu item, exact price, channel or catchment boundary is asserted. Fixed options only; no free text, numeric entry or ranking.",
+        "denominator_specification": "Interest denominator = codes NONE_INT, LOW_INT, MOD_INT, HIGH_INT, VHIGH_INT. Codes CANNOT_JUDGE and PNA are excluded from that denominator and reported separately. No code appears in both the included and excluded sets; single selection required.",
+        "unresolved_assumptions": [
+          "Whether the existing visit-likelihood concept-interest wording already constitutes coverage of O01 is unresolved; this candidate is offered only as a separable interest measure.",
+          "The concept-card stimulus text and its presentation order are not specified in this payload.",
+          "'Nearby residents' has no operational catchment boundary; membership is to be verified at sampling, not by this item.",
+          "Stated interest is not evidence of demand, purchase or visit frequency.",
+          "No travel mode is assumed or measured here; walking is expected travel, never walk-in service."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38",
+          "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+          "bcb:F4@19bf40b8-10ef-424a-b399-0b63856b3e2d",
+          "bcb:V3_DETAILS@10c257c3-f6e3-4a60-952f-16d58153e464",
+          "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394",
+          "03156"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "ORDERED_SCALE",
+          "construct": "Stated interest in visiting the confirmed café concept (planned café at selected property, Permas Jaya, Johor), expressed on a five-point interest scale for the social-visit occasion; interest, not visit likelihood within a visit time window.",
+          "population": "Nearby residents of the area around selected property MD-03156, Permas Jaya, Johor; catchment and segment membership verified at sampling, not by this item.",
+          "reference_period": "None required; current stated interest at time of survey, with no visit time window.",
+          "options": [
+            {
+              "code": "NONE_INT",
+              "label": "Not at all interested",
+              "order": 0
+            },
+            {
+              "code": "LOW_INT",
+              "label": "Slightly interested",
+              "order": 1
+            },
+            {
+              "code": "MOD_INT",
+              "label": "Moderately interested",
+              "order": 2
+            },
+            {
+              "code": "HIGH_INT",
+              "label": "Very interested",
+              "order": 3
+            },
+            {
+              "code": "VHIGH_INT",
+              "label": "Extremely interested",
+              "order": 4
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 5
+            },
+            {
+              "code": "PNA",
+              "label": "Prefer not to answer",
+              "order": 6
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Reports the distribution of stated interest in the described café concept among nearby residents. Substantive codes NONE_INT to VHIGH_INT form a five-point ordered scale; HIGH_INT and VHIGH_INT may be summarised as a top-two band. CANNOT_JUDGE indicates the concept could not be evaluated from the stimulus; PNA is a respondent refusal. Neither non-substantive code is treated as low interest. Interpretation is limited to stated interest for the social-visit occasion and must not be read as demand, purchase intent, visit frequency or price acceptance.",
+          "limitations": "Overlap with the legacy visit-likelihood wording in the duplicate-check set is possible; that text records no construct, population or objective, so coverage equivalence is unverified and requires owner review. Single-item ordinal measure; scale spacing is not interval. The stimulus card and its wording are assumed and not supplied here. Catchment 'nearby residents' lacks an operational boundary. Interest is not demand, purchase or visit frequency, and no profit or threshold inference is implied. Fulfilment formats are named only as concept attributes; no travel mode or channel capability is assumed.",
+          "unit": ""
+        }
+      },
+      "validation": {
+        "status": "REJECTED",
+        "code": "QG_CITED_FACT_NOT_CONFIRMED"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 7530,
+          "completion_tokens": 3483,
+          "total_tokens": 11013
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "086cfd978f71e629a1956e37397f2c1b4579789ddcd7357e871bcd9402cbef15"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 4554,
+        "reasoning_chars": 9986,
+        "usage": {
+          "prompt_tokens": 7530,
+          "completion_tokens": 3483,
+          "total_tokens": 11013,
+          "prompt_tokens_details": {
+            "cached_tokens": 2048
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2048
+        }
+      },
+      "duration_seconds": 24.311
+    },
+    {
+      "case": "second_config/O01_VALIDATION",
+      "version": "B_candidate",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+      "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "460ec42b0c3491a627b1d1f7ecac011d5e47aa8251fb60488fafce9eeb97037c",
+      "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\1\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "How interested would you be in the proposed café as a place for a social visit with friends or family?",
+        "justification": "Confirmed café concept, nearby-resident target and social-visit occasion support a stated-interest item. It is framed as appeal for social visits rather than Q05's first-three-month visit likelihood, avoiding equivalent response meaning.",
+        "denominator_specification": "Codes NOT_AT_ALL_INTERESTED, SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, VERY_INTERESTED and EXTREMELY_INTERESTED are in the interest denominator. Codes CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are excluded from that denominator and reported separately.",
+        "used_confirmed_facts": [
+          "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38",
+          "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+          "bcb:V3_DETAILS@10c257c3-f6e3-4a60-952f-16d58153e464"
+        ],
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated interest in the confirmed café concept as a place for a social visit with friends or family.",
+          "population": "Nearby residents of the area around selected property MD-03156; segment membership to be verified at sampling.",
+          "reference_period": "",
+          "options": [
+            {
+              "code": "NOT_AT_ALL_INTERESTED",
+              "label": "Not at all interested",
+              "order": 0
+            },
+            {
+              "code": "SLIGHTLY_INTERESTED",
+              "label": "Slightly interested",
+              "order": 1
+            },
+            {
+              "code": "MODERATELY_INTERESTED",
+              "label": "Moderately interested",
+              "order": 2
+            },
+            {
+              "code": "VERY_INTERESTED",
+              "label": "Very interested",
+              "order": 3
+            },
+            {
+              "code": "EXTREMELY_INTERESTED",
+              "label": "Extremely interested",
+              "order": 4
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 5
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 6
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Higher interest codes indicate greater stated appeal of the café concept for social visits. This is not a forecast of visits, demand or purchase.",
+          "limitations": "Self-reported interest may be subject to social desirability and does not measure actual visits or demand. Nearby-resident membership is not verified here and must be handled at sampling.",
+          "unit": ""
+        }
+      },
+      "validation": {
+        "status": "REJECTED",
+        "code": "QG_CITED_FACT_NOT_CONFIRMED"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 7645,
+          "completion_tokens": 3126,
+          "total_tokens": 10771
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "7b621b4dd3cb881ae81de8b929dc8f20df74581a26e1345e772525c8b3d7f368"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 2144,
+        "reasoning_chars": 12032,
+        "usage": {
+          "prompt_tokens": 7645,
+          "completion_tokens": 3126,
+          "total_tokens": 10771,
+          "prompt_tokens_details": {
+            "cached_tokens": 2048
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2048
+        }
+      },
+      "duration_seconds": 21.562
+    },
+    {
+      "case": "second_config/O06_EXPLORATION",
+      "version": "A_original",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "930ff17a672a5f16332565d90e5872f603ad845075face43454151d4153158ee",
+      "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\5\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "Do you currently live in the local area around the proposed café site in Permas Jaya, Johor? Select one.",
+        "justification": "Proposable within O06 using the declared “Nearby residents” segment and confirmed Permas Jaya site. This is deliberately a single-decision support filter for later same-session linkage; it does not itself measure interest. Fixed options give a clear self-reported membership denominator with PNS separated. No exact catchment radius is invented; that ambiguity is disclosed.",
+        "denominator_specification": "Membership-rate denominator: RESIDENT_LOCAL_AREA and NOT_RESIDENT are included. PREFER_NOT_TO_SAY is excluded and reported separately. No other codes are in any denominator.",
+        "unresolved_assumptions": [
+          "The local-area boundary for “nearby” is not defined; respondents self-define the catchment.",
+          "Self-report is not independent verification of residence or segment membership.",
+          "Same-session linkage to an independently answered interest item is required for segment-interest analysis.",
+          "PREFER_NOT_TO_SAY is excluded from the membership denominator and must be reported separately."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+          "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394",
+          "03156"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Self-reported current residence in the local area around the proposed café site at MD-03156, matching the declared “Nearby residents” segment; segment-identification support item, not an interest measure.",
+          "population": "Nearby residents of the area around selected property MD-03156, Permas Jaya, Johor; self-reported membership to be verified at sampling and linked same-session to an independent interest item.",
+          "reference_period": "Current residence at the time of survey; no recall window.",
+          "options": [
+            {
+              "code": "RESIDENT_LOCAL_AREA",
+              "label": "Yes, I currently live in the local area around the proposed café site in Permas Jaya",
+              "order": 0
+            },
+            {
+              "code": "NOT_RESIDENT",
+              "label": "No, I do not currently live in that local area",
+              "order": 1
+            },
+            {
+              "code": "PREFER_NOT_TO_SAY",
+              "label": "Prefer not to say",
+              "order": 2
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Narrow single-decision residence filter, not a multi-select area-connection profile. RESIDENT_LOCAL_AREA indicates self-reported segment membership for linkage; NOT_RESIDENT indicates non-membership; PREFER_NOT_TO_SAY is separate. It does not itself measure interest, verify external membership, or establish a segment finding.",
+          "limitations": "Local-area boundary is not defined; self-report may misclassify. Verification and same-session linkage to an independent interest item are required. PNS is excluded from the membership denominator. No demand, profit or segment-interest inference is supported by this item alone."
+        }
+      },
+      "validation": {
+        "status": "REJECTED",
+        "code": "QG_CITED_FACT_NOT_CONFIRMED"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 7521,
+          "completion_tokens": 3743,
+          "total_tokens": 11264
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "fc1ffb38ccfd7716cf7376e593355efecaa92937b9bf6e62618a67c54157fa2b"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 2971,
+        "reasoning_chars": 13392,
+        "usage": {
+          "prompt_tokens": 7521,
+          "completion_tokens": 3743,
+          "total_tokens": 11264,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 7424
+        }
+      },
+      "duration_seconds": 25.637
+    },
+    {
+      "case": "second_config/O06_EXPLORATION",
+      "version": "B_candidate",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+      "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+      "model": "deepseek-v4.1-flash-1017",
+      "max_tokens": 4000,
+      "timeout_seconds": 30,
+      "structured_mode": "json_schema",
+      "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+      "user_message_sha256": "930ff17a672a5f16332565d90e5872f603ad845075face43454151d4153158ee",
+      "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+      "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\5\\request.json",
+      "outcome": "COMPLETE",
+      "raw": {
+        "decision": "DRAFT",
+        "question": "Do you currently live in the neighbourhood near the proposed café location at Permas Avenue, Permas Jaya, Johor? Select one.",
+        "justification": "O06 needs a segment classifier before segment interest can be reported; the declared segment (nearby residents) supports a self-reported membership item with a non-membership and prefer-not-to-say option. This is a support item only and must be linked same-session to an independently answered interest item; it does not itself measure interest or verify membership externally.",
+        "denominator_specification": "Codes LIVES_NEARBY and DOES_NOT_LIVE_NEARBY form the self-reported segment denominator. Code PREFER_NOT_TO_SAY is excluded from that denominator and reported separately as item non-response; no option is routed or skipped.",
+        "used_confirmed_facts": [
+          "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+          "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394",
+          "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38"
+        ],
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Self-reported current membership in the declared customer segment (nearby residents), used only as a classifier for later linkage to a separately answered interest item",
+          "population": "Adults reachable in the area around selected property MD-03156 who may or may not belong to the declared nearby-residents segment; membership is self-reported, not verified.",
+          "reference_period": "Current place of residence at the time of answering.",
+          "options": [
+            {
+              "code": "LIVES_NEARBY",
+              "label": "Yes, I currently live in the neighbourhood near that location",
+              "order": 0
+            },
+            {
+              "code": "DOES_NOT_LIVE_NEARBY",
+              "label": "No, I do not currently live in that neighbourhood",
+              "order": 1
+            },
+            {
+              "code": "PREFER_NOT_TO_SAY",
+              "label": "Prefer not to say",
+              "order": 2
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "LIVES_NEARBY identifies self-reported segment members for linkage to a separately answered interest item; DOES_NOT_LIVE_NEARBY provides the comparison group. Selection is self-reported segment membership only, never verified membership and never an interest finding.",
+          "limitations": "No geographic catchment boundary for 'nearby' is defined, so self-reports may not match any sampling frame. Segment interest must come from a separate item linked in the same session; this item alone cannot support a segment-interest estimate."
+        }
+      },
+      "validation": {
+        "status": "REJECTED",
+        "code": "QG_CITED_FACT_NOT_CONFIRMED"
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 7636,
+          "completion_tokens": 1124,
+          "total_tokens": 8760
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "f9f7d1c1857e01ee65fb0eedbde727e65815fc1430e35370a7debd75f745e67f"
+      },
+      "provider_evidence": {
+        "provider_model": "deepseek-v4.1-flash-1017",
+        "finish_reason": "stop",
+        "content_chars": 2446,
+        "reasoning_chars": 1992,
+        "usage": {
+          "prompt_tokens": 7636,
+          "completion_tokens": 1124,
+          "total_tokens": 8760,
+          "prompt_tokens_details": {
+            "cached_tokens": 4096
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 4096
+        }
+      },
+      "duration_seconds": 9.188
+    }
+  ]
+}

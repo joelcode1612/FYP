@@ -234,18 +234,22 @@ class CqFullWidthAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: 52,
-    child: FilledButton.icon(
-      key: actionKey,
-      onPressed: onPressed,
-      icon: Icon(icon, size: 20),
-      label: Text(text),
-      style: FilledButton.styleFrom(
-        backgroundColor: CqUiColors.blue,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: const Color(0xFFB9C4D7),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: FilledButton.icon(
+        key: actionKey,
+        onPressed: onPressed,
+        icon: Icon(icon, size: 20),
+        label: Text(text),
+        style: FilledButton.styleFrom(
+          backgroundColor: CqUiColors.blue,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: const Color(0xFFB9C4D7),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
     ),
   );

@@ -1,0 +1,3 @@
+Browser tab: 2082238940, Title: "Sitewise — F&B Location Intelligence", URL: "http://localhost:8090/entrepreneur/assessments".
+There has been no change in the accessibility tree.
+The focused UI element is 1 AXWebArea Sitewise — F&B Location Intelligence, URL: localhost:8090/entrepreneur/assessments

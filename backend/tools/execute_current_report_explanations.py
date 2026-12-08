@@ -21,7 +21,97 @@ from sitewise.project1.provider import TokenHarbor
 from sitewise.project1.contracts import digest,no_authority
 from sitewise.project1.runs import ensure_run
 
+
+def context_preflight():
+    """Read-only rehearsal of the actual context-aware engine input. No runs/calls."""
+    from sqlalchemy import text
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.project1.explanation_context import build_context
+    from sitewise.project1.explanation_technical import CONTEXT_PROMPT_VERSION
+    from sitewise.project1.explanation_prompt import build_request
+    from sitewise.domain.customer_questionnaire import digest as release_digest
+    folder = ROOT/'backend/reports/cp_report05_20261205'
+    plan = json.loads((folder/'CURRENT_DEVELOPMENT_SESSION_PLAN.json').read_text())
+    snapshots = json.loads((folder/'CURRENT_EE01_MEASUREMENTS.json').read_text())
+    manifest = json.loads((folder/'CP16_BOUNDED_CLOUD_VERIFICATION_MANIFEST_20261206.json').read_text())
+    selected = {q['question_id'] for q in manifest['question_scope']}
+    cid = UUID(plan['campaign_id'])
+    ee = Ee01Service(get_execution().engine, SyntheticPreviewAuthorization(
+        UUID(plan['run_id']), developer_user_id=OWNER))
+    with get_m2_engine().connect() as c:
+        c.execute(text('SET TRANSACTION READ ONLY'))
+        c.execute(text("SELECT set_config('project1.actor_id',:actor,true)"), {'actor':str(OWNER)})
+        release = dict(c.execute(text('SELECT r.* FROM cq_manifest_releases r JOIN cq_campaigns c '
+            'ON c.release_id=r.id WHERE r.id=:r AND c.id=:c AND c.assessment_id=:a AND c.owner_user_id=:u'),
+            {'r':UUID(plan['release_id']), 'c':cid, 'a':ASSESSMENT, 'u':OWNER}).mappings().one())
+        assert release_digest(release['manifest_json']) == release['manifest_hash']
+        assignment = release['manifest_json']['assignment']
+        current = c.execute(text('SELECT revision,confirmed_revision FROM m2_assessments WHERE id=:a AND owner_user_id=:u'),
+            {'a':ASSESSMENT, 'u':OWNER}).mappings().one()
+        assert current['revision'] == current['confirmed_revision'] == assignment['revision'] == 14
+        bcb = dict(c.execute(text('SELECT * FROM m2_business_contexts WHERE context_id=:c AND assessment_id=:a AND owner_user_id=:u'),
+            {'c':assignment['context_id'], 'a':ASSESSMENT, 'u':OWNER}).mappings().one())
+        decisions = c.execute(text('SELECT DISTINCT ON (d.question_row_id) d.*, q.question_sha256 AS current_question_sha256 '
+            'FROM m2_qg_v7_pool_decisions d JOIN m2_qg_v7_questions q ON q.question_row_id=d.question_row_id '
+            'AND q.assessment_id=d.assessment_id AND q.owner_user_id=d.owner_user_id '
+            'WHERE d.assessment_id=:a AND d.owner_user_id=:u ORDER BY d.question_row_id,d.event_no DESC'),
+            {'a':ASSESSMENT, 'u':OWNER}).mappings().all()
+        expectations = {'v7:'+str(d['question_row_id']):dict(d) for d in decisions}
+    provider = TokenHarbor(settings.tokenharbor_api_key, enabled=True,
+        structured_mode=settings.tokenharbor_structured_mode, max_tokens=1600, max_input_bytes=15000)
+    assert provider.mode == 'json_schema'
+    results = []
+    for item in release['manifest_json']['questions']:
+        qid = item['id']
+        if qid not in selected:
+            continue
+        saved = next(s for s in snapshots if s['slot_id'] == qid)
+        sid = UUID(str(saved['id']))
+        chart = ee.dynamic_chart(OWNER, ASSESSMENT, cid, sid)
+        event = expectations[qid]
+        assert event['question_sha256'] == event['current_question_sha256']
+        context = build_context(assignment=assignment, release_id=str(release['id']),
+            manifest_hash=release['manifest_hash'], campaign_id=str(cid),
+            question={**item,'source_question_sha256':event['current_question_sha256']},
+            expectation=event, bcb=bcb, snapshot=chart['snapshot'], chart_spec=chart['spec'])
+        readback = ee.report_readback(OWNER, ASSESSMENT, cid, sid)
+        service = Ee01ExplanationService(ee, technical_interpretation=True,
+            authorized_prompt_version=CONTEXT_PROMPT_VERSION, explanation_context=context)
+        _, registry, question, packet = service.prepare(OWNER, ASSESSMENT, cid, sid,
+            task_mode='CLAIM_EXPLANATION', context_hash=readback['context_hash'], question_id=qid)
+        bundle = ee.dynamic_question_registry(OWNER, ASSESSMENT, cid, sid)
+        binding = ExplanationPromptBinding(bundle.raw_entry, prompt_version=CONTEXT_PROMPT_VERSION)
+        messages = binding.messages(packet, output_type(packet).model_json_schema())
+        body = provider.prepare_payload(messages, output_type(packet))
+        base = baseline(packet)
+        own = service._own_tokens(packet, question) | set(packet['approved_response_labels']) | {context['comparison']['state']}
+        checks = validate_authoritative(base, packet=packet, baseline=base,
+            effective_state='TECHNICAL_TEST_AUTHORIZED', allowed_claim_ids={packet['technical_interpretation']['claim_id']},
+            allowed_numbers=_numbers_in(packet), own_tokens=own,
+            prompt_version=CONTEXT_PROMPT_VERSION, authority_markers=no_authority())
+        assert all(f.passed for f in checks), [f.as_record() for f in checks if not f.passed]
+        results.append({'question_id':qid,'snapshot_id':str(sid),'context_hash':context['context_hash'],
+            'source_fingerprint':packet['source_fingerprint'],'comparison':context['comparison']['state'],
+            'request_payload_sha256':digest(body),'prompt_sha256':binding.fingerprint,
+            'request_bytes':len(json.dumps(body).encode('utf-8')),
+            'baseline_validation':'PASS_V01_V10','expectation_binding':context['expectation']['binding']})
+    assert len(results) == 3
+    from decimal import Decimal
+    maximum_cost = Decimal(3) * (Decimal(15000) * Decimal('0.30') + Decimal(1600) * Decimal('1.20')) / Decimal(1000000)
+    assert maximum_cost <= Decimal('0.02') and all(r['request_bytes'] <= 15000 for r in results)
+    output = {'mode':'READ_ONLY_PREFLIGHT','cloud_calls':0,'database_writes':0,
+        'model':provider.model,'maximum_output_tokens':1600,'maximum_request_bytes':15000,
+        'conservative_token_bound':'One token per serialized input byte; no cache/pass discount assumed.',
+        'maximum_three_call_usage_usd':str(maximum_cost),'hard_total_cap_usd':'0.02','requests':results}
+    (folder/'FINAL_CONTEXT_ENGINE_PREFLIGHT.json').write_text(json.dumps(output,indent=2),encoding='utf-8')
+    print(json.dumps(output,indent=2))
+
+
 if __name__=='__main__':
+    import sys
+    if '--context-preflight' in sys.argv:
+        context_preflight()
+        raise SystemExit(0)
     folder=ROOT/'backend/reports/cp_report05_20261205/current_technical_explanations'
     folder.mkdir(exist_ok=True)
     plan=json.loads((folder.parent/'CURRENT_DEVELOPMENT_SESSION_PLAN.json').read_text())

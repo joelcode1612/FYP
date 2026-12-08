@@ -11,7 +11,7 @@ import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_brand.dart';
 import 'package:fyp/features/authentication/presentation/widgets/auth_blocking_views.dart';
 
-/// Startup decision point (the "Sitewise splash" in the flow).
+/// Startup decision point (the "SiteWise splash" in the flow).
 ///
 /// Authentication is resolved FIRST and on the server, before any other part
 /// of the app is allowed to render:

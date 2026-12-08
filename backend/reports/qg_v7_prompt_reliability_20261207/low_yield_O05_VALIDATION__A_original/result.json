@@ -1,0 +1,120 @@
+{
+  "case": "low_yield/O05_VALIDATION",
+  "version": "A_original",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+  "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "093338b7741095e3ca0eb3e3533fecf0954cf2db3d471c08e6b87018e8a900d6",
+  "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\7\\request.json",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "Suppose a café offered quick collection of orders, where your order is ready to pick up without a long wait. Thinking about a breakfast visit with family, how important would quick collection be to you when choosing where to eat?",
+    "justification": "O05 (stated preference for experience features) is answerable from confirmed material: 'Quick collection' is a confirmed customer-facing feature, breakfast the confirmed occasion, families the confirmed segment, Johor Bahru the confirmed location. The item measures importance of the confirmed convenience emphasis as a single ordered rating, which is a stated preference, not an observed satisfaction or demand estimate. Narrowing to one feature is disclosed in construct and limitations; the feature-set matrix in prior Q10 is duplicate-check data only, and this item differs by single confirmed feature plus occasion framing. No price, product, package size or respondent attribute is asserted.",
+    "denominator_specification": "Importance denominator = all respondents choosing NOT_AT_ALL_IMPORTANT, SLIGHTLY_IMPORTANT, MODERATELY_IMPORTANT, VERY_IMPORTANT or EXTREMELY_IMPORTANT (these five codes form one shared base). Code CANNOT_JUDGE is excluded from that base and reported separately with its own count. No option is mutually exclusive with another; reporting is one code per respondent.",
+    "unresolved_assumptions": [
+      "'Families' is a declared target segment; respondent membership must be verified at sampling, not by this item.",
+      "'Quick collection' has no confirmed operational definition (speed, counter, or pre-order pickup); the stimulus paraphrase is a proposal only.",
+      "Occasion framing uses confirmed 'Breakfast' but does not restrict respondents to breakfast-only café users.",
+      "Ordered labels are treated as ordinal; no interval spacing or profitability inference is claimed.",
+      "Hypothetical wording does not assert the café, feature or offer exists or is approved."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4",
+      "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+      "bcb:restored_v3@bb00fe4db2841fa8ec23d96513682cfdabe00fe6d9ee5ed1508eca5b18d9e91b"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "ORDERED_SCALE",
+      "construct": "Stated importance of quick collection, one confirmed customer-facing convenience feature, for a hypothetical breakfast family visit (narrowed from the full four-feature set).",
+      "population": "Adults in the Johor Bahru area who would visit a café as part of a family group; target segment 'families' as declared, with membership verified at sampling.",
+      "reference_period": "None required; single stated-preference judgement at time of survey about a hypothetical breakfast visit.",
+      "options": [
+        {
+          "code": "NOT_AT_ALL_IMPORTANT",
+          "label": "Not at all important",
+          "order": 0
+        },
+        {
+          "code": "SLIGHTLY_IMPORTANT",
+          "label": "Slightly important",
+          "order": 1
+        },
+        {
+          "code": "MODERATELY_IMPORTANT",
+          "label": "Moderately important",
+          "order": 2
+        },
+        {
+          "code": "VERY_IMPORTANT",
+          "label": "Very important",
+          "order": 3
+        },
+        {
+          "code": "EXTREMELY_IMPORTANT",
+          "label": "Extremely important",
+          "order": 4
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge / prefer not to answer",
+          "order": 5
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Higher codes indicate greater stated importance of quick collection when choosing where to eat for a breakfast family visit. Only the first five codes contribute to the importance distribution; CANNOT_JUDGE is a separate non-substantive count. Results describe stated preference for one hypothesised convenience feature and are not observed behaviour, satisfaction, willingness to pay, demand or viability.",
+      "limitations": "Covers one of four confirmed features only; family-friendly facilities, workspace/Wi-Fi and comfortable seating are out of scope here. The 'quick collection' paraphrase is unverified as an operational definition. Hypothetical framing may inflate stated importance. Segment and non-probability sampling limit generalisation beyond the sampled group; catchment is not defined by the property address. Private-vehicle travel is expected mode and is not measured. Prior feature-importance matrix differs in scope and is not replicated.",
+      "unit": ""
+    }
+  },
+  "validation": {
+    "status": "VALID",
+    "decision": "DRAFT"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6284,
+      "completion_tokens": 2952,
+      "total_tokens": 9236
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "78abb18612bd2d6678f68ecc22a04d7f6159ebdd7cfdb0c531e73de1c2c2d0ef"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 4288,
+    "reasoning_chars": 8605,
+    "usage": {
+      "prompt_tokens": 6284,
+      "completion_tokens": 2952,
+      "total_tokens": 9236,
+      "prompt_tokens_details": {
+        "cached_tokens": 6272
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6272
+    }
+  },
+  "duration_seconds": 20.936
+}

@@ -1,0 +1,155 @@
+{
+  "contract_version": "cp02-ee-mismatch-diagnostic/1",
+  "snapshot_id": "31fcdfab-a874-4899-96ed-c5ba4667d7c1",
+  "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f",
+  "prompt_version": "EE01-ENTREPRENEUR-REPORT-2",
+  "source_fingerprint": "d3b77e67aa102241f6061283e808b844d894a04f1674ba133b1bce5a9456592c",
+  "context_hash": "991979d93c7257493be953c25deb1501c1bccb4cd7ac8c4123533ecfb3d274cd",
+  "failed_findings": [],
+  "server_options": [
+    {
+      "code": "VERY_INTERESTED",
+      "label": "Very interested",
+      "count": 14,
+      "approx_percent": 25,
+      "exact_percent": "25.0000",
+      "exclusive": false
+    },
+    {
+      "code": "SOMEWHAT_INTERESTED",
+      "label": "Somewhat interested",
+      "count": 26,
+      "approx_percent": 46,
+      "exact_percent": "46.4286",
+      "exclusive": false
+    },
+    {
+      "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+      "label": "Neither interested nor uninterested",
+      "count": 11,
+      "approx_percent": 20,
+      "exact_percent": "19.6429",
+      "exclusive": false
+    },
+    {
+      "code": "SOMEWHAT_UNINTERESTED",
+      "label": "Somewhat uninterested",
+      "count": 0,
+      "approx_percent": 0,
+      "exact_percent": "0.0000",
+      "exclusive": false
+    },
+    {
+      "code": "NOT_AT_ALL_INTERESTED",
+      "label": "Not at all interested",
+      "count": 5,
+      "approx_percent": 9,
+      "exact_percent": "8.9286",
+      "exclusive": false
+    }
+  ],
+  "server_funnel": {
+    "Q": 60,
+    "S": 60,
+    "A": 60,
+    "V": 56
+  },
+  "response_accounting": {
+    "answered": 60,
+    "substantive": 56,
+    "excluded_total": 4,
+    "excluded": [
+      {
+        "code": "CANNOT_JUDGE",
+        "label": "Cannot judge",
+        "count": 4,
+        "classification": "UNCERTAINTY"
+      }
+    ],
+    "selection": "SINGLE_SELECT",
+    "selection_total": 56,
+    "counts_sum_to_substantive": true,
+    "exclusive_codes": [],
+    "has_positional_exclusion": false,
+    "has_uncertainty_exclusion": true
+  },
+  "pair_matches": [
+    {
+      "label": "Very interested",
+      "expected_count": 14,
+      "expected_v": 56,
+      "stated_count": 14,
+      "stated_base": 56,
+      "match": "Very interested\" 14 of 56"
+    },
+    {
+      "label": "Very interested",
+      "expected_count": 14,
+      "expected_v": 56,
+      "stated_count": 14,
+      "stated_base": 56,
+      "match": "Very interested\" at 14 of 56"
+    },
+    {
+      "label": "Somewhat interested",
+      "expected_count": 26,
+      "expected_v": 56,
+      "stated_count": 26,
+      "stated_base": 56,
+      "match": "Somewhat interested\" 26 of 56"
+    },
+    {
+      "label": "Neither interested nor uninterested",
+      "expected_count": 11,
+      "expected_v": 56,
+      "stated_count": 11,
+      "stated_base": 56,
+      "match": "Neither interested nor uninterested\" 11 of 56"
+    },
+    {
+      "label": "Somewhat uninterested",
+      "expected_count": 0,
+      "expected_v": 56,
+      "stated_count": 0,
+      "stated_base": 56,
+      "match": "Somewhat uninterested\" 0 of 56"
+    },
+    {
+      "label": "Not at all interested",
+      "expected_count": 5,
+      "expected_v": 56,
+      "stated_count": 5,
+      "stated_base": 56,
+      "match": "Not at all interested\" 5 of 56"
+    },
+    {
+      "label": "Not at all interested",
+      "expected_count": 5,
+      "expected_v": 56,
+      "stated_count": 0,
+      "stated_base": 56,
+      "match": "Not at all interested\" and 0 of 56"
+    }
+  ],
+  "provider_candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "371d16bcd383538ae2cdbdfb139de11797f9522d0ba1eb98c9af0ef13ec39112",
+    "snapshot_id": "31fcdfab-a874-4899-96ed-c5ba4667d7c1",
+    "used_claim_ids": [
+      "TECH:31fcdfab-a874-4899-96ed-c5ba4667d7c1"
+    ],
+    "headline": "The answer the entrepreneur expected, \"Somewhat interested\", held the highest count in the simulated answers, though it did not reach a majority.",
+    "observation_interpretation": "The simulated answers recorded \"Somewhat interested\" 26 of 56 (about 46%), \"Very interested\" 14 of 56 (about 25%), \"Neither interested nor uninterested\" 11 of 56 (about 20%), \"Not at all interested\" 5 of 56 (about 9%) and \"Somewhat uninterested\" 0 of 56 (about 0%). Each simulated answer named a single option, so these counts account for all 56 substantive answers. Outside that base sit 4 of the 60 answers received: \"Cannot judge\", recorded as uncertainty. That is not a position on the café offer, so it counts neither as interest nor as lack of it.",
+    "research_interpretation": "The entrepreneur expected mild positive interest, and the result aligns with that expectation: \"Somewhat interested\" carried the highest count. It did not take more than half of the substantive base, so this is a relative lead rather than a broad mandate for the concept. The next-largest group, \"Very interested\" at 14 of 56 (about 25%), marks the warmer edge, while the neutral group at 11 of 56 (about 20%) neither supports nor rejects the idea and would need a reason to engage. Outright resistance was thin, with 5 of 56 (about 9%) recording \"Not at all interested\" and 0 of 56 (about 0%) recording \"Somewhat uninterested\", which suggests the RM20–29.99 band did not read as an obvious barrier in the answers themselves. What an answer says about a price band is not what anyone will pay, so none of this shows a spending commitment.",
+    "planning_implication": "If the mild-positive reading survives contact with real nearby residents, the concept has room to be shaped around the confirmed dine-in, takeaway and delivery mix at RM20–29.99, but the neutral block and the outright-negative answers mean the offer should be tested rather than assumed. Before committing, check with real customers whether a per-customer spend of RM20–29.99 feels reasonable for coffee and tea with bread, pastries, cakes and snacks, and ask what would move a neutral answer towards interest.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. A further limit for this question is that segment membership was not verified, so the counts describe a small simulated set rather than nearby residents.",
+    "summary": "The expected mild interest is what the simulated answers recorded, but with no majority the café idea is neither validated nor ruled out and needs real-customer testing on the spending band and the offer.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [],
+    "highest_codes": [],
+    "lowest_codes": []
+  }
+}

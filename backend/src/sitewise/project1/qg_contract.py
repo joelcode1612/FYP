@@ -267,12 +267,38 @@ def facts_from_packet(packet: dict, *, objective=None, bdj_findings=(),
                 texts.append(value)
             elif isinstance(value, list):
                 texts.extend(str(v) for v in value)
+            elif isinstance(value, dict):
+                # A structured answer (V3_DETAILS) carries confirmed business
+                # facts as fields. Skipping it left the exact offer invisible to
+                # this projection, so a question restating "RM19.90" was refused
+                # for naming an amount no source appeared to contain. The price
+                # field is labelled "Total price (RM)" in the instrument, so its
+                # bare decimal is a currency amount and is rendered as one.
+                for name, field in value.items():
+                    if isinstance(field, list):
+                        texts.extend(str(v) for v in field)
+                    elif isinstance(field, str) and field.strip():
+                        texts.append(f'RM{field.strip()}'
+                                     if name == 'price' else field)
     for declaration in packet.get('declarations') or []:
         value = declaration.get('value')
         if isinstance(value, str):
             texts.append(value)
         elif isinstance(value, list):
             texts.extend(str(v) for v in value)
+    # A Restored V3 packet keeps the confirmed offer in its own projection rather
+    # than in ``m2_answers``. Without it the exact offer was invisible here, so a
+    # question restating the confirmed "RM19.90" was refused as unsourced even
+    # though the entrepreneur had confirmed exactly that amount.
+    details = (packet.get('restored_v3') or {}).get('details') or {}
+    if isinstance(details, dict):
+        for name, field in details.items():
+            if isinstance(field, list):
+                texts.extend(str(v) for v in field)
+            elif isinstance(field, bool) or field in (None, ''):
+                continue
+            elif isinstance(field, str):
+                texts.append(f'RM{field.strip()}' if name == 'price' else field)
     if not revision_ids:
         raise WorkflowHeld('QG_CONFIRMED_FACTS_INCOMPLETE')
     # A placeholder here would be reported as a CONFIRMED field while being an

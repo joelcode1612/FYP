@@ -1,0 +1,485 @@
+{
+  "campaign_id": "c7e47323-fcce-4f7c-b477-53f3a33c24e9",
+  "release_id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+  "source_class": "ADOPTED",
+  "manifest_hash": "a3a46a52b285af3cd66c1b1b06457e93f6f04bb1bd4a78b90d20f1747866c53e",
+  "assignment": {
+    "revision": 44,
+    "context_id": "aca7ae52-8956-5904-9202-3bfa49d1acf0",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+    "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652"
+  },
+  "question_count": 11,
+  "policy_keys": [
+    "version",
+    "q01_option_state_map",
+    "confirmed_pool_transitions"
+  ],
+  "bundle_keys": [
+    "design",
+    "adoption_ids",
+    "design_digest",
+    "context_digest",
+    "question_versions",
+    "fielding_authorized",
+    "pool_confirmation_id"
+  ],
+  "design": {
+    "start": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+    "version": "ar-transition-test/1",
+    "revision": 44,
+    "questions": [
+      {
+        "codes": [
+          "BCS",
+          "STU",
+          "FRD",
+          "AFT",
+          "COM",
+          "NON"
+        ],
+        "required": false,
+        "question_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+        "applicability": [],
+        "resolution_codes": [
+          "BCS",
+          "STU",
+          "FRD",
+          "AFT",
+          "COM",
+          "NON"
+        ]
+      },
+      {
+        "codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "DELIVERY",
+          "NO_PREFERENCE"
+        ],
+        "required": false,
+        "question_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+        "applicability": [],
+        "resolution_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "DELIVERY",
+          "NO_PREFERENCE"
+        ]
+      },
+      {
+        "codes": [
+          "VI",
+          "SI",
+          "NAND",
+          "SI_NA",
+          "NI"
+        ],
+        "required": false,
+        "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+        "applicability": [],
+        "resolution_codes": [
+          "VI",
+          "SI",
+          "NAND",
+          "SI_NA",
+          "NI"
+        ]
+      },
+      {
+        "codes": [
+          "VI",
+          "SI",
+          "NAND",
+          "NI",
+          "VNI",
+          "DK"
+        ],
+        "required": false,
+        "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+        "applicability": [],
+        "resolution_codes": [
+          "VI",
+          "SI",
+          "NAND",
+          "NI",
+          "VNI",
+          "DK"
+        ]
+      },
+      {
+        "codes": [
+          "FEAT_WIFI",
+          "FEAT_SEATING",
+          "FEAT_STUDY",
+          "FEAT_MENU",
+          "FEAT_SPEED",
+          "FEAT_LOYALTY",
+          "FEAT_QUIET",
+          "FEAT_NONE"
+        ],
+        "required": false,
+        "question_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+        "applicability": [],
+        "resolution_codes": [
+          "FEAT_WIFI",
+          "FEAT_SEATING",
+          "FEAT_STUDY",
+          "FEAT_MENU",
+          "FEAT_SPEED",
+          "FEAT_LOYALTY",
+          "FEAT_QUIET",
+          "FEAT_NONE"
+        ]
+      },
+      {
+        "codes": [
+          "NEAR_CAMPUS",
+          "FAST_SERVICE",
+          "LONG_HOURS",
+          "SEATING",
+          "WIFI_STUDY",
+          "TAKEAWAY_SPEED",
+          "NONE_MATTER"
+        ],
+        "required": false,
+        "question_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+        "applicability": [],
+        "resolution_codes": [
+          "NEAR_CAMPUS",
+          "FAST_SERVICE",
+          "LONG_HOURS",
+          "SEATING",
+          "WIFI_STUDY",
+          "TAKEAWAY_SPEED",
+          "NONE_MATTER"
+        ]
+      },
+      {
+        "codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "NO_PREFERENCE"
+        ],
+        "required": false,
+        "question_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+        "applicability": [],
+        "resolution_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "NO_PREFERENCE"
+        ]
+      },
+      {
+        "codes": [
+          "VI",
+          "SI",
+          "N",
+          "SU",
+          "VU"
+        ],
+        "required": false,
+        "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+        "applicability": [],
+        "resolution_codes": [
+          "VI",
+          "SI",
+          "N",
+          "SU",
+          "VU"
+        ]
+      },
+      {
+        "codes": [
+          "STU",
+          "BREAK",
+          "GROUP",
+          "SOLO",
+          "TAKE",
+          "NONE"
+        ],
+        "required": false,
+        "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+        "applicability": [],
+        "resolution_codes": [
+          "STU",
+          "BREAK",
+          "GROUP",
+          "SOLO",
+          "TAKE",
+          "NONE"
+        ]
+      },
+      {
+        "codes": [
+          "WORK",
+          "VISIT",
+          "BOTH",
+          "NEITHER",
+          "PNS"
+        ],
+        "required": false,
+        "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+        "applicability": [],
+        "resolution_codes": [
+          "WORK",
+          "VISIT",
+          "BOTH",
+          "NEITHER",
+          "PNS"
+        ]
+      },
+      {
+        "codes": [
+          "VI",
+          "SI",
+          "NI",
+          "VNI",
+          "DNK",
+          "NS"
+        ],
+        "required": false,
+        "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+        "applicability": [],
+        "resolution_codes": [
+          "VI",
+          "SI",
+          "NI",
+          "VNI",
+          "DNK",
+          "NS"
+        ]
+      }
+    ],
+    "terminals": [
+      {
+        "kind": "NORMAL_COMPLETE",
+        "reason": "All applicable confirmed-pool questions resolved.",
+        "policy_id": "",
+        "terminal_id": "POOL_COMPLETE"
+      }
+    ],
+    "transitions": [
+      {
+        "source": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+        "conditions": [],
+        "destination": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195"
+      },
+      {
+        "source": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+        "conditions": [],
+        "destination": "v7:b33a12a0-3727-5fd6-af75-77e669564d08"
+      },
+      {
+        "source": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+        "conditions": [],
+        "destination": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3"
+      },
+      {
+        "source": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+        "conditions": [],
+        "destination": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7"
+      },
+      {
+        "source": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+        "conditions": [],
+        "destination": "v7:7d89fe57-0047-550a-942e-24dfbab0592a"
+      },
+      {
+        "source": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+        "conditions": [],
+        "destination": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f"
+      },
+      {
+        "source": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+        "conditions": [],
+        "destination": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5"
+      },
+      {
+        "source": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+        "conditions": [],
+        "destination": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce"
+      },
+      {
+        "source": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+        "conditions": [],
+        "destination": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5"
+      },
+      {
+        "source": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+        "conditions": [],
+        "destination": "v7:0f767905-a193-5735-8b98-a08188c4a0f3"
+      },
+      {
+        "source": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+        "conditions": [],
+        "destination": "POOL_COMPLETE"
+      }
+    ],
+    "configuration_id": "POOL:594ca77195037b88aecd36542dcec83031b063305792ca40cd7a956a556fd72e"
+  },
+  "terminal_policies": null,
+  "events": [
+    {
+      "event_id": "40fa7338-b8a1-4f57-9e2d-b9b46cefeefc",
+      "scope": "FIELDING",
+      "action": "AUTHORIZE",
+      "receipt": "Owner authorized customer collection and explicitly adopted and published the eleven-question design for mobile verification on 3 December 2026. Same configured 12 MONTHS retention and 7 DAYS collection; respondent consent required.",
+      "policy_json": {
+        "version": "CQ_FIELDING_RELEASE_V2",
+        "notice_hash": "3a906ed13da1947638fce4d731986202981f9dc6018487c6cf11c680279a3a0a",
+        "consent_notice": {
+          "scope": "PRODUCTION",
+          "terms": {
+            "access": "Access is restricted to authorized personnel.",
+            "purpose": "Customer preference and business feasibility research",
+            "deletion": "Delete identifiable respondent data upon valid withdrawal or retention expiry, subject to applicable institutional requirements.",
+            "aggregates": "Aggregated anonymized statistics may be retained where permitted.",
+            "disclosure": "No precise respondent location tracking or unauthorized third-party disclosure.",
+            "withdrawal": "Respondents may request withdrawal before irreversible anonymization.",
+            "retention_unit": "MONTHS",
+            "retention_start": "Campaign closure",
+            "retention_period": 12,
+            "collection_duration": 7,
+            "collection_duration_unit": "DAYS"
+          },
+          "disclosures": [
+            {
+              "id": "retention_period",
+              "facts": {
+                "value": 12
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "12"
+            },
+            {
+              "id": "retention_unit",
+              "facts": {
+                "value": "MONTHS"
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "MONTHS"
+            },
+            {
+              "id": "retention_start",
+              "facts": {
+                "value": "Campaign closure"
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "Campaign closure"
+            },
+            {
+              "id": "purpose",
+              "facts": {
+                "value": "Customer preference and business feasibility research"
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "Customer preference and business feasibility research"
+            },
+            {
+              "id": "withdrawal",
+              "facts": {
+                "value": "Respondents may request withdrawal before irreversible anonymization."
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "Respondents may request withdrawal before irreversible anonymization."
+            },
+            {
+              "id": "deletion",
+              "facts": {
+                "value": "Delete identifiable respondent data upon valid withdrawal or retention expiry, subject to applicable institutional requirements."
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "Delete identifiable respondent data upon valid withdrawal or retention expiry, subject to applicable institutional requirements."
+            },
+            {
+              "id": "aggregates",
+              "facts": {
+                "value": "Aggregated anonymized statistics may be retained where permitted."
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "Aggregated anonymized statistics may be retained where permitted."
+            },
+            {
+              "id": "access",
+              "facts": {
+                "value": "Access is restricted to authorized personnel."
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "Access is restricted to authorized personnel."
+            },
+            {
+              "id": "disclosure",
+              "facts": {
+                "value": "No precise respondent location tracking or unauthorized third-party disclosure."
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "No precise respondent location tracking or unauthorized third-party disclosure."
+            },
+            {
+              "id": "collection_duration",
+              "facts": {
+                "value": 7
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "7"
+            },
+            {
+              "id": "collection_duration_unit",
+              "facts": {
+                "value": "DAYS"
+              },
+              "status": "OWNER_CONFIGURED",
+              "sources": [
+                "owner-policy-configuration"
+              ],
+              "statement": "DAYS"
+            }
+          ],
+          "notice_hash": "3a906ed13da1947638fce4d731986202981f9dc6018487c6cf11c680279a3a0a",
+          "approval_basis": "EXPLICIT_PROJECT_OWNER_FIELDING_DECISION_REQUIRED",
+          "approval_state": "APPROVED",
+          "contract_version": "consent-notice/1",
+          "blocked_decisions": [],
+          "approved_for_scope": true,
+          "pending_disclosures": []
+        },
+        "qualification_rule": "INVITED_CONSENTED_RESPONDENT",
+        "membership_verified": false
+      }
+    }
+  ],
+  "collection_state": []
+}

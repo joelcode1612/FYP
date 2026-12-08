@@ -7,6 +7,21 @@ import 'package:fyp/features/assessment/presentation/viewmodels/cq_view_model.da
 import 'package:fyp/features/assessment/presentation/widgets/cq_ui_primitives.dart';
 import 'package:fyp/features/assessment/presentation/widgets/question_option_tile.dart';
 
+/// Respondent-facing wording for server answer states.
+///
+/// The server keeps stable machine codes. Those codes are audit identities and
+/// must not be shown verbatim in the answer review list.
+String cqAnswerStateLabel(String state) => switch (state) {
+      'ANSWERED_SUBSTANTIVE' => 'Answer saved',
+      'ANSWERED_NON_SUBSTANTIVE' => 'Answer recorded',
+      'SKIPPED' => 'Skipped',
+      'REFUSED' => 'Prefer not to answer',
+      'INVALID' => 'Not counted',
+      'SHOWN_NO_ANSWER' => 'No answer saved',
+      'NOT_SHOWN' => 'Not shown',
+      _ => state.replaceAll('_', ' ').toLowerCase(),
+    };
+
 /// Redesigned presentation around the existing versioned FastAPI CQ session.
 /// The view model still owns all consent, stimulus, routing, answer, edit,
 /// submission, and withdrawal operations; this widget adds no local authority.
@@ -167,6 +182,13 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
         );
       }
       final synthetic = s.data['synthetic_execution'] == true;
+      if (s.data['participant_kind'] == 'HUMAN_DEVELOPMENT_PRETEST') {
+        children.add(const CqNotice(
+          message: 'Development questionnaire test. Use a test profile; these answers are not customer research findings.',
+          tone: CqNoticeTone.info,
+          messageKey: Key('cq-human-development-pretest'),
+        ));
+      }
       final terminalSynthetic =
           synthetic &&
           ['SCREENED_OUT', 'UNRESOLVED'].contains(s.data['lifecycle_status']);
@@ -365,26 +387,31 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: CqUiColors.blueSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        syntheticFlow ? p['slot_id'] as String : 'Question',
-                        key: const Key('cq-slot'),
-                        style: const TextStyle(
-                          color: CqUiColors.blue,
-                          fontWeight: FontWeight.w800,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: CqUiColors.blueSoft,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          syntheticFlow
+                              ? p['slot_id'] as String
+                              : 'Question',
+                          key: const Key('cq-slot'),
+                          style: const TextStyle(
+                            color: CqUiColors.blue,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     const Icon(
                       Icons.assignment_outlined,
                       color: CqUiColors.secondary,
@@ -625,7 +652,8 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
         : value == null
         ? []
         : [value];
-    return '${row['state']}: ${codes.map((c) => labels[c] ?? c).join(', ')}';
+    final state = row['state'] is String ? row['state'] as String : '';
+    return '${cqAnswerStateLabel(state)}: ${codes.map((c) => labels[c] ?? c).join(', ')}';
   }
 
   String _statusLabel(CqSession s) {
@@ -755,6 +783,17 @@ class _CqConsentDisclosure extends StatelessWidget {
     'report_use': 'How responses are used in reports',
     'confidentiality': 'How confidentiality is protected',
     'withdrawal_and_retention': 'Withdrawal and data handling',
+    // Owner-configured privacy terms (the release-bound notice). Without these
+    // a customer-facing screen printed the raw configuration key, e.g.
+    // "retention_period" above the value "24".
+    'retention_period': 'How long responses are kept',
+    'retention_unit': 'Unit for the retention period',
+    'retention_start': 'When the retention period starts',
+    'withdrawal': 'Withdrawing your response',
+    'deletion': 'Deleting your response',
+    'aggregates': 'How responses appear in reports',
+    'access': 'Who can see your response',
+    'disclosure': 'Sharing with third parties',
   };
 
   @override

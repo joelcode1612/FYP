@@ -1,0 +1,11 @@
+Browser tab: 2082238940, Title: "Sitewise — F&B Location Intelligence", URL: "http://localhost:8090/entrepreneur/assessments?stage=assessment_report&id=MD-01755".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 140-146
++			149 container
++				150 text ▤ ▤
++			151 container
++				152 text ▤ ▤
++			153 container
++				154 text ▤ ▤
++					155 text ⌃
+The focused UI element is 130 button (expanded) Technical details ⌃, Secondary Actions: Collapse

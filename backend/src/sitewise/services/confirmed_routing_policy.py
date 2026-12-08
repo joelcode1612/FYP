@@ -96,6 +96,115 @@ def assemble(session,engine,*,actor_id,assessment_id,expected_revision,include_e
             'terminal_policies':adopted['terminal_policies']} if adopted else {})}}
 
 
+def derive_default_execution_policy(session, engine, *, actor_id, assessment_id, expected_revision):
+    """Derive the exact EGD-CS review manifest for the current confirmed pool.
+
+    This is deliberately read-only. It reuses the same confirmed pool and the
+    same whole-pool readiness check as publication, so an assessment missing an
+    owner routing disposition cannot obtain a policy draft that it could not
+    adopt. Every confirmed question is an ASK_WHEN_APPLICABLE mandatory evidence
+    mapping; equivalence is declared only where several questions measure the
+    same objective. The owner must still review and adopt the returned manifest
+    through the explicit preparation/adoption endpoints.
+    """
+    from dataclasses import replace
+    from sitewise.project1 import objective_identity
+    from sitewise.project1.routing_design_engine import (
+        AuthorizedTerminalPolicy, EvidenceMapping, EvidenceRequirement,
+        ReadyQuestionRule, ReadySetPolicy, evidence_catalogue_digest,
+    )
+
+    context,_=_pool(engine,actor_id,assessment_id,expected_revision)
+    base=assemble(session,engine=engine,actor_id=actor_id,assessment_id=assessment_id,
+                  expected_revision=expected_revision,include_execution_policy=False)
+    if not base['ready']:
+        raise WorkflowHeld('CQ_ADOPTED_WHOLE_POOL_ROUTING_REQUIRED')
+    definitions=dict(objective_identity.permanent_definitions())
+    for objective in context.additional_objectives:
+        definitions[objective.objective_id]={'definition':objective.construct}
+    questions=list(context.questions)
+    if not questions:
+        raise WorkflowHeld('RD_CONFIRMED_POOL_EMPTY')
+    objective_ids=sorted({str(oid) for q in questions for oid in q.objective_ids})
+    if not objective_ids:
+        raise WorkflowHeld('RD_CONFIRMED_POOL_OBJECTIVE_REQUIRED')
+
+    # The EGD-CS catalogue must use the exact same codebook partition that the
+    # compiler uses when it binds the ready-set policy. Reading a non-existent
+    # top-level measurement key produced an empty mapping and made an otherwise
+    # valid adopted whole-pool design fail closed.
+    canonical={}
+    for q in questions:
+        rules_spec=(q.measurement_specification or {}).get('rules') or {}
+        substantive=tuple(str(c) for c in (rules_spec.get('denominator_codes') or []))
+        non_substantive=tuple(str(c) for c in (rules_spec.get('non_substantive_codes') or []))
+        if (not substantive or set(substantive)&set(non_substantive)
+            or set(substantive)|set(non_substantive)!=set(q.codes)):
+            raise WorkflowHeld('AR_EGD_MEASUREMENT_BINDING_REQUIRED')
+        canonical[q.question_id]=substantive
+
+    receipt=f'Owner review of exact EGD-CS evidence catalogue for revision {expected_revision}'
+    requirements=[]
+    for oid in objective_ids:
+        source=next((q for q in questions if oid in q.objective_ids),None)
+        source_rules=((source.measurement_specification or {}).get('rules') or {}) if source else {}
+        requirements.append(EvidenceRequirement(
+            requirement_id='EV_'+oid,
+            construct=source_rules.get('construct') or (definitions.get(oid) or {}).get('definition') or oid,
+            population=source_rules.get('population') or 'Respondents eligible under the adopted whole-pool design.',
+            mandatory=True,
+        ))
+    requirements=tuple(requirements)
+    mappings=[]
+    rules=[]
+    for q in questions:
+        for oid in q.objective_ids:
+            mappings.append(EvidenceMapping(
+                question_id=q.question_id,
+                requirement_id='EV_'+str(oid),
+                substantive_codes=canonical[q.question_id],
+                approval_ref=receipt,
+            ))
+        rules.append(ReadyQuestionRule(
+            question_id=q.question_id,
+            item_obligation='ASK_WHEN_APPLICABLE',
+            priority=None,
+        ))
+    policy=ReadySetPolicy(
+        version='egd-cs-policy/1',
+        selection_policy_id='CONFIRMED_POOL_ORDER/1',
+        stopping_policy_id='ALL_APPLICABLE_RESOLVED/1',
+        catalogue_id='CONFIRMED-POOL-EVIDENCE-CATALOGUE',
+        catalogue_version='1',
+        catalogue_digest='pending',
+        catalogue_approval_ref=receipt,
+        requirements=requirements,
+        mappings=tuple(mappings),
+        question_rules=tuple(rules),
+        hard_dependencies=(),
+        priority_mode='DISABLED',
+        equivalence_approval_refs=tuple(
+            ('EV_'+oid, 'Owner confirmed each listed question measures the same requirement.')
+            for oid in objective_ids
+            if sum(1 for q in questions if oid in q.objective_ids)>1
+        ),
+    )
+    policy=replace(policy,catalogue_digest=evidence_catalogue_digest(policy))
+    # The compiled whole-pool design already has one terminal node; adding a
+    # second unreachable terminal policy is refused.
+    from sitewise.project1.contracts import digest
+    policy_dict=asdict(policy)
+    manifest={'contract_version':'egd-adopted-execution-policy/1',
+              'assessment_id':str(assessment_id),'revision':expected_revision,
+              'context_digest':context.digest(),'policy':policy_dict,
+              'terminal_policies':[]}
+    return {'contract_version':'egd-execution-policy-draft/1',
+            'policy':policy_dict,'terminal_policies':[],
+            'manifest_digest':digest(manifest),
+            'question_count':len(questions),'requirement_count':len(requirements),
+            'review_required':True,'adopted':False,'publication_authorized':False}
+
+
 def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,routing_adoption_ids=None):
     """Read an explicitly adopted future policy from the existing event ledger.
 

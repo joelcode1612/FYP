@@ -344,16 +344,22 @@ def get_property_business_concepts(
     _user: CurrentUser,
     operational_session: Session = Depends(get_db),
     monthly_budget_myr: float | None = Query(default=None, gt=0, le=1_000_000),
+    business_type: str | None = Query(default=None),
 ) -> dict:
     """Experimental five-concept assessment; no writes and no success claims.
 
     Reuses expanded64 general PU context and the existing four-class research
     model WITHOUT folding either score into the concept compatibility index.
-    A numeric rental ID is accepted only when a verified catalogue link exists.
+    Both research catalogue ids and approved published operational ids are
+    accepted; the latter resolve their validated coordinate measurements.
+    The selected business type is forwarded so the four category-specific
+    models can run when the entrepreneur has made a supported selection.
     """
     try:
         return BusinessConceptService(session, operational_session).assess(
-            property_id, monthly_budget_myr=monthly_budget_myr
+            property_id,
+            monthly_budget_myr=monthly_budget_myr,
+            business_type=business_type,
         )
     except LookupError as exc:
         raise HTTPException(status_code=404, detail={

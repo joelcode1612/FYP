@@ -1,0 +1,131 @@
+{
+  "contract_version": "cpf-new-assessment/1",
+  "created_at": "2026-12-07T18:26:04.777057+00:00",
+  "entry_point": "Application services: FavouriteRepository.create_or_get + AssessmentService.create_or_resume (POST /assessments/)",
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "property_id": "EP-01051",
+  "favourite_created": true,
+  "assessment_created": true,
+  "assessment_id": "90ad22e6-6e87-4da2-9f08-566cd048ae0c",
+  "status": "in_progress",
+  "payload": {
+    "assessment_id": "90ad22e6-6e87-4da2-9f08-566cd048ae0c",
+    "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "property_id": "EP-01051",
+    "status": "in_progress",
+    "current_stage": 2,
+    "current_stage_key": "business_requirements",
+    "completed_stages": 1,
+    "remaining_stages": 4,
+    "total_stages": 5,
+    "progress_percent": 20,
+    "stage_2_basis": null,
+    "m2_confirmation": null,
+    "report_available": false,
+    "report_access": {
+      "page_accessible": true,
+      "composable": true,
+      "snapshot_persisted": false,
+      "release_authorized": false,
+      "release_authorization_source": "report-composition#admission"
+    },
+    "requirements": null,
+    "requirements_version": 0,
+    "requirements_legacy_view": null,
+    "stages": [
+      {
+        "key": "select_property",
+        "number": 1,
+        "title": "Select property",
+        "status": "complete",
+        "state": "COMPLETE",
+        "reason": null,
+        "completed_at": "2026-12-08T02:25:58.870685+00:00",
+        "unavailable_reason": null
+      },
+      {
+        "key": "business_requirements",
+        "number": 2,
+        "title": "Business requirements",
+        "status": "current",
+        "state": "IN_PROGRESS",
+        "reason": "M2_NOT_LINKED",
+        "completed_at": null,
+        "unavailable_reason": null
+      },
+      {
+        "key": "location_evidence",
+        "number": 3,
+        "title": "Location evidence",
+        "status": "unavailable",
+        "state": "BLOCKED",
+        "reason": "STAGE_2_INCOMPLETE",
+        "completed_at": null,
+        "unavailable_reason": "STAGE_2_INCOMPLETE"
+      },
+      {
+        "key": "ai_explanation",
+        "number": 4,
+        "title": "AI recommendation explanation",
+        "status": "unavailable",
+        "state": "BLOCKED",
+        "reason": "STAGE_3_INCOMPLETE",
+        "completed_at": null,
+        "unavailable_reason": "STAGE_3_INCOMPLETE"
+      },
+      {
+        "key": "assessment_report",
+        "number": 5,
+        "title": "Assessment report",
+        "status": "unavailable",
+        "state": "BLOCKED",
+        "reason": "STAGE_4_INCOMPLETE",
+        "completed_at": null,
+        "unavailable_reason": "STAGE_4_INCOMPLETE"
+      }
+    ],
+    "capabilities": {
+      "model": {
+        "available": true,
+        "reason": null,
+        "model_version": "Expanded64_v2_candidate"
+      },
+      "explanation": {
+        "available": true,
+        "reason": null
+      },
+      "report": {
+        "available": true,
+        "reason": null
+      }
+    },
+    "next_action": {
+      "kind": "continue",
+      "stage_key": "business_requirements",
+      "label": "Business requirements",
+      "reason": null
+    },
+    "property": {
+      "id": "EP-01051",
+      "title": "Uptown Damansara Corner Mezzanine Shop Office to Let",
+      "address": "Damansara Utama, Selangor; Damansara Utama, 47400 Petaling Jaya, Selangor",
+      "city": "Petaling Jaya",
+      "state": "Selangor",
+      "postcode": "47400",
+      "rental_rm": 11000.0,
+      "size_sqft": 2100.0,
+      "latitude": 3.136559963,
+      "longitude": 101.6230011,
+      "property_type": "Shophouse / Shop-office",
+      "image_url": "https://media.edgeprop.my/s3fs-public/5138_1777348311_5EdgPro5_img_5754_0.jpg",
+      "source_url": "https://www.edgeprop.my/rental/3345763/selangor/damansara_utama/commercial/shophouse/uptown-damansara-corner-mezzanine-shop-office-to-let",
+      "suitability_score": 46.26528603951424,
+      "dataset_validation": "UNVERIFIED_RESEARCH_DATASET",
+      "verification_status": "approved",
+      "is_published": true
+    },
+    "created_at": "2026-12-08T02:25:58.870685+00:00",
+    "updated_at": "2026-12-08T02:25:58.870685+00:00"
+  },
+  "next": "Stage 2 answer persistence -> confirmation/BCB -> Stage 4 Candidate C cloud QG with fingerprint verification"
+}

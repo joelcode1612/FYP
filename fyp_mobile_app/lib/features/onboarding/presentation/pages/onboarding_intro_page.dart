@@ -118,7 +118,7 @@ class _BrandLockup extends StatelessWidget {
   }
 }
 
-/// Centred multi-line headline with the key phrase in Sitewise blue.
+/// Centred multi-line headline with the key phrase in SiteWise blue.
 class _Headline extends StatelessWidget {
   const _Headline();
 

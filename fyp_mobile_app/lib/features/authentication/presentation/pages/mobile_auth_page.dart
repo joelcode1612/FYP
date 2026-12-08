@@ -236,7 +236,7 @@ class _MobileAuthPageState extends ConsumerState<MobileAuthPage> {
                     Text(
                       isLogin
                           ? 'Sign in to your SiteWise account.'
-                          : 'Join Sitewise to explore, compare and evaluate commercial F&B locations.',
+                          : 'Join SiteWise to explore, compare and evaluate commercial F&B locations.',
                       style: const TextStyle(
                         fontSize: 13,
                         height: 1.45,

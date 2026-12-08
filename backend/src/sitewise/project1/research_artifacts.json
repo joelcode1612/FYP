@@ -49,6 +49,20 @@
       "key": "QG_FIXED_OPTION_COMPACT",
       "version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
       "sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "purpose": "historical-rollback"
+    },
+    "QG_FIXED_OPTION_COMPACT_RELIABILITY_1": {
+      "kind": "prompt-content",
+      "key": "QG_FIXED_OPTION_COMPACT_RELIABILITY_1",
+      "version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+      "sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+      "purpose": "historical-rollback"
+    },
+    "QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1": {
+      "kind": "prompt-content",
+      "key": "QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1",
+      "version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1",
+      "sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
       "purpose": "active-integrity"
     },
     "QG_V7_DRAFT_02_CANDIDATE": {

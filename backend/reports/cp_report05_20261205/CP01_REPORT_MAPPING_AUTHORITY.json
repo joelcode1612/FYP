@@ -1,0 +1,38 @@
+{
+  "campaign_id": "bf18c599-578e-4e33-8d5d-800ad04adc07",
+  "manifest_hash": "2e45559c484fa98b6c5e1f7b6dd533d326652465b169343d27fd8b6ac5189606",
+  "scopes": {
+    "FIELDING": {
+      "authorized": true,
+      "event_id": "69b15332-bbd1-45f9-a9d7-360fcf73f805",
+      "policy_hash": "239e72fb189ad34b90190c0c7734a4a1980632f12553c04a7d4fc3989711aa98"
+    },
+    "MEASUREMENT": {
+      "authorized": true,
+      "event_id": "9a530fdb-19c8-432a-b7d9-8e3a0fb8f1ad",
+      "policy_hash": "a3d5f7780ef3c9c1c8ef6f7ae1a66f979c489d3af7978b72128eb5c4bd4a34f3"
+    },
+    "REPORT_MAPPING": {
+      "authorized": true,
+      "event_id": "f38c9a9f-0fb8-4c68-b0c9-a8af2ee4e3e2",
+      "policy_hash": "5bb3068825f3f152e9a23cf0d5944e5b8273b8e2cf62387ce92bcbd67dc2e944"
+    }
+  },
+  "report_mappings": {
+    "v7:de303846-ffff-50fb-bfb3-0ae24f09ab69": [
+      "R03"
+    ],
+    "v7:cbcabc8b-b20b-5778-ae62-934da9136bc0": [
+      "R03"
+    ]
+  },
+  "decision": {
+    "event_id": "f38c9a9f-0fb8-4c68-b0c9-a8af2ee4e3e2",
+    "scope": "REPORT_MAPPING",
+    "action": "AUTHORIZE",
+    "policy_hash": "5bb3068825f3f152e9a23cf0d5944e5b8273b8e2cf62387ce92bcbd67dc2e944",
+    "report_admission_granted": false,
+    "cloud_execution_authorized": false
+  },
+  "report_admission_granted": false
+}

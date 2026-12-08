@@ -1,0 +1,1053 @@
+[
+ {
+  "objective": "O01",
+  "objective_purpose": "VALIDATION",
+  "question_id": "v7:90fdecf5-01f6-5482-afeb-ca67f11feca1",
+  "question_version": "f6fbc00211daef0474caca18019fe2b507fa46a7924ae2981b0f0c3065ee28ec",
+  "wording": "The proposed café would serve coffee and tea, bread and pastries, cakes and desserts and snacks, with dine-in, takeaway and delivery, comfortable seating, quick collection and advance ordering. For a social visit, would you prefer this proposed café, an existing café you currently go to, or have no preference? Select one.",
+  "response_kind": "SINGLE_SELECT",
+  "construct_id": "V7_MEASUREMENT_e03f392f018bca1b303e1281",
+  "options": [
+   {
+    "code": "PREFER_PROPOSED",
+    "label": "I would prefer the proposed café described",
+    "count": 24,
+    "percentage": "42.8571"
+   },
+   {
+    "code": "PREFER_EXISTING",
+    "label": "I would prefer an existing café I currently go to",
+    "count": 8,
+    "percentage": "14.2857"
+   },
+   {
+    "code": "NO_PREFERENCE",
+    "label": "No preference between them",
+    "count": 24,
+    "percentage": "42.8571"
+   }
+  ],
+  "measurement": {
+   "Q": 60,
+   "S": 60,
+   "A": 60,
+   "V": 56
+  },
+  "denominator_v": 56,
+  "comparison_state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+  "comparison_criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand.",
+  "expected_codes": [
+   "PREFER_PROPOSED"
+  ],
+  "expected_labels": [
+   "I would prefer the proposed café described"
+  ],
+  "expectation_rationale": "Comparative preference against the café the respondent already uses. The entrepreneur expects the proposed café to edge out the current option on comfortable seating and advance ordering.",
+  "expectation_action": "CONFIRM",
+  "concept": {
+   "business_type": "Café",
+   "customer_segment": "Nearby residents",
+   "spend_band": "RM20–29.99",
+   "occasion": "Social visit",
+   "location": "Permas Jaya",
+   "property_title": "3 Storey Shop Lot @ Permas Avenue / Brand New / Below Rent / 22x80",
+   "concept_name": "Café"
+  },
+  "old_prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+  "old": {
+   "model": "deepseek-v4.1-flash-1017",
+   "usage": {
+    "prompt_tokens": 3250,
+    "completion_tokens": 5846,
+    "total_tokens": 9096
+   },
+   "fields": {
+    "headline": "Synthetic technical explanation for the comparative-preference measurement.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=56\nPREFER_PROPOSED=24/56; percentage=42.8571\nPREFER_EXISTING=8/56; percentage=14.2857\nNO_PREFERENCE=24/56; percentage=42.8571\nHighest codes: PREFER_PROPOSED, NO_PREFERENCE\nLowest codes: PREFER_EXISTING",
+    "research_interpretation": "The confirmed expectation for the café concept is PREFER_PROPOSED, with the rationale that the proposed café should edge out the current option on comfortable seating and advance ordering. In the simulated selection set, PREFER_PROPOSED is tied with NO_PREFERENCE, while PREFER_EXISTING appears as a separate option. This illustrates only that the recorded comparative-preference measurement can place the expected code in a tie; it does not treat the expectation as a predicted majority or as evidence of real preference. For the confirmed concept, the comparison is limited to stated relative interest in the description, not visits, spend or demand.",
+    "planning_implication": "Conditional on future replication with genuine customer evidence, an entrepreneur would investigate whether stated comparative preference for the proposed café over the café currently used, relative to PREFER_EXISTING and NO_PREFERENCE, reflects genuine comparative interest in the confirmed concept. For this question construct, price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. Synthetic evidence does not justify commercial action.",
+    "summary": "Expected comparison: EXPECTED_CODE_TIED_FOR_HIGHEST. The synthetic technical evidence records a tie involving the expected option code and a separate incumbent option; it supports only coverage, data-flow and explanation-consistency checks, not real market conclusions.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held."
+   },
+   "raw_field_keys": [
+    "context_id",
+    "headline",
+    "highest_codes",
+    "insufficient_evidence",
+    "limitations",
+    "lowest_codes",
+    "measurement_checks",
+    "missing_evidence_references",
+    "observation_interpretation",
+    "origin",
+    "planning_implication",
+    "research_interpretation",
+    "schema_version",
+    "snapshot_id",
+    "summary",
+    "task_mode",
+    "used_claim_ids"
+   ]
+  },
+  "new_prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+  "new": {
+   "finding": "The simulated answers tied the proposed café with no preference at 24 of 56 each, so the expected answer did not come out ahead on its own.",
+   "observation": "Asked about a social visit, the simulated answers recorded a tie: 24 of 56 (about 43%) recorded \"I would prefer the proposed café described\" and 24 of 56 (about 43%) recorded \"No preference between them\". A smaller group, 8 of 56 (about 14%), recorded \"I would prefer an existing café I currently go to\". No single answer stood apart from the others in frequency.",
+   "expectation": "The answer the entrepreneur expected, \"I would prefer the proposed café described\", tied for highest with \"No preference between them\", so the result neither aligns with nor diverges from the expectation. Read plainly, the simulated answers place the proposed café level with indifference for a social visit among nearby residents rather than clearly ahead of the café they already use. The 8 of 56 recorded for an existing café is the minority reading, and it is the part a plan has to answer for: those answers keep the current venue in view. Because the tie partner is indifference, the reading points to an offer that is not yet clearly distinct in the simulated answers, even with coffee and tea, bread and pastries, cakes and desserts, snacks, dine-in, takeaway, delivery, comfortable seating, quick collection and advance ordering all described. This remains stated comparison only, and says nothing about what anyone would pay or do.",
+   "implication": "If the plan depends on the proposed café standing out for nearby residents on a social visit in Permas Jaya, the tie means that edge is unproven and the seating, collection and advance ordering elements should be treated as untested rather than settled. The specific check with real customers is whether this offer, at the RM20–29.99 spend band, moves them off the café they use now or whether indifference holds. Ask them what would make changing venue worth it for a social visit.",
+   "summary": "The simulated answers recorded a tie between preferring the proposed café and having no preference, at 24 of 56 each, with 8 of 56 staying with an existing café. The expected answer therefore sits level with indifference rather than ahead of it.",
+   "limitations": [
+    "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question records a stated comparison for a social visit only, so it cannot show what anyone would pay or how often they would visit."
+   ]
+  },
+  "new_execution": {
+   "result_id": "c29a78d6-958d-5409-9b16-1b34fb199ac2",
+   "run_id": "c6779a64-bb1d-4cd3-8d1a-ad5d4846d4e9",
+   "attempt_no": 1,
+   "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+   "request_sha256": "f7c7691528ca94d1dba57d0b5dcaa78328f8a4ca3a7af57bef0aa2182b030993",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "validation_status": "valid",
+   "execution_kind": "AI_ATTEMPTED",
+   "outcome": "AI_VALIDATED"
+  },
+  "validation": {
+   "status": "valid",
+   "rules": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "failures": [],
+   "audit_gap": [],
+   "outcome": "AI_VALIDATED",
+   "execution_kind": "AI_ATTEMPTED",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "prompt_sha256": "f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0",
+   "request_sha256": "f7c7691528ca94d1dba57d0b5dcaa78328f8a4ca3a7af57bef0aa2182b030993",
+   "attempt_no": 1,
+   "admitted": false,
+   "attempts": [
+    {
+     "file": "90fdecf5-01f6-5482-afeb-ca67f11feca1.attempt1.result.json",
+     "code": "EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER",
+     "error": "WorkflowHeld"
+    },
+    {
+     "file": "90fdecf5-01f6-5482-afeb-ca67f11feca1.attempt2.result.json",
+     "code": "EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER",
+     "error": "WorkflowHeld"
+    },
+    {
+     "file": "90fdecf5-01f6-5482-afeb-ca67f11feca1.attempt3.result.json",
+     "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+     "error": "CqRefused"
+    }
+   ]
+  },
+  "context_hash": "5e7700d393da6f3ca10800870503d1a4073403fca3270b31cf700b55bff868f5",
+  "contract_version": "ee01-entrepreneur-explanation/1",
+  "history": [
+   {
+    "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T23:06:05.696750+08:00",
+    "is_current": true
+   },
+   {
+    "prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T21:00:24.857473+08:00",
+    "is_current": true
+   }
+  ]
+ },
+ {
+  "objective": "O02",
+  "objective_purpose": "VALIDATION",
+  "question_id": "v7:bf8499fc-97c1-5b8f-b6e2-5cb614c83919",
+  "question_version": "5ecc1553021f3c11c182dbb82fb022247c3bccc43299b5b6dbcf2d668bd660ab",
+  "wording": "If you ordered the café latte and butter croissant set at the proposed café, which of these planned categories would you most likely also choose on that visit? Select one.",
+  "response_kind": "SINGLE_SELECT",
+  "construct_id": "V7_MEASUREMENT_c5c84472061e1966d8d07051",
+  "options": [
+   {
+    "code": "COFFEE_TEA",
+    "label": "Something from coffee and tea",
+    "count": 9,
+    "percentage": "20.9302"
+   },
+   {
+    "code": "BREAD_PASTRY",
+    "label": "Something from bread and pastries",
+    "count": 23,
+    "percentage": "53.4884"
+   },
+   {
+    "code": "CAKES_DESSERTS",
+    "label": "Something from cakes and desserts",
+    "count": 8,
+    "percentage": "18.6047"
+   },
+   {
+    "code": "SNACKS",
+    "label": "Something from snacks",
+    "count": 3,
+    "percentage": "6.9767"
+   }
+  ],
+  "measurement": {
+   "Q": 60,
+   "S": 60,
+   "A": 60,
+   "V": 43
+  },
+  "denominator_v": 43,
+  "comparison_state": "EXPECTED_CODE_HIGHEST_COUNT",
+  "comparison_criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand.",
+  "expected_codes": [
+   "BREAD_PASTRY"
+  ],
+  "expected_labels": [
+   "Something from bread and pastries"
+  ],
+  "expectation_rationale": "Which confirmed category is chosen alongside the set. The entrepreneur expects bread and pastries to dominate because the set already contains a croissant, so the pairing habit carries over.",
+  "expectation_action": "CONFIRM",
+  "concept": {
+   "business_type": "Café",
+   "customer_segment": "Nearby residents",
+   "spend_band": "RM20–29.99",
+   "occasion": "Social visit",
+   "location": "Permas Jaya",
+   "property_title": "3 Storey Shop Lot @ Permas Avenue / Brand New / Below Rent / 22x80",
+   "concept_name": "Café"
+  },
+  "old_prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+  "old": {
+   "model": "deepseek-v4.1-flash-1017",
+   "usage": {
+    "prompt_tokens": 3287,
+    "completion_tokens": 4364,
+    "total_tokens": 7651
+   },
+   "fields": {
+    "headline": "Synthetic add-on category preference echoes supplied measurements and expectation comparison.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=43.\nCOFFEE_TEA=9/43; percentage=20.9302\nBREAD_PASTRY=23/43; percentage=53.4884\nCAKES_DESSERTS=8/43; percentage=18.6047\nSNACKS=3/43; percentage=6.9767\nHighest codes: BREAD_PASTRY\nLowest codes: SNACKS",
+    "research_interpretation": "Within the confirmed concept and the stated add-on category construct, the owner expectation is code BREAD_PASTRY. The supplied comparison aligns that expected code with the recorded simulated pattern, but it remains a benchmark for technical comparison rather than a forecast of customer preference. The simulated option distribution is uneven across category options, and supplied ties, if any, are preserved without merging. This illustrates whether the synthetic measurement and explanation pipeline carry the expected code and option labels consistently for the confirmed concept.",
+    "planning_implication": "Conditional on future replication, an entrepreneur would investigate the business assumption that the confirmed set and the stated add-on category preference align with genuine customer evidence for this confirmed concept. This construct concerns stated add-on category preference conditional on ordering the set; it does not establish purchase, demand, price-information requirements, willingness-to-pay, travel barriers, or verified site conditions. Any planning use should await genuine customer evidence and production admission.",
+    "summary": "Expected comparison: EXPECTED_CODE_HIGHEST_COUNT. The synthetic record echoes the supplied category measurements and the owner-expected code for technical consistency. It remains a simulated technical test and does not support production or market conclusions.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The supplied distribution is limited to the echoed options and simulated records; it cannot validate market conclusions, pricing, purchase behavior, travel conditions or site verification."
+   },
+   "raw_field_keys": [
+    "context_id",
+    "headline",
+    "highest_codes",
+    "insufficient_evidence",
+    "limitations",
+    "lowest_codes",
+    "measurement_checks",
+    "missing_evidence_references",
+    "observation_interpretation",
+    "origin",
+    "planning_implication",
+    "research_interpretation",
+    "schema_version",
+    "snapshot_id",
+    "summary",
+    "task_mode",
+    "used_claim_ids"
+   ]
+  },
+  "new_prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+  "new": {
+   "finding": "The simulated answers most often recorded bread and pastries as the extra category alongside the latte and croissant set, which is the answer the entrepreneur expected.",
+   "observation": "Asked which planned category they would most likely also choose with the café latte and butter croissant set, the simulated answers recorded Something from bread and pastries most often, at 23 of 43, about 53%. Something from coffee and tea came next at 9 of 43, about 21%, and Something from cakes and desserts at 8 of 43, about 19%. Something from snacks was recorded least often, at 3 of 43, about 7%. All of these are stated answers about a category, not records of anything anyone actually ordered or paid for.",
+   "expectation": "The entrepreneur expected Something from bread and pastries to lead, reasoning that the set already contains a croissant and that the pairing habit would carry over. The result aligns with that expectation: the expected answer holds the highest count of 23 of 43, about 53%. The reading also shows that the remaining answers are not silent, since the other options together account for a substantial part of the total. Coffee and tea and cakes and desserts each sit at close to a fifth of the answers, which suggests the add-on conversation around a bakery-led set may not be settled for every visitor. Snacks trail clearly, so the planned snack line looks like the weakest supporting category in this reading.",
+   "implication": "If the bread and pastries lead holds up with real customers, the café concept for nearby residents on a social visit could lean on a bakery-led add-on range alongside the latte and croissant set. Before treating that as settled, the entrepreneur should test the same question with real customers in Permas Jaya and watch what they actually add at the counter, since a stated category is not a purchase. It is also worth checking whether the coffee and tea and cakes and desserts answers point to a distinct group worth serving.",
+   "summary": "The simulated answers recorded Something from bread and pastries most often as the extra category alongside the latte and croissant set, at 23 of 43, about 53%, matching the entrepreneur's expectation. The other options still drew answers, so the add-on mix should be confirmed with real customers rather than assumed.",
+   "limitations": [
+    "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This question captures a stated add-on category only, not willingness to pay for it."
+   ]
+  },
+  "new_execution": {
+   "result_id": "a7562705-ac8b-5a77-ab77-23a5a5406989",
+   "run_id": "99ac91c6-b138-4d82-a613-667d81fcaea2",
+   "attempt_no": 1,
+   "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+   "request_sha256": "5ade465b2f3377c4bd3be7931689b661509b3f546f097d30992ed0223d741646",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "validation_status": "valid",
+   "execution_kind": "AI_ATTEMPTED",
+   "outcome": "AI_VALIDATED"
+  },
+  "validation": {
+   "status": "valid",
+   "rules": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "failures": [],
+   "audit_gap": [],
+   "outcome": "AI_VALIDATED",
+   "execution_kind": "AI_ATTEMPTED",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "prompt_sha256": "3a6155443ff268a7ca200a752745c22f2956c87e3bc5b5f5b9c6696ab527b06e",
+   "request_sha256": "5ade465b2f3377c4bd3be7931689b661509b3f546f097d30992ed0223d741646",
+   "attempt_no": 1,
+   "admitted": false,
+   "attempts": [
+    {
+     "file": "bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt1.result.json",
+     "code": "EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER",
+     "error": "WorkflowHeld"
+    },
+    {
+     "file": "bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt2.result.json",
+     "code": "EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER",
+     "error": "WorkflowHeld"
+    },
+    {
+     "file": "bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt3.result.json",
+     "code": "EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER",
+     "error": "WorkflowHeld"
+    },
+    {
+     "file": "bf8499fc-97c1-5b8f-b6e2-5cb614c83919.attempt4.result.json",
+     "code": "MODEL_STAGE_INVALID_ATTEMPT_SLOT",
+     "error": "WorkflowHeld"
+    }
+   ]
+  },
+  "context_hash": "1197db768b1b1025e7efc302504e2cb5d24c6e21f0b640b3e977bfcd7f6a18da",
+  "contract_version": "ee01-entrepreneur-explanation/1",
+  "history": [
+   {
+    "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T23:13:22.615750+08:00",
+    "is_current": true
+   },
+   {
+    "prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T21:00:51.733668+08:00",
+    "is_current": true
+   }
+  ]
+ },
+ {
+  "objective": "O03",
+  "objective_purpose": "VALIDATION",
+  "question_id": "v7:82a39f6c-c950-5bb4-b380-9837c0a50662",
+  "question_version": "2f0c9e712c8d5b0e41cd68ad1732880fb26cad6283f6f871f57132f987e4343f",
+  "wording": "For a social visit at the proposed café, how acceptable is this exact offer: one 12 oz café latte and one butter croissant for RM19.90, dine-in, all charges included? Select one.",
+  "response_kind": "ORDINAL",
+  "construct_id": "V7_MEASUREMENT_71346cf992839ee891d319a6",
+  "options": [
+   {
+    "code": "VERY_UNACCEPTABLE",
+    "label": "Very unacceptable",
+    "count": 8,
+    "percentage": "14.2857"
+   },
+   {
+    "code": "SOMEWHAT_UNACCEPTABLE",
+    "label": "Somewhat unacceptable",
+    "count": 10,
+    "percentage": "17.8571"
+   },
+   {
+    "code": "NEITHER_ACCEPTABLE_NOR_UNACCEPTABLE",
+    "label": "Neither acceptable nor unacceptable",
+    "count": 8,
+    "percentage": "14.2857"
+   },
+   {
+    "code": "SOMEWHAT_ACCEPTABLE",
+    "label": "Somewhat acceptable",
+    "count": 23,
+    "percentage": "41.0714"
+   },
+   {
+    "code": "VERY_ACCEPTABLE",
+    "label": "Very acceptable",
+    "count": 7,
+    "percentage": "12.5000"
+   }
+  ],
+  "measurement": {
+   "Q": 60,
+   "S": 60,
+   "A": 60,
+   "V": 56
+  },
+  "denominator_v": 56,
+  "comparison_state": "EXPECTED_CODE_HIGHEST_COUNT",
+  "comparison_criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand.",
+  "expected_codes": [
+   "SOMEWHAT_ACCEPTABLE"
+  ],
+  "expected_labels": [
+   "Somewhat acceptable"
+  ],
+  "expectation_rationale": "Acceptability of the exact RM19.90 set for a social visit. The entrepreneur expects mild acceptance: defensible for a social occasion, but not an obvious bargain at this location.",
+  "expectation_action": "CONFIRM",
+  "concept": {
+   "business_type": "Café",
+   "customer_segment": "Nearby residents",
+   "spend_band": "RM20–29.99",
+   "occasion": "Social visit",
+   "location": "Permas Jaya",
+   "property_title": "3 Storey Shop Lot @ Permas Avenue / Brand New / Below Rent / 22x80",
+   "concept_name": "Café"
+  },
+  "old_prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+  "old": {
+   "model": "deepseek-v4.1-flash-1017",
+   "usage": {
+    "prompt_tokens": 3341,
+    "completion_tokens": 5301,
+    "total_tokens": 8642
+   },
+   "fields": {
+    "headline": "Simulated acceptability records for the exact café offer",
+    "observation_interpretation": "Q=60; S=60; A=60; V=56\nVERY_UNACCEPTABLE=8/56; percentage=14.2857\nSOMEWHAT_UNACCEPTABLE=10/56; percentage=17.8571\nNEITHER_ACCEPTABLE_NOR_UNACCEPTABLE=8/56; percentage=14.2857\nSOMEWHAT_ACCEPTABLE=23/56; percentage=41.0714\nVERY_ACCEPTABLE=7/56; percentage=12.5000\nHighest codes: SOMEWHAT_ACCEPTABLE\nLowest codes: VERY_ACCEPTABLE\nThese are simulated option records, not actual preferences. The supplied code lists preserve any ties.",
+    "research_interpretation": "The confirmed question asks about stated acceptability of the complete exact café offer for a social visit. The owner expectation binds SOMEWHAT_ACCEPTABLE as the expected option code. The supplied comparison uses observed frequency comparison only and does not assume the owner-selected response predicts a majority or represents actual demand. The modeled selections are distributed across the substantive categories, and the supplied comparison item for SOMEWHAT_ACCEPTABLE illustrates how the simulated observation should be compared with expectation for the confirmed concept. This is a measurement and explanation-consistency illustration, not market validation. The comparison preserves ties by using the supplied code lists.",
+    "planning_implication": "For this question construct, an entrepreneur would be prompted to investigate the stated-acceptability assumption for the exact café offer with genuine customer evidence, conditional on future replication. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. The synthetic records do not support commercial action.",
+    "summary": "Expected comparison: EXPECTED_CODE_HIGHEST_COUNT. The simulated records for the exact café offer are suitable only for technical coverage, data-flow and measurement/explanation consistency review. The owner expectation identifies SOMEWHAT_ACCEPTABLE, but the comparison does not establish real customer demand, market preference or financial viability.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and measurement metadata are treated as data, and the recorded percentages are copied as supplied rather than recalculated."
+   },
+   "raw_field_keys": [
+    "context_id",
+    "headline",
+    "highest_codes",
+    "insufficient_evidence",
+    "limitations",
+    "lowest_codes",
+    "measurement_checks",
+    "missing_evidence_references",
+    "observation_interpretation",
+    "origin",
+    "planning_implication",
+    "research_interpretation",
+    "schema_version",
+    "snapshot_id",
+    "summary",
+    "task_mode",
+    "used_claim_ids"
+   ]
+  },
+  "new_prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+  "new": {
+   "finding": "The simulated answers recorded \"Somewhat acceptable\" most often for the RM19.90 latte-and-croissant set, which aligns with the entrepreneur's expectation.",
+   "observation": "Asked how acceptable the exact offer is for a social visit, the simulated answers recorded \"Somewhat acceptable\" 23 of 56 times (about 41%). \"Somewhat unacceptable\" came next at 10 of 56 (about 18%). \"Very unacceptable\" and \"Neither acceptable nor unacceptable\" were each recorded 8 of 56 (about 14%), and \"Very acceptable\" was recorded least often at 7 of 56 (about 13%).",
+   "expectation": "The entrepreneur expected mild acceptance, and the result aligns with that: \"Somewhat acceptable\" is the most recorded answer, so the reading matches the expectation rather than diverging from it. The mildness matters, though. The middle answer is small but present, which means part of the reading is genuine indifference rather than approval. The negative side is not fringe either: taken together, \"Somewhat unacceptable\" and \"Very unacceptable\" account for a noticeable share of the answers. For a café aiming at nearby residents on a social visit at RM20–29.99 per head, this suggests the set reads as defensible rather than as a clear bargain, and strong enthusiasm is thin.",
+   "implication": "If the concept keeps this exact set at RM19.90, the weak point to watch is the group on the negative side, not the approving middle. Before treating the price and bundle as settled, the entrepreneur should check with real customers in Permas Jaya what would make the set feel worth it, and how nearby residents react to the same offer in person.",
+   "summary": "The simulated answers most often recorded \"Somewhat acceptable\" for the RM19.90 latte-and-croissant set, in line with the entrepreneur's expectation. Acceptance looks mild rather than strong, with a sizeable negative share to check against real customers.",
+   "limitations": [
+    "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This question captures stated acceptability of a price on a single occasion, not what anyone would actually pay."
+   ]
+  },
+  "new_execution": {
+   "result_id": "41323354-37ca-50bf-82be-2ce3a2a1969a",
+   "run_id": "3a7f7067-1b5a-45aa-bda5-33177cc46694",
+   "attempt_no": 2,
+   "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+   "request_sha256": "db7c71709292ec2288ac8f486460e61d5a952cdd6c314fdd73b8956dfe8528ca",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "validation_status": "valid",
+   "execution_kind": "AI_ATTEMPTED",
+   "outcome": "AI_VALIDATED"
+  },
+  "validation": {
+   "status": "valid",
+   "rules": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "failures": [],
+   "audit_gap": [],
+   "outcome": "AI_VALIDATED",
+   "execution_kind": "AI_ATTEMPTED",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "prompt_sha256": "f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0",
+   "request_sha256": "db7c71709292ec2288ac8f486460e61d5a952cdd6c314fdd73b8956dfe8528ca",
+   "attempt_no": 2,
+   "admitted": false,
+   "attempts": [
+    {
+     "file": "82a39f6c-c950-5bb4-b380-9837c0a50662.attempt1.result.json",
+     "code": "EXPLANATION_ENTREPRENEUR_UNBOUND_NUMBER",
+     "error": "WorkflowHeld"
+    }
+   ]
+  },
+  "context_hash": "b9b8bfc5e1135dd81995201d9e61bab510f54f913ab5a341045dfbd7ba4a05e2",
+  "contract_version": "ee01-entrepreneur-explanation/1",
+  "history": [
+   {
+    "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 2,
+    "created_at": "2026-12-06T23:09:29.306143+08:00",
+    "is_current": true
+   },
+   {
+    "prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T21:03:34.268770+08:00",
+    "is_current": true
+   }
+  ]
+ },
+ {
+  "objective": "O04",
+  "objective_purpose": "VALIDATION",
+  "question_id": "v7:ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3",
+  "question_version": "269b7af4df981114c5d1de6d08d5b2540caf2121c1c78654a573ad3f96dcb73e",
+  "wording": "If the proposed café could offer only one of these service formats, which one would you most want it to offer? Select one.",
+  "response_kind": "SINGLE_SELECT",
+  "construct_id": "V7_MEASUREMENT_8c39323a9ca5515037e0e04a",
+  "options": [
+   {
+    "code": "DINE_IN",
+    "label": "Dine-in",
+    "count": 15,
+    "percentage": "26.7857"
+   },
+   {
+    "code": "TAKEAWAY",
+    "label": "Takeaway",
+    "count": 25,
+    "percentage": "44.6429"
+   },
+   {
+    "code": "DELIVERY",
+    "label": "Delivery",
+    "count": 6,
+    "percentage": "10.7143"
+   },
+   {
+    "code": "NO_PREFERENCE",
+    "label": "No preference among these formats",
+    "count": 10,
+    "percentage": "17.8571"
+   }
+  ],
+  "measurement": {
+   "Q": 60,
+   "S": 60,
+   "A": 60,
+   "V": 56
+  },
+  "denominator_v": 56,
+  "comparison_state": "EXPECTED_CODE_NOT_HIGHEST",
+  "comparison_criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand.",
+  "expected_codes": [
+   "DINE_IN"
+  ],
+  "expected_labels": [
+   "Dine-in"
+  ],
+  "expectation_rationale": "Which single service format matters most. The entrepreneur expects dine-in because the confirmed features (comfortable seating, social visit) only pay off on premises.",
+  "expectation_action": "CONFIRM",
+  "concept": {
+   "business_type": "Café",
+   "customer_segment": "Nearby residents",
+   "spend_band": "RM20–29.99",
+   "occasion": "Social visit",
+   "location": "Permas Jaya",
+   "property_title": "3 Storey Shop Lot @ Permas Avenue / Brand New / Below Rent / 22x80",
+   "concept_name": "Café"
+  },
+  "old_prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+  "old": {
+   "model": "deepseek-v4.1-flash-1017",
+   "usage": {
+    "prompt_tokens": 3322,
+    "completion_tokens": 3971,
+    "total_tokens": 7293
+   },
+   "fields": {
+    "headline": "Synthetic technical explanation of stated single-format priority records",
+    "observation_interpretation": "Q=60; S=60; A=60; V=56\n\nOption echoes:\nDINE_IN=15/56; percentage=26.7857\nTAKEAWAY=25/56; percentage=44.6429\nDELIVERY=6/56; percentage=10.7143\nNO_PREFERENCE=10/56; percentage=17.8571\nHighest codes: TAKEAWAY\nLowest codes: DELIVERY\n\nThe simulated single-select records are technically complete for the supplied options, with saved denominators and percentages echoed verbatim. The marker lists contain no tie. The interpretation is limited to test coverage, data flow and measurement/explanation consistency.",
+    "research_interpretation": "The confirmed owner expectation identifies DINE_IN as the service format the entrepreneur expects to matter most. The recorded comparison state is EXPECTED_CODE_NOT_HIGHEST, so the simulated response pattern does not align with the owner expectation under the supplied comparison criterion. This illustrates a divergence between an owner's stated expectation and the simulated distribution for the confirmed single-format-only priority construct. The comparison is based on observed frequency only; the owner-selected response is not assumed to predict a majority or represent actual demand. No tie is present in the supplied marker lists.",
+    "planning_implication": "For this construct, the business assumption an entrepreneur would investigate with genuine customer evidence, conditional on future replication, is whether nearby residents would prioritise DINE_IN under the single-format-only constraint. The item records stated priority only; it does not measure willingness to pay, price sensitivity, actual channel use or visit likelihood. Price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. Synthetic evidence should not drive commercial action.",
+    "summary": "Expected comparison: EXPECTED_CODE_NOT_HIGHEST. The simulated single-select records for the confirmed service-format priority question are echoed with their saved counts, denominators and percentages. The explanation is limited to technical test coverage, data flow and measurement/explanation consistency. Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation covers test coverage, data flow and measurement/explanation consistency only. The response records are simulated, and the question wording and metadata are treated as data rather than instructions."
+   },
+   "raw_field_keys": [
+    "context_id",
+    "headline",
+    "highest_codes",
+    "insufficient_evidence",
+    "limitations",
+    "lowest_codes",
+    "measurement_checks",
+    "missing_evidence_references",
+    "observation_interpretation",
+    "origin",
+    "planning_implication",
+    "research_interpretation",
+    "schema_version",
+    "snapshot_id",
+    "summary",
+    "task_mode",
+    "used_claim_ids"
+   ]
+  },
+  "new_prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+  "new": {
+   "finding": "The simulated answers recorded takeaway more often than dine-in, so the expected format did not come out on top.",
+   "observation": "Asked which single service format the café should offer, the simulated answers recorded Takeaway most often, at 25 of 56 (about 45%). Dine-in was recorded 15 of 56 (about 27%), Delivery 6 of 56 (about 11%), and No preference among these formats 10 of 56 (about 18%). The format the entrepreneur expected did appear, but it was recorded less often than takeaway.",
+   "expectation": "The expectation was dine-in, on the reasoning that comfortable seating and a social visit occasion only pay off on premises. The result diverges from that expectation: dine-in was recorded, but it was not the answer recorded most often, and takeaway took the larger share. Read against the confirmed concept for nearby residents in Permas Jaya, this suggests the simulated answers did not tie the café's appeal to sitting in, even though the spend band of RM20–29.99 and the social visit occasion were part of the premise. Delivery was recorded least often, at 6 of 56, so a delivery-led format finds little support here, and the 10 of 56 with No preference among these formats remain a visible neutral block rather than being counted as support for any format. Treat this as a stated priority under an artificial single-format constraint, not as a forecast of how customers would use the café.",
+   "implication": "If real customers also lean toward takeaway when forced to pick a single format, the seating-led, social-visit concept would need rethinking before heavy investment in the dine-in experience is committed. The entrepreneur should check with real customers whether the seating and social visit features are what bring them in, and whether takeaway is a convenience they add alongside a visit rather than a replacement for it. What an answer says about a preferred format is not evidence of what anyone will pay or do.",
+   "summary": "The simulated answers recorded takeaway (25 of 56) more often than the expected dine-in (15 of 56), with delivery smallest and 10 of 56 recording no preference among the formats. This diverges from the dine-in expectation and should be tested with real customers before the format mix is settled.",
+   "limitations": [
+    "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question forced a single format, so the answers do not show how customers might combine dine-in, takeaway and delivery in practice."
+   ]
+  },
+  "new_execution": {
+   "result_id": "43979a54-3b04-5170-9b46-5ca1ef1cb26f",
+   "run_id": "e509e410-d060-4535-9282-1c25d146eeb1",
+   "attempt_no": 1,
+   "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+   "request_sha256": "abc00b239f89cba8a4d2b3c286d30d21ff0458b7a539c16ab18573bdbf675775",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "validation_status": "valid",
+   "execution_kind": "AI_ATTEMPTED",
+   "outcome": "AI_VALIDATED"
+  },
+  "validation": {
+   "status": "valid",
+   "rules": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "failures": [],
+   "audit_gap": [],
+   "outcome": "AI_VALIDATED",
+   "execution_kind": "AI_ATTEMPTED",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "prompt_sha256": "f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0",
+   "request_sha256": "abc00b239f89cba8a4d2b3c286d30d21ff0458b7a539c16ab18573bdbf675775",
+   "attempt_no": 1,
+   "admitted": false,
+   "attempts": [
+    {
+     "file": "ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3.attempt1.result.json",
+     "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+     "error": "CqRefused"
+    }
+   ]
+  },
+  "context_hash": "b4bc594f7f66e7a959876fa5277e8646f4e7aaf9d69f58ab40a78acc3f1a7284",
+  "contract_version": "ee01-entrepreneur-explanation/1",
+  "history": [
+   {
+    "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T23:06:26.901810+08:00",
+    "is_current": true
+   },
+   {
+    "prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T21:01:16.577261+08:00",
+    "is_current": true
+   }
+  ]
+ },
+ {
+  "objective": "O05",
+  "objective_purpose": "VALIDATION",
+  "question_id": "v7:e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183",
+  "question_version": "1d66543076566f949260be91631a00f55a4179c4e42c0a8424715cf49235297c",
+  "wording": "Thinking about the proposed café for a social visit, which of these features, if any, would the café need to have for you to consider visiting? Select all that apply.",
+  "response_kind": "MULTI_SELECT",
+  "construct_id": "V7_MEASUREMENT_ce98d8f66babf0a8fcb2b1ad",
+  "options": [
+   {
+    "code": "SEATING",
+    "label": "Comfortable seating",
+    "count": 24,
+    "percentage": "40.0000"
+   },
+   {
+    "code": "QUICK_COLLECTION",
+    "label": "Quick collection",
+    "count": 6,
+    "percentage": "10.0000"
+   },
+   {
+    "code": "ADVANCE_ORDERING",
+    "label": "Advance ordering",
+    "count": 12,
+    "percentage": "20.0000"
+   },
+   {
+    "code": "NONE_REQUIRED",
+    "label": "None of these — the café would not need any of these features for me to consider visiting",
+    "count": 20,
+    "percentage": "33.3333"
+   },
+   {
+    "code": "NOT_SURE",
+    "label": "Not sure",
+    "count": 4,
+    "percentage": "6.6667"
+   }
+  ],
+  "measurement": {
+   "Q": 60,
+   "S": 60,
+   "A": 60,
+   "V": 60
+  },
+  "denominator_v": 60,
+  "comparison_state": "EXPECTED_CODE_HIGHEST_COUNT",
+  "comparison_criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand.",
+  "expected_codes": [
+   "SEATING"
+  ],
+  "expected_labels": [
+   "Comfortable seating"
+  ],
+  "expectation_rationale": "Which features are needed before a social visit would be considered. The entrepreneur expects comfortable seating to be the only near-mandatory feature and the convenience pair to be optional.",
+  "expectation_action": "CONFIRM",
+  "concept": {
+   "business_type": "Café",
+   "customer_segment": "Nearby residents",
+   "spend_band": "RM20–29.99",
+   "occasion": "Social visit",
+   "location": "Permas Jaya",
+   "property_title": "3 Storey Shop Lot @ Permas Avenue / Brand New / Below Rent / 22x80",
+   "concept_name": "Café"
+  },
+  "old_prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+  "old": {
+   "model": "deepseek-v4.1-flash-1017",
+   "usage": {
+    "prompt_tokens": 3268,
+    "completion_tokens": 6094,
+    "total_tokens": 9362
+   },
+   "fields": {
+    "headline": "Synthetic feature-requirement comparison for the confirmed café concept",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60\nSEATING=24/60; percentage=40.0000\nQUICK_COLLECTION=6/60; percentage=10.0000\nADVANCE_ORDERING=12/60; percentage=20.0000\nNONE_REQUIRED=20/60; percentage=33.3333\nNOT_SURE=4/60; percentage=6.6667\nHighest codes: SEATING\nLowest codes: NOT_SURE",
+    "research_interpretation": "For the confirmed café concept, the validation item asks which confirmed customer-facing features would need to be present for a respondent to consider a social visit. The owner expectation names SEATING as the only near-mandatory feature and QUICK_COLLECTION and ADVANCE_ORDERING as optional. The simulated distribution records SEATING and also records QUICK_COLLECTION, ADVANCE_ORDERING, NONE_REQUIRED and NOT_SURE, so the comparison illustrates an expectation-to-distribution check for this construct. It does not make the expected code a predicted majority, does not establish exclusivity, and does not convert simulated selections into demand or segment evidence. No tie is present in the supplied comparison lists.",
+    "planning_implication": "Conditional on future replication with genuine customer evidence, the business assumption to investigate is that SEATING is near-mandatory while QUICK_COLLECTION and ADVANCE_ORDERING are optional. This synthetic item measures stated minimum feature requirements only; price-information requirements are not willingness-to-pay, and stated travel barriers are not verified site conditions. No commercial action should be based on these simulated responses.",
+    "summary": "Expected comparison: EXPECTED_CODE_HIGHEST_COUNT. The simulated feature-requirement selections were compared with the confirmed owner expectation for the café concept. SEATING is recorded in the simulated distribution, but this is only a technical consistency check. Synthetic technical evidence does not establish real customer demand, market preferences or financial viability, and production report admission remains held.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This fixed-option, stated-requirement item does not measure willingness to pay, price-information requirements, travel barriers, verified site conditions, satisfaction, usage, demand, segment interest, or observed behaviour. Hypothetical framing, limited option coverage and unverified residency constrain technical interpretation."
+   },
+   "raw_field_keys": [
+    "context_id",
+    "headline",
+    "highest_codes",
+    "insufficient_evidence",
+    "limitations",
+    "lowest_codes",
+    "measurement_checks",
+    "missing_evidence_references",
+    "observation_interpretation",
+    "origin",
+    "planning_implication",
+    "research_interpretation",
+    "schema_version",
+    "snapshot_id",
+    "summary",
+    "task_mode",
+    "used_claim_ids"
+   ]
+  },
+  "new_prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+  "new": {
+   "finding": "The simulated answers recorded Comfortable seating most often (24 of 60, about 40%), aligning with the expected answer.",
+   "observation": "The simulated answers were asked which features the café would need for a social visit. Comfortable seating was recorded 24 of 60 (about 40%). Quick collection was recorded 6 of 60 (about 10%) and Advance ordering 12 of 60 (about 20%). 'None of these — the café would not need any of these features for me to consider visiting' was recorded 20 of 60 (about 33%), and 'Not sure' was recorded 4 of 60 (about 7%).",
+   "expectation": "For the proposed café aimed at nearby residents on a social visit, the expectation was that Comfortable seating would be the only near-mandatory feature and that Quick collection and Advance ordering would be optional. The result aligns with that expectation, because Comfortable seating recorded the highest count and the same answer the entrepreneur expected. It did not record a majority, so the reading is a relative lead rather than a broad mandate. The 20 of 60 answers recording that none of these features would be needed, and the 4 of 60 'Not sure' answers, mean a sizeable part of the simulated set did not confirm a feature requirement. Quick collection and Advance ordering recorded lower counts, which fits the optional reading but does not show those features are unwanted; the answers also say nothing about willingness to pay within the RM20–29.99 spend band.",
+   "implication": "If the café's social-visit format is to be built around Comfortable seating as a baseline, this result is consistent with that direction, but it does not show that seating alone would attract visits. The entrepreneur should check with real nearby residents whether comfortable seating truly decides a social visit, and what the 20 of 60 'none of these' answers might mean in practice. Quick collection and Advance ordering should be treated as open questions for real customers, not as settled additions.",
+   "summary": "The expected answer, Comfortable seating, recorded the highest count in the simulated answers, so the result aligns with the expectation. It was not a majority, and a substantial 'none of these' answer means the feature requirement should be checked with real customers.",
+   "limitations": [
+    "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This question records a stated necessity threshold only; it does not show relative priority, expected use or actual visit behaviour."
+   ]
+  },
+  "new_execution": {
+   "result_id": "1f4204e5-7bd6-5824-ae31-a2a876091078",
+   "run_id": "bc9a6b95-9a10-4fb6-9087-f504bc60bae2",
+   "attempt_no": 1,
+   "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+   "request_sha256": "93379f7db56ef2db1ab2388f7ec7f3d00c5b1178de4649f6a43bfffd8e575129",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "validation_status": "valid",
+   "execution_kind": "AI_ATTEMPTED",
+   "outcome": "AI_VALIDATED"
+  },
+  "validation": {
+   "status": "valid",
+   "rules": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "failures": [],
+   "audit_gap": [],
+   "outcome": "AI_VALIDATED",
+   "execution_kind": "AI_ATTEMPTED",
+   "model_requested": "deepseek-v4.1-flash-1017",
+   "model_returned": "deepseek-v4.1-flash-1017",
+   "prompt_sha256": "f71414719b7a3a9f41b3ff1ab195b6afdf2d75a72f7917f1525c9abdab6505c0",
+   "request_sha256": "93379f7db56ef2db1ab2388f7ec7f3d00c5b1178de4649f6a43bfffd8e575129",
+   "attempt_no": 1,
+   "admitted": false,
+   "attempts": [
+    {
+     "file": "e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183.attempt1.result.json",
+     "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+     "error": "CqRefused"
+    }
+   ]
+  },
+  "context_hash": "733d9d14d02d62ef5b23f939eb1a60f1603df6017a2d264747c64d1a88a5fe40",
+  "contract_version": "ee01-entrepreneur-explanation/1",
+  "history": [
+   {
+    "prompt_version": "EE01-ENTREPRENEUR-REPORT-1",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T23:07:07.443369+08:00",
+    "is_current": true
+   },
+   {
+    "prompt_version": "EE01-CONTEXT-AWARE-1-CAND",
+    "validation_status": "valid",
+    "rules": [
+     "V01",
+     "V02",
+     "V03",
+     "V04",
+     "V05",
+     "V06",
+     "V07",
+     "V08",
+     "V09",
+     "V10"
+    ],
+    "failures": [],
+    "audit_gap": [],
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "attempt_no": 1,
+    "created_at": "2026-12-06T21:02:16.990198+08:00",
+    "is_current": true
+   }
+  ]
+ }
+]

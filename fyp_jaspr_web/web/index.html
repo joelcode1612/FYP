@@ -28,7 +28,7 @@
        the page cannot render, and it is requested last of fifteen deferred
        scripts. A preload starts it during the stylesheet phase instead of
        after three.js, Leaflet and MapLibre have been queued ahead of it. -->
-  <link rel="preload" as="script" href="/main.client.dart.js" fetchpriority="high" />
+  <link rel="preload" as="script" href="/main.client.dart.js?v=stage4-ar-20261208-v2" fetchpriority="high" />
   <!-- Icon fonts, loaded without blocking first paint. As plain stylesheets
        these were two cross-origin round-trips on the critical path, so the
        spinner could not be replaced until a third-party origin answered. The
@@ -132,7 +132,7 @@
 
   <!-- Loads and runs the compiled 'main.client.dart' file (the router and
          every page; jaspr_builder generates the web entrypoint stub). -->
-  <script defer src="/main.client.dart.js"></script>
+  <script defer src="/main.client.dart.js?v=stage4-ar-20261208-v2"></script>
   <link rel="stylesheet" href="/admin_accessibility.css?v=1" />
   <link rel="stylesheet" href="/admin_property_review_accessibility.css?v=1" />
   <link rel="stylesheet" href="/admin_activity_styles.css" />
@@ -161,6 +161,9 @@
        last so its corrected grid/typography rules override the legacy .cmp
        block in styles.css without touching any other page. -->
   <link rel="stylesheet" href="/sitewise_compare_page.css?v=1" />
+  <!-- Shared loading states. Loaded last so .ui-loading tokens win over the
+       legacy .loading/.spinner rules without changing either global selector. -->
+  <link rel="stylesheet" href="/sitewise_loading.css" />
 </head>
 
 <body>

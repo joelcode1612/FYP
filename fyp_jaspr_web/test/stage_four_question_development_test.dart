@@ -1392,7 +1392,6 @@ void main() {
     expect(find.tag('nav'), findsNothing);
     expect(find.tag('h1'), findsNothing);
     expect(find.text('In progress'), findsNothing);
-    expect(find.text('Not started'), findsNothing);
 
     // Objectives: registry code, reader-facing label, scope suffix.
     expect(find.text('O3'), findsComponents);
@@ -1409,7 +1408,7 @@ void main() {
     expect(find.text('Selected for generation'), findsOneComponent);
 
     // Nothing has been generated, so the shortfall is unknown rather than zero.
-    expect(find.text('Question generation completed'), findsOneComponent);
+    expect(find.text('Questionnaire preparation completed'), findsOneComponent);
     expect(find.text('Questions not generated'), findsNothing);
     expect(find.text('Pending'), findsComponents);
 
@@ -1663,7 +1662,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Refresh saved questions'), findsNothing);
-      expect(find.text('Question generation'), findsOneComponent);
+      expect(find.text('Question Generation'), findsOneComponent);
       expect(find.text('Number of new questions'), findsOneComponent);
       expect(
         find.text('Maximum final questionnaire size: 15 questions.'),

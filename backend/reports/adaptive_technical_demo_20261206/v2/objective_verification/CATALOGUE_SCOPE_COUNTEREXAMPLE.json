@@ -1,0 +1,137 @@
+{
+  "classification": "HERMETIC_COUNTEREXAMPLE_ONLY; not adopted, persisted, or used by respondent runtime",
+  "scope_change": "TECH.APP changed from mandatory to optional; no selected-objective registry checked by engine",
+  "result": {
+    "version": "ar-transition-egd/1",
+    "execution_mode": "EGD_CS_READY_SET/1",
+    "design_digest": "a58e592302b15c2c749e94c611f63e6a808586f8de7d22aa97afa42b468615f7",
+    "configuration_id": "TECH-TAKEAWAY/1",
+    "revision": 1,
+    "authority_receipt": "COUNTEREXAMPLE_ONLY_NOT_ADOPTED",
+    "scope": "INTERNAL_TEST_ONLY",
+    "answer_digest": "f2990bc779c89495d60b37f9959ced4f655e74c1e957043ea54f2198b63b6fb6",
+    "status": "EARLY_COMPLETE",
+    "next_question_id": null,
+    "reason": "ADOPTED_EVIDENCE_SUFFICIENCY",
+    "policy_id": "TECH-SHORT/1",
+    "can_submit": true,
+    "ready_set": [
+      "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+    ],
+    "ranking": [
+      {
+        "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+        "rank": [
+          1,
+          5,
+          "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93"
+        ]
+      }
+    ],
+    "eligibility": {
+      "v7:770398ab-6015-53fc-a408-12ccac7a9ef6": "ATTEMPT_RESOLVED",
+      "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451": "ATTEMPT_RESOLVED",
+      "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb": "INAPPLICABLE",
+      "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93": "ELIGIBLE",
+      "v7:c759eb9f-83a5-523a-aee8-a7541210d065": "ATTEMPT_RESOLVED",
+      "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2": "ATTEMPT_RESOLVED"
+    },
+    "evidence": [
+      {
+        "requirement_id": "TECH.APP",
+        "state": "UNRESOLVED",
+        "mandatory": false,
+        "proof": [],
+        "reason": null
+      },
+      {
+        "requirement_id": "TECH.CHANNEL",
+        "state": "RESOLVED",
+        "mandatory": true,
+        "proof": [
+          {
+            "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+            "event_id": "channel-counterexample",
+            "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+          }
+        ],
+        "reason": null
+      },
+      {
+        "requirement_id": "TECH.COUNTER",
+        "state": "INAPPLICABLE",
+        "mandatory": true,
+        "proof": [],
+        "reason": null
+      },
+      {
+        "requirement_id": "TECH.DETAIL",
+        "state": "UNRESOLVED",
+        "mandatory": false,
+        "proof": [],
+        "reason": null
+      },
+      {
+        "requirement_id": "TECH.QUALIFICATION",
+        "state": "RESOLVED",
+        "mandatory": true,
+        "proof": [
+          {
+            "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+            "event_id": "qualification-counterexample",
+            "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+          }
+        ],
+        "reason": null
+      },
+      {
+        "requirement_id": "TECH.SCOPE",
+        "state": "RESOLVED",
+        "mandatory": true,
+        "proof": [
+          {
+            "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+            "event_id": "scope-counterexample",
+            "mapping_approval_ref": "Owner 2026-12-06: separate deterministic technical demo; reviewed wording/mappings; nonhuman synthetic execution only; no cloud or Kota changes."
+          }
+        ],
+        "reason": null
+      }
+    ],
+    "unresolved_mandatory": [],
+    "catalogue_digest": "e02ddb740e191ac3611f422547186c3ba56a7cdca4ef74eb8c072547b596897f",
+    "selection_policy_id": "TECH-QUALIFY-CHANNEL-CORE/1",
+    "stopping_policy_id": "TECH-CORE-SUFFICIENCY/1",
+    "trace": [
+      {
+        "question_id": "v7:770398ab-6015-53fc-a408-12ccac7a9ef6",
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "scope-counterexample"
+      },
+      {
+        "question_id": "v7:78744bbc-3a44-5d14-bf03-8a7f3ca2a451",
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "app-counterexample"
+      },
+      {
+        "question_id": "v7:a1a98205-6eea-5eb1-9b3d-d79b5eb96cbb",
+        "state": "SKIP_NOT_APPLICABLE"
+      },
+      {
+        "question_id": "v7:bb1b8c90-833d-529c-9365-6bfbcb782f93",
+        "state": "ELIGIBLE"
+      },
+      {
+        "question_id": "v7:c759eb9f-83a5-523a-aee8-a7541210d065",
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "qualification-counterexample"
+      },
+      {
+        "question_id": "v7:f09b76f9-2b22-5c6b-a3d0-f4bc8689ccb2",
+        "state": "ATTEMPT_RESOLVED",
+        "event_id": "channel-counterexample"
+      }
+    ],
+    "execution_digest": "340e31d21c420a899dcde7a8d95631b2f704f4941ea40712b3e17fe2bc45f30f"
+  }
+}

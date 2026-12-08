@@ -1,0 +1,105 @@
+{
+  "contract_version": "cpf-stage5-publication/1",
+  "observed_at": "2026-12-07T18:56:53.024088+00:00",
+  "assessment_id": "be3c6847-9468-4b73-b39f-8214344afca1",
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "revision": 12,
+  "preview": {
+    "state": "ALREADY_PUBLISHED",
+    "manifest_hash": "8160e7475b79277b9abd745f0768040a6b777b02a5c0bab8216c69e7def612f8",
+    "question_count": 5,
+    "source_class": "ADOPTED",
+    "publication_eligible": true,
+    "publication_blockers": [],
+    "fielding_blockers": [
+      {
+        "code": "CQ_CONSENT_NOTICE_NOT_APPROVED",
+        "message": "CQ_CONSENT_NOTICE_NOT_APPROVED",
+        "blockers": []
+      }
+    ],
+    "report_admission_granted": false
+  },
+  "published": {
+    "state": "ALREADY_PUBLISHED",
+    "manifest_hash": "8160e7475b79277b9abd745f0768040a6b777b02a5c0bab8216c69e7def612f8",
+    "release_id": "a09eeb27-1255-5d58-9ac1-ba2838bbd2ec",
+    "assessment_revision": 12,
+    "question_count": 5,
+    "assignments": 5,
+    "source_class": "ADOPTED",
+    "publication_blockers": [],
+    "fielding_blockers": [
+      {
+        "code": "CQ_CONSENT_NOTICE_NOT_APPROVED",
+        "message": "CQ_CONSENT_NOTICE_NOT_APPROVED",
+        "blockers": []
+      }
+    ],
+    "report_admission_granted": false,
+    "campaign": {
+      "campaign_id": "45d3f7c4-9485-4c41-8d53-fe292a44cbe2",
+      "release_id": "a09eeb27-1255-5d58-9ac1-ba2838bbd2ec",
+      "release_matches": true
+    }
+  },
+  "consent": {
+    "privacy_draft_state": "PENDING_INSTITUTIONAL_APPROVAL",
+    "notice_hash": "5bd0be556f8fea551a1c69bf5e82070956144c2e9ef8d2b3d7d25382547883ba",
+    "notice_scope": "PRODUCTION",
+    "notice_approved_for_scope": true,
+    "production_fielding_authorized_by_notice": true
+  },
+  "release_authority_decisions": [
+    {
+      "event_id": "e1b06aa4-0a77-4768-b149-979408271972",
+      "scope": "FIELDING",
+      "action": "AUTHORIZE",
+      "policy_hash": "239e72fb189ad34b90190c0c7734a4a1980632f12553c04a7d4fc3989711aa98",
+      "already_authorized": true,
+      "report_admission_granted": false,
+      "cloud_execution_authorized": false
+    },
+    {
+      "event_id": "c1b7651b-d6db-4424-9f41-f6c6d9782b24",
+      "scope": "MEASUREMENT",
+      "action": "AUTHORIZE",
+      "policy_hash": "b6b44caeeecd50026d72a9d476a58be6e78d66ae482d509ec7b80eeea3895201",
+      "already_authorized": true,
+      "report_admission_granted": false,
+      "cloud_execution_authorized": false
+    }
+  ],
+  "authority_readback": {
+    "manifest_hash": "8160e7475b79277b9abd745f0768040a6b777b02a5c0bab8216c69e7def612f8",
+    "fielding_authorized": true,
+    "fielding_ready_for_owner_approval": true,
+    "fielding_blockers": [],
+    "report_admission_granted": false,
+    "notice_matches_published_release": true,
+    "owner_approval_required": false
+  },
+  "invitation": {
+    "campaign_id": "45d3f7c4-9485-4c41-8d53-fe292a44cbe2",
+    "respondent_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "respondent_email": "tabhello1612@gmail.com"
+  },
+  "report_mapping": {
+    "recorded": false,
+    "reason": "Objective registry has no report section for O04 service preference or O06 unverified segment classification; mapping all five released questions would overclaim.",
+    "mappable": {
+      "O01": "R03",
+      "O02": "R04",
+      "O05": "R07"
+    }
+  },
+  "verification": {
+    "manifest_hash_matches_preview": true,
+    "published_from_adopted_source": true,
+    "five_questions_assigned": true,
+    "fielding_and_measurement_authorized": true,
+    "fielding_effective": true,
+    "report_admission_not_granted": true,
+    "respondent_invited": true
+  }
+}

@@ -390,10 +390,10 @@ String _nextStepInstruction(ProviderListing listing, AgentWorkflow workflow) {
       return 'Geospatial processing is still running. Submission stays blocked '
           'until it finishes.';
     case AgentLifecycle.readyToSubmit:
-      return 'Every requirement is satisfied. Review the inspection and submit '
+      return 'Every requirement is satisfied. Review the verification and submit '
           'it to the administrator.';
     case AgentLifecycle.draft:
-      return 'This property has no inspection request behind it yet.';
+      return 'This property has no verification request behind it yet.';
     default:
       final blockers = listing.submissionBlockers;
       if (blockers.isNotEmpty) return 'Before submitting: ${blockers.join(' ')}';

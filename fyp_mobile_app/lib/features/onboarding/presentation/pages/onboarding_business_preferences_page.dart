@@ -7,7 +7,7 @@ import 'package:fyp/features/onboarding/presentation/widgets/onboarding_next_but
 import 'package:fyp/features/onboarding/presentation/widgets/onboarding_page_indicator.dart';
 
 /// Onboarding step 2 of 5 — Business Preferences. Frames the F&B inputs
-/// Sitewise uses (concept, budget, target customers, operating preference).
+/// SiteWise uses (concept, budget, target customers, operating preference).
 
 class OnboardingBusinessPreferencesPage extends StatelessWidget {
   final VoidCallback onSkip;
@@ -31,7 +31,7 @@ class OnboardingBusinessPreferencesPage extends StatelessWidget {
           const OnboardingTitle('Tell us about\nyour business'),
           const SizedBox(height: 11),
           const OnboardingBodyText(
-            'Sitewise uses your F&B concept, budget and target customers to '
+            'SiteWise uses your F&B concept, budget and target customers to '
             'personalise the locations you evaluate.',
           ),
           const SizedBox(height: 17),

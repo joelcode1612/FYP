@@ -32,7 +32,7 @@ import 'package:fyp/shared/presentation/layouts/entrepreneur_tab_scope.dart';
 
 /// `.app-head` — fixed brand header with two utility buttons.
 ///
-/// Uses the real Sitewise mark (`assets/sitewise-mark-64.png`), the same master
+/// Uses the real SiteWise mark (`assets/sitewise-mark-64.png`), the same master
 /// asset used by the web app and the launcher icons — never an inline glyph.
 class M3BrandHeader extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -117,7 +117,7 @@ class M3BrandLockup extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'SITEWISE',
+                'SiteWise',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

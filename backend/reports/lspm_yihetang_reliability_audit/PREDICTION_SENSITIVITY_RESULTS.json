@@ -1,0 +1,481 @@
+{
+  "property_id": 11992,
+  "actual_score": 0.08741093050482532,
+  "actual_score_0_100": 8.7411,
+  "member_probabilities": [
+    0.08870462461296967,
+    0.06370342389035057,
+    0.09838206108243817,
+    0.09450862086096688,
+    0.09175592207740128
+  ],
+  "sensitivity": {
+    "disclaimer": "All non-ACTUAL rows are analytical test inputs held in memory only. Nothing was written to any database, cache or model.",
+    "tests": [
+      {
+        "test": "ACTUAL",
+        "note": "Persisted 64-feature vector, unchanged.",
+        "score": 0.08741093050482532,
+        "score_0_100": 8.7411,
+        "delta_vs_actual": 0.0,
+        "delta_points": 0.0,
+        "member_min": 0.06370342389035057,
+        "member_max": 0.09838206108243817,
+        "member_std": 0.01227470065320751
+      },
+      {
+        "test": "POPULATION_SCALE_x0.5",
+        "note": "Every population count (all radii, both age bands, walk-reachable) scaled by the same factor; age composition and nested-radius ordering preserved.",
+        "score": 0.44588713008201675,
+        "score_0_100": 44.5887,
+        "delta_vs_actual": 0.35847619957719146,
+        "delta_points": 35.84761995771915,
+        "member_min": 0.38627725043678274,
+        "member_max": 0.4721843159788704,
+        "member_std": 0.030401737924706563
+      },
+      {
+        "test": "POPULATION_SCALE_x0.75",
+        "note": "Every population count (all radii, both age bands, walk-reachable) scaled by the same factor; age composition and nested-radius ordering preserved.",
+        "score": 0.21728612211120907,
+        "score_0_100": 21.7286,
+        "delta_vs_actual": 0.12987519160638375,
+        "delta_points": 12.987519160638374,
+        "member_min": 0.17145633157826837,
+        "member_max": 0.23805818896947334,
+        "member_std": 0.023529967659437996
+      },
+      {
+        "test": "POPULATION_SCALE_x1.25",
+        "note": "Every population count (all radii, both age bands, walk-reachable) scaled by the same factor; age composition and nested-radius ordering preserved.",
+        "score": 0.03197876511695204,
+        "score_0_100": 3.1979,
+        "delta_vs_actual": -0.05543216538787328,
+        "delta_points": -5.543216538787328,
+        "member_min": 0.021880264956640617,
+        "member_max": 0.03670984473879387,
+        "member_std": 0.005272618303952502
+      },
+      {
+        "test": "POPULATION_SCALE_x1.5",
+        "note": "Every population count (all radii, both age bands, walk-reachable) scaled by the same factor; age composition and nested-radius ordering preserved.",
+        "score": 0.011263650828206375,
+        "score_0_100": 1.1264,
+        "delta_vs_actual": -0.07614727967661894,
+        "delta_points": -7.614727967661894,
+        "member_min": 0.007301116927357125,
+        "member_max": 0.013134556731521502,
+        "member_std": 0.0020855375004367495
+      },
+      {
+        "test": "POPULATION_SCALE_x2.0",
+        "note": "Every population count (all radii, both age bands, walk-reachable) scaled by the same factor; age composition and nested-radius ordering preserved.",
+        "score": 0.0013535881603262355,
+        "score_0_100": 0.1354,
+        "delta_vs_actual": -0.08605734234449908,
+        "delta_points": -8.605734234449908,
+        "member_min": 0.0007944179574398146,
+        "member_max": 0.0016207541029483626,
+        "member_std": 0.00029877732825587985
+      },
+      {
+        "test": "DEMOGRAPHIC_SHIFT_TO_0_14_30pct",
+        "note": "Age composition re-weighted so the 0_14 band holds 30% of the same total population at both radii.",
+        "score": 0.9692416696243213,
+        "score_0_100": 96.9242,
+        "delta_vs_actual": 0.881830739119496,
+        "delta_points": 88.1830739119496,
+        "member_min": 0.9544732853144434,
+        "member_max": 0.9797754908131051,
+        "member_std": 0.0091116009682811
+      },
+      {
+        "test": "DEMOGRAPHIC_SHIFT_TO_25_34_30pct",
+        "note": "Age composition re-weighted so the 25_34 band holds 30% of the same total population at both radii.",
+        "score": 0.001791680605758135,
+        "score_0_100": 0.1792,
+        "delta_vs_actual": -0.08561924989906719,
+        "delta_points": -8.56192498990672,
+        "member_min": 0.0005987369548351583,
+        "member_max": 0.002612439474235852,
+        "member_std": 0.0006872778372716869
+      },
+      {
+        "test": "DEMOGRAPHIC_SHIFT_TO_35_49_30pct",
+        "note": "Age composition re-weighted so the 35_49 band holds 30% of the same total population at both radii.",
+        "score": 0.06831093695312958,
+        "score_0_100": 6.8311,
+        "delta_vs_actual": -0.01909999355169574,
+        "delta_points": -1.909999355169574,
+        "member_min": 0.04185645797913486,
+        "member_max": 0.07930676745672398,
+        "member_std": 0.013492191230227121
+      },
+      {
+        "test": "RESET_pop_500m_TO_TRAINING_MEDIAN",
+        "note": "Single feature set to its training median (5379.350); other 63 features unchanged.",
+        "score": 0.09867253452463372,
+        "score_0_100": 9.8673,
+        "delta_vs_actual": 0.0112616040198084,
+        "delta_points": 1.12616040198084,
+        "member_min": 0.07755103841409425,
+        "member_max": 0.11606042076036077,
+        "member_std": 0.014902117764410023
+      },
+      {
+        "test": "RESET_pop_1000m_TO_TRAINING_MEDIAN",
+        "note": "Single feature set to its training median (20290.750); other 63 features unchanged.",
+        "score": 0.10829972735694282,
+        "score_0_100": 10.83,
+        "delta_vs_actual": 0.020888796852117503,
+        "delta_points": 2.0888796852117504,
+        "member_min": 0.07812060290573042,
+        "member_max": 0.11950991104357953,
+        "member_std": 0.015215290536584507
+      },
+      {
+        "test": "RESET_pop_age_35_49_500m_TO_TRAINING_MEDIAN",
+        "note": "Single feature set to its training median (1264.500); other 63 features unchanged.",
+        "score": 0.29130548521620064,
+        "score_0_100": 29.1305,
+        "delta_vs_actual": 0.20389455471137533,
+        "delta_points": 20.389455471137534,
+        "member_min": 0.23843671553220916,
+        "member_max": 0.32441423207643183,
+        "member_std": 0.02875904537276894
+      },
+      {
+        "test": "RESET_pop_age_25_34_500m_TO_TRAINING_MEDIAN",
+        "note": "Single feature set to its training median (964.500); other 63 features unchanged.",
+        "score": 0.2236216190455111,
+        "score_0_100": 22.3622,
+        "delta_vs_actual": 0.13621068854068577,
+        "delta_points": 13.621068854068577,
+        "member_min": 0.18618953750131664,
+        "member_max": 0.25912805357334234,
+        "member_std": 0.024546124324608277
+      },
+      {
+        "test": "RESET_pop_age_0_14_500m_TO_TRAINING_MEDIAN",
+        "note": "Single feature set to its training median (1073.500); other 63 features unchanged.",
+        "score": 0.02870505417430358,
+        "score_0_100": 2.8705,
+        "delta_vs_actual": -0.05870587633052174,
+        "delta_points": -5.870587633052174,
+        "member_min": 0.0204406654023173,
+        "member_max": 0.03247542444132236,
+        "member_std": 0.004301507288183971
+      },
+      {
+        "test": "RESET_worldpop_walk_reachable_10min_TO_TRAINING_MEDIAN",
+        "note": "Single feature set to its training median (2048.927); other 63 features unchanged.",
+        "score": 0.21865728309714,
+        "score_0_100": 21.8657,
+        "delta_vs_actual": 0.13124635259231468,
+        "delta_points": 13.124635259231468,
+        "member_min": 0.17969311483251285,
+        "member_max": 0.2543867744640849,
+        "member_std": 0.025182614483985535
+      },
+      {
+        "test": "RESET_RESIDENTIAL_TO_TRAINING_MEDIAN",
+        "note": "All 8 residential features set to the training median; other features unchanged.",
+        "score": 0.1875702849652572,
+        "score_0_100": 18.757,
+        "delta_vs_actual": 0.10015935446043189,
+        "delta_points": 10.015935446043189,
+        "member_min": 0.15754407578411073,
+        "member_max": 0.2096460769957163,
+        "member_std": 0.01793951995362102
+      },
+      {
+        "test": "RESET_RESIDENTIAL_TO_POSITIVE_SITE_MEDIAN",
+        "note": "All 8 residential features set to the positive site median; other features unchanged.",
+        "score": 0.1907697695384963,
+        "score_0_100": 19.077,
+        "delta_vs_actual": 0.10335883903367099,
+        "delta_points": 10.3358839033671,
+        "member_min": 0.16187495936001042,
+        "member_max": 0.214327043472969,
+        "member_std": 0.017660587258569706
+      },
+      {
+        "test": "RESET_COMPETITION_TO_TRAINING_MEDIAN",
+        "note": "All 10 competition features set to the training median; other features unchanged.",
+        "score": 0.08655910404458303,
+        "score_0_100": 8.6559,
+        "delta_vs_actual": -0.0008518264602422887,
+        "delta_points": -0.08518264602422887,
+        "member_min": 0.06322196677205,
+        "member_max": 0.09580894671587985,
+        "member_std": 0.011879460398292598
+      },
+      {
+        "test": "RESET_COMPETITION_TO_POSITIVE_SITE_MEDIAN",
+        "note": "All 10 competition features set to the positive site median; other features unchanged.",
+        "score": 0.08486881112475965,
+        "score_0_100": 8.4869,
+        "delta_vs_actual": -0.002542119380065669,
+        "delta_points": -0.2542119380065669,
+        "member_min": 0.06011331250779738,
+        "member_max": 0.0958073656982201,
+        "member_std": 0.012710855399990785
+      },
+      {
+        "test": "RESET_ACCESSIBILITY_TO_TRAINING_MEDIAN",
+        "note": "All 12 accessibility features set to the training median; other features unchanged.",
+        "score": 0.037552181721809755,
+        "score_0_100": 3.7552,
+        "delta_vs_actual": -0.04985874878301556,
+        "delta_points": -4.985874878301557,
+        "member_min": 0.02620712822331403,
+        "member_max": 0.043587787380387,
+        "member_std": 0.006128376470429871
+      },
+      {
+        "test": "RESET_ACCESSIBILITY_TO_POSITIVE_SITE_MEDIAN",
+        "note": "All 12 accessibility features set to the positive site median; other features unchanged.",
+        "score": 0.04349860255868872,
+        "score_0_100": 4.3499,
+        "delta_vs_actual": -0.0439123279461366,
+        "delta_points": -4.39123279461366,
+        "member_min": 0.031929495095508235,
+        "member_max": 0.051328916846014545,
+        "member_std": 0.006445875973739965
+      },
+      {
+        "test": "RESET_PARKING_TO_TRAINING_MEDIAN",
+        "note": "All 3 parking features set to the training median; other features unchanged.",
+        "score": 0.044194276596547344,
+        "score_0_100": 4.4194,
+        "delta_vs_actual": -0.043216653908277974,
+        "delta_points": -4.321665390827797,
+        "member_min": 0.03297744708245515,
+        "member_max": 0.05017578664262083,
+        "member_std": 0.005995756699126058
+      },
+      {
+        "test": "RESET_PARKING_TO_POSITIVE_SITE_MEDIAN",
+        "note": "All 3 parking features set to the positive site median; other features unchanged.",
+        "score": 0.071335087342049,
+        "score_0_100": 7.1335,
+        "delta_vs_actual": -0.016075843162776313,
+        "delta_points": -1.6075843162776313,
+        "member_min": 0.05367878598888365,
+        "member_max": 0.08010932772720408,
+        "member_std": 0.009260974149486819
+      },
+      {
+        "test": "RESET_DEMAND_TO_TRAINING_MEDIAN",
+        "note": "All 14 demand features set to the training median; other features unchanged.",
+        "score": 0.05318838388298971,
+        "score_0_100": 5.3188,
+        "delta_vs_actual": -0.03422254662183561,
+        "delta_points": -3.422254662183561,
+        "member_min": 0.038676628162588544,
+        "member_max": 0.05903000801322425,
+        "member_std": 0.007345721063673307
+      },
+      {
+        "test": "RESET_DEMAND_TO_POSITIVE_SITE_MEDIAN",
+        "note": "All 14 demand features set to the positive site median; other features unchanged.",
+        "score": 0.044562235385966945,
+        "score_0_100": 4.4562,
+        "delta_vs_actual": -0.042848695118858374,
+        "delta_points": -4.284869511885837,
+        "member_min": 0.03237704522028581,
+        "member_max": 0.05088858656622066,
+        "member_std": 0.006428522956479028
+      },
+      {
+        "test": "RESET_AGE_ALL_TO_TRAINING_MEDIAN",
+        "note": "All 12 age_all features set to the training median; other features unchanged.",
+        "score": 0.2908450133391757,
+        "score_0_100": 29.0845,
+        "delta_vs_actual": 0.20343408283435035,
+        "delta_points": 20.343408283435036,
+        "member_min": 0.2263871109377389,
+        "member_max": 0.32647242897979195,
+        "member_std": 0.03545730278430803
+      },
+      {
+        "test": "RESET_AGE_ALL_TO_POSITIVE_SITE_MEDIAN",
+        "note": "All 12 age_all features set to the positive site median; other features unchanged.",
+        "score": 0.29681871353143835,
+        "score_0_100": 29.6819,
+        "delta_vs_actual": 0.20940778302661303,
+        "delta_points": 20.940778302661304,
+        "member_min": 0.23449725165995655,
+        "member_max": 0.33535963475161235,
+        "member_std": 0.034534901445459204
+      }
+    ]
+  },
+  "shap_reliability": {
+    "background": {
+      "path": "ml_reference\\glsm_shared\\SHAP_Background_PU_64.csv",
+      "rows": 32,
+      "feature_count": 64,
+      "seed_control": "shap.Explainer(seed=...)",
+      "max_evals": 129
+    },
+    "repeatability_same_background": {
+      "runs": [
+        {
+          "seed": 0,
+          "baseline": 0.4295716487805584,
+          "prediction": 0.08741093050482532,
+          "additivity_error": 1.3877787807814457e-16,
+          "corr_with_stored": 0.9700245357700857,
+          "max_abs_deviation_from_stored": 0.09075613187322776,
+          "top5_features": [
+            "pop_age_0_14_500m",
+            "worldpop_walk_reachable_10min",
+            "pop_age_35_49_500m",
+            "pop_age_0_14_1km",
+            "pop_age_25_34_500m"
+          ]
+        },
+        {
+          "seed": 1,
+          "baseline": 0.4295716487805584,
+          "prediction": 0.08741093050482532,
+          "additivity_error": 2.7755575615628914e-17,
+          "corr_with_stored": 0.8711895669447085,
+          "max_abs_deviation_from_stored": 0.14246786063705055,
+          "top5_features": [
+            "pop_age_0_14_500m",
+            "pop_age_35_49_500m",
+            "pop_age_25_34_1km",
+            "worldpop_walk_reachable_10min",
+            "pop_age_25_34_500m"
+          ]
+        },
+        {
+          "seed": 2,
+          "baseline": 0.4295716487805584,
+          "prediction": 0.08741093050482532,
+          "additivity_error": 2.7755575615628914e-17,
+          "corr_with_stored": 0.9812898747214012,
+          "max_abs_deviation_from_stored": 0.0922603455725304,
+          "top5_features": [
+            "pop_age_0_14_500m",
+            "pop_age_35_49_500m",
+            "pop_age_25_34_500m",
+            "pop_age_0_14_1km",
+            "worldpop_walk_reachable_10min"
+          ]
+        },
+        {
+          "seed": 3,
+          "baseline": 0.4295716487805584,
+          "prediction": 0.08741093050482532,
+          "additivity_error": 2.7755575615628914e-17,
+          "corr_with_stored": 0.9706581056794101,
+          "max_abs_deviation_from_stored": 0.08664455033449985,
+          "top5_features": [
+            "pop_age_35_49_500m",
+            "pop_age_0_14_500m",
+            "pop_age_25_34_500m",
+            "pop_age_25_34_1km",
+            "worldpop_walk_reachable_10min"
+          ]
+        },
+        {
+          "seed": 4,
+          "baseline": 0.4295716487805584,
+          "prediction": 0.08741093050482532,
+          "additivity_error": 8.326672684688674e-17,
+          "corr_with_stored": 0.9886001515186069,
+          "max_abs_deviation_from_stored": 0.044061744476587165,
+          "top5_features": [
+            "pop_age_25_34_500m",
+            "pop_age_35_49_500m",
+            "pop_age_0_14_500m",
+            "pop_age_0_14_1km",
+            "worldpop_walk_reachable_10min"
+          ]
+        }
+      ],
+      "contribution_sd_across_seeds_mean": 0.008729856180661516,
+      "contribution_sd_across_seeds_max": 0.05739870388808149,
+      "max_abs_dev_across_seeds": 0.14246786063705055,
+      "mean_abs_dev_across_seeds": 0.008906069785672852,
+      "prediction_invariant": true
+    },
+    "background_sensitivity": {
+      "runs": [
+        {
+          "background_rows": [
+            0,
+            8
+          ],
+          "baseline": 0.5548722849063695,
+          "corr_with_stored": 0.8807401412660533,
+          "max_abs_deviation_from_stored": 0.13211506622520403,
+          "top5_features": [
+            "pop_age_35_49_500m",
+            "pop_age_0_14_500m",
+            "pop_age_25_34_500m",
+            "worldpop_walk_reachable_10min",
+            "malls_count_1000m"
+          ]
+        },
+        {
+          "background_rows": [
+            8,
+            16
+          ],
+          "baseline": 0.48581866206525925,
+          "corr_with_stored": 0.9733391087634281,
+          "max_abs_deviation_from_stored": 0.04853582629472854,
+          "top5_features": [
+            "pop_age_35_49_500m",
+            "pop_age_25_34_500m",
+            "pop_age_0_14_1km",
+            "pop_age_0_14_500m",
+            "worldpop_walk_reachable_10min"
+          ]
+        },
+        {
+          "background_rows": [
+            16,
+            24
+          ],
+          "baseline": 0.343628683555377,
+          "corr_with_stored": 0.9774748829486805,
+          "max_abs_deviation_from_stored": 0.12503311879274695,
+          "top5_features": [
+            "pop_age_0_14_500m",
+            "pop_age_35_49_500m",
+            "pop_age_0_14_1km",
+            "pop_age_25_34_500m",
+            "worldpop_walk_reachable_10min"
+          ]
+        },
+        {
+          "background_rows": [
+            24,
+            32
+          ],
+          "baseline": 0.33396696459522773,
+          "corr_with_stored": 0.8824890055988226,
+          "max_abs_deviation_from_stored": 0.16778818221103625,
+          "top5_features": [
+            "pop_age_35_49_500m",
+            "pop_age_0_14_1km",
+            "worldpop_walk_reachable_10min",
+            "pop_age_50_64_500m",
+            "pop_age_25_34_1km"
+          ]
+        }
+      ],
+      "baseline_range": [
+        0.33396696459522773,
+        0.5548722849063695
+      ]
+    },
+    "top5_identical_across_seeds": false,
+    "stored_total_contribution": -0.34216071827573313
+  }
+}

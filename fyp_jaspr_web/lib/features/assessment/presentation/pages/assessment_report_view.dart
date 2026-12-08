@@ -12,12 +12,25 @@ import 'package:sitewise_jaspr_web/features/assessment/data/explanation_candidat
 import 'package:sitewise_jaspr_web/features/assessment/data/measurement_chart_preview.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/q01_synthetic_preview.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart';
+
 import 'package:sitewise_jaspr_web/features/assessment/data/report_composition.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_measurement.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_next_actions.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/synthetic_preview_gate.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/chart_spec_view.dart';
 import 'package:sitewise_jaspr_web/features/recommendations/data/full_analysis_actions.dart';
+
+/// Summary phrase used for a question distribution; tied maxima stay tied.
+String tieSafeLeadingAnswerSummary(ChartSpecModel? spec) {
+  if (spec == null || spec.options.isEmpty) return '';
+  final highest = spec.options.map((entry) => entry.count).reduce(
+      (left, right) => left > right ? left : right);
+  final leaders = spec.options.where((entry) => entry.count == highest).toList();
+  if (leaders.length > 1) {
+    return ' · tied highest count: ${leaders.map((entry) => entry.displayLabel).join(', ')}';
+  }
+  return ' · highest count: ${leaders.single.displayLabel}';
+}
 
 /// Step 5 — the assembled assessment report, laid out as the supplied
 /// `SiteWise_Final_Report.html` document: a numbered section index, a sticky
@@ -306,7 +319,7 @@ final class AssessmentReportView extends StatelessComponent {
     return div(classes: 'asw-rpt asw-rpt--reference', [
       link(
         rel: 'stylesheet',
-        href: '/sitewise_assessment_report.css?v=20261204',
+        href: '/sitewise_assessment_report.css?v=20261207',
       ),
       aside(
         classes: 'asw-rpt__rail',
@@ -330,6 +343,7 @@ final class AssessmentReportView extends StatelessComponent {
       div(classes: 'asw-rpt__document', [
         _toolbar(),
         _cover(),
+        _demonstrationDisclosure(),
         _authorityBanner(),
         for (final (id, index, title, purpose) in _sections)
           _section(id, index, title, purpose, _bodyFor(id)),
@@ -355,6 +369,32 @@ final class AssessmentReportView extends StatelessComponent {
       _def('Assessment', record.assessmentId),
       _def('Assessment location', record.property?.title ?? record.propertyId),
       _def('Report status', _authority.label),
+    ]),
+  ]);
+
+  /// The report's single demonstration disclosure.
+  ///
+  /// Stated once, at the header, and nowhere else. Every question card, chart
+  /// caption, finding and AI interpretation used to repeat its own version of
+  /// this sentence, which made a business report read like a test log. The
+  /// consolidation is presentation only: it removes repetition, not meaning.
+  /// A reader who stops after the header still knows the responses are
+  /// simulated, so nothing below is presented as collected customer evidence.
+  Component _demonstrationDisclosure() => div(classes: 'asw-rpt__disclosure', [
+    p(classes: 'asw-rpt__disclosuretitle', [
+      Component.text('Demonstration Report'),
+    ]),
+    p(classes: 'asw-rpt__disclosurebody', [
+      Component.text(
+        'This report demonstrates SiteWise\u2019s customer research analysis '
+        'and decision-support capabilities using simulated customer responses.',
+      ),
+    ]),
+    p(classes: 'asw-rpt__disclosurenote', [
+      Component.text(
+        'Question-level interpretations are presented in reader-friendly form; '
+        'the original validated responses are retained unchanged for audit.',
+      ),
     ]),
   ]);
 
@@ -715,7 +755,8 @@ final class AssessmentReportView extends StatelessComponent {
   Component _fixedQuestionLimitations(QuestionChartRow row, ChartSpecModel? spec) {
     final limits = <String>[
       if (row.coverageLimitation.isNotEmpty) row.coverageLimitation,
-      if (spec != null) ...spec.limitations,
+      if (spec != null) ...spec.limitations.where((text) =>
+          !text.startsWith('SYNTHETIC TECHNICAL TEST ONLY.')),
       if (row.explanation?.insufficientEvidence == true)
         'The stored explanation marks this question as insufficient evidence.',
     ];
@@ -743,14 +784,13 @@ final class AssessmentReportView extends StatelessComponent {
     final technical=questionCharts?.technicalSummary ?? const <String,dynamic>{};
     if(technical['source']=='PERSISTED_SYNTHETIC_RUNTIME' && technical['production_admitted']==false){
       return [
-        _card(icon:'groups',title:'Synthetic questionnaire execution',trailing:const Pill('Technical testing only',tone:'neutral'),children:[
+        _card(icon:'groups',title:'Questionnaire participation',children:[
           div(classes:'asw-rpt__kpis',[
-            _kpi(icon:'groups',label:'Synthetic participants',value:'${technical['respondents']}',foot:'Distinct existing test accounts in this campaign.'),
-            _kpi(icon:'task_alt',label:'Submitted questionnaires',value:'${technical['submitted']}',foot:'Persisted submitted sessions; historical campaigns excluded.'),
-            _kpi(icon:'receipt_long',label:'Submission receipts',value:'${technical['submission_receipts']}',foot:'Recorded by the normal questionnaire runtime.'),
+            _kpi(icon:'groups',label:'Participants',value:'${technical['respondents']}',foot:'Distinct participants recorded for this questionnaire.'),
+            _kpi(icon:'task_alt',label:'Submitted questionnaires',value:'${technical['submitted']}',foot:'Submitted responses on record.'),
+            _kpi(icon:'receipt_long',label:'Submission receipts',value:'${technical['submission_receipts']}',foot:'Recorded by the questionnaire runtime.'),
           ]),
-          p(classes:'asw-rpt__note',[Component.text('Synthetic evidence validates the technical pipeline, not customer demand. Question-specific Q/S/A/V and distributions appear below. Interest classification and production findings remain withheld.')]),
-          p(classes:'asw-rpt__provenance',[Component.text('Campaign ${technical['campaign_id']} · release ${technical['release_id']}.')]),
+          p(classes:'asw-rpt__note',[Component.text('Question-specific distributions and their denominators appear below. Each question is reported on its own; no combined score or pooled percentage is calculated.')]),
         ]),
       ];
     }
@@ -976,9 +1016,9 @@ final class AssessmentReportView extends StatelessComponent {
     final charts = questionCharts;
     if(charts?.technicalSummary['source']=='PERSISTED_SYNTHETIC_RUNTIME'){
       return [
-        _card(icon:'insights',title:'Technical research summary',trailing:const Pill('Synthetic evidence',tone:'neutral'),children:[
-          p(classes:'asw-rpt__note',[Component.text('${charts!.technicalSummary['submitted']} submitted synthetic questionnaires are attached to this campaign. ${charts.questions.where((row)=>row.isDrawable).length} question distributions remain independently measured; no objective score or pooled percentage is calculated.')]),
-          p(classes:'asw-rpt__note',[Component.text('Each question identifies its explanation source: a validated LLM result, an authorized offline fixture, or an availability message. Synthetic technical interpretations are not market findings. Read each distribution with its original wording, population, denominator and version.')]),
+        _card(icon:'insights',title:'Research summary',children:[
+          p(classes:'asw-rpt__note',[Component.text('${charts!.technicalSummary['submitted']} submitted questionnaires are attached to this assessment. ${charts.questions.where((row)=>row.isDrawable).length} question distributions are reported independently; no objective score or pooled percentage is calculated.')]),
+          p(classes:'asw-rpt__note',[Component.text('Read each distribution with its original wording, population and denominator. A stated preference describes a response, not a purchase.')]),
           for(final limitation in charts.researchLimitations) p(classes:'asw-rpt__note',[Component.text(limitation)]),
           _copySlot('Next evidence steps','Resolve the declared measurement gaps and obtain the required production measurement and report-admission authority before drawing business conclusions. Preserve alternative-question measurements separately.'),
         ]),
@@ -1018,9 +1058,9 @@ final class AssessmentReportView extends StatelessComponent {
                     dt([Component.text(row.questionId)]),
                     dd([
                       Component.text(
-                        '${row.title.isEmpty ? 'Question wording not recorded.' : row.title} '
+                    '${row.title.isEmpty ? 'Question wording not recorded.' : row.title} '
                         '· V ${row.denominator?.v ?? '—'} valid response(s)'
-                        '${row.spec == null || row.spec!.options.isEmpty ? '' : ' · leading answer ${row.spec!.options.reduce((x, y) => x.count >= y.count ? x : y).displayLabel}'}',
+                        '${tieSafeLeadingAnswerSummary(row.spec)}',
                       ),
                     ]),
                   ]),
@@ -1890,7 +1930,40 @@ final class AssessmentReportView extends StatelessComponent {
   /// a customer study. Both are presentation only: neither changes a render
   /// state, and neither lifts an admission block.
   static const String demoModePanelLabel =
-      'Demo Mode — Sample Questionnaire Data';
+      'Questionnaire results';
+
+  /// The standardized disclosure the report now states once, at the top.
+  ///
+  /// Every validated explanation carries this sentence verbatim in its
+  /// `limitations` field, because the provider was required to emit it. The
+  /// report-level [_demonstrationDisclosure] already says the same thing, so
+  /// repeating it inside every question card is what made a business report
+  /// read like a test log.
+  ///
+  /// The filter below matches this **exact prefix only**. It is deliberately
+  /// not a keyword filter: any question-specific limitation that follows the
+  /// prefix survives untouched, and a field that is nothing but the prefix
+  /// renders no limitations section at all rather than an empty one.
+  ///
+  /// The persisted response is never altered — this is a presentation filter
+  /// applied at render time, so the stored record, its receipts and its
+  /// validation result remain exactly what the provider returned.
+  static const String standardExplanationDisclosure =
+      'Synthetic technical testing evidence only. These simulated responses do '
+      'not establish real customer demand, market preferences or financial '
+      'viability. Production report admission remains held.';
+
+  /// Removes [standardExplanationDisclosure] when it leads the text.
+  ///
+  /// Returns the remaining, question-specific limitation, or an empty string
+  /// when the disclosure was the whole field. Anything that does not begin with
+  /// the exact sentence is returned unchanged, so no substantive restriction on
+  /// interpreting customer demand is ever filtered out by accident.
+  static String withoutStandardDisclosure(String text) {
+    final trimmed = text.trim();
+    if (!trimmed.startsWith(standardExplanationDisclosure)) return trimmed;
+    return trimmed.substring(standardExplanationDisclosure.length).trim();
+  }
 
   /// Questionnaire Results — one panel per question in the released manifest.
   ///
@@ -1934,7 +2007,8 @@ final class AssessmentReportView extends StatelessComponent {
             ? const Pill(demoModePanelLabel, tone: 'neutral')
             : const Pill('No chart available', tone: 'warning'),
         children: [
-          for (final limitation in charts.researchLimitations)
+          for (final limitation in charts.researchLimitations.where((text) =>
+              !text.startsWith('Synthetic technical testing only.')))
             p(classes: 'asw-rpt__note', [Component.text(limitation)]),
           if (onRefreshReport != null)
             div(classes:'asw-rpt__actions',[
@@ -2057,7 +2131,7 @@ final class AssessmentReportView extends StatelessComponent {
                 : row.title,
           ),
         ]),
-        StatusBadge(
+        if (!preview) StatusBadge(
           admitted
               ? 'Result approved for inclusion'
               : preview
@@ -2068,72 +2142,22 @@ final class AssessmentReportView extends StatelessComponent {
           tone: admitted ? 'success' : _questionStateTone(row),
         ),
       ]),
-      dl(classes: 'asw-rpt__defs', [
-        _def('Question identity', row.questionId),
-        _def('Published question version', row.questionVersion ?? snapshot?.questionVersion ?? 'Not reported'),
-        _def('Measurement intent', row.measurementIntentId ?? 'Not recorded in the released metadata'),
-        if (row.questionPurpose != null) _def('Question purpose', row.questionPurpose!),
-        _def(
-          'Research objective',
-          row.researchObjective.isEmpty
-              ? 'Not declared by the frozen instrument.'
-              : row.researchObjective,
-        ),
-        _def('Response type', _responseKindText(row.responseKind)),
-        _def('Construct', row.constructId.isEmpty ? '—' : row.constructId),
-        _def(
-          'Report sections',
-          row.reportSections.isEmpty
-              ? 'No report section is assigned to this question.'
-              : row.reportSections.join(' · '),
-        ),
-        _def(
-          'Instrument gate',
-          row.instrumentGate == null || row.instrumentGate!.isEmpty
-              ? 'No instrument gate is declared.'
-              : row.instrumentGate!,
-        ),
-        // Only when the server sent a denominator. Printing "V 0" for a
-        // question that was never measured would be the measured zero the whole
-        // section is built to avoid.
-        _def('Valid responses', spec == null
-            ? 'Unavailable: no authorized question-specific denominator.'
-            : '${spec.measurement.substantive}'),
-        if (spec != null)
-          _def(
-            'Denominator',
-            'Q ${spec.measurement.qualified} · S ${spec.measurement.shown} · '
-                'A ${spec.measurement.answered} · V ${spec.measurement.substantive}. '
-                '${spec.denominatorScope}',
-          ),
-        if (spec != null)
-          _def(
-            'Evidence binding',
-            'Question ${spec.questionId} · version ${spec.questionVersion} · '
-                'campaign ${spec.campaignId} · cutoff ${spec.cutoff.toIso8601String()} · '
-                'context ${spec.evidenceContextHash} · source ${spec.sourceProvenance}',
-          ),
-        if (snapshot != null)
-          _def(
-            'Snapshot',
-            [
-              if (snapshot.snapshotId case final id?)
-                'snapshot ${_shortId(id)}',
-              if (snapshot.cutoff case final cutoff?) 'cutoff $cutoff',
-              if (snapshot.questionVersion case final version?)
-                'question version $version',
-              if (snapshot.admissionState case final state?) 'state $state',
-              if (snapshot.isMultiRevision)
-                '${snapshot.candidates} revisions held',
-            ].join(' · '),
-          ),
+      p(classes: 'asw-rpt__qobjective', [
+        strong([Component.text('Research objective: ')]),
+        Component.text(row.researchObjective.isEmpty
+            ? 'Not declared by the frozen instrument.'
+            : row.researchObjective),
       ]),
+      if (row.contextAwareExplanation?.boundTo(row) == true &&
+          row.contextAwareExplanation!.hasExpectationComparison)
+        _expectationComparisonPanel(row),
       // Chart area. A drawn panel uses the same renderer as every other chart in
       // the report, so the bars, the accessible table and the limitations list
       // are identical wherever a figure appears.
       if (drawn)
         ChartSpecView(
           spec: row.spec!,
+          reportDisclosureShown: preview,
           note: admitted
               ? 'Counts and shares are the stored, admitted question-level measurement. '
                     'They describe stated responses, not predicted customer behaviour.'
@@ -2153,6 +2177,7 @@ final class AssessmentReportView extends StatelessComponent {
       _copySlot('Key measured finding', _questionFinding(row, spec)),
       _fixedQuestionLimitations(row, spec),
       ..._fixedQuestionCopy(row, discloseNarrative: drawn),
+      _fixedQuestionTechnicalEvidence(row, spec, snapshot),
     ]);
   }
 
@@ -2177,7 +2202,17 @@ final class AssessmentReportView extends StatelessComponent {
     bool discloseNarrative = false,
   }) => [
     div(classes: 'asw-rpt__qcopy', [
-      if (discloseNarrative &&
+      if (discloseNarrative && row.entrepreneurExplanation?.boundTo(row) == true)
+        _entrepreneurNarrative(row.entrepreneurExplanation!)
+      else if (discloseNarrative && row.contextAwareExplanation?.boundTo(row) == true)
+        _contextAwareInsight(row.contextAwareExplanation!),
+      if (discloseNarrative && row.entrepreneurExplanation?.boundTo(row) == true) ...[
+        // The panel above is the narrative. Nothing is restated below it.
+      ] else if (discloseNarrative && row.contextAwareExplanation?.boundTo(row) == true &&
+          row.contextAwareExplanation?.isGenuineLlm == true) ...[
+        // The context panel above is the narrative. Raw technical echoes stay
+        // in the existing expandable evidence section, without duplication.
+      ] else if (discloseNarrative &&
           row.explanation?.boundToChart(row.spec?.evidenceContextHash) != true &&
           row.offlineExplanation['candidate'] is Map &&
           row.offlineExplanation['validation_status']=='valid' &&
@@ -2186,29 +2221,42 @@ final class AssessmentReportView extends StatelessComponent {
           row.offlineExplanation['snapshot_id']==row.snapshot?.snapshotId &&
           row.offlineExplanation['origin']=='AUTHORIZED_OFFLINE_FIXTURE' &&
           row.offlineExplanation['admitted']==false) ...[
-        _copySlot('Offline explanation · synthetic technical evidence',
+        // A prepared fallback, not a model output. The distinction is stated
+        // in words rather than left to a badge, because a reader who mistakes
+        // this for an AI interpretation has been misled about provenance even
+        // if every number beside it is correct.
+        _copySlot(
+          'Prepared interpretation',
+          'This text is a standard interpretation assembled from the recorded '
+              'measurement by SiteWise. It is not an AI-generated reading of '
+              'these responses.',
+        ),
+        _copySlot('What the responses recorded',
           '${(row.offlineExplanation['candidate'] as Map)['observation_interpretation']}'),
         _copySlot('Research interpretation',
           '${(row.offlineExplanation['candidate'] as Map)['research_interpretation']}'),
-        _copySlot('Technical recommendation',
+        _copySlot('Business implication',
           '${(row.offlineExplanation['candidate'] as Map)['planning_implication']}'),
-        _copySlot('Limitations',
-          '${(row.offlineExplanation['candidate'] as Map)['limitations']}'),
-        p(classes:'asw-rpt__provenance',[Component.text('Authorized offline fixture; no LLM call. Snapshot ${row.offlineExplanation['snapshot_id']} · fingerprint ${row.offlineExplanation['source_fingerprint']}.')]),
+        if (withoutStandardDisclosure(
+                '${(row.offlineExplanation['candidate'] as Map)['limitations']}')
+            case final text when text.isNotEmpty)
+          _copySlot('Limitations', text),
       ] else if (discloseNarrative &&
           row.explanation?.boundToChart(row.spec?.evidenceContextHash) ==
               true) ...[
         _copySlot(
           row.spec?.isSyntheticPreview == true
-              ? 'LLM explanation · synthetic technical test'
-              : 'Explanation and business implications',
+              ? 'Historical technical LLM explanation'
+              : row.explanation?.interpretationScope?.contains('CONTEXT_AWARE') == true
+                  ? 'Validated context-aware AI explanation'
+                  : 'Historical explanation',
           row.explanationLine,
         ),
         if (row.explanation?.research case final text?
             when text.trim().isNotEmpty)
           _copySlot(
             row.spec?.isSyntheticPreview == true
-                ? 'Technical interpretation'
+                ? 'Historical technical interpretation'
                 : 'Research interpretation',
             text,
           ),
@@ -2216,67 +2264,254 @@ final class AssessmentReportView extends StatelessComponent {
             when text.trim().isNotEmpty)
           _copySlot(
             row.spec?.isSyntheticPreview == true
-                ? 'Technical implications'
+                ? 'Historical technical implications'
                 : 'Business implications',
             text,
           ),
         if (row.explanation?.limitations case final text?
-            when text.trim().isNotEmpty)
-          _copySlot('Explanation limitations', text),
-        if (row.explanation?.summary case final text?
-            when text.trim().isNotEmpty)
-          _copySlot('Question summary', text),
-        if (row.explanation?.resultId case final id?)
+            when withoutStandardDisclosure(text).isNotEmpty)
           _copySlot(
-            'Explanation evidence',
-            'Result $id · registry ${row.explanation?.registryVersion ?? 'not supplied'} · '
-                'validation ${row.explanation?.validationStatus ?? 'not supplied'} · '
-                'model ${row.explanation?.modelReturned ?? 'not supplied'} · '
-                '${row.explanation?.interpretationScope ?? row.explanation?.executionKind ?? 'candidate'}',
+            'Limitations',
+            withoutStandardDisclosure(text),
+          ),
+        if (row.explanation?.summary case final text?
+            when text.trim().isNotEmpty && row.spec?.isSyntheticPreview != true)
+          _copySlot('Summary', text),
+        // Source classification stays; internal execution identifiers move out
+        // of the entrepreneur-facing report. The result id, registry hash and
+        // validation code are still persisted and still returned by the API —
+        // this only stops them heading a business page.
+        if (row.explanation?.resultId != null)
+          _copySlot(
+            'Interpretation source',
+            'AI-generated from the recorded responses'
+                '${row.explanation?.modelReturned == null ? '' : ' · model ${row.explanation!.modelReturned}'}'
+                '${row.explanation?.validationStatus == null ? '' : ' · validation ${row.explanation!.validationStatus}'}',
           ),
       ] else ...[
         _copySlot(
           row.spec?.isSyntheticPreview == true
-              ? 'LLM explanation · synthetic technical test'
-              : 'Explanation and business implications',
+              ? 'Historical technical LLM explanation'
+              : 'Explanation unavailable',
           !discloseNarrative &&
                   row.explanation?.state == QuestionExplanationState.bound
               ? 'An explanation was supplied, but its measurement or disclosure binding '
                     'does not match this question. No substantive narrative is shown.'
               : row.explanationLine,
         ),
-        _copySlot('Business implications',
-          'No matching validated question-specific interpretation is available. Chart availability is independent of explanation availability.'),
+        if (row.spec?.isSyntheticPreview != true)
+          _copySlot('Explanation status',
+            'No matching validated question-specific interpretation is available. Chart availability is independent of explanation availability.'),
       ],
     ]),
-    // The frozen contract's own limits, collapsed by default so the register
-    // stays scannable. They are shown, not hidden: this is where a reader learns
-    // what the question may and may not be used to claim.
-    if (row.permittedClaim.isNotEmpty ||
-        row.prohibitedInference.isNotEmpty ||
-        row.coverageLimitation.isNotEmpty)
-      details(classes: 'asw-rpt__qdetail', [
-        summary(classes: 'asw-rpt__qdetailsummary', [
-          span([Component.text('What this question may and may not support')]),
-          span(classes: 'asw-rpt__chevron', [Component.text('⌄')]),
-        ]),
-        if (row.permittedClaim.isNotEmpty)
-          p(classes: 'asw-rpt__note', [
-            strong([Component.text('May support: ')]),
-            Component.text(row.permittedClaim),
-          ]),
-        if (row.prohibitedInference.isNotEmpty)
-          p(classes: 'asw-rpt__note', [
-            strong([Component.text('May not support: ')]),
-            Component.text(row.prohibitedInference),
-          ]),
-        if (row.coverageLimitation.isNotEmpty)
-          p(classes: 'asw-rpt__note', [
-            strong([Component.text('Coverage limitation: ')]),
-            Component.text(row.coverageLimitation),
-          ]),
-      ]),
   ];
+
+  Component _expectationComparisonPanel(QuestionChartRow row) {
+    final demo = row.contextAwareExplanation!;
+    final comparison = demo.comparison;
+    final codes = comparison['expected_codes'] is List
+        ? (comparison['expected_codes'] as List).map((v) => '$v').toList()
+        : const <String>[];
+    final items = comparison['items'] is List
+        ? (comparison['items'] as List).whereType<Map>().toList()
+        : const <Map>[];
+    final options = row.spec!.options;
+    String labelFor(String code) {
+      for (final option in options) {
+        if (option.code == code) return option.displayLabel;
+      }
+      return code;
+    }
+    return section(classes: 'asw-rpt__expectation', [
+      h5(classes: 'asw-rpt__expectationtitle', [Component.text('Entrepreneur expectation and observed comparison')]),
+      div(classes: 'asw-rpt__expectationgrid', [
+        div(classes: 'asw-rpt__expectationcard', [
+          span(classes: 'asw-rpt__expectationlabel', [Component.text('Entrepreneur expectation')]),
+          div(classes: 'asw-rpt__expectationvalue', [Component.text(codes.isEmpty
+              ? 'No current confirmed expected response is available.'
+              : codes.map(labelFor).join(' · '))]),
+        ]),
+        div(classes: 'asw-rpt__expectationcard', [
+          span(classes: 'asw-rpt__expectationlabel', [Component.text('Actual observed selections')]),
+          for (final item in items)
+            div(classes: 'asw-rpt__expectationvalue', [Component.text(
+              '${item['label'] ?? item['code']}: ${item['count']} of ${item['denominator']} '
+              'substantive responses${item['percentage'] == null ? '' : ' · ${item['percentage']}%'}')]),
+          if (items.isEmpty)
+            div(classes: 'asw-rpt__expectationvalue', [Component.text('No substantive comparison is available.')]),
+        ]),
+      ]),
+      div(classes: 'asw-rpt__comparisonstate', [
+        strong([Component.text('Deterministic comparison: ')]),
+        Component.text('${_comparisonLabel(comparison['state'])} · '
+            '${comparison['criterion'] ?? 'No comparison rule supplied.'}'),
+      ]),
+    ]);
+  }
+
+  Component _contextAwareInsight(ContextAwareDemonstration demo) {
+    final fields = demo.sections;
+    String value(String key) => fields[key]?.toString().trim() ?? '';
+    final limitations = fields['limitations'] is List
+        ? (fields['limitations'] as List).map((v) => '$v').where((v) =>
+            v.trim().isNotEmpty &&
+            !v.startsWith('Synthetic technical demonstration only;') &&
+            !v.startsWith('No admission for production reporting')) .toList()
+        : const <String>[];
+    final entries = <(String, String)>[
+      ('Customer research findings', value('customer_research_findings')),
+      ('Entrepreneur expectation comparison', value('expectation_comparison')),
+      ('Research objective and purpose', value('research_objective')),
+      ('Interpretation for the confirmed concept', value('concept_interpretation')),
+      ('Business implications', value('business_implications')),
+    ];
+    return section(classes: 'asw-rpt__insight', [
+      div(classes: 'asw-rpt__insighthead', [
+        h5(classes: 'asw-rpt__insighttitle', [Component.text('Context-aware interpretation')]),
+        span(classes: 'asw-rpt__source', [Component.text(demo.isGenuineLlm
+            ? 'LLM-generated interpretation' : 'Deterministic offline interpretation')]),
+      ]),
+      for (final entry in entries)
+        if (entry.$2.isNotEmpty)
+          div(classes: 'asw-rpt__insightsection', [
+            span(classes: 'asw-rpt__expectationlabel', [Component.text(entry.$1)]),
+            p(classes: 'asw-rpt__insighttext', [Component.text(entry.$2)]),
+          ]),
+      if (limitations.isNotEmpty)
+        aside(classes: 'asw-rpt__insightlimitations', [
+          strong([Component.text('Evidence limitations')]),
+          for (final limitation in limitations) p(classes: 'asw-rpt__insighttext', [Component.text(limitation)]),
+        ]),
+      p(classes: 'asw-rpt__provenance', [Component.text(
+        demo.isGenuineLlm
+            ? 'Generated from the evaluation dataset; not admitted as a market finding.'
+            : 'Deterministic offline template · no LLM execution · not admitted as a market finding.')]),
+    ]);
+  }
+
+  /// The reader-facing interpretation of one measured question.
+  ///
+  /// Every sentence here is the model's own, returned by the server for a live,
+  /// validated, context-bound result. This widget chooses the order and the
+  /// headings and nothing else: it does not rewrite, shorten or complete the
+  /// prose, and it prints no figure the narrative did not already contain. The
+  /// measurement itself is drawn above by the chart, so the two are read
+  /// together.
+  Component _entrepreneurNarrative(EntrepreneurNarrative narrative) {
+    final entries = <(String, String)>[
+      ('What the answers recorded', narrative.observation),
+      ('Compared with your expectation', narrative.expectation),
+      ('What this means for the business', narrative.implication),
+      ('In one line', narrative.summary),
+    ];
+    final concept = narrative.concept;
+    final conceptBits = <String>[
+      if ('${concept['business_type'] ?? ''}'.trim().isNotEmpty)
+        '${concept['business_type']}'.trim(),
+      if ('${concept['customer_segment'] ?? ''}'.trim().isNotEmpty)
+        'targeting ${concept['customer_segment']}'.trim(),
+      if ('${concept['spend_band'] ?? ''}'.trim().isNotEmpty)
+        'at ${concept['spend_band']}'.trim(),
+      if ('${concept['location'] ?? ''}'.trim().isNotEmpty)
+        'in ${concept['location']}'.trim(),
+    ];
+    return section(classes: 'asw-rpt__insight', [
+      div(classes: 'asw-rpt__insighthead', [
+        h5(classes: 'asw-rpt__insighttitle', [
+          Component.text('Interpretation of the simulated answers'),
+        ]),
+        span(classes: 'asw-rpt__source', [
+          Component.text(narrative.isGenuineLlm
+              ? 'Written by the AI from this measurement'
+              : 'Deterministic summary · no AI interpretation'),
+        ]),
+      ]),
+      if (conceptBits.isNotEmpty)
+        p(classes: 'asw-rpt__provenance', [
+          Component.text('Confirmed concept: ${conceptBits.join(' · ')}'),
+        ]),
+      if (narrative.finding.isNotEmpty)
+        p(classes: 'asw-rpt__insighttext', [
+          strong([Component.text(narrative.finding)]),
+        ]),
+      for (final entry in entries)
+        if (entry.$2.isNotEmpty)
+          div(classes: 'asw-rpt__insightsection', [
+            span(classes: 'asw-rpt__expectationlabel', [Component.text(entry.$1)]),
+            p(classes: 'asw-rpt__insighttext', [Component.text(entry.$2)]),
+          ]),
+      if (narrative.limitations.isNotEmpty)
+        aside(classes: 'asw-rpt__insightlimitations', [
+          strong([Component.text('What this evidence cannot tell you')]),
+          for (final limitation in narrative.limitations)
+            p(classes: 'asw-rpt__insighttext', [Component.text(limitation)]),
+        ]),
+      p(classes: 'asw-rpt__provenance', [
+        Component.text(narrative.isGenuineLlm
+            ? 'Interpreted from the simulated evaluation dataset by '
+                  '${narrative.execution['model_returned']}; not admitted as a market finding.'
+            : 'No AI interpretation is bound to this measurement.'),
+      ]),
+    ]);
+  }
+
+  Component _fixedQuestionTechnicalEvidence(
+    QuestionChartRow row, ChartSpecModel? spec, QuestionChartSnapshot? snapshot) =>
+      details(classes: 'asw-rpt__qdetail', [
+        _technicalDisclosureSummary(),
+        dl(classes: 'asw-rpt__defs', [
+          _def('Question identity', row.questionId),
+          _def('Published question version', row.questionVersion ?? snapshot?.questionVersion ?? 'Not reported'),
+          _def('Measurement intent / purpose', _joinOr([row.measurementIntentId, row.questionPurpose], 'Not recorded')),
+          _def('Research objective', row.researchObjective.isEmpty ? 'Not declared.' : row.researchObjective),
+          _def('Construct / response type', '${row.constructId.isEmpty ? '—' : row.constructId} · ${_responseKindText(row.responseKind)}'),
+          _def('Instrument gate', row.instrumentGate ?? 'No gate declared'),
+          _def('Q/S/A/V and scope', spec == null ? 'Unavailable: no authorized question-specific measurement.' :
+            'Q ${spec.measurement.qualified} · S ${spec.measurement.shown} · A ${spec.measurement.answered} · V ${spec.measurement.substantive} · ${spec.denominatorScope}'),
+          _def('Snapshot / cutoff', snapshot == null ? 'Unavailable' :
+            'snapshot ${snapshot.snapshotId ?? '—'} · ${snapshot.cutoff ?? spec?.cutoff.toIso8601String() ?? 'cutoff unavailable'}'),
+          _def('Evidence context / source', spec == null ? 'Unavailable' : '${spec.evidenceContextHash} · ${spec.sourceProvenance}'),
+          if (spec != null) _def('Full source limitations', spec.limitations.join(' ')),
+          if (spec != null) _def('Admission gates', spec.admission.gates.join(' · ')),
+          _def('Explanation result / model', _joinOr([row.explanation?.resultId, row.explanation?.modelReturned], 'No persisted result')),
+          _def('Prompt / validation', _joinOr([row.explanation?.interpretationScope, row.explanation?.validationStatus], 'No persisted prompt validation')),
+          if (row.contextAwareExplanation?.isGenuineLlm == true)
+            _def('Exact model measurement echoes', row.explanation?.observation ?? 'Unavailable'),
+          if (row.entrepreneurExplanation != null)
+            _def('Narrative prompt / model', _joinOr([
+              row.entrepreneurExplanation?.execution['prompt_version']?.toString(),
+              row.entrepreneurExplanation?.execution['model_returned']?.toString(),
+              row.entrepreneurExplanation?.execution['result_id']?.toString(),
+            ], 'No persisted reader-facing narrative')),
+          _def('Permitted interpretation', row.permittedClaim.isEmpty ? 'Not declared.' : row.permittedClaim),
+          _def('Prohibited interpretation', row.prohibitedInference.isEmpty ? 'Not declared.' : row.prohibitedInference),
+        ]),
+      ]);
+
+  static String _comparisonLabel(Object? state) => switch (state) {
+    'EXPECTED_CODE_TIED_FOR_HIGHEST' => 'Expected option tied for the most selections',
+    'EXPECTED_CODE_HIGHEST_COUNT' => 'Expected option received the most selections',
+    'EXPECTED_CODE_NOT_HIGHEST' => 'Other options received more selections',
+    'EXPECTED_CODE_ZERO_SELECTIONS' => 'Expected option was not selected',
+    'MULTIPLE_EXPECTED_CODES_PER_OPTION' => 'Each expected option is compared separately',
+    'NOT_COMPARABLE_NOT_SHOWN' => 'Not comparable: question was not shown',
+    'INSUFFICIENT_EVIDENCE' => 'Insufficient substantive evidence',
+    'NON_SUBSTANTIVE_EXPECTED_CODE' => 'Expected option represents nonresponse',
+    'EXPECTATION_UNAVAILABLE' => 'No confirmed expectation is available',
+    'EXPECTATION_BINDING_INVALID' => 'Expectation could not be verified',
+    _ => 'Comparison unavailable',
+  };
+
+  Component _technicalDisclosureSummary() =>
+      summary(classes: 'asw-rpt__qdetailsummary', [
+        span([Component.text('Technical evidence and provenance')]),
+        span(classes: 'asw-rpt__chevron', [Component.text('⌄')]),
+      ]);
+
+  static String _joinOr(List<String?> values, String fallback) {
+    final joined = values.whereType<String>().where((v) => v.trim().isNotEmpty).join(' · ');
+    return joined.isEmpty ? fallback : joined;
+  }
 
   Component _copySlot(String label, String sentence) =>
       div(classes: 'asw-rpt__qcopyslot', [
@@ -2467,10 +2702,11 @@ final class AssessmentReportView extends StatelessComponent {
           p(classes: 'asw-rpt__note', [Component.text(panel.observation)]),
           p(classes: 'asw-rpt__note', [Component.text(panel.research)]),
           p(classes: 'asw-rpt__note', [Component.text(panel.planning)]),
-          p(classes: 'asw-rpt__note', [
-            strong([Component.text('Limitations: ')]),
-            Component.text(panel.limitations),
-          ]),
+          if (withoutStandardDisclosure(panel.limitations).isNotEmpty)
+            p(classes: 'asw-rpt__note', [
+              strong([Component.text('Limitations: ')]),
+              Component.text(withoutStandardDisclosure(panel.limitations)),
+            ]),
           if (panel.missingEvidenceReferences.isNotEmpty)
             p(classes: 'asw-rpt__note', [
               strong([Component.text('Still required: ')]),

@@ -318,10 +318,10 @@ class _LoginHistoryState extends State<AdminLoginHistoryPage> {
   Component _table() {
     final data = _data;
     if (_loading && data == null) {
-      return div(classes: 'sa-state lh-inline-loading', [
-        const Icon('progress_activity', size: 'sm'),
-        const Component.text('Loading sign-ins…'),
-      ]);
+      return LoadingState(
+        'Loading sign-ins…',
+        classes: 'sa-state lh-inline-loading',
+      );
     }
     if (data != null && !data.available) {
       return div(classes: 'sa-state', [

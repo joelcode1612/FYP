@@ -1,0 +1,128 @@
+{
+  "case": "second_config/O01_VALIDATION",
+  "version": "A_original",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+  "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "460ec42b0c3491a627b1d1f7ecac011d5e47aa8251fb60488fafce9eeb97037c",
+  "system_message_sha256": "f2007a57629b77962e5a3aebb79058bb60f208dd31fa996f6920cc829f2586f4",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\58c02b83-a684-4f15-97c4-415c82169ae0\\2528d001-d926-4d0c-8bb2-c7f177ee4d0b\\1\\request.json",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "The café described above is planned for Permas Jaya, Johor. It would offer coffee and tea, bread and pastries, cakes and desserts, and snacks, with dine-in, takeaway and delivery, for social visits, at a typical spend band of RM20–29.99 per person. How interested would you be in visiting this café? Select one.",
+    "justification": "O01 (stated concept interest) is measurable from confirmed stimulus: café concept, selected property location, four planned product categories, three fulfilment formats, social-visit occasion and a spending band. The item is framed as interest, not visit likelihood within a fixed window, to keep response meaning separable from the legacy visit-intent wording in the duplicate-check set; that legacy text carries no recorded construct or population, so it is treated as duplicate-check data only. No named menu item, exact price, channel or catchment boundary is asserted. Fixed options only; no free text, numeric entry or ranking.",
+    "denominator_specification": "Interest denominator = codes NONE_INT, LOW_INT, MOD_INT, HIGH_INT, VHIGH_INT. Codes CANNOT_JUDGE and PNA are excluded from that denominator and reported separately. No code appears in both the included and excluded sets; single selection required.",
+    "unresolved_assumptions": [
+      "Whether the existing visit-likelihood concept-interest wording already constitutes coverage of O01 is unresolved; this candidate is offered only as a separable interest measure.",
+      "The concept-card stimulus text and its presentation order are not specified in this payload.",
+      "'Nearby residents' has no operational catchment boundary; membership is to be verified at sampling, not by this item.",
+      "Stated interest is not evidence of demand, purchase or visit frequency.",
+      "No travel mode is assumed or measured here; walking is expected travel, never walk-in service."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:F2@495323df-a46c-4be4-95ff-aeb287c57b38",
+      "bcb:F3@97544d95-6e9c-47fa-be59-337e8a714cae",
+      "bcb:F4@19bf40b8-10ef-424a-b399-0b63856b3e2d",
+      "bcb:V3_DETAILS@10c257c3-f6e3-4a60-952f-16d58153e464",
+      "bcb:restored_v3@d9fa2d9431a3ee7d4845cd7c21ace25b88f2741d4ba63cc97f948808d90c5394",
+      "03156"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "ORDERED_SCALE",
+      "construct": "Stated interest in visiting the confirmed café concept (planned café at selected property, Permas Jaya, Johor), expressed on a five-point interest scale for the social-visit occasion; interest, not visit likelihood within a visit time window.",
+      "population": "Nearby residents of the area around selected property MD-03156, Permas Jaya, Johor; catchment and segment membership verified at sampling, not by this item.",
+      "reference_period": "None required; current stated interest at time of survey, with no visit time window.",
+      "options": [
+        {
+          "code": "NONE_INT",
+          "label": "Not at all interested",
+          "order": 0
+        },
+        {
+          "code": "LOW_INT",
+          "label": "Slightly interested",
+          "order": 1
+        },
+        {
+          "code": "MOD_INT",
+          "label": "Moderately interested",
+          "order": 2
+        },
+        {
+          "code": "HIGH_INT",
+          "label": "Very interested",
+          "order": 3
+        },
+        {
+          "code": "VHIGH_INT",
+          "label": "Extremely interested",
+          "order": 4
+        },
+        {
+          "code": "CANNOT_JUDGE",
+          "label": "Cannot judge",
+          "order": 5
+        },
+        {
+          "code": "PNA",
+          "label": "Prefer not to answer",
+          "order": 6
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Reports the distribution of stated interest in the described café concept among nearby residents. Substantive codes NONE_INT to VHIGH_INT form a five-point ordered scale; HIGH_INT and VHIGH_INT may be summarised as a top-two band. CANNOT_JUDGE indicates the concept could not be evaluated from the stimulus; PNA is a respondent refusal. Neither non-substantive code is treated as low interest. Interpretation is limited to stated interest for the social-visit occasion and must not be read as demand, purchase intent, visit frequency or price acceptance.",
+      "limitations": "Overlap with the legacy visit-likelihood wording in the duplicate-check set is possible; that text records no construct, population or objective, so coverage equivalence is unverified and requires owner review. Single-item ordinal measure; scale spacing is not interval. The stimulus card and its wording are assumed and not supplied here. Catchment 'nearby residents' lacks an operational boundary. Interest is not demand, purchase or visit frequency, and no profit or threshold inference is implied. Fulfilment formats are named only as concept attributes; no travel mode or channel capability is assumed.",
+      "unit": ""
+    }
+  },
+  "validation": {
+    "status": "REJECTED",
+    "code": "QG_CITED_FACT_NOT_CONFIRMED"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 7530,
+      "completion_tokens": 3483,
+      "total_tokens": 11013
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "086cfd978f71e629a1956e37397f2c1b4579789ddcd7357e871bcd9402cbef15"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 4554,
+    "reasoning_chars": 9986,
+    "usage": {
+      "prompt_tokens": 7530,
+      "completion_tokens": 3483,
+      "total_tokens": 11013,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2048
+    }
+  },
+  "duration_seconds": 24.311
+}

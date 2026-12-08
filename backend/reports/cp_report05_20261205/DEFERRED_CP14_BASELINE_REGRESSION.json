@@ -1,0 +1,7 @@
+{
+  "exit_code": 0,
+  "scope": "Existing hermetic EGD and CQ service-hook tests, selected in isolated temporary test-discovery directory",
+  "database_operations": 0,
+  "cloud_requests": 0,
+  "deferred_code_active": false
+}

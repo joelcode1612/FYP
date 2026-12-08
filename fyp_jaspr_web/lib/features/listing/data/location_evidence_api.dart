@@ -252,38 +252,12 @@ class DistrictStatistics {
 }
 
 abstract final class LocationEvidenceApi {
-  /// Catalogue evidence is joined to an analysed subject by the backend.
-  /// Do not infer a catalogue subject_id from a numeric rental-property ID.
-  static Future<PropertyEvidence> load(
-    String propertyId, {
-    bool catalog = true,
-  }) async {
-    if (!catalog) {
-      final response = await WebAuth.request(
-        '/api/v1/explore/properties/${Uri.encodeComponent(propertyId)}',
-      );
-      final data = response['data'] as Map?;
-      final nearest = data?['nearest_competitor'] as Map?;
-      final distance = nearest?['distance_m'] as num?;
-      final note = [
-        nearest?['name'],
-        nearest?['category']?.toString().replaceAll('_', ' '),
-        nearest?['source'],
-      ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
-      return PropertyEvidence(
-        propertyId: propertyId,
-        available: false,
-        groups: const [],
-        nearestCompetitor: EvidenceMetric(
-          key: 'nearest_competitor_distance_m',
-          label: 'Nearest F&B competitor',
-          unit: 'm',
-          value: distance,
-          status: distance == null ? 'unavailable' : 'available',
-          note: note.isEmpty ? null : note,
-        ),
-      );
-    }
+  /// The backend joins evidence to the catalogue identity: research MD-/EP-
+  /// ids use their verified subject, approved operational properties use
+  /// their validated coordinate measurements under the numeric id. Both are
+  /// served by the same catalogue endpoint; the client must not substitute an
+  /// empty evidence object for either universe.
+  static Future<PropertyEvidence> load(String propertyId) async {
     final response = await WebAuth.request(
       '/api/v1/catalog/properties/${Uri.encodeComponent(propertyId)}/evidence',
     );

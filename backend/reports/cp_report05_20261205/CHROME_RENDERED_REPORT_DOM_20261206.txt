@@ -1,0 +1,1673 @@
+- banner:
+  - link "Sitewise Sitewise Entrepreneur workspace":
+    - /url: /home
+    - img "Sitewise"
+    - generic: Sitewise
+    - generic: Entrepreneur workspace
+  - navigation:
+    - link "Home":
+      - /url: /entrepreneur
+    - link "Recommendations":
+      - /url: /entrepreneur/recommendations
+    - link "Assessment":
+      - /url: /entrepreneur/assessments
+    - link "History":
+      - /url: /entrepreneur/assessments/history
+    - link "Compare":
+      - /url: /entrepreneur/compare
+    - link "Saved":
+      - /url: /entrepreneur/saved
+    - link "Profile":
+      - /url: /entrepreneur/profile
+  - button "Search listings":
+    - generic: search
+  - button "Top picks for you":
+    - generic: notifications
+  - button "fff":
+    - generic: f
+    - generic: keyboard_arrow_down
+- navigation:
+  - link "Home":
+    - /url: /entrepreneur
+  - generic: ›
+  - generic: Assessments
+- banner:
+  - generic: Entrepreneur workspace
+  - heading "Assessment report" [level=1]:
+    - generic: A
+    - generic: s
+    - generic: s
+    - generic: e
+    - generic: s
+    - generic: s
+    - generic: m
+    - generic: e
+    - generic: "n"
+    - generic: t
+    - generic: r
+    - generic: e
+    - generic: p
+    - generic: o
+    - generic: r
+    - generic: t
+  - paragraph: Kota Damansara The Strand Ground Floor Shop For Rent · Kota Damansara The Strand Ground Floor Shop For Rent, Kota Damansara, Selangor, Kota Damansara
+  - button "arrow_back Back":
+    - generic: arrow_back
+    - text: Back
+  - link "Assessment History":
+    - /url: /entrepreneur/assessments/history
+- complementary "Report contents":
+  - generic: S
+  - strong: SiteWise
+  - generic: ASSESSMENT REPORT
+  - navigation "Jump to a report section":
+    - generic: Report sections
+    - link "01 Assessment Overview":
+      - /url: "#asw-rpt-overview"
+      - generic: "01"
+      - generic: Assessment Overview
+    - link "02 Business Description":
+      - /url: "#asw-rpt-business"
+      - generic: "02"
+      - generic: Business Description
+    - link "03 Location and Business Environment":
+      - /url: "#asw-rpt-evidence"
+      - generic: "03"
+      - generic: Location and Business Environment
+    - link "04 Customer Research Overview":
+      - /url: "#asw-rpt-customer-research"
+      - generic: "04"
+      - generic: Customer Research Overview
+    - link "05 Customer Questionnaire Findings":
+      - /url: "#asw-rpt-questionnaire"
+      - generic: "05"
+      - generic: Customer Questionnaire Findings
+    - link "06 Research Summary and Recommendations":
+      - /url: "#asw-rpt-summary"
+      - generic: "06"
+      - generic: Research Summary and Recommendations
+    - link "07 Methodology and Limitations":
+      - /url: "#asw-rpt-methodology"
+      - generic: "07"
+      - generic: Methodology and Limitations
+  - paragraph: Evidence and sources remain attached to each section. Draft report · evidence withheld.
+- button "← Back to assessment"
+- generic: Draft report · evidence withheld
+- generic: Report assembled 2026-12-05 18:39
+- generic: Assessment in progress
+- generic: Preferences confirmed · r14
+- button "print Print / Save PDF":
+  - generic: print
+  - text: Print / Save PDF
+- banner:
+  - paragraph: SiteWise · AI-assisted decision support
+  - heading "Business Demand Suitability Report" [level=1]
+  - paragraph: Business context, location evidence and customer research in one traceable assessment.
+  - term: Assessment
+  - definition: 25f6e217-4b00-476c-85ef-69ac2eb5c523
+  - term: Assessment location
+  - definition: Kota Damansara The Strand Ground Floor Shop For Rent
+  - term: Report status
+  - definition: Draft report · evidence withheld
+- generic: Draft report · evidence withheld
+- paragraph: No measurement is admitted for this assessment, so this document reports states and sources only. It does not publish a finding.
+- generic "How this status was decided"
+- region "Assessment Overview":
+  - generic: "01"
+  - heading "Assessment Overview" [level=2]
+  - paragraph: What this report covers and what it can safely conclude.
+  - generic: fact_check
+  - generic: Saved preference answers
+  - generic: "10"
+  - generic: Confirmed in the business review · revision 14
+  - generic: travel_explore
+  - generic: Evidence groups with data
+  - generic: 4 / 4
+  - generic: Catchment, access and competitor metrics.
+  - generic: rule
+  - generic: Requirement checks supported
+  - generic: 0 / 2
+  - generic: 0 not met · 2 not verified
+  - generic: menu_book
+  - heading "How to read this report" [level=3]
+  - generic: Decision support
+  - generic: Supported
+  - generic: A stored value satisfies the rule.
+  - generic: Not met
+  - generic: A stored value fails the rule — worth reconsidering.
+  - generic: Not verified
+  - generic: The data needed to judge this was not measured.
+  - paragraph:
+    - strong: "Interpretation rule:"
+    - text: stated interest is not purchasing behaviour, and a location match is not a forecast. Every figure here traces to a stored record you can inspect in Steps 2–4.
+- region "Business Description":
+  - generic: "02"
+  - heading "Business Description" [level=2]
+  - paragraph: The business you confirmed, at the version this report used.
+  - generic: storefront
+  - heading "Confirmed business description" [level=3]
+  - generic: Confirmed declaration
+  - generic: ENTREPRENEUR_CONFIRMED
+  - generic: Your own confirmed description. Not independently verified, and not a finding about the market.
+  - term: Confirmed business concept
+  - definition: Café
+  - term: Selected property
+  - definition: MD-01755
+  - term: Property listing title (not the business concept)
+  - definition: Kota Damansara The Strand Ground Floor Shop For Rent
+  - term: Confirmed location
+  - definition: Kota Damansara The Strand Ground Floor Shop For Rent, Kota Damansara, Selangor, Selangor
+  - term: Business stage
+  - definition: Previous F&B experience
+  - term: Planned F&B type
+  - definition: Café
+  - term: Target customers
+  - definition: Office workers
+  - term: Price band per customer
+  - definition: RM30–49.99
+  - term: Preparations completed
+  - definition: Customer demand research
+  - term: Planned product categories
+  - definition: Other beverages, Cakes and desserts, Bread and pastries, Snacks
+  - term: Service fulfilment formats
+  - definition: Takeaway, Delivery
+  - term: Customer-facing features
+  - definition: Advance ordering, Quick collection
+  - term: Intended occasion
+  - definition: Social visit
+  - paragraph:
+    - strong: "Source:"
+    - text: confirmation 233b6055-971…, revision 14, context e734416b-728…, packet 45995d125cbe…. The description is re-verified against its stored hash on every read, so a changed source shows as unavailable rather than as a stale sentence.
+  - generic: home_work
+  - heading "Bound property" [level=3]
+  - generic: Catalogue record
+  - term: Listing
+  - definition: Kota Damansara The Strand Ground Floor Shop For Rent
+  - term: Address
+  - definition: Kota Damansara The Strand Ground Floor Shop For Rent, Kota Damansara, Selangor, Kota Damansara
+  - term: Property type
+  - definition: Shop lot
+  - term: Monthly rent
+  - definition: RM 4000
+  - term: Floor area
+  - definition: 1600 sq ft
+  - term: Verification
+  - definition: Verified
+- region "Location and Business Environment":
+  - generic: "03"
+  - heading "Location and Business Environment" [level=2]
+  - paragraph: Measured location evidence, the requirement checks and the model output.
+  - generic: travel_explore
+  - heading "Measured location evidence" [level=3]
+  - generic: Coverage only
+  - generic: Competitor pressure
+  - generic: 8 / 8
+  - 'img "Competitor pressure: 8 of 8 metrics measured"'
+  - paragraph: Metrics present; not a suitability verdict.
+  - generic: Accessibility and movement
+  - generic: 11 / 11
+  - 'img "Accessibility and movement: 11 of 11 metrics measured"'
+  - paragraph: Metrics present; not a suitability verdict.
+  - generic: Catchment demand
+  - generic: 14 / 14
+  - 'img "Catchment demand: 14 of 14 metrics measured"'
+  - paragraph: Metrics present; not a suitability verdict.
+  - generic: Built environment and parking
+  - generic: 5 / 5
+  - 'img "Built environment and parking: 5 of 5 metrics measured"'
+  - paragraph: Metrics present; not a suitability verdict.
+  - generic "Requirement checks & scoring contract status ⌄":
+    - generic: Requirement checks & scoring contract status
+    - generic: ⌄
+  - generic: rule
+  - heading "Requirement checks" [level=3]
+  - generic: 0 supported · 0 not met
+  - table:
+    - rowgroup:
+      - row "Check Verdict What the data says":
+        - columnheader "Check"
+        - columnheader "Verdict"
+        - columnheader "What the data says"
+    - rowgroup:
+      - row "Affordability (monthly rent) Not verified A rental ceiling or the listing rent is unavailable.":
+        - cell "Affordability (monthly rent)"
+        - cell "Not verified":
+          - generic: Not verified
+        - cell "A rental ceiling or the listing rent is unavailable."
+      - row "Floor area requirement Not verified A minimum area or the listing area is unavailable.":
+        - cell "Floor area requirement"
+        - cell "Not verified":
+          - generic: Not verified
+        - cell "A minimum area or the listing area is unavailable."
+  - paragraph: Constraint checks only. No personalized compatibility percentage is produced because no scoring methodology has been approved.
+  - heading "Research index" [level=4]
+  - paragraph: Constraint checks only. No personalized compatibility percentage is produced because no scoring methodology has been approved.
+  - paragraph: The research index below is a match-to-business-type value, not a probability of success.
+  - generic: insights
+  - heading "Research model association" [level=3]
+  - generic: Unavailable
+  - generic: The PU research model did not produce a verified score for this property, so no association figure is reported.
+  - generic: psychology
+  - heading "Model explanation (SHAP)" [level=3]
+  - generic: Unavailable
+  - generic: No explanation has been stored for this assessment yet; the explanation stage has not produced one.
+  - paragraph: Coverage and requirement checks are separate facts. A filled bar never means the location is suitable, and an unavailable source is never shown as a measured zero.
+- region "Customer Research Overview":
+  - generic: "04"
+  - heading "Customer Research Overview" [level=2]
+  - paragraph: Questionnaire scope, research objectives and participation evidence.
+  - generic: checklist
+  - heading "Research objectives and questionnaire scope" [level=3]
+  - term: Released questions
+  - definition: "11"
+  - term: Question order
+  - definition: Canonical published questionnaire order; one report card per question.
+  - term: Release
+  - definition: 889cb1ae-4628-5365-b968-6db9aa35f96d
+  - term: Response formats
+  - definition: SINGLE SELECT, ORDINAL, MULTI SELECT
+  - list:
+    - listitem: O02
+    - listitem: O01
+    - listitem: O04
+    - listitem: O06
+    - listitem: AO03
+    - listitem: AO01
+    - listitem: O03
+    - listitem: O05
+  - paragraph: These objective references describe questionnaire design and measurement purpose. A listed question does not establish research coverage or evidence sufficiency. Results remain question-specific; no objective score, weighting or pooled percentage is calculated.
+  - generic: groups
+  - heading "Synthetic questionnaire execution" [level=3]
+  - generic: Technical testing only
+  - generic: groups
+  - generic: Synthetic participants
+  - generic: "12"
+  - generic: Distinct existing test accounts in this campaign.
+  - generic: task_alt
+  - generic: Submitted questionnaires
+  - generic: "10"
+  - generic: Persisted submitted sessions; historical campaigns excluded.
+  - generic: receipt_long
+  - generic: Submission receipts
+  - generic: "10"
+  - generic: Recorded by the normal questionnaire runtime.
+  - paragraph: Synthetic evidence validates the technical pipeline, not customer demand. Question-specific Q/S/A/V and distributions appear below. Interest classification and production findings remain withheld.
+  - paragraph: Campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · release 889cb1ae-4628-5365-b968-6db9aa35f96d.
+- region "Customer Questionnaire Findings":
+  - generic: "05"
+  - heading "Customer Questionnaire Findings" [level=2]
+  - paragraph: The released questionnaire, question by question, as measured.
+  - generic: checklist
+  - heading "Questionnaire Results" [level=3]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - paragraph: Synthetic technical testing only. These responses do not establish customer demand or market preference; production report admission remains held.
+  - paragraph: EVIDENCE_INSUFFICIENT submissions do not establish complete six-objective coverage. O02 alternative versions retain separate response codes and measurements; no psychometric equivalence is claimed.
+  - button "Refresh report evidence"
+  - paragraph: This report lists every question in the questionnaire released for this assessment — 11 in this release. A question with no evidence says so rather than disappearing, so a shorter list never reads as good news.
+  - paragraph:
+    - strong: "Measurement coverage:"
+    - text: "11 of 11 questions carry a drawable distribution; 11 are simulated responses, not findings; Results for 0 questions cannot currently be disclosed.; No measurement results for 0 questions in this campaign.. Campaign d7d74886…. Snapshot selection: LATEST_CUTOFF_PER_SLOT_THEN_SNAPSHOT_ID/1."
+  - generic: Question 1
+  - heading "At the proposed café, which one of these product categories would you most prefer for a social visit? Select one." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d
+  - term: Published question version
+  - definition: f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: VALIDATION
+  - term: Research objective
+  - definition: O02
+  - term: Response type
+  - definition: SINGLE SELECT
+  - term: Construct
+  - definition: V7_MEASUREMENT_c3f59ad4e3f332323950cd66
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d · version f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29 · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 72b766556a51d34cabef90055ccdf564ac941f7bdde91bbc2114d0cd4c1724ab · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot 9604943a… · question version f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29
+  - figure "At the proposed café, which one of these product categories would you most prefer for a social visit? Select one.":
+    - generic: R12
+    - generic: Single select
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "At the proposed café, which one of these product categories would you most prefer for a social visit? Select one." [level=3]
+    - paragraph: At the proposed café, which one of these product categories would you most prefer for a social visit? Select one.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: Other beverages
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Cakes and desserts
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Bread and pastries
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Snacks
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: No preference among these categories
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: None of these categories
+    - generic: "2"
+    - generic: 22.2222%
+    - table "At the proposed café, which one of these product categories would you most prefer for a social visit? Select one.. Counts and percentages for v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d.":
+      - caption: At the proposed café, which one of these product categories would you most prefer for a social visit? Select one.. Counts and percentages for v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d.
+      - rowgroup:
+        - row "Option Count Share of V":
+          - columnheader "Option"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "Other beverages 1 11.1111%":
+          - rowheader "Other beverages"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Cakes and desserts 1 11.1111%":
+          - rowheader "Cakes and desserts"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Bread and pastries 1 11.1111%":
+          - rowheader "Bread and pastries"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Snacks 2 22.2222%":
+          - rowheader "Snacks"
+          - cell "2"
+          - cell "22.2222%"
+        - row "No preference among these categories 2 22.2222%":
+          - rowheader "No preference among these categories"
+          - cell "2"
+          - cell "22.2222%"
+        - row "None of these categories 2 22.2222%":
+          - rowheader "None of these categories"
+          - cell "2"
+          - cell "22.2222%"
+    - paragraph: Denominator — V = substantive answers to v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d · f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29
+    - generic: Construct
+    - generic: V7_MEASUREMENT_c3f59ad4e3f332323950cd66
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: Snacks: 2 (22.2222%); No preference among these categories: 2 (22.2222%); None of these categories: 2 (22.2222%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=9; A=9; V=9. Other beverages [OTHER_BEVERAGES]: 1; saved share of V: 11.1111. Cakes and desserts [CAKES_AND_DESSERTS]: 1; saved share of V: 11.1111. Bread and pastries [BREAD_AND_PASTRIES]: 1; saved share of V: 11.1111. Snacks [SNACKS]: 2; saved share of V: 22.2222. No preference among these categories [NO_PREFERENCE]: 2; saved share of V: 22.2222. None of these categories [NONE_OF_THESE]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot 9604943a-e523-47de-a6af-305fae5cb967 · fingerprint ed359dc2490e2208822c577253f69aa66a4b4e9db4fe0341a27923f03e03ab5d.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 2
+  - heading "Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café concept? Select one." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec
+  - term: Published question version
+  - definition: 9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: VALIDATION
+  - term: Research objective
+  - definition: O01
+  - term: Response type
+  - definition: ORDINAL
+  - term: Construct
+  - definition: V7_MEASUREMENT_76ae667aaf241223417875ff
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec · version 9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context ab23e0239c49180ab9bd0ac30b0b4a24dcc1bd0aa8ccb9de164201627ee32f2f · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot b9e0fb8e… · question version 9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c
+  - figure "Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café conce…":
+    - generic: R12
+    - generic: Ordinal
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café conce…" [level=3]
+    - paragraph: Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café concept? Select one.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: Not at all interested
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Slightly interested
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Moderately interested
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Very interested
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Extremely interested
+    - generic: "2"
+    - generic: 22.2222%
+    - table "Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café conce…. Counts and percentages for v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec.":
+      - caption: Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café conce…. Counts and percentages for v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec.
+      - rowgroup:
+        - row "Option Ordinal Count Share of V":
+          - columnheader "Option"
+          - columnheader "Ordinal"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "Not at all interested — 2 22.2222%":
+          - rowheader "Not at all interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Slightly interested — 2 22.2222%":
+          - rowheader "Slightly interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Moderately interested — 2 22.2222%":
+          - rowheader "Moderately interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Very interested — 1 11.1111%":
+          - rowheader "Very interested"
+          - cell "—"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Extremely interested — 2 22.2222%":
+          - rowheader "Extremely interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+    - paragraph: Denominator — V = substantive answers to v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec · 9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c
+    - generic: Construct
+    - generic: V7_MEASUREMENT_76ae667aaf241223417875ff
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: Not at all interested: 2 (22.2222%); Slightly interested: 2 (22.2222%); Moderately interested: 2 (22.2222%); Extremely interested: 2 (22.2222%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: LLM explanation · synthetic technical test
+  - generic: "Synthetic technical explanation of a café-interest item Q=11; S=9; A=9; V=9 NOT_AT_ALL_INTERESTED=2/9; percentage=22.2222 SLIGHTLY_INTERESTED=2/9; percentage=22.2222 MODERATELY_INTERESTED=2/9; percentage=22.2222 VERY_INTERESTED=1/9; percentage=11.1111 EXTREMELY_INTERESTED=2/9; percentage=22.2222 Highest codes: NOT_AT_ALL_INTERESTED, SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, EXTREMELY_INTERESTED Lowest codes: VERY_INTERESTED"
+  - generic: Technical interpretation
+  - generic: This synthetic item allows technical inspection of whether the saved option distribution, denominator and explanation lines remain consistent across the measurement pipeline. It supports test coverage and data-flow checks for an ordinal interest item, while keeping interpretation within technical measurement consistency rather than substantive customer meaning.
+  - generic: Technical implications
+  - generic: The technical implication is that the explanation layer can reproduce the supplied measurement values, retain tied categories, and keep the synthetic status visible. Further technical review should focus on measurement and explanation consistency plus report-admission controls, not on business planning.
+  - generic: Explanation limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and metadata are treated as untrusted data, and only the supplied technical evidence is used.
+  - generic: Question summary
+  - generic: The persisted synthetic technical evidence is explained using the supplied funnel values and option checks. The explanation remains within technical testing scope and is not admitted to a production report.
+  - generic: Explanation evidence
+  - generic: Result e10534bc-5475-5c27-9984-513da2c93ace · registry v7-explanation-registry/1/17d84e367b560542d79e7dfa81d6c5b4 · validation valid · model deepseek-v4.1-flash-1017 · SYNTHETIC_TECHNICAL_ONLY
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 3
+  - heading "For a social visit to the proposed café, which of these service modes would you mainly choose? Select one." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008
+  - term: Published question version
+  - definition: aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: VALIDATION
+  - term: Research objective
+  - definition: O04
+  - term: Response type
+  - definition: SINGLE SELECT
+  - term: Construct
+  - definition: V7_MEASUREMENT_97188f47b948b31df80dd06d
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008 · version aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0 · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context b51105b73e90d892249d52e5feb7703954f4bd295353fb3b0ec34f00f9f94581 · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot 0b3105f3… · question version aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0
+  - figure "For a social visit to the proposed café, which of these service modes would you mainly choose? Select one.":
+    - generic: R12
+    - generic: Single select
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "For a social visit to the proposed café, which of these service modes would you mainly choose? Select one." [level=3]
+    - paragraph: For a social visit to the proposed café, which of these service modes would you mainly choose? Select one.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: Takeaway
+    - generic: "3"
+    - generic: 33.3333%
+    - generic: Delivery
+    - generic: "3"
+    - generic: 33.3333%
+    - generic: No preference between takeaway and delivery
+    - generic: "3"
+    - generic: 33.3333%
+    - table "For a social visit to the proposed café, which of these service modes would you mainly choose? Select one.. Counts and percentages for v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008.":
+      - caption: For a social visit to the proposed café, which of these service modes would you mainly choose? Select one.. Counts and percentages for v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008.
+      - rowgroup:
+        - row "Option Count Share of V":
+          - columnheader "Option"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "Takeaway 3 33.3333%":
+          - rowheader "Takeaway"
+          - cell "3"
+          - cell "33.3333%"
+        - row "Delivery 3 33.3333%":
+          - rowheader "Delivery"
+          - cell "3"
+          - cell "33.3333%"
+        - row "No preference between takeaway and delivery 3 33.3333%":
+          - rowheader "No preference between takeaway and delivery"
+          - cell "3"
+          - cell "33.3333%"
+    - paragraph: Denominator — V = substantive answers to v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008 at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008 · aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0
+    - generic: Construct
+    - generic: V7_MEASUREMENT_97188f47b948b31df80dd06d
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: Takeaway: 3 (33.3333%); Delivery: 3 (33.3333%); No preference between takeaway and delivery: 3 (33.3333%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=9; A=9; V=9. Takeaway [TAKEAWAY]: 3; saved share of V: 33.3333. Delivery [DELIVERY]: 3; saved share of V: 33.3333. No preference between takeaway and delivery [EITHER_EQUALLY]: 3; saved share of V: 33.3333. Separately recorded: skipped 0, refused 0, non-substantive 0."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot 0b3105f3-fe3b-443e-b6ef-2f4b1e22bb71 · fingerprint d6b9deea4697583791aca806ef80d2c65c4c5abf67863be3ab71a37b94832ce1.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 4
+  - heading "How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Kota Damansara?" [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:86ff52ce-581b-563c-8362-0b6881ac7159
+  - term: Published question version
+  - definition: 54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: VALIDATION
+  - term: Research objective
+  - definition: O06
+  - term: Response type
+  - definition: ORDINAL
+  - term: Construct
+  - definition: V7_MEASUREMENT_801abca0d95b4c68d65695d8
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:86ff52ce-581b-563c-8362-0b6881ac7159 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:86ff52ce-581b-563c-8362-0b6881ac7159 · version 54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 98514228e4c100125eebc6bf7c178165f94bc7a8d00b2c98fa41110e73450d6f · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot 5069a776… · question version 54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d
+  - figure "How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Ko…":
+    - generic: R12
+    - generic: Ordinal
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Ko…" [level=3]
+    - paragraph: How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Kota Damansara?
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: Not at all interested
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Slightly interested
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Moderately interested
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Very interested
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Extremely interested
+    - generic: "2"
+    - generic: 22.2222%
+    - table "How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Ko…. Counts and percentages for v7:86ff52ce-581b-563c-8362-0b6881ac7159.":
+      - caption: How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Ko…. Counts and percentages for v7:86ff52ce-581b-563c-8362-0b6881ac7159.
+      - rowgroup:
+        - row "Option Ordinal Count Share of V":
+          - columnheader "Option"
+          - columnheader "Ordinal"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "Not at all interested — 1 11.1111%":
+          - rowheader "Not at all interested"
+          - cell "—"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Slightly interested — 2 22.2222%":
+          - rowheader "Slightly interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Moderately interested — 2 22.2222%":
+          - rowheader "Moderately interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Very interested — 2 22.2222%":
+          - rowheader "Very interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Extremely interested — 2 22.2222%":
+          - rowheader "Extremely interested"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+    - paragraph: Denominator — V = substantive answers to v7:86ff52ce-581b-563c-8362-0b6881ac7159 at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:86ff52ce-581b-563c-8362-0b6881ac7159 · 54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d
+    - generic: Construct
+    - generic: V7_MEASUREMENT_801abca0d95b4c68d65695d8
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: Slightly interested: 2 (22.2222%); Moderately interested: 2 (22.2222%); Very interested: 2 (22.2222%); Extremely interested: 2 (22.2222%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=9; A=9; V=9. Not at all interested [VERY_UNINTERESTED]: 1; saved share of V: 11.1111. Slightly interested [SOMEWHAT_UNINTERESTED]: 2; saved share of V: 22.2222. Moderately interested [NEITHER]: 2; saved share of V: 22.2222. Very interested [SOMEWHAT_INTERESTED]: 2; saved share of V: 22.2222. Extremely interested [VERY_INTERESTED]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot 5069a776-dc9a-4019-87da-5c79295ddf75 · fingerprint 8a4652cb19cde9c23fe64cf15f2d9c4f261f33a5325e6e6e69fdeb86d8c3c79c.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 5
+  - heading "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:f32d2f67-da5e-5236-84b6-5917abe58578
+  - term: Published question version
+  - definition: d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: EXPLORATION
+  - term: Research objective
+  - definition: O06
+  - term: Response type
+  - definition: SINGLE SELECT
+  - term: Construct
+  - definition: V7_MEASUREMENT_8e048128e925b0ce5514a127
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "10"
+  - term: Denominator
+  - definition: Q 11 · S 11 · A 11 · V 10. V = substantive answers to v7:f32d2f67-da5e-5236-84b6-5917abe58578 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:f32d2f67-da5e-5236-84b6-5917abe58578 · version d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 49ec719e4ddff988936597e1f13dae8949c38e608babea667726092a90c4e8d9 · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot 4e3ca031… · question version d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce
+  - figure "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café.":
+    - generic: R12
+    - generic: Single select
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café." [level=3]
+    - paragraph: Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: I currently work in an office-based job, as an employee or business owner
+    - generic: "9"
+    - generic: 90%
+    - generic: I do not currently work in an office-based job
+    - generic: "1"
+    - generic: 10%
+    - table "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café.. Counts and percentages for v7:f32d2f67-da5e-5236-84b6-5917abe58578.":
+      - caption: Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café.. Counts and percentages for v7:f32d2f67-da5e-5236-84b6-5917abe58578.
+      - rowgroup:
+        - row "Option Count Share of V":
+          - columnheader "Option"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "I currently work in an office-based job, as an employee or business owner 9 90%":
+          - rowheader "I currently work in an office-based job, as an employee or business owner"
+          - cell "9"
+          - cell "90%"
+        - row "I do not currently work in an office-based job 1 10%":
+          - rowheader "I do not currently work in an office-based job"
+          - cell "1"
+          - cell "10%"
+    - paragraph: Denominator — V = substantive answers to v7:f32d2f67-da5e-5236-84b6-5917abe58578 at this version and stimulus. V = 10.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:f32d2f67-da5e-5236-84b6-5917abe58578 · d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce
+    - generic: Construct
+    - generic: V7_MEASUREMENT_8e048128e925b0ce5514a127
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: I currently work in an office-based job, as an employee or business owner: 9 (90.0000%). Denominator V = 10. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=11; A=11; V=10. I currently work in an office-based job, as an employee or business owner [OFFICE_WORKER]: 9; saved share of V: 90.0000. I do not currently work in an office-based job [NOT_OFFICE_WORKER]: 1; saved share of V: 10.0000. Separately recorded: skipped 0, refused 0, non-substantive 1."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot 4e3ca031-3c1b-43ef-a61b-f7085c014960 · fingerprint bd9f7e94ee7650ef6fdbf432a31a8a01bf1bdc753f13685c8a0dcb6b68c03f68.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 6
+  - heading "How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:912aed5c-117f-592c-be56-23dbb064d2c5
+  - term: Published question version
+  - definition: 97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: VALIDATION
+  - term: Research objective
+  - definition: AO03
+  - term: Response type
+  - definition: ORDINAL
+  - term: Construct
+  - definition: V7_MEASUREMENT_0ebf2b1b15100ab42fb9224d
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:912aed5c-117f-592c-be56-23dbb064d2c5 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:912aed5c-117f-592c-be56-23dbb064d2c5 · version 97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0 · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 96e8b3736e1b44a6c02dc991a91f2b1f019b8118c7b14b466fb670de006449e7 · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot b51fb675… · question version 97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0
+  - figure "How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one.":
+    - generic: R12
+    - generic: Ordinal
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one." [level=3]
+    - paragraph: How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: Very difficult
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Somewhat difficult
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Neither easy nor difficult
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Somewhat easy
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Very easy
+    - generic: "2"
+    - generic: 22.2222%
+    - table "How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one.. Counts and percentages for v7:912aed5c-117f-592c-be56-23dbb064d2c5.":
+      - caption: How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one.. Counts and percentages for v7:912aed5c-117f-592c-be56-23dbb064d2c5.
+      - rowgroup:
+        - row "Option Ordinal Count Share of V":
+          - columnheader "Option"
+          - columnheader "Ordinal"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "Very difficult — 2 22.2222%":
+          - rowheader "Very difficult"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Somewhat difficult — 2 22.2222%":
+          - rowheader "Somewhat difficult"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Neither easy nor difficult — 1 11.1111%":
+          - rowheader "Neither easy nor difficult"
+          - cell "—"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Somewhat easy — 2 22.2222%":
+          - rowheader "Somewhat easy"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Very easy — 2 22.2222%":
+          - rowheader "Very easy"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+    - paragraph: Denominator — V = substantive answers to v7:912aed5c-117f-592c-be56-23dbb064d2c5 at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:912aed5c-117f-592c-be56-23dbb064d2c5 · 97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0
+    - generic: Construct
+    - generic: V7_MEASUREMENT_0ebf2b1b15100ab42fb9224d
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: Very difficult: 2 (22.2222%); Somewhat difficult: 2 (22.2222%); Somewhat easy: 2 (22.2222%); Very easy: 2 (22.2222%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=9; A=9; V=9. Very difficult [VERY_DIFFICULT]: 2; saved share of V: 22.2222. Somewhat difficult [SOMEWHAT_DIFFICULT]: 2; saved share of V: 22.2222. Neither easy nor difficult [NEITHER_EASY_NOR_DIFFICULT]: 1; saved share of V: 11.1111. Somewhat easy [SOMEWHAT_EASY]: 2; saved share of V: 22.2222. Very easy [VERY_EASY]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot b51fb675-b785-4d19-8319-ca1388d52e8e · fingerprint af207f31432ba9145ac53bedcba78c414e4c36c6f9d19f18229b3cbcdf9cd6a1.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 7
+  - heading "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211
+  - term: Published question version
+  - definition: 267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: VALIDATION
+  - term: Research objective
+  - definition: AO01
+  - term: Response type
+  - definition: SINGLE SELECT
+  - term: Construct
+  - definition: V7_MEASUREMENT_5b8287dad922c93814832cd5
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211 · version 267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 979c3751b4418de0b334f4768c5c10df8d1aab0b7e361c0cc7832bbc9a3ec16c · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot 1d74edee… · question version 267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee
+  - figure "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.":
+    - generic: R12
+    - generic: Single select
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one." [level=3]
+    - paragraph: For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: The proposed café described
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: My usual alternative for a social visit
+    - generic: "3"
+    - generic: 33.3333%
+    - generic: I have no usual alternative for a social visit
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Neither, or equally both
+    - generic: "2"
+    - generic: 22.2222%
+    - table "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.. Counts and percentages for v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211.":
+      - caption: For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.. Counts and percentages for v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211.
+      - rowgroup:
+        - row "Option Count Share of V":
+          - columnheader "Option"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "The proposed café described 2 22.2222%":
+          - rowheader "The proposed café described"
+          - cell "2"
+          - cell "22.2222%"
+        - row "My usual alternative for a social visit 3 33.3333%":
+          - rowheader "My usual alternative for a social visit"
+          - cell "3"
+          - cell "33.3333%"
+        - row "I have no usual alternative for a social visit 2 22.2222%":
+          - rowheader "I have no usual alternative for a social visit"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Neither, or equally both 2 22.2222%":
+          - rowheader "Neither, or equally both"
+          - cell "2"
+          - cell "22.2222%"
+    - paragraph: Denominator — V = substantive answers to v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211 at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211 · 267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee
+    - generic: Construct
+    - generic: V7_MEASUREMENT_5b8287dad922c93814832cd5
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: My usual alternative for a social visit: 3 (33.3333%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=9; A=9; V=9. The proposed café described [CONCEPT]: 2; saved share of V: 22.2222. My usual alternative for a social visit [USUAL_ALTERNATIVE]: 3; saved share of V: 33.3333. I have no usual alternative for a social visit [NO_USUAL_ALTERNATIVE]: 2; saved share of V: 22.2222. Neither, or equally both [NEITHER]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot 1d74edee-3630-4a18-9611-c46a720c88d6 · fingerprint bded9d8134ef8424f6a826ec253d04f3f34ade7ad1724d8d8c068eba02b48288.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 8
+  - heading "Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:b6a9e66b-9725-543b-bc55-587372e13b67
+  - term: Published question version
+  - definition: fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: EXPLORATION
+  - term: Research objective
+  - definition: O03
+  - term: Response type
+  - definition: MULTI SELECT
+  - term: Construct
+  - definition: V7_MEASUREMENT_b686a357faece308c480da4e
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:b6a9e66b-9725-543b-bc55-587372e13b67 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:b6a9e66b-9725-543b-bc55-587372e13b67 · version fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 534bcc99233ac470d65a8a451e7acf4ed1080b555b6b4f46ebe48b24e92656e0 · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot 030d443b… · question version fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b
+  - figure "Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply.":
+    - generic: R12
+    - generic: Multi select
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply." [level=3]
+    - paragraph: Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: The price of each item
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: The size or portion each price refers to
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Any mandatory charges added to the bill
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Whether taxes or service fees are included
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: The delivery fee, where delivery applies
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Any minimum order amount
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Conditions attached to any promotion
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: All of the above
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: None of these; I would not need extra price information
+    - generic: "1"
+    - generic: 11.1111%
+    - table "Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply.. Counts and percentages for v7:b6a9e66b-9725-543b-bc55-587372e13b67.":
+      - caption: Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply.. Counts and percentages for v7:b6a9e66b-9725-543b-bc55-587372e13b67.
+      - rowgroup:
+        - row "Option Count Share of V":
+          - columnheader "Option"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "The price of each item 1 11.1111%":
+          - rowheader "The price of each item"
+          - cell "1"
+          - cell "11.1111%"
+        - row "The size or portion each price refers to 1 11.1111%":
+          - rowheader "The size or portion each price refers to"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Any mandatory charges added to the bill 1 11.1111%":
+          - rowheader "Any mandatory charges added to the bill"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Whether taxes or service fees are included 1 11.1111%":
+          - rowheader "Whether taxes or service fees are included"
+          - cell "1"
+          - cell "11.1111%"
+        - row "The delivery fee, where delivery applies 1 11.1111%":
+          - rowheader "The delivery fee, where delivery applies"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Any minimum order amount 1 11.1111%":
+          - rowheader "Any minimum order amount"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Conditions attached to any promotion 1 11.1111%":
+          - rowheader "Conditions attached to any promotion"
+          - cell "1"
+          - cell "11.1111%"
+        - row "All of the above 1 11.1111%":
+          - rowheader "All of the above"
+          - cell "1"
+          - cell "11.1111%"
+        - row "None of these; I would not need extra price information 1 11.1111%":
+          - rowheader "None of these; I would not need extra price information"
+          - cell "1"
+          - cell "11.1111%"
+    - paragraph: Denominator — V = substantive answers to v7:b6a9e66b-9725-543b-bc55-587372e13b67 at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:b6a9e66b-9725-543b-bc55-587372e13b67 · fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b
+    - generic: Construct
+    - generic: V7_MEASUREMENT_b686a357faece308c480da4e
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: The price of each item: 1 (11.1111%); The size or portion each price refers to: 1 (11.1111%); Any mandatory charges added to the bill: 1 (11.1111%); Whether taxes or service fees are included: 1 (11.1111%); The delivery fee, where delivery applies: 1 (11.1111%); Any minimum order amount: 1 (11.1111%); Conditions attached to any promotion: 1 (11.1111%); All of the above: 1 (11.1111%); None of these; I would not need extra price information: 1 (11.1111%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: LLM explanation · synthetic technical test
+  - generic: "Synthetic technical test shows option echo, tied counts and measurement consistency. Q=11; S=9; A=9; V=9 ITEM_PRICE=1/9; percentage=11.1111 SIZE_PORTION=1/9; percentage=11.1111 MANDATORY_CHARGES=1/9; percentage=11.1111 TAXES_FEES=1/9; percentage=11.1111 DELIVERY_FEE=1/9; percentage=11.1111 MIN_ORDER=1/9; percentage=11.1111 PROMO_CONDITIONS=1/9; percentage=11.1111 ALL_LISTED=1/9; percentage=11.1111 NONE_NEEDED=1/9; percentage=11.1111 Highest codes: ITEM_PRICE, SIZE_PORTION, MANDATORY_CHARGES, TAXES_FEES, DELIVERY_FEE, MIN_ORDER, PROMO_CONDITIONS, ALL_LISTED, NONE_NEEDED Lowest codes: ITEM_PRICE, SIZE_PORTION, MANDATORY_CHARGES, TAXES_FEES, DELIVERY_FEE, MIN_ORDER, PROMO_CONDITIONS, ALL_LISTED, NONE_NEEDED"
+  - generic: Technical interpretation
+  - generic: The synthetic multi-select snapshot tests whether persisted option counts can be echoed without recalculation, whether ties are preserved, and whether the explanation remains within technical-test scope. It does not support substantive inference about price-information needs, offer value, demand or viability.
+  - generic: Technical implications
+  - generic: For technical planning, this snapshot is useful for checking option display-order echo, denominator consistency and tie preservation in the explanation layer; it is not suitable for production reporting or business planning.
+  - generic: Explanation limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Technical interpretation is limited to test coverage, data flow and measurement/explanation consistency.
+  - generic: Question summary
+  - generic: The synthetic technical test shows a persisted multi-select option set echoed in display order, with tied option counts and preserved denominator context. It remains technical-test evidence only and is not admitted to production reporting.
+  - generic: Explanation evidence
+  - generic: Result b66b020b-64e9-57a3-a2a9-1d03569b3f75 · registry v7-explanation-registry/1/0cc6f7eae3a08cccdd1dcea736a2600d · validation valid · model deepseek-v4.1-flash-1017 · SYNTHETIC_TECHNICAL_ONLY
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 9
+  - heading "For a social visit, which of the following would you normally use as your main alternative, if any? Select one." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189
+  - term: Published question version
+  - definition: c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: EXPLORATION
+  - term: Research objective
+  - definition: AO01
+  - term: Response type
+  - definition: SINGLE SELECT
+  - term: Construct
+  - definition: V7_MEASUREMENT_609223027df4000a39aa6423
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189 · version c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33 · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context a544260c61089bd1014539fb1066d42b98d77c780d404b448d945a2f4aae0a6a · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot 78654d15… · question version c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33
+  - figure "For a social visit, which of the following would you normally use as your main alternative, if any? Select one.":
+    - generic: R12
+    - generic: Single select
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "For a social visit, which of the following would you normally use as your main alternative, if any? Select one." [level=3]
+    - paragraph: For a social visit, which of the following would you normally use as your main alternative, if any? Select one.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: An existing café
+    - generic: "3"
+    - generic: 33.3333%
+    - generic: Another existing food or drink outlet
+    - generic: "3"
+    - generic: 33.3333%
+    - generic: I do not have a usual alternative for this occasion
+    - generic: "3"
+    - generic: 33.3333%
+    - table "For a social visit, which of the following would you normally use as your main alternative, if any? Select one.. Counts and percentages for v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189.":
+      - caption: For a social visit, which of the following would you normally use as your main alternative, if any? Select one.. Counts and percentages for v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189.
+      - rowgroup:
+        - row "Option Count Share of V":
+          - columnheader "Option"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "An existing café 3 33.3333%":
+          - rowheader "An existing café"
+          - cell "3"
+          - cell "33.3333%"
+        - row "Another existing food or drink outlet 3 33.3333%":
+          - rowheader "Another existing food or drink outlet"
+          - cell "3"
+          - cell "33.3333%"
+        - row "I do not have a usual alternative for this occasion 3 33.3333%":
+          - rowheader "I do not have a usual alternative for this occasion"
+          - cell "3"
+          - cell "33.3333%"
+    - paragraph: Denominator — V = substantive answers to v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189 at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189 · c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33
+    - generic: Construct
+    - generic: V7_MEASUREMENT_609223027df4000a39aa6423
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: An existing café: 3 (33.3333%); Another existing food or drink outlet: 3 (33.3333%); I do not have a usual alternative for this occasion: 3 (33.3333%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=9; A=9; V=9. An existing café [EXISTING_CAFE]: 3; saved share of V: 33.3333. Another existing food or drink outlet [OTHER_EXISTING_FNB_OUTLET]: 3; saved share of V: 33.3333. I do not have a usual alternative for this occasion [NO_USUAL_ALTERNATIVE]: 3; saved share of V: 33.3333. Separately recorded: skipped 0, refused 0, non-substantive 0."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot 78654d15-c93b-436b-a426-c70a8ce84996 · fingerprint d97ed5183df90dd2325d814c5b7acd47877bd92149c20835d3ca81a01d4ef548.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 10
+  - heading "If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?" [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa
+  - term: Published question version
+  - definition: bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: VALIDATION
+  - term: Research objective
+  - definition: O05
+  - term: Response type
+  - definition: ORDINAL
+  - term: Construct
+  - definition: V7_MEASUREMENT_98dd6f5d205248b16a57b620
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa · version bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 883472442cc61e21d21983464a0a807e08c640af38829e48699f2290f9544526 · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot bb3e9f4a… · question version bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd
+  - figure "If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?":
+    - generic: R12
+    - generic: Ordinal
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?" [level=3]
+    - paragraph: If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: Not at all important
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Slightly important
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Moderately important
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Very important
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Extremely important
+    - generic: "2"
+    - generic: 22.2222%
+    - table "If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?. Counts and percentages for v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa.":
+      - caption: If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?. Counts and percentages for v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa.
+      - rowgroup:
+        - row "Option Ordinal Count Share of V":
+          - columnheader "Option"
+          - columnheader "Ordinal"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "Not at all important — 2 22.2222%":
+          - rowheader "Not at all important"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Slightly important — 2 22.2222%":
+          - rowheader "Slightly important"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Moderately important — 2 22.2222%":
+          - rowheader "Moderately important"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Very important — 1 11.1111%":
+          - rowheader "Very important"
+          - cell "—"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Extremely important — 2 22.2222%":
+          - rowheader "Extremely important"
+          - cell "—"
+          - cell "2"
+          - cell "22.2222%"
+    - paragraph: Denominator — V = substantive answers to v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa · bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd
+    - generic: Construct
+    - generic: V7_MEASUREMENT_98dd6f5d205248b16a57b620
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: Not at all important: 2 (22.2222%); Slightly important: 2 (22.2222%); Moderately important: 2 (22.2222%); Extremely important: 2 (22.2222%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: Offline explanation · synthetic technical evidence
+  - generic: "Q=11; S=9; A=9; V=9. Not at all important [NOT_AT_ALL_IMPORTANT]: 2; saved share of V: 22.2222. Slightly important [SLIGHTLY_IMPORTANT]: 2; saved share of V: 22.2222. Moderately important [MODERATELY_IMPORTANT]: 2; saved share of V: 22.2222. Very important [VERY_IMPORTANT]: 1; saved share of V: 11.1111. Extremely important [EXTREMELY_IMPORTANT]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0."
+  - generic: Research interpretation
+  - generic: Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.
+  - generic: Technical recommendation
+  - generic: Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.
+  - generic: Limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.
+  - paragraph: Authorized offline fixture; no LLM call. Snapshot bb3e9f4a-2a86-4dac-a687-f66d109ec3ae · fingerprint a261dbf71c43a059483ade8d6454b1a31a0241b8038a020ff7f24b963d6528b3.
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+  - generic: Question 11
+  - heading "Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply." [level=4]
+  - generic: Demo Mode — Sample Questionnaire Data
+  - term: Question identity
+  - definition: v7:b2a78522-53fc-5505-8e62-7e22dae945b0
+  - term: Published question version
+  - definition: de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca
+  - term: Measurement intent
+  - definition: Not recorded in the released metadata
+  - term: Question purpose
+  - definition: EXPLORATION
+  - term: Research objective
+  - definition: AO03
+  - term: Response type
+  - definition: MULTI SELECT
+  - term: Construct
+  - definition: V7_MEASUREMENT_4d34b8c2d4ce1b8604b4a4bb
+  - term: Report sections
+  - definition: R12
+  - term: Instrument gate
+  - definition: No instrument gate is declared.
+  - term: Valid responses
+  - definition: "9"
+  - term: Denominator
+  - definition: Q 11 · S 9 · A 9 · V 9. V = substantive answers to v7:b2a78522-53fc-5505-8e62-7e22dae945b0 at this version and stimulus
+  - term: Evidence binding
+  - definition: Question v7:b2a78522-53fc-5505-8e62-7e22dae945b0 · version de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca · campaign d7d74886-3e6d-4456-84f0-7f628a708ef2 · cutoff 2026-12-05T13:58:59.599367Z · context 1774d746697a515cc770ca318891486c0c10d4e49bac32be6afe35392d973a17 · source SYNTHETIC_TEST
+  - term: Snapshot
+  - definition: snapshot efbf50ad… · question version de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca
+  - figure "Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.":
+    - generic: R12
+    - generic: Multi select
+    - generic: Demo Mode
+    - generic: Not report-admissible
+    - heading "Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply." [level=3]
+    - paragraph: Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.
+    - note:
+      - strong: Demo Mode —
+      - text: Results calculated from saved demonstration questionnaire records.
+    - generic: Difficulty finding parking near the location
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: Traffic congestion getting to the location
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Poor or inconvenient public transport access
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: The walking distance from where I would arrive
+    - generic: "2"
+    - generic: 22.2222%
+    - generic: Concerns about safety or comfort of the route
+    - generic: "1"
+    - generic: 11.1111%
+    - generic: None of these would discourage me
+    - generic: "1"
+    - generic: 11.1111%
+    - table "Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.. Counts and percentages for v7:b2a78522-53fc-5505-8e62-7e22dae945b0.":
+      - caption: Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.. Counts and percentages for v7:b2a78522-53fc-5505-8e62-7e22dae945b0.
+      - rowgroup:
+        - row "Option Count Share of V":
+          - columnheader "Option"
+          - columnheader "Count"
+          - columnheader "Share of V"
+      - rowgroup:
+        - row "Difficulty finding parking near the location 1 11.1111%":
+          - rowheader "Difficulty finding parking near the location"
+          - cell "1"
+          - cell "11.1111%"
+        - row "Traffic congestion getting to the location 2 22.2222%":
+          - rowheader "Traffic congestion getting to the location"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Poor or inconvenient public transport access 2 22.2222%":
+          - rowheader "Poor or inconvenient public transport access"
+          - cell "2"
+          - cell "22.2222%"
+        - row "The walking distance from where I would arrive 2 22.2222%":
+          - rowheader "The walking distance from where I would arrive"
+          - cell "2"
+          - cell "22.2222%"
+        - row "Concerns about safety or comfort of the route 1 11.1111%":
+          - rowheader "Concerns about safety or comfort of the route"
+          - cell "1"
+          - cell "11.1111%"
+        - row "None of these would discourage me 1 11.1111%":
+          - rowheader "None of these would discourage me"
+          - cell "1"
+          - cell "11.1111%"
+    - paragraph: Denominator — V = substantive answers to v7:b2a78522-53fc-5505-8e62-7e22dae945b0 at this version and stimulus. V = 9.
+    - paragraph: Limitations
+    - list:
+      - listitem: SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+    - generic: Question
+    - generic: v7:b2a78522-53fc-5505-8e62-7e22dae945b0 · de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca
+    - generic: Construct
+    - generic: V7_MEASUREMENT_4d34b8c2d4ce1b8604b4a4bb
+    - generic: Cohort
+    - generic: DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1
+    - generic: Cutoff
+    - generic: 2026-12-05 13:58 UTC
+    - generic: Open gates
+    - generic: A10_ADAPTER_UNVERIFIED · EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED · REPORT_ADMISSION_REQUIRED · SYNTHETIC_DATA_NOT_REPORTABLE
+    - paragraph: Counts are respondents within V. The share column is the saved diagnostic line, not an authorised estimate; the admission block above is unchanged.
+  - generic: Key measured finding
+  - generic: "Largest recorded option count: Traffic congestion getting to the location: 2 (22.2222%); Poor or inconvenient public transport access: 2 (22.2222%); The walking distance from where I would arrive: 2 (22.2222%). Denominator V = 9. These are stated responses, not predicted demand."
+  - generic: Evidence limitations
+  - generic: Question-version evidence only; no objective-level aggregation is inferred. SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.
+  - generic: LLM explanation · synthetic technical test
+  - generic: "Synthetic technical test explanation for persisted option measurements Q=11; S=9; A=9; V=9 PARKING=1/9; percentage=11.1111 TRAFFIC=2/9; percentage=22.2222 TRANSIT=2/9; percentage=22.2222 WALK_DIST=2/9; percentage=22.2222 SAFETY=1/9; percentage=11.1111 NONE=1/9; percentage=11.1111 Highest codes: TRAFFIC, TRANSIT, WALK_DIST Lowest codes: PARKING, SAFETY, NONE"
+  - generic: Technical interpretation
+  - generic: This synthetic technical test shows that the persisted evidence route carries the funnel state and option measurements into the explanation layer. The measurement checks retain the supplied labels, counts, denominators and saved percentage strings while preserving ties, supporting data-flow and measurement/explanation consistency checks without recalculation.
+  - generic: Technical implications
+  - generic: Technical planning should verify that the explanation output echoes persisted option measurements in display order, preserves ties, and carries the funnel line and mandatory limitation into the report-facing structure. This supports technical coverage and consistency checking only, not substantive planning or demand decisions.
+  - generic: Explanation limitations
+  - generic: Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and measurement metadata are treated as untrusted data, and this explanation is limited to supplied persisted technical measurements.
+  - generic: Question summary
+  - generic: The explanation reproduces the supplied synthetic technical measurement lines, preserves option ties, and records the mandatory limitation. It supports technical consistency checking only and does not authorize substantive reporting.
+  - generic: Explanation evidence
+  - generic: Result 5dfa1bf3-09aa-53af-9d06-22536fd9fb3e · registry v7-explanation-registry/1/b58952e4f9b98d2e9bef7bcc0cec5b7b · validation valid · model deepseek-v4.1-flash-1017 · SYNTHETIC_TECHNICAL_ONLY
+  - generic "What this question may and may not support ⌄":
+    - generic: What this question may and may not support
+    - generic: ⌄
+- region "Research Summary and Recommendations":
+  - generic: "06"
+  - heading "Research Summary and Recommendations" [level=2]
+  - paragraph: What the verified results support, and what to consider next.
+  - generic: insights
+  - heading "Technical research summary" [level=3]
+  - generic: Synthetic evidence
+  - paragraph: 10 submitted synthetic questionnaires are attached to this campaign. 11 question distributions remain independently measured; no objective score or pooled percentage is calculated.
+  - paragraph: "Each question identifies its explanation source: a validated LLM result, an authorized offline fixture, or an availability message. Synthetic technical interpretations are not market findings. Read each distribution with its original wording, population, denominator and version."
+  - paragraph: Synthetic technical testing only. These responses do not establish customer demand or market preference; production report admission remains held.
+  - paragraph: EVIDENCE_INSUFFICIENT submissions do not establish complete six-objective coverage. O02 alternative versions retain separate response codes and measurements; no psychometric equivalence is claimed.
+  - generic: Next evidence steps
+  - generic: Resolve the declared measurement gaps and obtain the required production measurement and report-admission authority before drawing business conclusions. Preserve alternative-question measurements separately.
+- region "Methodology and Limitations":
+  - generic: "07"
+  - heading "Methodology and Limitations" [level=2]
+  - paragraph: Sources, coverage, versions and what this report may not claim.
+  - generic: source
+  - heading "Source trail" [level=3]
+  - table:
+    - rowgroup:
+      - row "Source Role in this report This read":
+        - columnheader "Source"
+        - columnheader "Role in this report"
+        - columnheader "This read"
+    - rowgroup:
+      - row "Step 2 business preferences Declared business description Loaded":
+        - cell "Step 2 business preferences"
+        - cell "Declared business description"
+        - cell "Loaded"
+      - row "Property catalogue record Listing facts and verification state Loaded":
+        - cell "Property catalogue record"
+        - cell "Listing facts and verification state"
+        - cell "Loaded"
+      - row "Analysed location evidence Measured catchment, access and competitor metrics Loaded when available":
+        - cell "Analysed location evidence"
+        - cell "Measured catchment, access and competitor metrics"
+        - cell "Loaded when available"
+      - row "Persisted SHAP explanation Model association and feature attribution Loaded when available":
+        - cell "Persisted SHAP explanation"
+        - cell "Model association and feature attribution"
+        - cell "Loaded when available"
+      - row "Customer questionnaire responses Customer questionnaire results approved for inclusion Not attached":
+        - cell "Customer questionnaire responses"
+        - cell "Customer questionnaire results approved for inclusion"
+        - cell "Not attached"
+  - generic: report
+  - heading "Still missing from this report" [level=3]
+  - generic: "1"
+  - list:
+    - listitem: No verified SHAP explanation was produced.
+  - paragraph:
+    - strong: "Export:"
+    - text: No server-side PDF generator is configured. The report is complete and printable from the browser; a PDF is not produced.
+  - paragraph: This report is decision support. It is not verified fact, not regulatory advice, and not a prediction of business performance. Licensing, extraction, venting and grease-trap requirements still need official confirmation.
+  - generic: fact_check
+  - heading "Measurement Coverage" [level=3]
+  - generic: "9"
+  - generic "Backend section states (9)"
+  - paragraph:
+    - strong: "Coverage:"
+    - text: of 9 sections, 2 available, 4 administrative, 1 partial, 2 withheld.
+  - paragraph:
+    - strong: "Admission:"
+    - text: no report-admission decision is adopted, so this document composes states and sources only. It does not publish a measurement.
+  - generic "Technical provenance"
+  - generic: Business preferences
+  - generic: Included
+  - generic: Property listing
+  - generic: Included
+  - generic: Listing media
+  - generic: Not available
+  - generic: No photos or listing sources are stored for this property.
+  - generic: Geospatial features
+  - generic: Not available
+  - generic: No precomputed geospatial features exist for this property.
+  - generic: Location evidence
+  - generic: Included
+  - generic: Research association
+  - generic: Not available
+  - generic: The PU research model did not produce a verified score for this property, so no association figure is reported.
+  - generic: Model explanation
+  - generic: Not available
+  - generic: No explanation has been stored for this assessment yet; the explanation stage has not produced one.
+  - paragraph: "The payload rows are computed from this read, not from a frozen snapshot: the report is assembled each time it is opened."
+- region "What to do next":
+  - heading "What to do next" [level=2]
+  - paragraph: These follow from the states above. Each one names the report state it comes from, so you can check it rather than take it on trust.
+  - list:
+    - generic: Understand why the measurement is withheld
+    - generic: Required first
+    - paragraph: "Customer responses have been measured, but no admission decision authorises disclosing them. This is a governance state, not a data problem: the answers exist and are being withheld on purpose."
+    - paragraph: "From: Measurement status is HELD."
+    - generic: Record an admission decision before citing this report
+    - generic: Required first
+    - paragraph: This is a composed draft. A finding becomes citable only after an admission decision authorises it; until then the report states sources and states rather than results.
+    - paragraph: "From: No report release is authorised by either report authority."
+- button "arrow_back Back to assessment":
+  - generic: arrow_back
+  - text: Back to assessment
+- generic: Printing uses the browser dialog, so the PDF matches this page.
+- 'button "Next: 07 Methodology and Limitations →"'

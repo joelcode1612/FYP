@@ -1,0 +1,62 @@
+[
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "65d32f6e-bbf6-4e77-908d-5e70c1a765f0",
+    "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "3a43b0ad-613d-4ac1-b63d-6fa4f25cdf82",
+    "question_id": "v7:90fdecf5-01f6-5482-afeb-ca67f11feca1"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "d8fb1b13-ab10-4f93-a9c8-66d754baaab0",
+    "question_id": "v7:bf8499fc-97c1-5b8f-b6e2-5cb614c83919"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "b5ec084f-a3b0-4d6b-8c0b-bacbd8f3bd22",
+    "question_id": "v7:ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "e04a5668-c1d7-49f2-b1d1-e5e5a91df34b",
+    "question_id": "v7:e40b90fb-ab32-52f3-8628-0c24d565ceec"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "24e96ba1-e16b-4b9f-8e9a-74fa1179dc7e",
+    "question_id": "v7:e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "81e5b949-267e-4450-84d9-c6392ccf9c0b",
+    "question_id": "v7:5008296a-f332-55f0-8ef3-e99f891ff658"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "ce23ed47-d245-4382-9651-bce6bef6b582",
+    "question_id": "v7:82a39f6c-c950-5bb4-b380-9837c0a50662"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "c8ddf1ab-6619-4967-9c0c-81aa2fffb17a",
+    "question_id": "v7:97e5c361-aa08-522f-bfa1-cf70659d43ab"
+  },
+  {
+    "error": "CqRefused",
+    "code": "EXPLANATION_CONTEXT_RESULT_BINDING_INVALID",
+    "run_id": "7cbd4e33-784f-42d3-a7ff-28e84203b750",
+    "question_id": "v7:75478fe4-0ec9-538d-a5ab-5afecc6c6678"
+  }
+]

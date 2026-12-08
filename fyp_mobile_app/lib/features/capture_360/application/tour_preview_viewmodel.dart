@@ -29,7 +29,7 @@ import 'package:fyp/features/capture_360/domain/sphere/sphere_target.dart';
 /// Preview/edit state for a captured tour. Loads the persisted frame
 /// manifest and the capture records, keeps the incremental stitching verdicts
 /// visible after the capture screen is gone (26-point legacy tours only),
-/// regenerates the panorama after retakes, finishes an interrupted Sitewise
+/// regenerates the panorama after retakes, finishes an interrupted SiteWise
 /// upload, submits for verification and deletes. Retakes clear one target's
 /// record so the live capture session resumes at that direction with every
 /// other frame kept.
@@ -281,7 +281,7 @@ class TourPreviewViewModel extends ChangeNotifier {
   bool get hasPanorama => tour?.panoramaPath != null;
 
   /// True for a 38-point tour in a live build, where the backend handoff —
-  /// not the legacy panorama upload record — decides what the Sitewise card
+  /// not the legacy panorama upload record — decides what the SiteWise card
   /// and the panorama panel show. Demo builds and 26-point legacy tours keep
   /// the device-local behaviour untouched.
   bool get liveBackend => _sphereEngine && MobileConfig.usesLiveApi;
@@ -290,7 +290,7 @@ class TourPreviewViewModel extends ChangeNotifier {
   /// property, so the preview shows the backend result.
   bool get canonicalReady => liveBackend && canonical != null;
 
-  /// What the Sitewise card should offer, mapped from the local handoff
+  /// What the SiteWise card should offer, mapped from the local handoff
   /// record and the canonical metadata onto the spec §14 states. The values
   /// follow the real lifecycle: a finished job is visible as canonical
   /// metadata, a failed handoff as the recorded failure, everything in
@@ -311,12 +311,12 @@ class TourPreviewViewModel extends ChangeNotifier {
   /// card's honest retry message.
   String? get handoffError => backendSession?.lastError;
 
-  /// True when a panorama exists on this device but Sitewise has never
+  /// True when a panorama exists on this device but SiteWise has never
   /// accepted this exact file. The upload is the only step that makes a
   /// capture visible to buyers, so an interrupted one stays on screen.
   bool get uploadPending {
     // A 38-point live tour has no legacy upload record by design: its
-    // Sitewise state is the backend handoff, not this record.
+    // SiteWise state is the backend handoff, not this record.
     if (liveBackend) return false;
     final path = tour?.panoramaPath;
     if (path == null || !MobileConfig.usesLiveApi) return false;
@@ -324,7 +324,7 @@ class TourPreviewViewModel extends ChangeNotifier {
     return record == null || !record.accepted || record.panoramaPath != path;
   }
 
-  /// True when the current panorama is the copy Sitewise accepted, so the
+  /// True when the current panorama is the copy SiteWise accepted, so the
   /// review screen can say so instead of offering a second upload.
   bool get panoramaPublished =>
       !liveBackend && MobileConfig.usesLiveApi && hasPanorama && !uploadPending;
@@ -481,13 +481,13 @@ class TourPreviewViewModel extends ChangeNotifier {
     }
     if (!MobileConfig.usesLiveApi) {
       error =
-          'Uploading needs the live Sitewise service '
+          'Uploading needs the live SiteWise service '
           '(a demo build keeps no property records).';
       notifyListeners();
       return false;
     }
     generating = true;
-    stage = 'Uploading panorama to Sitewise…';
+    stage = 'Uploading panorama to SiteWise…';
     error = null;
     notifyListeners();
     try {
@@ -497,7 +497,7 @@ class TourPreviewViewModel extends ChangeNotifier {
       if (previous != null &&
           previous.accepted &&
           previous.covers(path, bytes.length)) {
-        error = 'Sitewise already holds this panorama.';
+        error = 'SiteWise already holds this panorama.';
         return false;
       }
       final record = PanoramaUploadRecord(
@@ -519,7 +519,7 @@ class TourPreviewViewModel extends ChangeNotifier {
       return true;
     } catch (e) {
       error =
-          'The panorama was generated on this device, but the Sitewise upload '
+          'The panorama was generated on this device, but the SiteWise upload '
           'failed: $e The frames and the panorama are kept — you can retry.';
       return false;
     } finally {
@@ -635,7 +635,7 @@ class TourPreviewViewModel extends ChangeNotifier {
   // Cloud draft status (§5): three honest lines only.
   // ------------------------------------------------------------------
 
-  /// True when Sitewise has confirmed every unit the queue knows about —
+  /// True when SiteWise has confirmed every unit the queue knows about —
   /// the panorama AND all backed-up originals. A tour with no queue
   /// document (captured before the queue existed) falls back to the
   /// backend's own canonical state, never to a local assumption.
@@ -664,7 +664,7 @@ class TourPreviewViewModel extends ChangeNotifier {
       return 'Syncing to SiteWise…';
     }
     if ((state?.failedFrames ?? 0) > 0) {
-      return 'Some photographs still need to sync — Sitewise will retry.';
+      return 'Some photographs still need to sync — SiteWise will retry.';
     }
     if (cloudSyncing) return 'Syncing to SiteWise…';
     return 'Draft saved on this device';
@@ -707,7 +707,7 @@ class TourPreviewViewModel extends ChangeNotifier {
       canonical = null;
       canonicalError = readableFailure(
         e,
-        fallback: 'The Sitewise panorama state could not be read.',
+        fallback: 'The SiteWise panorama state could not be read.',
       );
     }
     try {
@@ -762,7 +762,7 @@ class TourPreviewViewModel extends ChangeNotifier {
     return keys.every((key) => form[key] == true);
   }
 
-  /// Whether Sitewise holds a verified canonical panorama for this property:
+  /// Whether SiteWise holds a verified canonical panorama for this property:
   /// the canonical metadata (which only exists after the confirmation
   /// endpoint verified the stored object) or the server's own
   /// `panorama_uploaded` flag.
@@ -862,7 +862,7 @@ class TourPreviewViewModel extends ChangeNotifier {
       return queueState?.panoramaConfirmed ?? false;
     } on Object catch (e) {
       error =
-          'The Sitewise synchronization could not resume: '
+          'The SiteWise synchronization could not resume: '
           '${readableFailure(e, fallback: 'sync error')} '
           'The frames and the panorama are kept on this device — you can '
           'retry.';
@@ -1099,7 +1099,7 @@ class TourPreviewViewModel extends ChangeNotifier {
   }
 }
 
-/// What the preview's Sitewise card offers for a 38-point live tour. Derived
+/// What the preview's SiteWise card offers for a 38-point live tour. Derived
 /// state, not a status value invented for the UI: every branch maps onto the
 /// backend lifecycle (canonical metadata, recorded sync status).
 enum BackendHandoffUiState {

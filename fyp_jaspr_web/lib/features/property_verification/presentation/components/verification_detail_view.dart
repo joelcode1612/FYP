@@ -401,7 +401,7 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
       [
         _tabButton('overview', 'Overview'),
         _tabButton('ownership', 'Ownership Evidence'),
-        if (component.showPanorama) _tabButton('panorama', '360° Inspection'),
+        if (component.showPanorama) _tabButton('panorama', '360° Virtual Tour'),
         _tabButton('intelligence', 'Location Intelligence'),
       ],
     );
@@ -503,7 +503,7 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
             _agentBlock(detail),
             if (inspection.isNotEmpty)
               section(classes: 'vd-panel', [
-                h3([Component.text('Submitted Agent inspection checklist')]),
+                h3([Component.text('Submitted Agent verification checklist')]),
                 for (final (key, title) in const [
                   ('floor_area_verified', 'Floor area'),
                   ('condition_verified', 'Condition'),
@@ -671,11 +671,11 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
     return section(classes: 'sw-r4-inspection', [
       h3([
         const Icon('fact_check', size: 'sm'),
-        Component.text('Submitted agent inspection'),
+        Component.text('Submitted agent verification'),
       ]),
       if (inspection.isEmpty)
         p(classes: 'small muted', [
-          Component.text('No submitted agent inspection is available.'),
+          Component.text('No submitted agent verification is available.'),
         ])
       else
         div(classes: 'sw-r4-inspection-rows', [
@@ -952,7 +952,7 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
                 for (final (id, name) in const [
                   ('property', 'Property information'),
                   ('ownership', 'Ownership evidence'),
-                  ('inspection', 'Agent inspection'),
+                  ('inspection', 'Agent verification'),
                   ('panorama', '360-degree panorama'),
                 ])
                   option(
@@ -1163,7 +1163,7 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
           'Ownership verification',
           axes.ownershipVerification.replaceAll('_', ' '),
         ),
-        _infoRow('Agent inspection', axes.agentInspectionLabel),
+        _infoRow('Agent verification', axes.agentInspectionLabel),
         _infoRow('360° panorama', axes.panoramaLabel),
         _infoRow('Publication', axes.isLive ? 'Published' : 'Not published'),
       ]),
@@ -1174,7 +1174,7 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
   Component _agentBlock(VerificationDetail detail) {
     final agent = detail.agentAssignment;
     return section(classes: 'vd-panel', [
-      h3([Component.text('Agent inspection')]),
+      h3([Component.text('Agent verification')]),
       div(classes: 'vd-info', [
         _infoRow('Progress', agent.stageLabel),
         if (agent.assigned) _infoRow('Agent', agent.displayName),

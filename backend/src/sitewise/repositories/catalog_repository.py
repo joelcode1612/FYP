@@ -1,7 +1,8 @@
 """Read-only access to the imported property catalogue and its analysed evidence.
 
-The catalogue (the ``fyp.catalogue_properties`` view over the canonical
-``fyp.rental_properties`` rows, 955 research rows) and the geospatial
+The catalogue (the ``fyp.catalogue_properties`` unified view over the canonical
+``fyp.rental_properties`` rows, one row per approved and published operational
+property) and the geospatial
 feature table (``fyp.property_inference_features``, 1,849 rows) are
 populated by the import/analysis pipeline, not by this API. Everything here is
 a SELECT against those tables through the analytics session; nothing writes to
@@ -57,17 +58,8 @@ PROPERTY_SELECT = ", ".join(f"p.{c}" for c in PROPERTY_COLUMNS) + (
 PUBLIC_CATALOGUE_SQL = """
     SELECT id, title, address, city, state, postcode, rental_rm, size_sqft,
            latitude, longitude, property_type, image_url, source_url,
-           NULL::double precision AS suitability_score, dataset_validation,
-           rental_property_id
+           suitability_score, dataset_validation, rental_property_id
     FROM fyp.catalogue_properties
-    UNION ALL
-    SELECT id::text, name, COALESCE(address_formatted, address), city, state,
-           postcode, rental_price, COALESCE(size_sqft, built_up_sqft),
-           latitude, longitude, property_type, catalogue_image_url,
-           catalogue_source_url, NULL::double precision, NULL::text, id
-    FROM fyp.rental_properties
-    WHERE catalogue_id IS NULL AND is_published IS TRUE AND verification_status = 'approved'
-      AND NOT EXISTS (SELECT 1 FROM fyp.catalogue_properties c WHERE c.id = rental_properties.id::text)
 """
 PROPERTY_FROM = (
     f"FROM ({PUBLIC_CATALOGUE_SQL}) p "
@@ -448,6 +440,151 @@ class CatalogRepository:
         )
         return [{"value": row["value"], "total": int(row["total"])} for row in rows]
 
+    def _operational_evidence(self, property_id: str) -> dict | None:
+        """Evidence for an approved published operational listing.
+
+        The unified catalogue addresses such listings by their numeric id
+        (``COALESCE(catalogue_id, id::text)``). They have no research inference
+        row; their authoritative inputs are the coordinate-fenced Expanded64
+        measurement snapshot in ``fyp.property_geospatial_features``. Every
+        value below comes from that snapshot (or the DOSM district datasets
+        keyed by its verified administrative context) with its recorded
+        source. Missing values stay unavailable; nothing is imputed.
+        """
+        if not (property_id.isascii() and property_id.isdecimal()):
+            return None
+        row = self.session.execute(
+            text("""
+                SELECT id, latitude, longitude FROM fyp.rental_properties
+                WHERE id = :pid AND catalogue_id IS NULL
+                  AND is_published IS TRUE AND verification_status = 'approved'
+            """),
+            {"pid": int(property_id)},
+        ).mappings().first()
+        if row is None:
+            return None
+
+        from sitewise.services.expanded64_enrichment import persisted_association
+
+        state = persisted_association(
+            self.session, row["id"], row["latitude"], row["longitude"],
+            read_score=False,
+        )
+        unavailable = {
+            "property_id": property_id,
+            "available": False,
+            "groups": [],
+        }
+        if state["calculation_status"] in ("pending", "running"):
+            return {**unavailable,
+                    "reason": "Verified coordinate measurements are still pending."}
+        values = state.get("_validated_vector") or {}
+        sources = state.get("feature_sources") or {}
+        if not any(_number(value) is not None for value in values.values()):
+            return {**unavailable,
+                    "reason": "No validated coordinate measurements exist for this property."}
+
+        context = state.get("district_context") or {}
+        # Only names whose definitions are the same as the research evidence
+        # metric are aliased. Unmatched metrics stay unavailable rather than
+        # borrowing a differently defined measurement.
+        aliases = {
+            "competitor_count_500m": "fnb_competitors_500m",
+            "competitor_count_1000m": "fnb_competitors_1000m",
+        }
+
+        def note(name: str) -> str | None:
+            source = sources.get(name)
+            return (
+                "Verified coordinate measurement"
+                + (f" · {source}" if source else "")
+            )
+
+        groups: dict[str, list[dict]] = {key: [] for key in _GROUP_LABELS}
+        for column, group, label, unit in _COLUMN_METRICS:
+            if column == "district_income_median_myr":
+                raw = context.get("income_median")
+                metric_note = (
+                    f"DOSM district household income · {context.get('date')}"
+                    if raw is not None else None
+                )
+            else:
+                name = aliases.get(column, column)
+                raw = values.get(name)
+                metric_note = note(name) if _number(raw) is not None else None
+            groups[group].append(_metric(column, label, unit, raw, metric_note))
+
+        for json_key, group, key, label, unit in _JSON_METRICS:
+            raw = values.get(json_key)
+            groups[group].append(
+                _metric(key, label, unit, raw,
+                        note(json_key) if _number(raw) is not None else None)
+            )
+
+        population: dict[str, Any] = {}
+        for radius, key, label in (
+            (500, "pop_500m", "Estimated residents within 500 m"),
+            (1000, "pop_1000m", "Estimated residents within 1 km"),
+            (2000, "pop_2000m", "Estimated residents within 2 km"),
+            (3000, "pop_3000m", "Estimated residents within 3 km"),
+        ):
+            raw = values.get(key)
+            population[key] = raw
+            groups["demand"].append(
+                _metric(key, label, "people", raw,
+                        "WorldPop 2025 constrained 100 m estimate"
+                        if _number(raw) is not None else None)
+            )
+        for key, label in (
+            ("pop_age_0_14_500m", "Ages 0–14 within 500 m"),
+            ("pop_age_15_24_500m", "Ages 15–24 within 500 m"),
+            ("pop_age_25_34_500m", "Ages 25–34 within 500 m"),
+            ("pop_age_0_14_1km", "Ages 0–14 within 1 km"),
+            ("pop_age_15_24_1km", "Ages 15–24 within 1 km"),
+            ("pop_age_25_34_1km", "Ages 25–34 within 1 km"),
+        ):
+            raw = values.get(key)
+            groups["demand"].append(
+                _metric(key, label, "people", raw,
+                        note(key) if _number(raw) is not None else None)
+            )
+
+        extra = {
+            "district": context.get("district"),
+            "state_dosm": context.get("state"),
+            "landscan_property_2024_licence_pending": population,
+        }
+        dosm_keys = self._dosm_district_keys(property_id, extra)
+        groups["demand"].insert(0, self._district_population(dosm_keys, extra))
+        snapshots = [
+            category.get("last_success_at")
+            for category in state.get("categories", {}).values()
+            if category.get("last_success_at")
+        ]
+        return {
+            "property_id": property_id,
+            "available": True,
+            "analysis_status": state["calculation_status"],
+            "feature_snapshot_at": max(snapshots) if snapshots else None,
+            "district": context.get("district"),
+            "state_dosm": context.get("state"),
+            "coordinate_quality": "VERIFIED_COORDINATE_MEASUREMENTS",
+            "district_statistics": self._district_statistics(dosm_keys, extra),
+            "join_status": {
+                "property": "APPROVED_PUBLISHED_OPERATIONAL_PROPERTY",
+                "demand": "EXPANDED64_VALIDATED_VECTOR",
+                "accessibility": "EXPANDED64_VALIDATED_VECTOR",
+                "district_income": (
+                    dosm_keys[2] if dosm_keys else "UNRESOLVED_DISTRICT"
+                ),
+            },
+            "groups": [
+                {"key": key, "label": label, "metrics": groups[key]}
+                for key, label in _GROUP_LABELS.items()
+                if groups[key]
+            ],
+        }
+
     def get_evidence(self, property_id: str) -> dict:
         """Analysed location evidence for one property.
 
@@ -470,6 +607,9 @@ class CatalogRepository:
         )
 
         if row is None:
+            operational = self._operational_evidence(property_id)
+            if operational is not None:
+                return operational
             return {
                 "property_id": property_id,
                 "available": False,

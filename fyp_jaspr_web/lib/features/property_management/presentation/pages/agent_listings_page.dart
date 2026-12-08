@@ -60,10 +60,7 @@ class _AgentListingsPageState extends State<AgentListingsPage> {
           if (!snapshot.hasData) {
             return snapshot.connectionState == ConnectionState.done
                 ? _errorState(snapshot.error)
-                : div(classes: 'loading', [
-                    span(classes: 'spinner', []),
-                    Component.text('Loading assignments…'),
-                  ]);
+                : loadingState('Loading assignments…');
           }
           final all = snapshot.data!;
           final rows = _matching(all);

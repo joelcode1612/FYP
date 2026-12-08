@@ -154,7 +154,7 @@ const _ownerSteps = <_ProcessStepData>[
     'Submit the required documents through the property verification flow.',
   ),
   _ProcessStepData(
-    'Inspection and 360° evidence',
+    'Verification and 360° evidence',
     'Only your assigned Agent performs the independent inspection and '
         'captures the virtual tour.',
   ),
@@ -178,7 +178,7 @@ const _agentSteps = <_ProcessStepData>[
     'Open the property and use its existing 360° capture action.',
   ),
   _ProcessStepData(
-    'Submit inspection to Admin',
+    'Submit verification to Admin',
     'After checks and a completed 360° panorama, confirm and send the property for Admin review.',
   ),
 ];

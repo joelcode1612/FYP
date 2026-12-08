@@ -165,7 +165,7 @@ class PropertyVerificationProgressView extends StatelessWidget {
       'pending' => 'Awaiting Administrator Review',
       'requested' when _ownerEvidenceOutstanding => 'Awaiting Owner Evidence',
       'requested' => 'Awaiting Agent Response',
-      'accepted' => 'Inspection in Progress',
+      'accepted' => 'Verification in Progress',
       'needs_correction' => 'Correction Required',
       'declined' => 'Request Declined',
       'approved' when !published => 'Approved — Awaiting Publication',
@@ -181,23 +181,23 @@ class PropertyVerificationProgressView extends StatelessWidget {
     }
     return switch (_effectiveStatus.toLowerCase()) {
       'submitted' || 'awaiting_review' || 'pending' =>
-        'The property inspection has been completed and submitted. The '
+        'The property verification has been completed and submitted. The '
             'Administrator is reviewing the result.',
       'requested' when _ownerEvidenceOutstanding =>
         'The property owner has been asked to provide ownership evidence '
-            'before the inspection can continue.',
+            'before verification can continue.',
       'requested' =>
-        'The inspection request was sent and the assigned Agent has not '
+        'The verification request was sent and the assigned Agent has not '
             'responded yet.',
       'accepted' =>
         'The Agent is completing the on-site inspection against the recorded '
             'checks.',
       'needs_correction' =>
         'The Agent requested corrections. Follow the existing workflow before '
-            'the inspection can continue.',
+            'the verification can continue.',
       'declined' =>
         (declineReason ?? '').trim().isEmpty
-            ? 'The Agent declined this inspection request.'
+            ? 'The Agent declined this verification request.'
             : declineReason!.trim(),
       'approved' when !published =>
         'The Administrator approved the property. Publication is recorded '
@@ -496,7 +496,7 @@ class PropertyVerificationProgressView extends StatelessWidget {
               const SizedBox(width: 10),
               const Expanded(
                 child: Text(
-                  'Inspection Completion',
+                  'Verification Completion',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -1015,7 +1015,7 @@ class PropertyVerificationProgressView extends StatelessWidget {
     ),
     _fact('Requested', _formatOptional(listing.requestedAt)),
     _fact('Agent responded', _formatOptional(listing.respondedAt)),
-    _fact('Inspection submitted', _formatOptional(listing.agentSubmittedAt)),
+    _fact('Verification submitted', _formatOptional(listing.agentSubmittedAt)),
     _fact('Checklist updated', _formatOptional(listing.inspectionUpdatedAt)),
   ];
 

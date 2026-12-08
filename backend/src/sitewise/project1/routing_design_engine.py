@@ -386,6 +386,16 @@ class TransitionDesign:
 EGD_TRANSITION_VERSION = 'ar-transition-egd/1'
 EGD_EXECUTION_MODE = 'EGD_CS_READY_SET/1'
 
+# CP-01: `scope` on an authority is the authorization class ('PRODUCTION' for a
+# release authority, 'INTERNAL_TEST_ONLY' for the test harness). The execution
+# scope that a respondent actually ran under is a separate, re-derived fact and
+# is reported as `execution_scope`. The execution digest continues to seal the
+# authorization class, so every digest issued before this separation is still
+# byte-identical and historical receipts remain verifiable.
+def transition_digest_input(body, authority):
+    """Digest input for one transition execution (authorization class sealed)."""
+    return {**body, 'scope': authority.scope}
+
 
 @dataclass(frozen=True)
 class EvidenceRequirement:
@@ -484,6 +494,11 @@ class TransitionReleaseAuthority:
     receipt: str
     policies: tuple[AuthorizedTerminalPolicy, ...] = ()
     scope: str = 'PRODUCTION'
+    # Admitted execution scope of the underlying grant. `scope` above answers
+    # "is this a release authority?"; this answers "what did the respondent
+    # actually run under?". CP-01 keeps them distinct so an ISOLATED_TEST grant
+    # no longer reports `adaptive_execution.scope=PRODUCTION`.
+    execution_scope: str = 'PRODUCTION'
 
 
 def transition_digest(value) -> str:
@@ -832,7 +847,7 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
     def result(status,next_id=None,reason=None,policy_id=None):
         body={'version':design.version,'execution_mode':design.execution_mode,'design_digest':fingerprint,
             'configuration_id':design.configuration_id,'revision':design.revision,
-            'authority_receipt':authority.receipt,'scope':authority.scope,
+            'authority_receipt':authority.receipt,'scope':getattr(authority,'execution_scope',authority.scope),
             'answer_digest':transition_digest([asdict(a) for a in sorted(answers,key=lambda a:a.question_id)]),
             'status':status,'next_question_id':next_id,'reason':reason,'policy_id':policy_id,
             'can_submit':status in {'NORMAL_COMPLETE','EARLY_COMPLETE','SCREEN_OUT'} or
@@ -841,7 +856,7 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
             'eligibility':eligibility,'evidence':evidence,'unresolved_mandatory':sorted(mandatory),
             'catalogue_digest':p.catalogue_digest,'selection_policy_id':p.selection_policy_id,
             'stopping_policy_id':p.stopping_policy_id,'trace':trace}
-        return {**body,'execution_digest':transition_digest(body)}
+        return {**body,'execution_digest':transition_digest(transition_digest_input(body,authority))}
     permitted={t.policy_id:t for t in design.terminals if t.policy_id}
     for policy in authority.policies:
         if policy.kind=='SCREEN_OUT' and policy.policy_id in permitted and permitted[policy.policy_id].kind=='SCREEN_OUT':
@@ -979,11 +994,12 @@ def _execute_transitions(design, *, authority,configuration_id,revision,answers=
     def result(kind, next_question=None, reason=None):
         evidence = {'version': TRANSITION_VERSION, 'design_digest': fingerprint,
                     'configuration_id': configuration_id, 'revision': revision,
-                    'authority_receipt': authority.receipt, 'scope': authority.scope,
+                    'authority_receipt': authority.receipt,
+                    'scope': getattr(authority,'execution_scope',authority.scope),
                     'answer_digest': transition_digest([asdict(a) for a in answers]),
                     'status': kind, 'next_question_id': next_question,
                     'reason': reason, 'trace': trace}
-        return {**evidence, 'execution_digest': transition_digest(evidence)}
+        return {**evidence, 'execution_digest': transition_digest(transition_digest_input(evidence,authority))}
 
     while current in questions:
         if current in visited:
@@ -1185,6 +1201,7 @@ def execute_release_transitions(design, *, grant,release,answers=(),blocked_ques
         if not bundle.get('evidence_catalogue_adoption_ids'):
             raise TransitionRefused('AR_EGD_CATALOGUE_AUTHORITY_REQUIRED')
     authority=TransitionReleaseAuthority(transition_digest(design),design.configuration_id,
-        design.revision,grant.receipt,policies)
+        design.revision,grant.receipt,policies,
+        execution_scope='PRODUCTION' if production else 'ISOLATED_TEST')
     return _execute_transitions(design,authority=authority,configuration_id=design.configuration_id,
         revision=design.revision,answers=answers,blocked_questions=blocked_questions)

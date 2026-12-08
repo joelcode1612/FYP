@@ -1,0 +1,658 @@
+/// Stage 4 state for the Adaptive Routing preparation workflow.
+///
+/// The generation notifier owns questions. This notifier owns the separate,
+/// owner-authorized chain that starts from the confirmed question pool:
+/// prepare → disclose → consent → execute → review → adopt → EGD-CS policy.
+/// Nothing here adopts a design silently, calls a cloud model before an explicit
+/// grant, or treats a failed read as an empty result.
+library;
+
+import 'package:jaspr_riverpod/jaspr_riverpod.dart';
+
+import 'package:sitewise_jaspr_web/core/utils/web_api_client.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/stage4_adaptive_routing_api.dart';
+
+final stage4AdaptiveRoutingPortsProvider =
+    Provider<Stage4AdaptiveRoutingPort>(
+  (ref) => const ApiStage4AdaptiveRoutingRepository(WebApiClient()),
+);
+
+final class Stage4AdaptiveRoutingState {
+  const Stage4AdaptiveRoutingState({
+    this.binding,
+    this.loading = false,
+    this.busy,
+    this.poolInput,
+    this.executionPreview,
+    this.authorizationId,
+    this.executionResult,
+    this.candidates = const [],
+    this.designs = const [],
+    this.poolPolicy,
+    this.executionContract,
+    this.policyDraft,
+    this.preparedPolicy,
+    this.sourceErrors = const {},
+    this.consentAcknowledged = false,
+    this.executeAcknowledged = false,
+    this.policyAcknowledged = false,
+    this.busyCandidates = const {},
+    this.message,
+    this.actionFailed = false,
+  });
+
+  static const initial = Stage4AdaptiveRoutingState();
+
+  final Stage4DevelopmentArgs? binding;
+  final bool loading;
+
+  /// Human-readable label for the single running owner action, when any.
+  final String? busy;
+
+  final Map<String, dynamic>? poolInput;
+  final Map<String, dynamic>? executionPreview;
+
+  /// The durable authorization returned by an explicit owner consent grant.
+  /// It is never set by preparation, preview, page load or readback.
+  final String? authorizationId;
+  final Map<String, dynamic>? executionResult;
+
+  final List<Map<String, dynamic>> candidates;
+  final List<AdaptiveDesign> designs;
+  final Map<String, dynamic>? poolPolicy;
+  final Map<String, dynamic>? executionContract;
+  final Map<String, dynamic>? policyDraft;
+  final Map<String, dynamic>? preparedPolicy;
+
+  /// Per-source read failures. A failed design read must not erase a good
+  /// execution-contract read, so the panel renders each source separately.
+  final Map<String, String> sourceErrors;
+
+  final bool consentAcknowledged;
+  final bool executeAcknowledged;
+  final bool policyAcknowledged;
+  final Set<String> busyCandidates;
+  final String? message;
+  final bool actionFailed;
+
+  bool get hasBinding => binding != null;
+
+  bool get confirmedPoolReady {
+    final count = poolInput?['confirmed_question_count'];
+    return count is int && count > 0;
+  }
+
+  bool get consentReady => executionPreview?['ready_for_consent'] == true;
+
+  bool get wholePoolReady => poolPolicy?['ready'] == true;
+
+  bool get policyAdopted =>
+      executionContract?['ready_set_policy_adopted'] == true;
+
+  List<Map<String, dynamic>> get reviewCandidates => [
+    for (final row in candidates)
+      if (row['status'] == 'CANDIDATE' || row['status'] == 'UNDER_REVIEW') row,
+  ];
+
+  List<Map<String, dynamic>> get blockers {
+    final rows = <Map<String, dynamic>>[];
+    for (final raw in (poolInput?['blockers'] as List?) ?? const []) {
+      if (raw is String) rows.add({'reason': raw});
+    }
+    for (final raw in (executionPreview?['blockers'] as List?) ?? const []) {
+      if (raw is String) rows.add({'reason': raw});
+    }
+    for (final raw in (poolPolicy?['blockers'] as List?) ?? const []) {
+      if (raw is Map) {
+        rows.add(Map<String, dynamic>.from(raw));
+      } else if (raw is String) {
+        rows.add({'reason': raw});
+      }
+    }
+    for (final raw in (executionContract?['blockers'] as List?) ?? const []) {
+      if (raw is String) rows.add({'reason': raw});
+    }
+    return rows;
+  }
+
+  Stage4AdaptiveRoutingState copyWith({
+    Stage4DevelopmentArgs? binding,
+    bool? loading,
+    String? busy,
+    bool clearBusy = false,
+    Map<String, dynamic>? poolInput,
+    bool clearPoolInput = false,
+    Map<String, dynamic>? executionPreview,
+    bool clearExecutionPreview = false,
+    String? authorizationId,
+    bool clearAuthorizationId = false,
+    Map<String, dynamic>? executionResult,
+    bool clearExecutionResult = false,
+    List<Map<String, dynamic>>? candidates,
+    List<AdaptiveDesign>? designs,
+    Map<String, dynamic>? poolPolicy,
+    bool clearPoolPolicy = false,
+    Map<String, dynamic>? executionContract,
+    bool clearExecutionContract = false,
+    Map<String, dynamic>? policyDraft,
+    bool clearPolicyDraft = false,
+    Map<String, dynamic>? preparedPolicy,
+    bool clearPreparedPolicy = false,
+    Map<String, String>? sourceErrors,
+    bool clearSourceErrors = false,
+    bool? consentAcknowledged,
+    bool? executeAcknowledged,
+    bool? policyAcknowledged,
+    Set<String>? busyCandidates,
+    String? message,
+    bool clearMessage = false,
+    bool? actionFailed,
+  }) => Stage4AdaptiveRoutingState(
+    binding: binding ?? this.binding,
+    loading: loading ?? this.loading,
+    busy: clearBusy ? null : (busy ?? this.busy),
+    poolInput: clearPoolInput ? null : (poolInput ?? this.poolInput),
+    executionPreview: clearExecutionPreview
+        ? null
+        : (executionPreview ?? this.executionPreview),
+    authorizationId: clearAuthorizationId
+        ? null
+        : (authorizationId ?? this.authorizationId),
+    executionResult: clearExecutionResult
+        ? null
+        : (executionResult ?? this.executionResult),
+    candidates: candidates ?? this.candidates,
+    designs: designs ?? this.designs,
+    poolPolicy: clearPoolPolicy ? null : (poolPolicy ?? this.poolPolicy),
+    executionContract: clearExecutionContract
+        ? null
+        : (executionContract ?? this.executionContract),
+    policyDraft: clearPolicyDraft ? null : (policyDraft ?? this.policyDraft),
+    preparedPolicy: clearPreparedPolicy
+        ? null
+        : (preparedPolicy ?? this.preparedPolicy),
+    sourceErrors: clearSourceErrors
+        ? const {}
+        : (sourceErrors ?? this.sourceErrors),
+    consentAcknowledged: consentAcknowledged ?? this.consentAcknowledged,
+    executeAcknowledged: executeAcknowledged ?? this.executeAcknowledged,
+    policyAcknowledged: policyAcknowledged ?? this.policyAcknowledged,
+    busyCandidates: busyCandidates ?? this.busyCandidates,
+    message: clearMessage ? null : (message ?? this.message),
+    actionFailed: actionFailed ?? this.actionFailed,
+  );
+}
+
+/// Why a candidate is offered a particular decision control.
+String stage4RoutingCandidateAction(Map<String, dynamic> candidate) {
+  final status = candidate['status'];
+  if (status == 'CANDIDATE') return 'review';
+  if (status != 'UNDER_REVIEW') return '';
+  if (candidate['decision'] == 'PROPOSE') return 'adopt';
+  if (candidate['abstention_code'] == 'INDEPENDENT_QUESTION') {
+    return 'independent';
+  }
+  return '';
+}
+
+class Stage4AdaptiveRoutingNotifier
+    extends Notifier<Stage4AdaptiveRoutingState> {
+  Stage4AdaptiveRoutingPort get _ports =>
+      ref.read(stage4AdaptiveRoutingPortsProvider);
+
+  @override
+  Stage4AdaptiveRoutingState build() => Stage4AdaptiveRoutingState.initial;
+
+  /// Binds one confirmed Stage 4 pool. A different revision is a different
+  /// authority set, so all prior grants, drafts and results are discarded.
+  Future<void> bind(
+    Stage4DevelopmentArgs args, {
+    bool refresh = false,
+  }) async {
+    if (state.binding == args && !refresh && !state.loading) return;
+    state = Stage4AdaptiveRoutingState(binding: args, loading: true);
+    await _readAll();
+    if (ref.mounted) state = state.copyWith(loading: false);
+  }
+
+  Future<void> refresh() async {
+    final args = state.binding;
+    if (args == null) return;
+    await _readAll();
+  }
+
+  Future<void> _readAll() async {
+    await _readPool();
+    await _readPreview();
+    await _readCandidates();
+    await _readDesigns();
+    await _readPolicy();
+    await _readContract();
+  }
+
+  Future<void> _readPool() async {
+    final args = state.binding;
+    if (args == null) return;
+    try {
+      final value = await _ports.preparePool(
+        args.assessmentId,
+        expectedRevision: args.expectedRevision,
+      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          poolInput: value,
+          sourceErrors: _without('pool'),
+        );
+      }
+    } catch (error) {
+      _sourceError('pool', error);
+    }
+  }
+
+  Future<void> _readPreview() async {
+    final args = state.binding;
+    if (args == null) return;
+    try {
+      final value = await _ports.executionPreview(
+        args.assessmentId,
+        args.expectedRevision,
+      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          executionPreview: value,
+          sourceErrors: _without('consent'),
+        );
+      }
+    } catch (error) {
+      _sourceError('consent', error);
+    }
+  }
+
+  Future<void> _readCandidates() async {
+    final args = state.binding;
+    if (args == null) return;
+    try {
+      final value = await _ports.candidates(args.assessmentId);
+      final rows = [
+        for (final raw in (value['candidates'] as List?) ?? const [])
+          if (raw is Map) Map<String, dynamic>.from(raw),
+      ];
+      if (ref.mounted) {
+        state = state.copyWith(
+          candidates: rows,
+          sourceErrors: _without('candidates'),
+        );
+      }
+    } catch (error) {
+      _sourceError('candidates', error);
+    }
+  }
+
+  Future<void> _readDesigns() async {
+    final args = state.binding;
+    if (args == null) return;
+    try {
+      final value = await _ports.designs(args.assessmentId);
+      if (ref.mounted) {
+        state = state.copyWith(
+          designs: value,
+          sourceErrors: _without('designs'),
+        );
+      }
+    } catch (error) {
+      _sourceError('designs', error);
+    }
+  }
+
+  Future<void> _readPolicy({bool loadDraft = false}) async {
+    final args = state.binding;
+    if (args == null) return;
+    try {
+      final value = await _ports.poolPolicy(
+        args.assessmentId,
+        args.expectedRevision,
+      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          poolPolicy: value,
+          sourceErrors: _without('policy'),
+        );
+      }
+    } catch (error) {
+      _sourceError('policy', error);
+    }
+    if (!loadDraft || !state.wholePoolReady) return;
+    await previewPolicy();
+  }
+
+  Future<void> _readContract() async {
+    final args = state.binding;
+    if (args == null) return;
+    try {
+      final value = await _ports.executionContract(
+        args.assessmentId,
+        args.expectedRevision,
+      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          executionContract: value,
+          sourceErrors: _without('contract'),
+        );
+      }
+    } catch (error) {
+      _sourceError('contract', error);
+    }
+  }
+
+  void _sourceError(String key, Object error) {
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      sourceErrors: {...state.sourceErrors, key: '$error'},
+    );
+  }
+
+  Map<String, String> _without(String key) {
+    final next = Map<String, String>.from(state.sourceErrors)..remove(key);
+    return next;
+  }
+
+  void setConsentAcknowledged(bool value) {
+    state = state.copyWith(consentAcknowledged: value);
+  }
+
+  void setExecuteAcknowledged(bool value) {
+    state = state.copyWith(executeAcknowledged: value);
+  }
+
+  void setPolicyAcknowledged(bool value) {
+    state = state.copyWith(policyAcknowledged: value);
+  }
+
+  Future<void> previewExecution() async {
+    final args = state.binding;
+    if (args == null) return;
+    await _act('Reading the exact execution disclosure', () async {
+      final value = await _ports.executionPreview(
+        args.assessmentId,
+        args.expectedRevision,
+      );
+      state = state.copyWith(
+        executionPreview: value,
+        consentAcknowledged: false,
+        executeAcknowledged: false,
+        clearAuthorizationId: true,
+        sourceErrors: _without('consent'),
+        message: 'The exact execution disclosure was read. No consent was granted.',
+      );
+    });
+  }
+
+  /// Records an owner decision. It never calls the cloud provider.
+  Future<void> grantConsent() async {
+    final args = state.binding;
+    final preview = state.executionPreview;
+    if (args == null || preview == null) return;
+    if (preview['ready_for_consent'] != true) {
+      state = state.copyWith(
+        actionFailed: true,
+        message: 'The server has not marked this execution ready for consent.',
+      );
+      return;
+    }
+    if (!state.consentAcknowledged) {
+      state = state.copyWith(
+        actionFailed: true,
+        message: 'Review and acknowledge the exact disclosure before granting consent.',
+      );
+      return;
+    }
+    final hash = preview['manifest_sha256'];
+    if (hash is! String || hash.isEmpty) return;
+    await _act('Recording your execution consent', () async {
+      final result = await _ports.grantExecution(
+        args.assessmentId,
+        args.expectedRevision,
+        hash,
+        newAdaptiveRoutingRequestId(),
+      );
+      final authorization = result['authorization_id'];
+      if (authorization is! String || authorization.isEmpty) {
+        throw StateError('The consent response did not name an authorization.');
+      }
+      state = state.copyWith(
+        authorizationId: authorization,
+        consentAcknowledged: false,
+        executeAcknowledged: false,
+        message: result['already_recorded'] == true
+            ? 'The earlier consent for this exact manifest is still valid.'
+            : 'Execution consent recorded for this exact manifest. No provider call has been made.',
+      );
+    });
+  }
+
+  /// The one and only Stage 4 control that starts a genuine AR cloud call.
+  Future<void> executeCloudDesign() async {
+    final args = state.binding;
+    final authorization = state.authorizationId;
+    if (args == null || authorization == null) return;
+    if (!state.executeAcknowledged) {
+      state = state.copyWith(
+        actionFailed: true,
+        message: 'Confirm that the recorded consent is the one you want to execute.',
+      );
+      return;
+    }
+    await _act('Running Adaptive Routing design', () async {
+      final execution = await _ports.execute(
+        args.assessmentId,
+        authorization,
+      );
+      Map<String, dynamic>? result;
+      try {
+        result = await _ports.executionResult(
+          args.assessmentId,
+          authorization,
+        );
+      } catch (_) {
+        // The synchronous execute response is still authoritative; readback is
+        // a recovery path, not a second execution.
+        result = execution;
+      }
+      state = state.copyWith(
+        executionResult: result,
+        executeAcknowledged: false,
+        message: 'Adaptive Routing execution finished. Review the recorded designs before adopting anything.',
+      );
+      await _readCandidates();
+      await _readDesigns();
+      await _readPolicy();
+      await _readContract();
+    });
+  }
+
+  Future<void> reviewCandidate(String candidateId) =>
+      _candidateAction(candidateId, 'review');
+
+  Future<void> adoptCandidate(String candidateId) =>
+      _candidateAction(candidateId, 'adopt');
+
+  Future<void> confirmIndependentCandidate(String candidateId) =>
+      _candidateAction(candidateId, 'independent');
+
+  Future<void> _candidateAction(String candidateId, String action) async {
+    final args = state.binding;
+    if (args == null) return;
+    final label = switch (action) {
+      'review' => 'Opening routing candidate for review',
+      'adopt' => 'Adopting this routing rule',
+      _ => 'Confirming independent question applicability',
+    };
+    await _act(
+      label,
+      () async {
+        switch (action) {
+          case 'review':
+            await _ports.reviewCandidate(
+              args.assessmentId,
+              candidateId,
+              'Stage 4 owner reviewed routing candidate $candidateId.',
+            );
+          case 'adopt':
+            await _ports.adoptCandidate(
+              args.assessmentId,
+              candidateId,
+              args.expectedRevision,
+              'Stage 4 owner adopted routing rule $candidateId.',
+            );
+          default:
+            await _ports.confirmIndependent(
+              args.assessmentId,
+              candidateId,
+              args.expectedRevision,
+              'Stage 4 owner confirmed independent question $candidateId.',
+            );
+        }
+        state = state.copyWith(
+          message: switch (action) {
+            'review' => 'Candidate $candidateId is now under review.',
+            'adopt' => 'Routing rule $candidateId was adopted for the current revision.',
+            _ => 'Independent applicability for $candidateId was confirmed.',
+          },
+        );
+        await _readCandidates();
+        await _readDesigns();
+        await _readPolicy();
+        await _readContract();
+      },
+      candidateId: candidateId,
+    );
+  }
+
+  Future<void> previewPolicy() async {
+    final args = state.binding;
+    if (args == null) return;
+    if (!state.wholePoolReady) {
+      state = state.copyWith(
+        actionFailed: true,
+        message: 'Every confirmed question needs exactly one current owner routing disposition first.',
+      );
+      return;
+    }
+    await _act('Reading the exact EGD-CS evidence catalogue', () async {
+      final draft = await _ports.policyDraft(
+        args.assessmentId,
+        args.expectedRevision,
+      );
+      state = state.copyWith(
+        policyDraft: draft,
+        preparedPolicy: null,
+        policyAcknowledged: false,
+        sourceErrors: _without('draft'),
+        message: 'The exact evidence catalogue is open for review. Nothing has been adopted.',
+      );
+    });
+  }
+
+  Future<void> preparePolicy() async {
+    final args = state.binding;
+    final draft = state.policyDraft;
+    if (args == null || draft == null) return;
+    if (!state.policyAcknowledged) {
+      state = state.copyWith(
+        actionFailed: true,
+        message: 'Review and acknowledge the exact evidence catalogue before preparing it.',
+      );
+      return;
+    }
+    final policy = draft['policy'];
+    final terminals = draft['terminal_policies'];
+    if (policy is! Map<String, dynamic> || terminals is! List) return;
+    await _act('Preparing the exact EGD-CS policy', () async {
+      final prepared = await _ports.preparePolicy(
+        args.assessmentId,
+        args.expectedRevision,
+        policy,
+        terminals,
+        'Stage 4 owner prepared the exact EGD-CS policy for revision ${args.expectedRevision}.',
+      );
+      state = state.copyWith(
+        preparedPolicy: prepared,
+        policyAcknowledged: false,
+        message: 'The exact policy manifest is prepared. Adoption is still a separate act.',
+      );
+    });
+  }
+
+  Future<void> adoptPolicy() async {
+    final args = state.binding;
+    final prepared = state.preparedPolicy;
+    if (args == null || prepared == null) return;
+    if (!state.policyAcknowledged) {
+      state = state.copyWith(
+        actionFailed: true,
+        message: 'Explicitly approve the prepared evidence catalogue and execution policy.',
+      );
+      return;
+    }
+    final hash = prepared['manifest_sha256'];
+    if (hash is! String || hash.isEmpty) return;
+    await _act('Adopting the EGD-CS execution policy', () async {
+      await _ports.adoptPolicy(
+        args.assessmentId,
+        args.expectedRevision,
+        hash,
+        'Stage 4 owner explicitly approved the exact evidence catalogue and EGD-CS execution policy.',
+      );
+      state = state.copyWith(
+        policyAcknowledged: false,
+        message: 'The EGD-CS execution policy was adopted for this confirmed pool.',
+      );
+      await _readPolicy();
+      await _readContract();
+    });
+  }
+
+  Future<void> _act(
+    String label,
+    Future<void> Function() body, {
+    String? candidateId,
+  }) async {
+    if (state.busy != null) return;
+    state = state.copyWith(
+      busy: label,
+      clearMessage: true,
+      actionFailed: false,
+      busyCandidates: candidateId == null
+          ? state.busyCandidates
+          : {...state.busyCandidates, candidateId},
+    );
+    try {
+      await body();
+    } catch (error) {
+      if (ref.mounted) {
+        state = state.copyWith(
+          actionFailed: true,
+          message: '$label failed: $error',
+        );
+      }
+    } finally {
+      if (ref.mounted) {
+        final next = Set<String>.from(state.busyCandidates);
+        if (candidateId != null) next.remove(candidateId);
+        state = state.copyWith(
+          clearBusy: true,
+          busyCandidates: next,
+        );
+      }
+    }
+  }
+}
+
+/// Page-scoped: one binding, one consent chain, one EGD-CS decision set.
+final stage4AdaptiveRoutingProvider =
+    NotifierProvider.autoDispose<
+      Stage4AdaptiveRoutingNotifier,
+      Stage4AdaptiveRoutingState
+    >(Stage4AdaptiveRoutingNotifier.new);

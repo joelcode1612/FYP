@@ -2969,6 +2969,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
                 _openStageWhenEnterable(record, 'business_requirements'),
             onContinue: () =>
                 _openStageWhenEnterable(record, 'assessment_report'),
+            // The rail's completion tick must be the same server verdict the
+            // shared stepper renders, not a receipt from a generation campaign.
+            workflowReadiness: _workflowReadiness,
           ),
         if (selected.key == 'assessment_report')
           ..._reportStep(record, selected),
@@ -3480,16 +3483,26 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     bool busy = false,
     Map<String, String> diagnostics = const {},
     (String, Future<void> Function())? action,
-  }) => div(
-    classes: 'm2-entry__state',
-    attributes: <String, String>{'aria-live': 'polite', ...diagnostics},
-    [
-      if (busy)
-        span(
-          classes: 'm2-entry__spinner',
-          attributes: const {'role': 'status', 'aria-label': 'Loading'},
-          [],
-        ),
+  }) {
+    final stateAttributes = <String, String>{
+      'aria-live': 'polite',
+      ...diagnostics,
+    };
+
+    // The shared page mode replaces the former bespoke spinner markup while
+    // keeping diagnostics and the scoped entry-state class hook intact.
+    if (busy) {
+      return LoadingState(
+        title,
+        detail: detail,
+        mode: LoadingMode.page,
+        icon: 'fact_check',
+        classes: 'm2-entry__state',
+        attributes: stateAttributes,
+      );
+    }
+
+    return div(classes: 'm2-entry__state', attributes: stateAttributes, [
       p(classes: 'm2-entry__state-title', [Component.text(title)]),
       if (detail != null)
         p(classes: 'm2-entry__state-detail', [Component.text(detail)]),
@@ -3499,8 +3512,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           variant: 'secondary',
           onClick: () => action.$2(),
         ),
-    ],
-  );
+    ]);
+  }
 
   Future<void> _resolveM2Link(String assessmentId) async {
     if (_m2LinkFor != assessmentId) return;

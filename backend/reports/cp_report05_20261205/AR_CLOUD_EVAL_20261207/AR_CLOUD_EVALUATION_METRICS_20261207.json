@@ -1,0 +1,80 @@
+{
+  "contract_version": "ar-cloud-evaluation-metrics/1",
+  "prompt_version": "AR-LT-PROMPT-4-POOL-2",
+  "fingerprint": "7bd5fdf6e175416db6407e70fe1f5bda6101b8dff08853e051a94a53c6120faa",
+  "provider": "tokenharbor / deepseek-v4.1-flash-1017",
+  "historical_ep02341": {
+    "questions": 2,
+    "proposals": 0,
+    "abstentions": 2,
+    "admitted": 2,
+    "validation_accepted": 2,
+    "correct_independent": 2,
+    "incorrect_dependencies": 0,
+    "seconds": 8.858,
+    "usage": {
+      "prompt_tokens": 8368,
+      "completion_tokens": 642,
+      "total_tokens": 9010
+    }
+  },
+  "new_calls": {
+    "A": {
+      "questions": 11,
+      "proposals": 0,
+      "abstentions": 11,
+      "admitted": 11,
+      "validation_accepted": 11,
+      "correct_independent": 11,
+      "missed_executable_dependencies": 0,
+      "incorrect_dependencies": 0,
+      "unnecessary_abstentions": 0,
+      "provider_seconds": 40.644,
+      "usage": {
+        "prompt_tokens": 37449,
+        "completion_tokens": 4832,
+        "total_tokens": 42281
+      }
+    },
+    "B": {
+      "questions": 2,
+      "proposals": 0,
+      "abstentions": 2,
+      "admitted": 2,
+      "validation_accepted": 2,
+      "correct_independent": 2,
+      "missed_executable_dependencies": 0,
+      "incorrect_dependencies": 0,
+      "unnecessary_abstentions": 0,
+      "provider_seconds": 10.612,
+      "usage": {
+        "prompt_tokens": 8368,
+        "completion_tokens": 516,
+        "total_tokens": 8884
+      }
+    }
+  },
+  "combined_new": {
+    "questions": 13,
+    "proposals": 0,
+    "abstentions": 13,
+    "admitted": 13,
+    "validation_accepted": 13,
+    "correct_independent": 13,
+    "missed_executable_dependencies": 0,
+    "incorrect_dependencies": 0,
+    "unnecessary_abstentions": 0,
+    "provider_seconds": 51.256,
+    "usage": {
+      "prompt_tokens": 45817,
+      "completion_tokens": 5348,
+      "total_tokens": 51165
+    }
+  },
+  "budget_after": {
+    "authorized_limit": 120,
+    "spent": 78,
+    "remaining": 42
+  },
+  "classification": "NO_EVIDENCE_OF_AR_PROVIDER_FAILURE_OR_VALIDATION_FAILURE; INDEPENDENT OUTCOME EXPLAINED BY NO SCIENTIFICALLY VALID EXECUTABLE DEPENDENCY IN THE EVALUATED CONFIRMED POOLS"
+}

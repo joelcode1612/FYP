@@ -5,7 +5,7 @@ import 'package:fyp/core/theme/sitewise_theme.dart';
 /// CustomPainter illustrations for the onboarding flow.
 ///
 /// These are lightweight placeholders (no bundled image assets yet). They are
-/// deliberately isolated here so they can later be swapped for real Sitewise
+/// deliberately isolated here so they can later be swapped for real SiteWise
 /// property imagery without touching any page or controller code.
 ///
 /// Theme colours come from [SitewiseColors]; the remaining literals are

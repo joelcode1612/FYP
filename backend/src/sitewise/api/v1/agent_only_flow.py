@@ -404,8 +404,8 @@ def _respond(property_id: int, session: Session, user: AuthenticatedUser,
         property_id, "inspection_accepted" if accept else "inspection_request_declined",
         recipient=owner_id,
         title="Agent Accepted Request" if accept else "Agent Declined Request",
-        message=("Your Agent accepted the property inspection request."
-                 if accept else f"Your Agent declined the inspection request. {reason or ''}".strip()),
+        message=("Your Agent accepted the property verification request."
+                 if accept else f"Your Agent declined the verification request. {reason or ''}".strip()),
         action="view_property",
     )
     session.commit()

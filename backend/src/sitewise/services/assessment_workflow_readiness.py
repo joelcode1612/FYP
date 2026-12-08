@@ -20,13 +20,14 @@ from sitewise.core.exceptions import ConflictError, NotFoundError
 from sitewise.services import assessment_progress
 from sitewise.services.assessment_link_service import AssessmentLinkError
 
-CONTRACT_VERSION = "sitewise-assessment-workflow/3"
+CONTRACT_VERSION = "sitewise-assessment-workflow/4"
 
 #: Stage 5's completion rule. Until 2026-11-29 this was a *proposal* reported for
 #: the owner to approve, because no adopted questionnaire-preview contract
 #: existed and the rule could not be applied. CP-INT-07 replaced it with
-#: ``sitewise-stage5-completion/1``, which is implemented and applied, so stage 5
-#: now moves from ``proposed_completion_rules`` to ``applied_completion_rules``.
+#: ``sitewise-stage5-completion/1``; the 2026-12-08 owner correction applies
+#: ``sitewise-stage5-completion/2``, which additionally requires a persisted,
+#: integrity-verified publication for the current revision before 100%.
 STAGE_5_RULE = assessment_progress.STAGE_5_RULE
 
 

@@ -1,0 +1,420 @@
+{
+  "verification_kind": "LOCAL_OPERATOR_READBACK_NOT_CHROME_AUTHENTICATION",
+  "cloud_calls": 0,
+  "database_writes": 0,
+  "database": [
+    "Final_Location_Analysis",
+    5432
+  ],
+  "release": {
+    "id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+    "policy_hash": "dfad05d159ceeb17961a4a5e5fa9b9b6f6fed7926f58feb751b88ef1fe33eb9c",
+    "hashes_valid": true,
+    "question_count": 11
+  },
+  "barrier": {
+    "gate_acquired": false,
+    "operations": [
+      {
+        "phase": "COMPLETE",
+        "count": 2
+      }
+    ]
+  },
+  "owner_receipt": {
+    "count": 1,
+    "hashes_valid": true,
+    "hashes": [
+      "05d8391e3a850be9c94c8e1c4d46d27321139f2e7e597f65b63896b2b13ecd79"
+    ]
+  },
+  "report_context_checks": "PASS_11_OF_11",
+  "report": {
+    "question_count": 11,
+    "rows": [
+      {
+        "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+        "objective_id": "O02",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+          "expected_codes": [
+            "SNACKS"
+          ],
+          "items": [
+            {
+              "code": "SNACKS",
+              "label": "Snacks",
+              "count": 2,
+              "percentage": "22.2222",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_TIED_FOR_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+        "objective_id": "O01",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+          "expected_codes": [
+            "NOT_AT_ALL_INTERESTED"
+          ],
+          "items": [
+            {
+              "code": "NOT_AT_ALL_INTERESTED",
+              "label": "Not at all interested",
+              "count": 2,
+              "percentage": "22.2222",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_TIED_FOR_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+        "objective_id": "O04",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+          "expected_codes": [
+            "EITHER_EQUALLY"
+          ],
+          "items": [
+            {
+              "code": "EITHER_EQUALLY",
+              "label": "No preference between takeaway and delivery",
+              "count": 3,
+              "percentage": "33.3333",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_TIED_FOR_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+        "objective_id": "O06",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_NOT_HIGHEST",
+          "expected_codes": [
+            "VERY_UNINTERESTED"
+          ],
+          "items": [
+            {
+              "code": "VERY_UNINTERESTED",
+              "label": "Not at all interested",
+              "count": 1,
+              "percentage": "11.1111",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_NOT_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+        "objective_id": "O06",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_NOT_HIGHEST",
+          "expected_codes": [
+            "NOT_OFFICE_WORKER"
+          ],
+          "items": [
+            {
+              "code": "NOT_OFFICE_WORKER",
+              "label": "I do not currently work in an office-based job",
+              "count": 1,
+              "percentage": "10.0000",
+              "denominator": 10,
+              "status": "EXPECTED_CODE_NOT_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 11,
+            "A": 11,
+            "V": 10
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+        "objective_id": "AO03",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+          "expected_codes": [
+            "VERY_DIFFICULT"
+          ],
+          "items": [
+            {
+              "code": "VERY_DIFFICULT",
+              "label": "Very difficult",
+              "count": 2,
+              "percentage": "22.2222",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_TIED_FOR_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+        "objective_id": "AO01",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_NOT_HIGHEST",
+          "expected_codes": [
+            "NO_USUAL_ALTERNATIVE"
+          ],
+          "items": [
+            {
+              "code": "NO_USUAL_ALTERNATIVE",
+              "label": "I have no usual alternative for a social visit",
+              "count": 2,
+              "percentage": "22.2222",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_NOT_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+        "objective_id": "O03",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+          "expected_codes": [
+            "MANDATORY_CHARGES"
+          ],
+          "items": [
+            {
+              "code": "MANDATORY_CHARGES",
+              "label": "Any mandatory charges added to the bill",
+              "count": 1,
+              "percentage": "11.1111",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_TIED_FOR_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+        "objective_id": "AO01",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+          "expected_codes": [
+            "EXISTING_CAFE"
+          ],
+          "items": [
+            {
+              "code": "EXISTING_CAFE",
+              "label": "An existing caf\u00e9",
+              "count": 3,
+              "percentage": "33.3333",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_TIED_FOR_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+        "objective_id": "O05",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_TIED_FOR_HIGHEST",
+          "expected_codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "items": [
+            {
+              "code": "NOT_AT_ALL_IMPORTANT",
+              "label": "Not at all important",
+              "count": 2,
+              "percentage": "22.2222",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_TIED_FOR_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      },
+      {
+        "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+        "objective_id": "AO03",
+        "state": "MEASURED",
+        "expected_comparison": {
+          "state": "EXPECTED_CODE_NOT_HIGHEST",
+          "expected_codes": [
+            "PARKING"
+          ],
+          "items": [
+            {
+              "code": "PARKING",
+              "label": "Difficulty finding parking near the location",
+              "count": 1,
+              "percentage": "11.1111",
+              "denominator": 9,
+              "status": "EXPECTED_CODE_NOT_HIGHEST"
+            }
+          ],
+          "measurement": {
+            "Q": 11,
+            "S": 9,
+            "A": 9,
+            "V": 9
+          },
+          "criterion": "Observed frequency comparison only. The owner-selected response is not assumed to predict a majority or represent actual demand."
+        },
+        "source_label": "SYNTHETIC_CONTEXT_AWARE_DEMONSTRATION",
+        "context_state": null,
+        "context_reason": null,
+        "admitted": false,
+        "real_reportable": false
+      }
+    ]
+  },
+  "health": {
+    "status": "ok",
+    "implementation": {
+      "generation_status": "QG-RECONCILIATION-UNKNOWN-OUTCOME/5",
+      "active_generator": "sitewise.services.legacy_qg_generation.generate",
+      "maximum_recovery_rounds": 2,
+      "supported_cumulative_scope_ceilings": [
+        33,
+        45
+      ],
+      "unknown_outcome_guard_loaded": true,
+      "budget_reservations_loaded": true
+    }
+  },
+  "frontend": {
+    "served_sha256": "e5b20b6e1d3107975dfaf0e885bccbbc4f7b21ca0d52ef7f3a316f6686906d91",
+    "build_sha256": "e5b20b6e1d3107975dfaf0e885bccbbc4f7b21ca0d52ef7f3a316f6686906d91",
+    "matches": true
+  }
+}

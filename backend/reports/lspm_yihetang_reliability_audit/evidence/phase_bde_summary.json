@@ -1,0 +1,277 @@
+{
+  "property_id": 11992,
+  "score": 0.08741093050482532,
+  "baseline": 0.4295716487805584,
+  "total_contribution": -0.34216071827573313,
+  "group_reconstruction": {
+    "population_reach": {
+      "contribution": -0.25139034547,
+      "points": -25.139035,
+      "n_features": 5
+    },
+    "demand_generators": {
+      "contribution": 0.048006960428,
+      "points": 4.800696,
+      "n_features": 14
+    },
+    "accessibility": {
+      "contribution": 0.110921227378,
+      "points": 11.092123,
+      "n_features": 12
+    },
+    "parking": {
+      "contribution": 0.069413550245,
+      "points": 6.941355,
+      "n_features": 3
+    },
+    "competition": {
+      "contribution": -0.008862260239,
+      "points": -0.886226,
+      "n_features": 10
+    },
+    "age_distribution": {
+      "contribution": -0.254768096854,
+      "points": -25.47681,
+      "n_features": 12
+    },
+    "residential": {
+      "contribution": -0.055481753764,
+      "points": -5.548175,
+      "n_features": 8
+    }
+  },
+  "group_reconstruction_total": -0.34216071827573313,
+  "app_category_totals": {
+    "population": -0.352303546046,
+    "demand_generators": 0.048006960428,
+    "accessibility": -0.0429336689,
+    "parking": 0.069413550245,
+    "competitors": -0.008862260239,
+    "residential": -0.055481753764
+  },
+  "unclassified": 0,
+  "top10_positive": [
+    {
+      "feature": "pop_age_0_14_1km",
+      "value": 5929.0,
+      "shap_contribution": 0.2042323523732993,
+      "contribution_points": 20.42323523732993,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "pop_age_0_14_500m",
+      "value": 1511.0,
+      "shap_contribution": 0.1973937675434669,
+      "contribution_points": 19.73937675434669,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "pop_age_65_plus_1km",
+      "value": 2473.0,
+      "shap_contribution": 0.09657870282783132,
+      "contribution_points": 9.657870282783133,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "road_length_density_500m_km_km2",
+      "value": 29.876,
+      "shap_contribution": 0.07845962666934453,
+      "contribution_points": 7.845962666934453,
+      "audit_group": "accessibility"
+    },
+    {
+      "feature": "parking_facilities_1km",
+      "value": 24.0,
+      "shap_contribution": 0.07362615269009183,
+      "contribution_points": 7.362615269009183,
+      "audit_group": "parking"
+    },
+    {
+      "feature": "pop_age_65_plus_500m",
+      "value": 630.0,
+      "shap_contribution": 0.06091110154085032,
+      "contribution_points": 6.091110154085031,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "residential_footprint_coverage_500m_pct",
+      "value": 12.118,
+      "shap_contribution": 0.04072345122843104,
+      "contribution_points": 4.072345122843104,
+      "audit_group": "residential"
+    },
+    {
+      "feature": "schools_count_1000m",
+      "value": 8.0,
+      "shap_contribution": 0.038320692093102314,
+      "contribution_points": 3.8320692093102315,
+      "audit_group": "demand_generators"
+    },
+    {
+      "feature": "retail_pois_1000m",
+      "value": 17.0,
+      "shap_contribution": 0.028229544952777068,
+      "contribution_points": 2.8229544952777066,
+      "audit_group": "demand_generators"
+    },
+    {
+      "feature": "road_length_density_1km_km_km2",
+      "value": 34.675,
+      "shap_contribution": 0.024017630458911587,
+      "contribution_points": 2.4017630458911587,
+      "audit_group": "accessibility"
+    }
+  ],
+  "top10_negative": [
+    {
+      "feature": "pop_age_35_49_500m",
+      "value": 2831.0,
+      "shap_contribution": -0.2311809239970213,
+      "contribution_points": -23.11809239970213,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "pop_age_25_34_500m",
+      "value": 1602.0,
+      "shap_contribution": -0.22059717619224636,
+      "contribution_points": -22.059717619224635,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "worldpop_walk_reachable_10min",
+      "value": 5292.958,
+      "shap_contribution": -0.15385489627778254,
+      "contribution_points": -15.385489627778254,
+      "audit_group": "population_reach"
+    },
+    {
+      "feature": "pop_age_25_34_1km",
+      "value": 6285.0,
+      "shap_contribution": -0.11338779017971819,
+      "contribution_points": -11.338779017971818,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "pop_age_50_64_1km",
+      "value": 4269.0,
+      "shap_contribution": -0.09864443740365318,
+      "contribution_points": -9.864443740365319,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "pop_age_50_64_500m",
+      "value": 1088.0,
+      "shap_contribution": -0.06498583358376311,
+      "contribution_points": -6.498583358376312,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "pop_age_35_49_1km",
+      "value": 11104.0,
+      "shap_contribution": -0.054017452543562716,
+      "contribution_points": -5.401745254356271,
+      "audit_group": "age_distribution"
+    },
+    {
+      "feature": "residential_building_density_500m_km2",
+      "value": 956.72,
+      "shap_contribution": -0.048307325646711176,
+      "contribution_points": -4.830732564671117,
+      "audit_group": "residential"
+    },
+    {
+      "feature": "pop_1000m",
+      "value": 34163.6,
+      "shap_contribution": -0.045888183617602205,
+      "contribution_points": -4.588818361760221,
+      "audit_group": "population_reach"
+    },
+    {
+      "feature": "residential_building_count_500m",
+      "value": 750.0,
+      "shap_contribution": -0.04360243901173486,
+      "contribution_points": -4.360243901173487,
+      "audit_group": "residential"
+    }
+  ],
+  "coefficient_summary": {
+    "intercepts": [
+      0.39550979377468387,
+      0.39300804763877617,
+      0.389079732421337,
+      0.38507235467872286,
+      0.39402775471562085
+    ],
+    "all_negative_members_features": 26,
+    "all_positive_members_features": 25,
+    "sign_flipping_features": 13
+  },
+  "correlation_summary": {
+    "max_abs_pearson": 0.9999996959406312,
+    "pairs_abs_gt_0.95": 40,
+    "pairs_abs_gt_0.90": 95,
+    "pairs_abs_gt_0.80": 190,
+    "top10_pairs": [
+      {
+        "feature_a": "residential_building_count_1000m",
+        "feature_b": "residential_building_density_1000m_km2",
+        "pearson": 0.9999996959406312,
+        "spearman": 0.9999991838270466
+      },
+      {
+        "feature_a": "residential_building_count_500m",
+        "feature_b": "residential_building_density_500m_km2",
+        "pearson": 0.9999996792307427,
+        "spearman": 0.9999906081447212
+      },
+      {
+        "feature_a": "pop_1000m",
+        "feature_b": "pop_age_25_34_1km",
+        "pearson": 0.9970339118215186,
+        "spearman": 0.9968990458683618
+      },
+      {
+        "feature_a": "pop_500m",
+        "feature_b": "pop_age_25_34_500m",
+        "pearson": 0.9955959776192187,
+        "spearman": 0.9955110854158243
+      },
+      {
+        "feature_a": "fnb_competitors_1000m",
+        "feature_b": "restaurant_count_1000m",
+        "pearson": 0.9944981776678334,
+        "spearman": 0.9879978635381735
+      },
+      {
+        "feature_a": "fnb_competitors_500m",
+        "feature_b": "restaurant_count_500m",
+        "pearson": 0.9904551397393923,
+        "spearman": 0.9783382284326969
+      },
+      {
+        "feature_a": "pop_age_50_64_1km",
+        "feature_b": "pop_age_65_plus_1km",
+        "pearson": 0.9886398197467111,
+        "spearman": 0.9862724531217052
+      },
+      {
+        "feature_a": "pop_age_50_64_500m",
+        "feature_b": "pop_age_65_plus_500m",
+        "pearson": 0.9883220613445227,
+        "spearman": 0.9849133118896293
+      },
+      {
+        "feature_a": "pop_1000m",
+        "feature_b": "pop_age_15_24_1km",
+        "pearson": 0.9829109358504182,
+        "spearman": 0.985935468584652
+      },
+      {
+        "feature_a": "pop_500m",
+        "feature_b": "pop_age_15_24_500m",
+        "pearson": 0.9797355403634997,
+        "spearman": 0.981707295248757
+      }
+    ]
+  }
+}

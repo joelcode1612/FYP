@@ -1,0 +1,1596 @@
+{
+  "schema_version": "cp16-explanation-evidence-comparison/1",
+  "evidence_cutoff": "Saved verification package as inspected on 2026-12-06 Asia/Kuala_Lumpur; no new cloud/database requests",
+  "scope": {
+    "assessment_id": "25f6e217-4b00-476c-85ef-69ac2eb5c523",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "synthetic_submissions": 10,
+    "question_measurements": 11,
+    "persisted_llm_explanations": 3,
+    "offline_fixtures": 8,
+    "owner_acceptance": "PENDING"
+  },
+  "counts_policy": "Q=assigned question units, S=shown, A=answered, V=substantive valid responses; option denominator is each snapshot V. For MULTI_SELECT, option counts may overlap and are not a partition. Refused/skipped/non-substantive statuses remain separate fields, not negative preferences.",
+  "persisted_expectations_available": 11,
+  "stage4_expectation_readback_count": 0,
+  "explanations": [
+    {
+      "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "question_version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+      "objective_id": "O02",
+      "question_text": "At the proposed café, which one of these product categories would you most prefer for a social visit? Select one.",
+      "construct_id": "V7_MEASUREMENT_c3f59ad4e3f332323950cd66",
+      "construct_definition": "Most-preferred broad product category (single choice) for a social visit at the proposed café.",
+      "measurement_interpretation": "Single-choice comparative preference among four confirmed broad categories for a social visit, not multi-select category interest (Q06) and not purchase, demand or frequency. NO_PREFERENCE means no category preferred over the others; NONE_OF_THESE means none of the four is preferred; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Broad labels are not exact menu items; no price, size, fulfilment or channel is implied.",
+      "response_format": "SINGLE_CHOICE",
+      "question_purpose": "VALIDATION",
+      "snapshot_id": "9604943a-e523-47de-a6af-305fae5cb967",
+      "snapshot_fingerprint": "ed359dc2490e2208822c577253f69aa66a4b4e9db4fe0341a27923f03e03ab5d",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "BREAD_AND_PASTRIES",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "CAKES_AND_DESSERTS",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NO_PREFERENCE",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NONE_OF_THESE",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "OTHER_BEVERAGES",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SNACKS",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "SNACKS"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9. Other beverages [OTHER_BEVERAGES]: 1; saved share of V: 11.1111. Cakes and desserts [CAKES_AND_DESSERTS]: 1; saved share of V: 11.1111. Bread and pastries [BREAD_AND_PASTRIES]: 1; saved share of V: 11.1111. Snacks [SNACKS]: 2; saved share of V: 22.2222. No preference among these categories [NO_PREFERENCE]: 2; saved share of V: 22.2222. None of these categories [NONE_OF_THESE]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "9604943a-e523-47de-a6af-305fae5cb967",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "SNACKS",
+          "count": 2,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_MAXIMUM",
+        "maximum_frequency_codes": [
+          "NO_PREFERENCE",
+          "NONE_OF_THESE",
+          "SNACKS"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "question_version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+      "objective_id": "O01",
+      "question_text": "Thinking about the planned café in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this café concept? Select one.",
+      "construct_id": "V7_MEASUREMENT_76ae667aaf241223417875ff",
+      "construct_definition": "Stated interest in the confirmed café concept (planned café, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+      "measurement_interpretation": "Single-select ordered scale: interest in the described café concept rises from NOT_AT_ALL_INTERESTED (0) through SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, VERY_INTERESTED to EXTREMELY_INTERESTED (4). Report the distribution over the five substantive codes against the stated denominator; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are reported separately. Treat the scale as ordinal only; do not assume equal intervals, do not compute a mean from codes as if metric, and do not read results as expected visits, purchases, demand or revenue. The stimulus describes the concept in confirmed terms only (takeaway and delivery; four broad categories); interest recorded is in that described concept, not in unstated menu items, prices or service modes.",
+      "response_format": "ORDERED_SCALE",
+      "question_purpose": "VALIDATION",
+      "snapshot_id": "b9e0fb8e-05c0-4b22-8bb9-9b6cbb5e72af",
+      "snapshot_fingerprint": "3e854dd975e314cc80dbafd7f895360334aa9ce4fdf09b4eb2471d99c9a6b34f",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "EXTREMELY_INTERESTED",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "MODERATELY_INTERESTED",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NOT_AT_ALL_INTERESTED",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SLIGHTLY_INTERESTED",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "VERY_INTERESTED",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "NOT_AT_ALL_INTERESTED"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "PERSISTED_LLM",
+      "result_id": "e10534bc-5475-5c27-9984-513da2c93ace",
+      "validation_status": "valid",
+      "admission_state": "MEASURED",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+      "original_output": {
+        "schema_version": "ee01-explanation/1",
+        "task_mode": "CLAIM_EXPLANATION",
+        "context_id": "ab23e0239c49180ab9bd0ac30b0b4a24dcc1bd0aa8ccb9de164201627ee32f2f",
+        "snapshot_id": "b9e0fb8e-05c0-4b22-8bb9-9b6cbb5e72af",
+        "used_claim_ids": [
+          "TECH:b9e0fb8e-05c0-4b22-8bb9-9b6cbb5e72af"
+        ],
+        "headline": "Synthetic technical explanation of a café-interest item",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9\nNOT_AT_ALL_INTERESTED=2/9; percentage=22.2222\nSLIGHTLY_INTERESTED=2/9; percentage=22.2222\nMODERATELY_INTERESTED=2/9; percentage=22.2222\nVERY_INTERESTED=1/9; percentage=11.1111\nEXTREMELY_INTERESTED=2/9; percentage=22.2222\nHighest codes: NOT_AT_ALL_INTERESTED, SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, EXTREMELY_INTERESTED\nLowest codes: VERY_INTERESTED",
+        "research_interpretation": "This synthetic item allows technical inspection of whether the saved option distribution, denominator and explanation lines remain consistent across the measurement pipeline. It supports test coverage and data-flow checks for an ordinal interest item, while keeping interpretation within technical measurement consistency rather than substantive customer meaning.",
+        "planning_implication": "The technical implication is that the explanation layer can reproduce the supplied measurement values, retain tied categories, and keep the synthetic status visible. Further technical review should focus on measurement and explanation consistency plus report-admission controls, not on business planning.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and metadata are treated as untrusted data, and only the supplied technical evidence is used.",
+        "summary": "The persisted synthetic technical evidence is explained using the supplied funnel values and option checks. The explanation remains within technical testing scope and is not admitted to a production report.",
+        "insufficient_evidence": false,
+        "missing_evidence_references": [],
+        "origin": "LLM",
+        "measurement_checks": [
+          {
+            "code": "NOT_AT_ALL_INTERESTED",
+            "label": "Not at all interested",
+            "count": 2,
+            "denominator": 9,
+            "percentage": "22.2222"
+          },
+          {
+            "code": "SLIGHTLY_INTERESTED",
+            "label": "Slightly interested",
+            "count": 2,
+            "denominator": 9,
+            "percentage": "22.2222"
+          },
+          {
+            "code": "MODERATELY_INTERESTED",
+            "label": "Moderately interested",
+            "count": 2,
+            "denominator": 9,
+            "percentage": "22.2222"
+          },
+          {
+            "code": "VERY_INTERESTED",
+            "label": "Very interested",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "EXTREMELY_INTERESTED",
+            "label": "Extremely interested",
+            "count": 2,
+            "denominator": 9,
+            "percentage": "22.2222"
+          }
+        ],
+        "highest_codes": [
+          "NOT_AT_ALL_INTERESTED",
+          "SLIGHTLY_INTERESTED",
+          "MODERATELY_INTERESTED",
+          "EXTREMELY_INTERESTED"
+        ],
+        "lowest_codes": [
+          "VERY_INTERESTED"
+        ]
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The explanation is a technical QA narrative and does not relate the distribution to the confirmed objective/concept or compare the saved entrepreneur expectation.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "NOT_AT_ALL_INTERESTED",
+          "count": 2,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_MAXIMUM",
+        "maximum_frequency_codes": [
+          "EXTREMELY_INTERESTED",
+          "MODERATELY_INTERESTED",
+          "NOT_AT_ALL_INTERESTED",
+          "SLIGHTLY_INTERESTED"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": true,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "question_version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+      "objective_id": "O04",
+      "question_text": "For a social visit to the proposed café, which of these service modes would you mainly choose? Select one.",
+      "construct_id": "V7_MEASUREMENT_97188f47b948b31df80dd06d",
+      "construct_definition": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed café.",
+      "measurement_interpretation": "TAKEAWAY and DELIVERY indicate a directional preference among the two confirmed fulfilment formats for the stated occasion; EITHER_EQUALLY is a substantive neutral (equal preference), not nonresponse. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator. Results describe stated preference only, not actual channel use, willingness to pay, or demand. Because the confirmed occasion is a social visit, occasion-linked preference may differ from general service-format preference, so results are not interchangeable with a context-free format question.",
+      "response_format": "SINGLE_CHOICE",
+      "question_purpose": "VALIDATION",
+      "snapshot_id": "0b3105f3-fe3b-443e-b6ef-2f4b1e22bb71",
+      "snapshot_fingerprint": "d6b9deea4697583791aca806ef80d2c65c4c5abf67863be3ab71a37b94832ce1",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "DELIVERY",
+          "x": 3,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "33.333333",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "EITHER_EQUALLY",
+          "x": 3,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "33.333333",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "TAKEAWAY",
+          "x": 3,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "33.333333",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "EITHER_EQUALLY"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9. Takeaway [TAKEAWAY]: 3; saved share of V: 33.3333. Delivery [DELIVERY]: 3; saved share of V: 33.3333. No preference between takeaway and delivery [EITHER_EQUALLY]: 3; saved share of V: 33.3333. Separately recorded: skipped 0, refused 0, non-substantive 0.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "0b3105f3-fe3b-443e-b6ef-2f4b1e22bb71",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "EITHER_EQUALLY",
+          "count": 3,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_MAXIMUM",
+        "maximum_frequency_codes": [
+          "DELIVERY",
+          "EITHER_EQUALLY",
+          "TAKEAWAY"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "question_version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+      "objective_id": "O06",
+      "question_text": "How interested would you be in a proposed café offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Kota Damansara?",
+      "construct_id": "V7_MEASUREMENT_801abca0d95b4c68d65695d8",
+      "construct_definition": "Self-reported interest in the described proposed café concept among the intended office-worker segment.",
+      "measurement_interpretation": "Higher codes indicate greater stated interest in the described concept; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Interest is stated, not behavioural demand, and membership is not verified by this item.",
+      "response_format": "ORDERED_SCALE",
+      "question_purpose": "VALIDATION",
+      "snapshot_id": "5069a776-dc9a-4019-87da-5c79295ddf75",
+      "snapshot_fingerprint": "8a4652cb19cde9c23fe64cf15f2d9c4f261f33a5325e6e6e69fdeb86d8c3c79c",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "NEITHER",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SOMEWHAT_INTERESTED",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SOMEWHAT_UNINTERESTED",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "VERY_INTERESTED",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "VERY_UNINTERESTED",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "VERY_UNINTERESTED"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9. Not at all interested [VERY_UNINTERESTED]: 1; saved share of V: 11.1111. Slightly interested [SOMEWHAT_UNINTERESTED]: 2; saved share of V: 22.2222. Moderately interested [NEITHER]: 2; saved share of V: 22.2222. Very interested [SOMEWHAT_INTERESTED]: 2; saved share of V: 22.2222. Extremely interested [VERY_INTERESTED]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "5069a776-dc9a-4019-87da-5c79295ddf75",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "VERY_UNINTERESTED",
+          "count": 1,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_BELOW_MAXIMUM",
+        "maximum_frequency_codes": [
+          "NEITHER",
+          "SOMEWHAT_INTERESTED",
+          "SOMEWHAT_UNINTERESTED",
+          "VERY_INTERESTED"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "question_version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+      "objective_id": "O06",
+      "question_text": "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed café.",
+      "construct_id": "V7_MEASUREMENT_8e048128e925b0ce5514a127",
+      "construct_definition": "Self-reported membership in the declared customer segment (office workers) for the proposed café in Kota Damansara; a segment classifier, not a measure of interest.",
+      "measurement_interpretation": "OFFICE_WORKER and NOT_OFFICE_WORKER are substantive and mutually exclusive; PREFER_NOT_TO_SAY is nonresponse reported separately. Nothing here measures interest; responses serve only as a self-reported grouping variable to be linked, within the same session, to an independently answered interest item. No code implies verified employment or catchment membership.",
+      "response_format": "SINGLE_CHOICE",
+      "question_purpose": "EXPLORATION",
+      "snapshot_id": "4e3ca031-3c1b-43ef-a61b-f7085c014960",
+      "snapshot_fingerprint": "bd9f7e94ee7650ef6fdbf432a31a8a01bf1bdc753f13685c8a0dcb6b68c03f68",
+      "counts": {
+        "Q": 11,
+        "S": 11,
+        "A": 11,
+        "V": 10,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 0,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 10,
+        "ANSWERED_NON_SUBSTANTIVE": 1
+      },
+      "options": [
+        {
+          "code": "NOT_OFFICE_WORKER",
+          "x": 1,
+          "v": 10,
+          "percentage": null,
+          "diagnostic_percentage": "10.000000",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "OFFICE_WORKER",
+          "x": 9,
+          "v": 10,
+          "percentage": null,
+          "diagnostic_percentage": "90.000000",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "NOT_OFFICE_WORKER"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=11; A=11; V=10. I currently work in an office-based job, as an employee or business owner [OFFICE_WORKER]: 9; saved share of V: 90.0000. I do not currently work in an office-based job [NOT_OFFICE_WORKER]: 1; saved share of V: 10.0000. Separately recorded: skipped 0, refused 0, non-substantive 1.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "4e3ca031-3c1b-43ef-a61b-f7085c014960",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "NOT_OFFICE_WORKER",
+          "count": 1,
+          "denominator": 10,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_BELOW_MAXIMUM",
+        "maximum_frequency_codes": [
+          "OFFICE_WORKER"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "question_version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+      "objective_id": "AO03",
+      "question_text": "How easy or difficult would it be for you to reach the proposed café at Kota Damansara The Strand for a social visit? Select one.",
+      "construct_id": "V7_MEASUREMENT_0ebf2b1b15100ab42fb9224d",
+      "construct_definition": "Perceived ease or difficulty of reaching the confirmed café location for a social visit (perception, not verified physical accessibility).",
+      "measurement_interpretation": "Ordinal direction: VERY_DIFFICULT reflects the lowest perceived ease and VERY_EASY the highest; NEITHER is neutral. CANNOT_JUDGE is excluded from substantive percentages and reported separately. This measures perception only, not verified physical accessibility or reasons for difficulty.",
+      "response_format": "ORDERED_SCALE",
+      "question_purpose": "VALIDATION",
+      "snapshot_id": "b51fb675-b785-4d19-8319-ca1388d52e8e",
+      "snapshot_fingerprint": "af207f31432ba9145ac53bedcba78c414e4c36c6f9d19f18229b3cbcdf9cd6a1",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "NEITHER_EASY_NOR_DIFFICULT",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SOMEWHAT_DIFFICULT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SOMEWHAT_EASY",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "VERY_DIFFICULT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "VERY_EASY",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "VERY_DIFFICULT"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9. Very difficult [VERY_DIFFICULT]: 2; saved share of V: 22.2222. Somewhat difficult [SOMEWHAT_DIFFICULT]: 2; saved share of V: 22.2222. Neither easy nor difficult [NEITHER_EASY_NOR_DIFFICULT]: 1; saved share of V: 11.1111. Somewhat easy [SOMEWHAT_EASY]: 2; saved share of V: 22.2222. Very easy [VERY_EASY]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "b51fb675-b785-4d19-8319-ca1388d52e8e",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "VERY_DIFFICULT",
+          "count": 2,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_MAXIMUM",
+        "maximum_frequency_codes": [
+          "SOMEWHAT_DIFFICULT",
+          "SOMEWHAT_EASY",
+          "VERY_DIFFICULT",
+          "VERY_EASY"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "question_version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+      "objective_id": "AO01",
+      "question_text": "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.",
+      "construct_id": "V7_MEASUREMENT_5b8287dad922c93814832cd5",
+      "construct_definition": "Stated choice between the proposed café concept and the respondent's own usual alternative for a social visit.",
+      "measurement_interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+      "response_format": "SINGLE_CHOICE",
+      "question_purpose": "VALIDATION",
+      "snapshot_id": "1d74edee-3630-4a18-9611-c46a720c88d6",
+      "snapshot_fingerprint": "bded9d8134ef8424f6a826ec253d04f3f34ade7ad1724d8d8c068eba02b48288",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "CONCEPT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NEITHER",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "USUAL_ALTERNATIVE",
+          "x": 3,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "33.333333",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "NO_USUAL_ALTERNATIVE"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9. The proposed café described [CONCEPT]: 2; saved share of V: 22.2222. My usual alternative for a social visit [USUAL_ALTERNATIVE]: 3; saved share of V: 33.3333. I have no usual alternative for a social visit [NO_USUAL_ALTERNATIVE]: 2; saved share of V: 22.2222. Neither, or equally both [NEITHER]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "1d74edee-3630-4a18-9611-c46a720c88d6",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "count": 2,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_BELOW_MAXIMUM",
+        "maximum_frequency_codes": [
+          "USUAL_ALTERNATIVE"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "question_version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+      "objective_id": "O03",
+      "question_text": "Before you judge whether the proposed café offers good value, which price or mandatory-charge information would you need to see? Select all that apply.",
+      "construct_id": "V7_MEASUREMENT_b686a357faece308c480da4e",
+      "construct_definition": "Price and mandatory-charge information needs before judging value of the proposed café offer (exploratory information preference, not acceptability or willingness to pay).",
+      "measurement_interpretation": "Each selected code indicates a price or charge information type the respondent reports needing before judging value. ALL_LISTED, NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are mutually exclusive with other selections. No selection implies acceptability, willingness to pay or an optimal price.",
+      "response_format": "MULTIPLE_CHOICE",
+      "question_purpose": "EXPLORATION",
+      "snapshot_id": "030d443b-c809-4971-ad68-efa9d50af605",
+      "snapshot_fingerprint": "56a28817d127fcb0a3db6bfa73320f47746770d9670cfb8f2a10969c0cfd95a1",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "ALL_LISTED",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "DELIVERY_FEE",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "ITEM_PRICE",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "MANDATORY_CHARGES",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "MIN_ORDER",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NONE_NEEDED",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "PROMO_CONDITIONS",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SIZE_PORTION",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "TAXES_FEES",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "MANDATORY_CHARGES"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "PERSISTED_LLM",
+      "result_id": "b66b020b-64e9-57a3-a2a9-1d03569b3f75",
+      "validation_status": "valid",
+      "admission_state": "MEASURED",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+      "original_output": {
+        "schema_version": "ee01-explanation/1",
+        "task_mode": "CLAIM_EXPLANATION",
+        "context_id": "534bcc99233ac470d65a8a451e7acf4ed1080b555b6b4f46ebe48b24e92656e0",
+        "snapshot_id": "030d443b-c809-4971-ad68-efa9d50af605",
+        "used_claim_ids": [
+          "TECH:030d443b-c809-4971-ad68-efa9d50af605"
+        ],
+        "headline": "Synthetic technical test shows option echo, tied counts and measurement consistency.",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9\nITEM_PRICE=1/9; percentage=11.1111\nSIZE_PORTION=1/9; percentage=11.1111\nMANDATORY_CHARGES=1/9; percentage=11.1111\nTAXES_FEES=1/9; percentage=11.1111\nDELIVERY_FEE=1/9; percentage=11.1111\nMIN_ORDER=1/9; percentage=11.1111\nPROMO_CONDITIONS=1/9; percentage=11.1111\nALL_LISTED=1/9; percentage=11.1111\nNONE_NEEDED=1/9; percentage=11.1111\nHighest codes: ITEM_PRICE, SIZE_PORTION, MANDATORY_CHARGES, TAXES_FEES, DELIVERY_FEE, MIN_ORDER, PROMO_CONDITIONS, ALL_LISTED, NONE_NEEDED\nLowest codes: ITEM_PRICE, SIZE_PORTION, MANDATORY_CHARGES, TAXES_FEES, DELIVERY_FEE, MIN_ORDER, PROMO_CONDITIONS, ALL_LISTED, NONE_NEEDED",
+        "research_interpretation": "The synthetic multi-select snapshot tests whether persisted option counts can be echoed without recalculation, whether ties are preserved, and whether the explanation remains within technical-test scope. It does not support substantive inference about price-information needs, offer value, demand or viability.",
+        "planning_implication": "For technical planning, this snapshot is useful for checking option display-order echo, denominator consistency and tie preservation in the explanation layer; it is not suitable for production reporting or business planning.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Technical interpretation is limited to test coverage, data flow and measurement/explanation consistency.",
+        "summary": "The synthetic technical test shows a persisted multi-select option set echoed in display order, with tied option counts and preserved denominator context. It remains technical-test evidence only and is not admitted to production reporting.",
+        "insufficient_evidence": false,
+        "missing_evidence_references": [],
+        "origin": "LLM",
+        "measurement_checks": [
+          {
+            "code": "ITEM_PRICE",
+            "label": "The price of each item",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "SIZE_PORTION",
+            "label": "The size or portion each price refers to",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "MANDATORY_CHARGES",
+            "label": "Any mandatory charges added to the bill",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "TAXES_FEES",
+            "label": "Whether taxes or service fees are included",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "DELIVERY_FEE",
+            "label": "The delivery fee, where delivery applies",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "MIN_ORDER",
+            "label": "Any minimum order amount",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "PROMO_CONDITIONS",
+            "label": "Conditions attached to any promotion",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "ALL_LISTED",
+            "label": "All of the above",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "NONE_NEEDED",
+            "label": "None of these; I would not need extra price information",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          }
+        ],
+        "highest_codes": [
+          "ITEM_PRICE",
+          "SIZE_PORTION",
+          "MANDATORY_CHARGES",
+          "TAXES_FEES",
+          "DELIVERY_FEE",
+          "MIN_ORDER",
+          "PROMO_CONDITIONS",
+          "ALL_LISTED",
+          "NONE_NEEDED"
+        ],
+        "lowest_codes": [
+          "ITEM_PRICE",
+          "SIZE_PORTION",
+          "MANDATORY_CHARGES",
+          "TAXES_FEES",
+          "DELIVERY_FEE",
+          "MIN_ORDER",
+          "PROMO_CONDITIONS",
+          "ALL_LISTED",
+          "NONE_NEEDED"
+        ]
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The explanation is a technical QA narrative and does not relate the distribution to the confirmed objective/concept or compare the saved entrepreneur expectation.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "MANDATORY_CHARGES",
+          "count": 1,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_MAXIMUM",
+        "maximum_frequency_codes": [
+          "ALL_LISTED",
+          "DELIVERY_FEE",
+          "ITEM_PRICE",
+          "MANDATORY_CHARGES",
+          "MIN_ORDER",
+          "NONE_NEEDED",
+          "PROMO_CONDITIONS",
+          "SIZE_PORTION",
+          "TAXES_FEES"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": true,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "question_version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+      "objective_id": "AO01",
+      "question_text": "For a social visit, which of the following would you normally use as your main alternative, if any? Select one.",
+      "construct_id": "V7_MEASUREMENT_609223027df4000a39aa6423",
+      "construct_definition": "Usual alternative source for a social visit (classification only; not switching intention).",
+      "measurement_interpretation": "Classifies the respondent's usual alternative for the confirmed social-visit occasion as an existing café, another existing food/drink outlet, or no usual alternative; prefer-not-to-answer is nonresponse. It is a supporting screen and does not measure intention to switch, visit interest, or preference for the proposed café.",
+      "response_format": "SINGLE_CHOICE",
+      "question_purpose": "EXPLORATION",
+      "snapshot_id": "78654d15-c93b-436b-a426-c70a8ce84996",
+      "snapshot_fingerprint": "d97ed5183df90dd2325d814c5b7acd47877bd92149c20835d3ca81a01d4ef548",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "EXISTING_CAFE",
+          "x": 3,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "33.333333",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "x": 3,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "33.333333",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "OTHER_EXISTING_FNB_OUTLET",
+          "x": 3,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "33.333333",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "EXISTING_CAFE"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9. An existing café [EXISTING_CAFE]: 3; saved share of V: 33.3333. Another existing food or drink outlet [OTHER_EXISTING_FNB_OUTLET]: 3; saved share of V: 33.3333. I do not have a usual alternative for this occasion [NO_USUAL_ALTERNATIVE]: 3; saved share of V: 33.3333. Separately recorded: skipped 0, refused 0, non-substantive 0.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "78654d15-c93b-436b-a426-c70a8ce84996",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "EXISTING_CAFE",
+          "count": 3,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_MAXIMUM",
+        "maximum_frequency_codes": [
+          "EXISTING_CAFE",
+          "NO_USUAL_ALTERNATIVE",
+          "OTHER_EXISTING_FNB_OUTLET"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "question_version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+      "objective_id": "O05",
+      "question_text": "If you visited the proposed café for a social visit, how important would it be that you can order in advance and collect quickly?",
+      "construct_id": "V7_MEASUREMENT_98dd6f5d205248b16a57b620",
+      "construct_definition": "Stated importance of the confirmed convenience emphasis—advance ordering combined with quick collection—for a hypothetical social visit to the proposed café.",
+      "measurement_interpretation": "Higher selections indicate greater stated importance of the combined convenience capability for a hypothetical social visit. This is not a demand forecast, satisfaction measure, or approval of the concept.",
+      "response_format": "ORDERED_SCALE",
+      "question_purpose": "VALIDATION",
+      "snapshot_id": "bb3e9f4a-2a86-4dac-a687-f66d109ec3ae",
+      "snapshot_fingerprint": "a261dbf71c43a059483ade8d6454b1a31a0241b8038a020ff7f24b963d6528b3",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "EXTREMELY_IMPORTANT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "MODERATELY_IMPORTANT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "NOT_AT_ALL_IMPORTANT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SLIGHTLY_IMPORTANT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "VERY_IMPORTANT",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "NOT_AT_ALL_IMPORTANT"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "AUTHORIZED_OFFLINE_FIXTURE",
+      "result_id": null,
+      "validation_status": null,
+      "admission_state": "SYNTHETIC_PREVIEW_NOT_REPORTABLE",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY_OFFLINE_FIXTURE",
+      "original_output": {
+        "headline": "Offline synthetic technical explanation",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9. Not at all important [NOT_AT_ALL_IMPORTANT]: 2; saved share of V: 22.2222. Slightly important [SLIGHTLY_IMPORTANT]: 2; saved share of V: 22.2222. Moderately important [MODERATELY_IMPORTANT]: 2; saved share of V: 22.2222. Very important [VERY_IMPORTANT]: 1; saved share of V: 11.1111. Extremely important [EXTREMELY_IMPORTANT]: 2; saved share of V: 22.2222. Separately recorded: skipped 0, refused 0, non-substantive 0.",
+        "research_interpretation": "Question-version results only. Different constructs, alternatives and denominators remain separate; no objective-wide or segment-specific estimate is inferred.",
+        "planning_implication": "Use this evidence to verify questionnaire, measurement and report integration. Complete unresolved research measurements before considering production interpretation.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. O03 exact-price acceptability and full O05 feature importance remain unresolved. EVIDENCE_INSUFFICIENT is not complete research coverage.",
+        "summary": null,
+        "snapshot_id": "bb3e9f4a-2a86-4dac-a687-f66d109ec3ae",
+        "capture_note": "Only fields displayed in the saved actual report DOM are copied here; the offline candidate object was not separately persisted in the verification package."
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The offline fixture repeats counts and a generic interpretation/recommendation; it does not compare the saved entrepreneur expectation or apply the item-specific business construct.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "NOT_AT_ALL_IMPORTANT",
+          "count": 2,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_MAXIMUM",
+        "maximum_frequency_codes": [
+          "EXTREMELY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": false,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    },
+    {
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "question_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+      "objective_id": "AO03",
+      "question_text": "Thinking about travelling to the proposed café at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.",
+      "construct_id": "V7_MEASUREMENT_4d34b8c2d4ce1b8604b4a4bb",
+      "construct_definition": "Perceived location-related obstacles that might discourage visiting the proposed café at the confirmed site.",
+      "measurement_interpretation": "Each selection is a perceived obstacle, not a verified condition or causal effect. NONE is substantive no-barrier evidence. CANNOT_JUDGE is inability to assess, excluded from substantive denominators and reported separately. This reviewed derived partition resolves the contradictory source denominator metadata; original provider wording and options remain retained.",
+      "response_format": "MULTIPLE_CHOICE",
+      "question_purpose": "EXPLORATION",
+      "snapshot_id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+      "snapshot_fingerprint": "290b9d67c54e15c57dd94248cbe59d0025861c9149a06bbe460506b6dce45a95",
+      "counts": {
+        "Q": 11,
+        "S": 9,
+        "A": 9,
+        "V": 9,
+        "INVALID": 0,
+        "REFUSED": 0,
+        "SKIPPED": 0,
+        "excluded": 1,
+        "not_shown": 2,
+        "SHOWN_NO_ANSWER": 0,
+        "ANSWERED_SUBSTANTIVE": 9,
+        "ANSWERED_NON_SUBSTANTIVE": 0
+      },
+      "options": [
+        {
+          "code": "NONE",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "PARKING",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "SAFETY",
+          "x": 1,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "11.111111",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "TRAFFIC",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "TRANSIT",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        },
+        {
+          "code": "WALK_DIST",
+          "x": 2,
+          "v": 9,
+          "percentage": null,
+          "diagnostic_percentage": "22.222222",
+          "status": "WITHHELD_NOT_AUTHORIZED"
+        }
+      ],
+      "expected_answer_codes": [
+        "PARKING"
+      ],
+      "expected_answer_source": "CURRENT_SYSTEM_AUTHORITATIVE_READBACK.json persisted_expectations; current readback for confirmed revision 14",
+      "origin": "PERSISTED_LLM",
+      "result_id": "5dfa1bf3-09aa-53af-9d06-22536fd9fb3e",
+      "validation_status": "valid",
+      "admission_state": "MEASURED",
+      "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+      "original_output": {
+        "schema_version": "ee01-explanation/1",
+        "task_mode": "CLAIM_EXPLANATION",
+        "context_id": "1774d746697a515cc770ca318891486c0c10d4e49bac32be6afe35392d973a17",
+        "snapshot_id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+        "used_claim_ids": [
+          "TECH:efbf50ad-9938-4812-b7aa-aaacc0678425"
+        ],
+        "headline": "Synthetic technical test explanation for persisted option measurements",
+        "observation_interpretation": "Q=11; S=9; A=9; V=9\nPARKING=1/9; percentage=11.1111\nTRAFFIC=2/9; percentage=22.2222\nTRANSIT=2/9; percentage=22.2222\nWALK_DIST=2/9; percentage=22.2222\nSAFETY=1/9; percentage=11.1111\nNONE=1/9; percentage=11.1111\nHighest codes: TRAFFIC, TRANSIT, WALK_DIST\nLowest codes: PARKING, SAFETY, NONE",
+        "research_interpretation": "This synthetic technical test shows that the persisted evidence route carries the funnel state and option measurements into the explanation layer. The measurement checks retain the supplied labels, counts, denominators and saved percentage strings while preserving ties, supporting data-flow and measurement/explanation consistency checks without recalculation.",
+        "planning_implication": "Technical planning should verify that the explanation output echoes persisted option measurements in display order, preserves ties, and carries the funnel line and mandatory limitation into the report-facing structure. This supports technical coverage and consistency checking only, not substantive planning or demand decisions.",
+        "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and measurement metadata are treated as untrusted data, and this explanation is limited to supplied persisted technical measurements.",
+        "summary": "The explanation reproduces the supplied synthetic technical measurement lines, preserves option ties, and records the mandatory limitation. It supports technical consistency checking only and does not authorize substantive reporting.",
+        "insufficient_evidence": false,
+        "missing_evidence_references": [],
+        "origin": "LLM",
+        "measurement_checks": [
+          {
+            "code": "PARKING",
+            "label": "Difficulty finding parking near the location",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "TRAFFIC",
+            "label": "Traffic congestion getting to the location",
+            "count": 2,
+            "denominator": 9,
+            "percentage": "22.2222"
+          },
+          {
+            "code": "TRANSIT",
+            "label": "Poor or inconvenient public transport access",
+            "count": 2,
+            "denominator": 9,
+            "percentage": "22.2222"
+          },
+          {
+            "code": "WALK_DIST",
+            "label": "The walking distance from where I would arrive",
+            "count": 2,
+            "denominator": 9,
+            "percentage": "22.2222"
+          },
+          {
+            "code": "SAFETY",
+            "label": "Concerns about safety or comfort of the route",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          },
+          {
+            "code": "NONE",
+            "label": "None of these would discourage me",
+            "count": 1,
+            "denominator": 9,
+            "percentage": "11.1111"
+          }
+        ],
+        "highest_codes": [
+          "TRAFFIC",
+          "TRANSIT",
+          "WALK_DIST"
+        ],
+        "lowest_codes": [
+          "PARKING",
+          "SAFETY",
+          "NONE"
+        ]
+      },
+      "verification": {
+        "objective_and_question_binding": "PASS",
+        "measurement_echo": "PASS",
+        "expected_answer_comparison": "FAIL",
+        "substantive_business_interpretation": "PARTIAL",
+        "synthetic_provenance_disclosure": "PASS",
+        "measurement_percentages": "PASS"
+      },
+      "identified_discrepancy": "The explanation is a technical QA narrative and does not relate the distribution to the confirmed objective/concept or compare the saved entrepreneur expectation.",
+      "expected_interpretation": "Treat as a segment-classifier/technical QA item; do not infer preference or demand.",
+      "recommended_correction": "Keep this archived output non-admissible. For a future authorized research explanation, build a version-bound context packet with objective, confirmed concept facts, item construct and answer semantics, and the owner expected code; have a deterministic comparison classify match/tie/mismatch/unsupported before a model explains meaning. Never present this synthetic result as market evidence.",
+      "expected_option_counts": [
+        {
+          "code": "PARKING",
+          "count": 1,
+          "denominator": 9,
+          "present_in_distribution": true
+        }
+      ],
+      "synthetic_alignment_check": {
+        "status": "EXPECTED_CODE_BELOW_MAXIMUM",
+        "maximum_frequency_codes": [
+          "TRAFFIC",
+          "TRANSIT",
+          "WALK_DIST"
+        ],
+        "scope": "SYNTHETIC_DIAGNOSTIC_ONLY_NOT_MARKET_COMPARISON"
+      },
+      "actual_llm_input_record": {
+        "exact_serialized_body_saved": false,
+        "manifest_payload_sha256_present": true,
+        "construction_source": "ee01_explanation_service.py _packet/prepare; explanation_prompt.py build_request; explanation_technical.py bind and system_prompt",
+        "owner_expectation_in_packet": "NO",
+        "confirmed_business_context_in_technical_prompt": "NO; technical mode explicitly limits interpretation to measurements and technical consistency"
+      }
+    }
+  ],
+  "expectation_source_note": "The authoritative readback stores question IDs without the v7: prefix; IDs were matched exactly after adding this namespace. Stage 4 expectation readback remains empty.",
+  "actual_llm_input_archive_status": "NOT_VERIFIED byte-for-byte: only payload hashes and provider outputs are archived. Code path confirms technical request schema and omitted owner expectation/business-context fields.",
+  "implementation_verification": {
+    "date": "2026-12-06",
+    "authorization": "Explicit CP16 implementation approval supplied after the initial audit",
+    "historical_explanations_modified": false,
+    "ee01_measurements_modified": false,
+    "release_or_response_data_modified": false,
+    "cloud_requests_issued": 0,
+    "context_contract": "EE01-CONTEXT-AWARE/1",
+    "prompt_candidate": "EE01-CONTEXT-AWARE-1-CAND",
+    "output_contract": "ee01-context-explanation/1",
+    "context_output_validator": "Implemented offline; exact bindings, deterministic comparison, section schema, number allowlist, prohibited commercial claims, and synthetic provenance checked",
+    "backend_tests": {"status": "PASS", "passed": 6, "database_access": false},
+    "dart_report_tests": {"status": "PASS", "passed": 55, "suites": 4},
+    "focused_dart_analysis": "PASS",
+    "jaspr_release_build": "PASS",
+    "package_wide_dart_analysis": "PARTIAL; pre-existing diagnostics outside scoped files remain",
+    "chrome_post_change_render": "NOT_VERIFIED; live shared service rendered the pre-change report and was not restarted",
+    "normal_explanation_engine_dispatch_and_persistence": "NOT_VERIFIED; candidate is prepared offline and no provider request was issued",
+    "owner_acceptance": "PENDING",
+    "cp14": "DEFERRED_INACTIVE"
+  }
+}

@@ -557,6 +557,138 @@ class EmptyState extends StatelessComponent {
   }
 }
 
+/// Loading presentation modes shared by every page.
+///
+/// The mode is chosen by what is loading, not by which feature owns the page:
+/// `inline` for a small section, `skeleton` for initial page data, `page` for a
+/// blocking action, and `overlay` for a background refresh that keeps the
+/// existing content visible.
+enum LoadingMode { inline, skeleton, page, overlay }
+
+/// One loading surface for the whole app.
+///
+/// Every mode renders an accessible `role="status"` live region. The visual is
+/// defined once in `sitewise_loading.css`; callers only choose the mode and the
+/// message, and may pass page-specific [classes] when an existing stylesheet
+/// still needs a hook.
+class LoadingState extends StatelessComponent {
+  final String message;
+  final String? detail;
+  final LoadingMode mode;
+
+  /// Material Symbols glyph used by the `page` mode's icon tile.
+  final String icon;
+
+  /// Used by the `skeleton` mode.
+  final String skeletonVariant;
+  final int skeletonCount;
+
+  /// Extra classes appended to the root element, e.g. a page-specific hook.
+  final String? classes;
+
+  /// Extra attributes merged over the shared accessibility attributes.
+  final Map<String, String>? attributes;
+
+  const LoadingState(
+    this.message, {
+    super.key,
+    this.detail,
+    this.mode = LoadingMode.inline,
+    this.icon = 'progress_activity',
+    this.skeletonVariant = 'row',
+    this.skeletonCount = 3,
+    this.classes,
+    this.attributes,
+  });
+
+  @override
+  Component build(BuildContext context) {
+    final rootClasses = [
+      'ui-loading',
+      'ui-loading--${mode.name}',
+      ?classes,
+    ].join(' ');
+
+    final rootAttributes = <String, String>{
+      'role': 'status',
+      'aria-live': 'polite',
+      'aria-busy': 'true',
+      ...?attributes,
+    };
+
+    switch (mode) {
+      case LoadingMode.inline:
+        return div(classes: rootClasses, attributes: rootAttributes, [
+          span(
+            classes: 'ui-loading__spinner',
+            attributes: const {'aria-hidden': 'true'},
+            [],
+          ),
+          div(classes: 'ui-loading__copy', [
+            p(classes: 'ui-loading__message', [Component.text(message)]),
+            if (detail != null)
+              p(classes: 'ui-loading__detail', [Component.text(detail!)]),
+          ]),
+        ]);
+
+      case LoadingMode.skeleton:
+        return div(classes: rootClasses, attributes: rootAttributes, [
+          span(classes: 'ui-loading__sr-only', [Component.text(message)]),
+          Skeleton(variant: skeletonVariant, count: skeletonCount),
+        ]);
+
+      case LoadingMode.page:
+        return div(classes: rootClasses, attributes: rootAttributes, [
+          div(classes: 'ui-loading__tile', [Icon(icon)]),
+          span(
+            classes: 'ui-loading__spinner',
+            attributes: const {'aria-hidden': 'true'},
+            [],
+          ),
+          p(classes: 'ui-loading__title', [Component.text(message)]),
+          if (detail != null)
+            p(classes: 'ui-loading__detail', [Component.text(detail!)]),
+        ]);
+
+      case LoadingMode.overlay:
+        return div(classes: rootClasses, attributes: rootAttributes, [
+          span(
+            classes: 'ui-loading__bar',
+            attributes: const {'aria-hidden': 'true'},
+            [],
+          ),
+          p(classes: 'ui-loading__message', [Component.text(message)]),
+          if (detail != null)
+            p(classes: 'ui-loading__detail', [Component.text(detail!)]),
+        ]);
+    }
+  }
+}
+
+/// Convenience function for the common inline case.
+///
+/// Kept as a function so pages can write `loadingState('Loading listings…')`
+/// without importing a mode enum for a simple spinner row.
+LoadingState loadingState(
+  String message, {
+  String? detail,
+  LoadingMode mode = LoadingMode.inline,
+  String icon = 'progress_activity',
+  String skeletonVariant = 'row',
+  int skeletonCount = 3,
+  String? classes,
+  Map<String, String>? attributes,
+}) => LoadingState(
+  message,
+  detail: detail,
+  mode: mode,
+  icon: icon,
+  skeletonVariant: skeletonVariant,
+  skeletonCount: skeletonCount,
+  classes: classes,
+  attributes: attributes,
+);
+
 /// Loading placeholder. Keeps the page's dimensions stable while data loads,
 /// instead of swapping text for content and reflowing everything.
 class Skeleton extends StatelessComponent {
@@ -617,9 +749,7 @@ class BentoSkeleton extends StatelessComponent {
     ]),
     div(classes: 'bento', [
       div(classes: 'bento-hero', [const Skeleton(variant: 'block')]),
-      div(classes: 'bento-card bento-wide', [
-        const Skeleton(variant: 'block'),
-      ]),
+      div(classes: 'bento-card bento-wide', [const Skeleton(variant: 'block')]),
       for (var i = 0; i < 3; i++)
         div(classes: 'bento-card', [const Skeleton(variant: 'block')]),
     ]),

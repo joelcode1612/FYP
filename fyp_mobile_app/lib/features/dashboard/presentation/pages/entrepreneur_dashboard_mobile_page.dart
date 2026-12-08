@@ -68,7 +68,7 @@ class _EntrepreneurDashboardMobilePageState
           children: [
             const M3ScreenHeading(
               eyebrow: 'Your location workspace',
-              title: 'Welcome to Sitewise.',
+              title: 'Welcome to SiteWise.',
               lead: 'Find the right location. Make decisions with better '
                   'evidence.',
             ),

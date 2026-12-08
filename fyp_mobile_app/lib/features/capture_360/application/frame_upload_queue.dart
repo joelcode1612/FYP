@@ -565,7 +565,7 @@ class FrameUploadQueue {
       await completer.future.timeout(timeout);
     } on TimeoutException {
       throw BackendHandoffFailure(
-        'Target $targetId has not reached Sitewise yet. Your photograph is '
+        'Target $targetId has not reached SiteWise yet. Your photograph is '
         'saved; retry the upload when the connection is back.',
       );
     } finally {
@@ -941,7 +941,7 @@ class FrameUploadQueue {
         .where((record) => record.status == FrameUploadState.confirmed)
         .length;
     // A frame missing on the device needs the agent to capture that area;
-    // a saved frame that has not reached Sitewise only needs an upload
+    // a saved frame that has not reached SiteWise only needs an upload
     // retry — the recovery actions must differ.
     final missingOnDevice = frames.length < plan.requiredTargetCount;
     if (frames.length < plan.requiredTargetCount ||
@@ -960,7 +960,7 @@ class FrameUploadQueue {
               .firstWhere((e) => e != null && e.isNotEmpty, orElse: () => null);
       return PanoramaHandoffOutcome.failed(
         '$confirmed of ${plan.requiredTargetCount} photographs are on '
-        'Sitewise. $missing still need to upload — your photos are kept. '
+        'SiteWise. $missing still need to upload — your photos are kept. '
         '${cause == null || cause.isEmpty ? '' : 'Reason: $cause'}',
         failureKind: missingOnDevice ? 'coverage' : 'upload',
       );

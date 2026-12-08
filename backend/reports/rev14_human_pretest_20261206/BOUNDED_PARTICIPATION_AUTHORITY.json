@@ -1,0 +1,56 @@
+{
+  "event_id": "eca4f9c3-f1e0-4ed5-ad01-05ee1ea0c9b6",
+  "policy": {
+    "version": "CQ_BOUNDED_HUMAN_DEVELOPMENT_PRETEST/1",
+    "development_only": true,
+    "production_fielding_authorized": false,
+    "research_mode": "COGNITIVE_PRETEST",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+    "respondent_user_ids": [
+      "32ef694a-69b0-4863-a77f-b9cf6c056b56"
+    ],
+    "expires_at": "2026-12-06T19:27:15.898513+00:00",
+    "synthetic_instrument_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+    "consent_notice": {
+      "contract_version": "consent-notice/1",
+      "scope": "CONTROLLED_HUMAN_DEVELOPMENT_PRETEST",
+      "human_development_pretest": true,
+      "approval_state": "APPROVED",
+      "approved_for_scope": true,
+      "approval_basis": "OWNER_EXPLICIT_REV14_BOUNDED_HUMAN_TEST_20261206",
+      "disclosures": [
+        {
+          "id": "purpose",
+          "statement": "This is an optional SiteWise application-development test, not a customer research study. Please use a test profile rather than personal facts."
+        },
+        {
+          "id": "voluntariness",
+          "statement": "You may decline participation, refuse a question, pause, resume or end participation. Missing required test evidence may prevent a complete questionnaire result; it does not remove your right to stop."
+        },
+        {
+          "id": "what_is_collected",
+          "statement": "The local development database records the signed-in account identifier, selected answer options and revisions, question presentations, saved progress and submission receipt."
+        },
+        {
+          "id": "report_use",
+          "statement": "These answers are labelled human development pretest, excluded from ordinary customer-demand findings and not used for AI explanations or production reporting."
+        },
+        {
+          "id": "confidentiality",
+          "statement": "Records are held in the existing local FYP development database and accessible to the owner and authorized development operators. No precise location is requested and no new cloud generation or explanation request is part of this test."
+        },
+        {
+          "id": "withdrawal_and_retention",
+          "statement": "You can withdraw from this test through the questionnaire controls. Records are retained in the existing development database for FYP verification until manual cleanup; this test does not promise automatic deletion or a new retention service."
+        }
+      ],
+      "blocked_decisions": [],
+      "pending_disclosures": [],
+      "notice_hash": "2d1144c983f45cacd54c31863c9469389b747f86da6bec54ee8b70779bea00d9"
+    }
+  },
+  "production_fielding_authorized": false
+}

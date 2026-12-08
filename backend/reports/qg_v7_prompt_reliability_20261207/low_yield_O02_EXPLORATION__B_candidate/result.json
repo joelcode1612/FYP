@@ -1,0 +1,117 @@
+{
+  "case": "low_yield/O02_EXPLORATION",
+  "version": "B_candidate",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1",
+  "prompt_sha256": "f04e7a07b32a42b13ff7317f7f345db5f97c6ac91f998d45eebb9f9eb8dd98f8",
+  "model": "deepseek-v4.1-flash-1017",
+  "max_tokens": 4000,
+  "timeout_seconds": 30,
+  "structured_mode": "json_schema",
+  "schema_sha256": "2cb40731db83d62da5c0df09b406a4488f68227750be583005548a2a12b3c8df",
+  "user_message_sha256": "5f772836b3eb7a9845e9c9c99283e97f484d836e8839d6fc5c1cea6dbe30398d",
+  "system_message_sha256": "f31578136096bea10ba5dae7ba2eae42718faf5d6255b023973c1af1cf2d9506",
+  "source_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\362eacd4-ff42-4215-b551-e1242535ed7e\\e85e3a1d-611b-453a-98db-3cfa3800c0aa\\4\\request.json",
+  "outcome": "COMPLETE",
+  "raw": {
+    "decision": "DRAFT",
+    "question": "If the proposed restaurant were to offer a breakfast menu, which one of these product categories would you most want available? Select one.",
+    "justification": "DRAFT: O02 is measurable with a forced single choice among the four confirmed categories in the confirmed breakfast occasion. It is comparative and distinct from Q06's up-to-three interest measure; no prices, items or service formats are introduced.",
+    "denominator_specification": "Preference denominator: codes OB, CT, BP and CD (all substantive category choices). Codes NONE and NOT_SURE are excluded from preference shares and reported separately. No other exclusions.",
+    "unresolved_assumptions": [
+      "Category labels are confirmed as categories, not exact menu items.",
+      "Availability of these categories on a breakfast menu is hypothetical.",
+      "Family membership is self-reported and not verified before fielding."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:F2@b4610988-bea6-4fb2-9ad6-1d347e5df41d",
+      "bcb:F3@d5a51345-e7f9-4785-ad8b-53cfecc598d1",
+      "bcb:V3_DETAILS@9c4d24bb-b326-4d60-9110-a2648f7d3dc4"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Forced-choice stated preference for the product category most wanted if a breakfast menu were offered; comparative, not multi-select category interest.",
+      "population": "Target customer segment: families.",
+      "reference_period": "Not applicable; current hypothetical preference.",
+      "options": [
+        {
+          "code": "OB",
+          "label": "Other beverages",
+          "order": 0
+        },
+        {
+          "code": "CT",
+          "label": "Coffee and tea",
+          "order": 1
+        },
+        {
+          "code": "BP",
+          "label": "Bread and pastries",
+          "order": 2
+        },
+        {
+          "code": "CD",
+          "label": "Cakes and desserts",
+          "order": 3
+        },
+        {
+          "code": "NONE",
+          "label": "None of these",
+          "order": 4
+        },
+        {
+          "code": "NOT_SURE",
+          "label": "Not sure",
+          "order": 5
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Higher shares for a substantive code indicate stronger relative stated preference for that category in a hypothetical breakfast menu; NONE and NOT_SURE capture no preference or uncertainty.",
+      "limitations": "Hypothetical category availability; labels are broad categories, not named items or prices. Family membership is self-reported and unverified. No demand or purchase claim is made."
+    }
+  },
+  "validation": {
+    "status": "VALID",
+    "decision": "DRAFT"
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6427,
+      "completion_tokens": 2822,
+      "total_tokens": 9249
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "0ea70b8fa2beb7d501121f5878a52b1c4cffeaac2eae1e3f678f79341d3326a0"
+  },
+  "provider_evidence": {
+    "provider_model": "deepseek-v4.1-flash-1017",
+    "finish_reason": "stop",
+    "content_chars": 2288,
+    "reasoning_chars": 10444,
+    "usage": {
+      "prompt_tokens": 6427,
+      "completion_tokens": 2822,
+      "total_tokens": 9249,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4096
+    }
+  },
+  "duration_seconds": 22.023
+}

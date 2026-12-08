@@ -210,10 +210,12 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     super.initState();
     final id = component.id;
     if (id.isNotEmpty) {
-      final isCatalog = int.tryParse(id) == null;
+      // The unified catalogue exposes approved operational properties under
+      // their numeric id (COALESCE(catalogue_id, id::text)); a numeric id is
+      // therefore a valid catalogue id, not an "unlinked legacy" listing.
       _detailFuture = _load(id);
-      _evidenceFuture = LocationEvidenceApi.load(id, catalog: isCatalog);
-      _insightsFuture = _loadInsights(id, isCatalog: isCatalog);
+      _evidenceFuture = LocationEvidenceApi.load(id);
+      _insightsFuture = _loadInsights(id);
       if (component.resultId.isNotEmpty) {
         _explanationFuture = AppLocator.personalisedRecommendations.explanation(
           component.resultId,
@@ -238,10 +240,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
   /// is sent without `business_type` and the backend explains its own top
   /// category, which the score tab says plainly. Demo Mode never
   /// reads the account preference: it has no authenticated session.
-  Future<PropertyInsights> _loadInsights(
-      String id, {
-        required bool isCatalog,
-      }) async {
+  Future<PropertyInsights> _loadInsights(String id) async {
     var type = component.businessType.trim();
     var source = '';
     if (type.isNotEmpty) {
@@ -266,7 +265,6 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     }
     return PropertyInsightsApi.load(
       id,
-      catalog: isCatalog,
       businessType: type.isEmpty ? null : type,
     );
   }
@@ -305,6 +303,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
             evidenceFuture: _evidenceFuture,
             insightsFuture: _insightsFuture,
             explanationFuture: _explanationFuture,
+            businessType: _resolvedBusinessType,
             appliedFilters: _appliedFilters,
             saved: saved.contains(p.id),
             compared: compared.contains(p.id),
@@ -361,6 +360,9 @@ class _Detail extends StatefulComponent {
   final Future<PropertyInsights>? insightsFuture;
   final Future<PersonalisedExplanation?>? explanationFuture;
 
+  /// The resolved F&B selection, forwarded to the category-specific models.
+  final String businessType;
+
   /// Applied Recommendations filters carried into this detail view.
   final RecommendationSearchRequest? appliedFilters;
 
@@ -383,6 +385,7 @@ class _Detail extends StatefulComponent {
     required this.evidenceFuture,
     required this.insightsFuture,
     this.explanationFuture,
+    this.businessType = '',
     this.appliedFilters,
     required this.saved,
     required this.compared,
@@ -633,7 +636,10 @@ class _DetailState extends State<_Detail> {
       // is presented outside the map and the tabs.
       _detailsPanel(),
       _mapPanel(),
-      BusinessConceptPanel(propertyId: property.id),
+      BusinessConceptPanel(
+        propertyId: property.id,
+        businessType: component.businessType,
+      ),
       _insightTabs(),
       _notShownPanel(),
     ]);
@@ -1437,10 +1443,7 @@ class _Loading extends StatelessComponent {
   const _Loading();
 
   @override
-  Component build(BuildContext context) => div(classes: 'loading', [
-    span(classes: 'spinner', []),
-    Component.text('Loading property…'),
-  ]);
+  Component build(BuildContext context) => loadingState('Loading property…');
 }
 
 class _NotFound extends StatelessComponent {

@@ -189,10 +189,21 @@ def _campaign(conn,assessment_id,actor_id,confirmation_id,context_id,rows):
                     'accounting':campaign_accounting(count,held if index==0 else [],res,rows_in,
                                                      finished=bool(summary))})
             totals=campaign_totals(requested,round_reports,held)
+            # Keep each round's own terminal evidence. The activity panel must
+            # not infer success from the presence of a round, and a retry must
+            # still see the server's recoverable verdicts after a browser
+            # refresh. This carries the campaign's existing fields through the
+            # status read; it does not recompute or change any verdict.
             totals['rounds']=[{'round':r['round'],'label':r['label'],'dispatched':r['dispatched'],
                                'persisted':r['accounting']['persisted_count'],
                                'requested':r['accounting']['requested_count'],
-                               'outcome_counts':r['accounting']['outcome_counts']}
+                               'held':len(r.get('held') or []),
+                               'verdicts':r.get('verdicts') or [],
+                               'outcome_counts':r['accounting']['outcome_counts'],
+                               'stopped_because':r.get('stopped_because'),
+                               'detail':r.get('detail'),
+                               'refused_because':r.get('refused_because'),
+                               'remaining_after':r.get('remaining_after') or {}}
                               for r in round_reports]
             totals['maximum_recovery_rounds']=(summary or {}).get('maximum_recovery_rounds',0)
             totals['recovery_rounds_used']=max(0,len(round_reports)-1)

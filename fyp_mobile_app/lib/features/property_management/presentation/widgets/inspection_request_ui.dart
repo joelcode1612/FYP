@@ -49,10 +49,10 @@ abstract final class InspectionLifecycle {
 
   static const List<String> _stageDescriptions = <String>[
     'Owner submitted the listing package.',
-    'The Agent responds to the inspection assignment.',
+    'The Agent responds to the verification assignment.',
     'Review the evidence and complete the inspection, including the existing '
         '360° tour.',
-    'The submitted inspection is reviewed by an Administrator.',
+    'The submitted verification is reviewed by an Administrator.',
     'Available to entrepreneurs after approval and publication.',
   ];
 
@@ -100,25 +100,25 @@ abstract final class InspectionLifecycle {
   static String explanation(String status, {String? declineReason}) {
     return switch (status.trim().toLowerCase()) {
       'requested' =>
-        'The inspection request has been sent. Wait for the Agent’s response. '
+        'The verification request has been sent. Wait for the Agent’s response. '
             'The property is not published.',
       'accepted' =>
         'The Agent has accepted the assignment. Editing is restricted while '
-            'the inspection is completed.',
+            'the verification is completed.',
       'declined' =>
         (declineReason != null && declineReason.trim().isNotEmpty)
             ? declineReason.trim()
             : 'The Agent declined this request. The property was not inspected '
                   'or published.',
       'submitted' =>
-        'The inspection has been submitted. An Administrator is reviewing it; '
+        'The verification has been submitted. An Administrator is reviewing it; '
             'editing is restricted.',
       'approved' =>
         'The property has completed Administrator approval and is read-only.',
       'needs_correction' =>
         'The Agent requested corrections. Follow the existing workflow before '
-            'the inspection can continue.',
-      _ => 'Send an inspection request to an Agent to begin verification.',
+            'the verification can continue.',
+      _ => 'Send a verification request to an Agent to begin verification.',
     };
   }
 
@@ -542,7 +542,7 @@ abstract final class AgentAssignmentDialogs {
   static Future<InspectionSheetResult?> decline(BuildContext context) {
     return InspectionConfirmSheet.show(
       context,
-      title: 'Decline inspection request?',
+      title: 'Decline verification request?',
       message:
           'The Owner will see the declined status. A short reason is required '
           'by the existing workflow.',

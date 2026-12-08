@@ -113,7 +113,7 @@ class _SyntheticInspectionPageState extends State<SyntheticInspectionPage> {
               ),
             ),
           CqPanel(
-            title: 'Stored Dss records',
+            title: 'Stored SiteWise records',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -155,7 +155,7 @@ class _SyntheticInspectionPageState extends State<SyntheticInspectionPage> {
         TextButton.icon(
           onPressed: busy ? null : _load,
           icon: const Icon(Icons.refresh),
-          label: const Text('Reload from Dss'),
+          label: const Text('Reload from SiteWise'),
         ),
       ],
     ),

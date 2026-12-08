@@ -1,0 +1,136 @@
+"""Hermetic CP14 regressions: no database, cloud or respondent writes."""
+import json
+import unittest
+from copy import deepcopy
+from dataclasses import replace
+from dataclasses import asdict
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+from sitewise.services import confirmed_routing_policy as service
+from sitewise.project1.contracts import WorkflowHeld
+from sitewise.project1.routing_design_engine import transition_design_from_dict, evidence_catalogue_digest
+
+
+class ObjectiveEvidenceGuardTests(unittest.TestCase):
+    def setUp(self):
+        root=Path(__file__).resolve().parents[2]
+        plan=json.loads((root/'backend/reports/adaptive_technical_demo_20261206/v2/PERSISTED_DEMO_REGISTRATION.json').read_text())
+        self.bundle=plan['policy']['confirmed_pool_transitions']
+        self.design=transition_design_from_dict(self.bundle['design']);self.policy=self.design.ready_set_policy
+        self.selected=['TECH.APP','TECH.CHANNEL','TECH.COUNTER']
+        self.context=SimpleNamespace(digest=lambda:'bound-context',questions=tuple(
+            SimpleNamespace(question_id=q['id'],question_version=q['version'],objective_ids=(q['objective_id'],),
+                            measurement_specification={'rules':q['validation']['measurement_rules']}) for q in plan['manifest']['questions']))
+        self.review={'contract_version':'egd-objective-obligations/1','context_digest':'bound-context',
+            'selected_objectives':self.selected,'question_versions':{q.question_id:q.question_version for q in self.context.questions},
+            'obligations':[{'objective_id':rid,'requirement_id':rid,
+                'question_ids':[m.question_id for m in self.policy.mappings if m.requirement_id==rid],
+                'applicability':[vars(c) for c in next(r for r in self.policy.requirements if r.requirement_id==rid).applicability],
+                'applicability_justification':'Channel-specific recalled event; other channels are not comparable.'} for rid in self.selected],
+            'eligibility_justifications':[{'policy_id':t['policy_id'],'conditions':t['conditions'],
+                'basis':'ELIGIBILITY_NOT_SEGMENT_ONLY','justification':'Recent collection is required for a recalled-event assessment; no experience makes this instrument inapplicable.'}
+                for t in self.bundle['terminal_policies'] if t['kind']=='SCREEN_OUT']}
+
+    def test_positive_conditional_objective_review_and_policy(self):
+        service.validate_objective_review(self.context,self.selected,self.review)
+        service.validate_objective_policy(self.policy,self.bundle['terminal_policies'],self.review)
+
+    def test_missing_selected_objective_rejected(self):
+        self.review['obligations']=self.review['obligations'][1:]
+        with self.assertRaisesRegex(WorkflowHeld,'AR_SELECTED_OBJECTIVE_MISSING'):
+            service.validate_objective_review(self.context,self.selected,self.review)
+
+    def test_false_selected_scope_rejected(self):
+        with self.assertRaisesRegex(WorkflowHeld,'AR_OBJECTIVE_REVIEW_BINDING_INVALID'):
+            service.validate_objective_review(self.context,self.selected+['ABSENT'],self.review)
+
+    def test_omitted_required_evidence_rejected(self):
+        p=replace(self.policy,requirements=tuple(r for r in self.policy.requirements if r.requirement_id!='TECH.APP'))
+        with self.assertRaisesRegex(WorkflowHeld,'AR_REQUIRED_EVIDENCE_OMITTED'):
+            service.validate_objective_policy(p,self.bundle['terminal_policies'],self.review)
+
+    def test_original_app_optionalization_counterexample_rejected(self):
+        p=replace(self.policy,requirements=tuple(replace(r,mandatory=False) if r.requirement_id=='TECH.APP' else r for r in self.policy.requirements))
+        with self.assertRaisesRegex(WorkflowHeld,'AR_REQUIRED_EVIDENCE_OPTIONALIZED'):
+            service.validate_objective_policy(p,self.bundle['terminal_policies'],self.review)
+
+    def test_changed_applicability_rejected(self):
+        p=replace(self.policy,requirements=tuple(replace(r,applicability=()) if r.requirement_id=='TECH.APP' else r for r in self.policy.requirements))
+        with self.assertRaisesRegex(WorkflowHeld,'AR_OBJECTIVE_APPLICABILITY_CHANGED'):
+            service.validate_objective_policy(p,self.bundle['terminal_policies'],self.review)
+
+    def test_nonresponse_cannot_define_applicability(self):
+        row=next(r for r in self.review['obligations'] if r['objective_id']=='TECH.APP')
+        row['applicability'][0]['code']='REFUSED'
+        with self.assertRaisesRegex(WorkflowHeld,'AR_OBJECTIVE_APPLICABILITY_INVALID'):
+            service.validate_objective_review(self.context,self.selected,self.review)
+
+    def test_segment_role_cannot_replace_research_obligation(self):
+        p=replace(self.policy,requirements=tuple(replace(r,evidence_role='RESPONDENT_QUALIFICATION') if r.requirement_id=='TECH.APP' else r for r in self.policy.requirements))
+        with self.assertRaisesRegex(WorkflowHeld,'AR_SEGMENT_NOT_ELIGIBILITY'):
+            service.validate_objective_policy(p,self.bundle['terminal_policies'],self.review)
+
+    def test_screenout_without_explicit_justification_rejected(self):
+        self.review['eligibility_justifications']=[]
+        with self.assertRaisesRegex(WorkflowHeld,'AR_EXPLICIT_ELIGIBILITY_JUSTIFICATION_REQUIRED'):
+            service.validate_objective_policy(self.policy,self.bundle['terminal_policies'],self.review)
+
+    def test_segment_only_justification_rejected(self):
+        self.review['eligibility_justifications'][0]['basis']='SEGMENT_CLASSIFICATION'
+        with self.assertRaisesRegex(WorkflowHeld,'AR_EXPLICIT_ELIGIBILITY_JUSTIFICATION_REQUIRED'):
+            service.validate_objective_policy(self.policy,self.bundle['terminal_policies'],self.review)
+
+    def test_incomplete_submission_forbidden(self):
+        with self.assertRaisesRegex(WorkflowHeld,'AR_OBJECTIVE_INCOMPLETE_SUBMISSION_FORBIDDEN'):
+            service.validate_objective_policy(replace(self.policy,allow_incomplete_submission=True),self.bundle['terminal_policies'],self.review)
+
+    def test_prepare_rejects_before_ledger_write(self):
+        session=Mock();context=self.context
+        with patch.object(service,'_pool',return_value=(context,{})),patch.object(service,'_objective_review',side_effect=WorkflowHeld('AR_REVIEWED_OBJECTIVE_OBLIGATIONS_REQUIRED')),patch.object(service,'_policy_event') as event:
+            with self.assertRaises(WorkflowHeld):
+                service.prepare_execution_policy(session,None,actor_id='owner',assessment_id='assessment',expected_revision=1,policy={},terminal_policies=[],receipt='valid test receipt')
+            event.assert_not_called()
+
+    def test_scope_reads_objectives_missing_from_questions(self):
+        pool={'resolution':{'objectives':[{'objective_id':'A','in_scope':True,'evidence_requirement':'QUESTIONNAIRE'},
+                                        {'objective_id':'B','in_scope':True,'evidence_requirement':'QUESTIONNAIRE'}]}}
+        self.assertEqual(service.selected_objective_ids(pool),['A','B'])
+
+    def test_new_publication_refuses_legacy_unbound_policy(self):
+        from sitewise.services.dynamic_cq_publication import require_objective_publication_binding
+        from sitewise.domain.cq_runtime import CqRefused
+        with self.assertRaisesRegex(CqRefused,'AR_REVIEWED_OBJECTIVE_OBLIGATIONS_REQUIRED'):
+            require_objective_publication_binding({'confirmed_pool_transitions':self.bundle})
+
+    def test_new_publication_rejects_optionalization(self):
+        from sitewise.services.dynamic_cq_publication import require_objective_publication_binding
+        from sitewise.domain.cq_runtime import CqRefused
+        bundle=deepcopy(self.bundle);bundle.update(objective_evidence_binding=self.review,execution_semantics_version=2)
+        p=replace(self.policy,requirements=tuple(replace(r,mandatory=False) if r.requirement_id=='TECH.APP' else r for r in self.policy.requirements))
+        p=replace(p,catalogue_digest=evidence_catalogue_digest(p))
+        bundle['design']=asdict(replace(self.design,ready_set_policy=p))
+        with self.assertRaisesRegex(CqRefused,'AR_REQUIRED_EVIDENCE_OPTIONALIZED'):
+            require_objective_publication_binding({'confirmed_pool_transitions':bundle})
+
+    def test_positive_new_release_scope_and_negative_refusal(self):
+        from sitewise.project1.routing_design_engine import execute_release_transitions,RecordedTransitionAnswer
+        from sitewise.services.ports.cq_store_port import CqGrant
+        from sitewise.services.dynamic_cq_publication import require_objective_publication_binding
+        bundle=deepcopy(self.bundle);bundle.update(objective_evidence_binding=self.review,execution_semantics_version=2)
+        require_objective_publication_binding({'confirmed_pool_transitions':bundle})
+        grant=CqGrant('ISOLATED_TEST','explicit developer authority',False,{'synthetic_execution_run_id':'test-run'})
+        release={'source_class':'SYNTHETIC_FIXTURE','manifest_json':{'synthetic_test':{'run_id':'test-run'}},'policy_json':{'confirmed_pool_transitions':bundle}}
+        result=execute_release_transitions(self.design,grant=grant,release=release)
+        self.assertEqual(result['scope'],'ISOLATED_TEST')
+        self.assertFalse(result['can_submit'])
+
+    def test_prepare_optionalization_stops_before_adoption_event(self):
+        p=replace(self.policy,requirements=tuple(replace(r,mandatory=False) if r.requirement_id=='TECH.APP' else r for r in self.policy.requirements))
+        with patch.object(service,'_pool',return_value=(self.context,{})),patch.object(service,'_objective_review',return_value=self.review),patch.object(service,'assemble',return_value={'ready':True,'bundle':self.bundle}),patch.object(service,'_policy_event') as event:
+            with self.assertRaisesRegex(WorkflowHeld,'AR_REQUIRED_EVIDENCE_OPTIONALIZED'):
+                service.prepare_execution_policy(Mock(),None,actor_id='owner',assessment_id='assessment',expected_revision=1,policy=asdict(p),terminal_policies=self.bundle['terminal_policies'],receipt='valid review receipt',objective_review_event_id='review-id')
+            event.assert_not_called()
+
+
+if __name__=='__main__':unittest.main()

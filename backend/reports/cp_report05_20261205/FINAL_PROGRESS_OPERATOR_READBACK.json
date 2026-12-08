@@ -1,0 +1,573 @@
+{
+  "25f6e217-4b00-476c-85ef-69ac2eb5c523": {
+    "evidence": {
+      "property_selected_at": "2026-12-04 18:11:05.982386",
+      "requirements_saved_at": null,
+      "linked": true,
+      "store_readable": true,
+      "instrument_version": "M2V3-RESTORED-06c074e10dc6",
+      "m2_assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "declaration": {
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "snapshot_digest": "0c4eb072db002727557156e7a8a11d4548220ecd5bd0af1da693ed7f9467ec0a",
+        "confirmed_at": "2026-12-04 18:15:42.625207+08:00"
+      },
+      "declaration_reason": null,
+      "objectives": {
+        "total": 8,
+        "verified": 8,
+        "completed_at": "2026-12-04 18:15:42.625207+08:00"
+      },
+      "stage3": {
+        "contract_version": "restored-v3-review/1",
+        "complete": true,
+        "reason": null,
+        "blockers": [],
+        "registration": {
+          "rows": [
+            {
+              "objective_id": "O01",
+              "registered": true
+            },
+            {
+              "objective_id": "O02",
+              "registered": true
+            },
+            {
+              "objective_id": "O03",
+              "registered": true
+            },
+            {
+              "objective_id": "O04",
+              "registered": true
+            },
+            {
+              "objective_id": "O05",
+              "registered": true
+            },
+            {
+              "objective_id": "O06",
+              "registered": true
+            }
+          ]
+        },
+        "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "completed_at": "2026-12-04 18:15:42.625207+08:00"
+      },
+      "candidates": {
+        "current": 22,
+        "approved": 11,
+        "rejected": 11,
+        "pending": 0,
+        "confirmed": 11,
+        "completed_at": "2026-12-05 20:37:12.109347+08:00"
+      },
+      "composition": {
+        "status": "VALID",
+        "contract_version": "sitewise-questionnaire-composition/1",
+        "counts": {
+          "fixed_core": 0,
+          "additional": 11,
+          "approved_additional": 11
+        },
+        "population_status": "POPULATED",
+        "additional_status": "AVAILABLE",
+        "admitted_objective_count": 8,
+        "confirmed_question_pool": "sitewise-confirmed-question-pool/1",
+        "confirmed_questions": 11,
+        "excluded_questions": 0,
+        "blocking_requirements": [],
+        "validation_status": "VALID",
+        "validation_issues": 0
+      },
+      "coverage": {
+        "contract_version": "sitewise-question-coverage/2",
+        "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+        "revision": 14,
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "resolution_contract": "sitewise-objective-resolution/2",
+        "objectives": [
+          {
+            "objective_id": "O01",
+            "kind": "FIXED",
+            "scope": "PERMANENT",
+            "in_scope": true,
+            "topic_code": "CONCEPT_INTEREST",
+            "disposition": "SELECTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": true,
+            "engine_hold": null,
+            "status": "COVERED",
+            "covered_by": [
+              "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          },
+          {
+            "objective_id": "O02",
+            "kind": "FIXED",
+            "scope": "PERMANENT",
+            "in_scope": true,
+            "topic_code": "PRODUCT_PREFERENCE",
+            "disposition": "SELECTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": true,
+            "engine_hold": null,
+            "status": "COVERED",
+            "covered_by": [
+              "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          },
+          {
+            "objective_id": "O03",
+            "kind": "FIXED",
+            "scope": "PERMANENT",
+            "in_scope": true,
+            "topic_code": "PRICE_ACCEPTABILITY",
+            "disposition": "SELECTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": false,
+            "engine_hold": {
+              "status": "PERMANENT \u2014 hold measurement",
+              "reason": "Exact offer incomplete: Product name, Quantity / portion, Total price (RM), Service format, Charge condition. Declare these in Stage 2."
+            },
+            "status": "COVERED",
+            "covered_by": [
+              "v7:b6a9e66b-9725-543b-bc55-587372e13b67"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          },
+          {
+            "objective_id": "O04",
+            "kind": "FIXED",
+            "scope": "PERMANENT",
+            "in_scope": true,
+            "topic_code": "SERVICE_PREFERENCE",
+            "disposition": "SELECTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": true,
+            "engine_hold": null,
+            "status": "COVERED",
+            "covered_by": [
+              "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          },
+          {
+            "objective_id": "O05",
+            "kind": "FIXED",
+            "scope": "PERMANENT",
+            "in_scope": true,
+            "topic_code": "EXPERIENCE_PREFERENCE",
+            "disposition": "SELECTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": true,
+            "engine_hold": null,
+            "status": "COVERED",
+            "covered_by": [
+              "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          },
+          {
+            "objective_id": "O06",
+            "kind": "FIXED",
+            "scope": "PERMANENT",
+            "in_scope": true,
+            "topic_code": "SEGMENT_INTEREST",
+            "disposition": "SELECTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": true,
+            "engine_hold": null,
+            "status": "COVERED",
+            "covered_by": [
+              "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+              "v7:f32d2f67-da5e-5236-84b6-5917abe58578"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          },
+          {
+            "objective_id": "AO01",
+            "kind": "ADDITIONAL",
+            "scope": "ADDITIONAL",
+            "in_scope": true,
+            "topic_code": null,
+            "disposition": "ADMITTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": false,
+            "engine_hold": null,
+            "status": "COVERED",
+            "covered_by": [
+              "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+              "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          },
+          {
+            "objective_id": "AO03",
+            "kind": "ADDITIONAL",
+            "scope": "ADDITIONAL",
+            "in_scope": true,
+            "topic_code": null,
+            "disposition": "ADMITTED",
+            "evidence_requirement": "QUESTIONNAIRE",
+            "measurement_applicability": "QUESTIONNAIRE",
+            "applicable": true,
+            "measurement_ready": false,
+            "engine_hold": null,
+            "status": "COVERED",
+            "covered_by": [
+              "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+              "v7:b2a78522-53fc-5505-8e62-7e22dae945b0"
+            ],
+            "covered_by_items": [],
+            "approved_unvalidated": [],
+            "approved_unselected": []
+          }
+        ],
+        "counts": {
+          "objectives": 8,
+          "applicable": 8,
+          "covered": 8,
+          "uncovered": 0,
+          "other_evidence": 0,
+          "out_of_scope": 0,
+          "unresolved": 0,
+          "approved_questions": 11,
+          "approved_unvalidated": 0,
+          "approved_unselected": 0,
+          "covered_by_item": 0,
+          "excluded_test_doubles": 0,
+          "provenance_unknown": 0,
+          "needs_revalidation": 0,
+          "held_by_engine": 0
+        },
+        "blockers": [],
+        "holds": [],
+        "provenance_exclusions": [],
+        "provenance_unknown": [],
+        "needs_revalidation": [],
+        "complete": true
+      },
+      "readiness": {
+        "contract": "questionnaire-readiness/1",
+        "requirements": [
+          {
+            "code": "QR-01",
+            "title": "Fixed questionnaire available",
+            "status": "BLOCKED",
+            "predicate": "at least one governed core question exists",
+            "missing": [
+              "no governed core question is populated"
+            ],
+            "action": "The governed core could not be loaded. This is a server fault, not an owner action.",
+            "blocking": true,
+            "evidence": {
+              "fixed_core": 0
+            }
+          },
+          {
+            "code": "QR-02",
+            "title": "Required entrepreneur reviews completed",
+            "status": "COMPLETED",
+            "predicate": "every included item carries the owner approval",
+            "missing": [],
+            "action": null,
+            "blocking": false,
+            "evidence": {
+              "approved_fixed_core": 0,
+              "fixed_core": 0,
+              "additional": 11,
+              "note": "Section B items enter only when approved. The governed core reports NOT_APPROVED and offers no review control; that is reported as a governance contradiction, not as an outstanding review."
+            }
+          },
+          {
+            "code": "QR-03",
+            "title": "Scientific admission requirements satisfied",
+            "status": "AWAITING_SCIENTIFIC_ADMISSION",
+            "predicate": "every included additional question is authorised individually",
+            "missing": [
+              "11 of 11 included additional question(s) carry no authorising objective: v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d, v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec, v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008, v7:86ff52ce-581b-563c-8362-0b6881ac7159, v7:f32d2f67-da5e-5236-84b6-5917abe58578, v7:912aed5c-117f-592c-be56-23dbb064d2c5, v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211, v7:b6a9e66b-9725-543b-bc55-587372e13b67, v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189, v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa, v7:b2a78522-53fc-5505-8e62-7e22dae945b0"
+            ],
+            "action": "Authorise the objective these questions belong to \u2014 approve it at Stage 3, or record an admission \u2014 or exclude the questions, then compose again.",
+            "blocking": true,
+            "evidence": {
+              "included_additional": 11,
+              "excluded_candidates": 0,
+              "admitted_objective_count": 8,
+              "authorised": {},
+              "unauthorised": [
+                {
+                  "item_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+                  "objective_id": "O02"
+                },
+                {
+                  "item_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+                  "objective_id": "O01"
+                },
+                {
+                  "item_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+                  "objective_id": "O04"
+                },
+                {
+                  "item_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+                  "objective_id": "O06"
+                },
+                {
+                  "item_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+                  "objective_id": "O06"
+                },
+                {
+                  "item_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+                  "objective_id": "AO03"
+                },
+                {
+                  "item_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+                  "objective_id": "AO01"
+                },
+                {
+                  "item_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+                  "objective_id": "O03"
+                },
+                {
+                  "item_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+                  "objective_id": "AO01"
+                },
+                {
+                  "item_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+                  "objective_id": "O05"
+                },
+                {
+                  "item_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+                  "objective_id": "AO03"
+                }
+              ]
+            }
+          },
+          {
+            "code": "QR-04",
+            "title": "Publication prerequisites satisfied",
+            "status": "BLOCKED",
+            "predicate": "release authority exists and no composition blocker remains",
+            "missing": [
+              "release authorization is absent \u2014 nothing in this build is authorised for fielding"
+            ],
+            "action": "Publication is a governance decision outside this screen. No control here can grant it.",
+            "blocking": true,
+            "evidence": {
+              "publication_authorized": false,
+              "composition_blockers": []
+            }
+          }
+        ],
+        "questionnaire_available": false,
+        "ready_for_publication": false,
+        "optional_objectives_blocking": false,
+        "composition_blockers": [],
+        "authority": {
+          "publication_authorized": false,
+          "fielding_authorized": false,
+          "scientifically_accepted": false,
+          "customer_fielding_enabled": false
+        },
+        "contradictions": []
+      },
+      "report": {
+        "composed": true,
+        "contract_version": "report-composition/1",
+        "section_count": 9
+      },
+      "stage5": {
+        "contract_version": "sitewise-stage5-completion/1",
+        "status": "COMPLETE",
+        "complete": true,
+        "reason": null,
+        "predicates": {
+          "S5-01": {
+            "predicate": "S5-01",
+            "title": "Stage 4 complete",
+            "satisfied": true,
+            "reason": null,
+            "evidence": {}
+          },
+          "S5-02": {
+            "predicate": "S5-02",
+            "title": "Composition valid",
+            "satisfied": true,
+            "reason": null,
+            "evidence": {
+              "composition_status": "VALID",
+              "population_status": "POPULATED"
+            }
+          },
+          "S5-03": {
+            "predicate": "S5-03",
+            "title": "No blocking composition requirement",
+            "satisfied": true,
+            "reason": null,
+            "evidence": {
+              "blocking_count": 0,
+              "codes": []
+            }
+          },
+          "S5-04": {
+            "predicate": "S5-04",
+            "title": "Every applicable objective covered",
+            "satisfied": true,
+            "reason": null,
+            "evidence": {
+              "counts": {
+                "objectives": 8,
+                "applicable": 8,
+                "covered": 8,
+                "uncovered": 0,
+                "other_evidence": 0,
+                "out_of_scope": 0,
+                "unresolved": 0,
+                "approved_questions": 11,
+                "approved_unvalidated": 0,
+                "approved_unselected": 0,
+                "covered_by_item": 0,
+                "excluded_test_doubles": 0,
+                "provenance_unknown": 0,
+                "needs_revalidation": 0,
+                "held_by_engine": 0
+              },
+              "blockers": []
+            }
+          }
+        },
+        "predicate_order": [
+          "S5-01",
+          "S5-02",
+          "S5-03",
+          "S5-04"
+        ],
+        "publication_readiness": {
+          "ready": false,
+          "composition_blockers": [],
+          "questionnaire_available": false,
+          "note": "Publication readiness is derived from the same composed document but is a separate decision. A completed questionnaire that is not publishable is the normal state of a finished draft."
+        },
+        "release_authorization": {
+          "granted": false,
+          "note": "No code path grants release authority, and completion is not authorization. Fielding and publication stay false."
+        },
+        "fielding_authorized": false,
+        "publication_authorized": false,
+        "scientifically_accepted": false,
+        "customer_fielding_enabled": false,
+        "report": {
+          "composed": true,
+          "section_count": 9,
+          "contract_version": "report-composition/1",
+          "note": "Reported only. report_composition degrades every missing input to a named state and always returns its sections, so it cannot be a completion predicate."
+        }
+      },
+      "preview": {
+        "status": "DRAFT_AVAILABLE",
+        "reason": "QUESTIONNAIRE_SOURCE_PROJECTION_UNVERIFIED"
+      },
+      "objective_authority": {
+        "source": "RESTORED_V3_CANONICAL_REGISTRY",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "registered_fixed": 6,
+        "approved_additional": 2
+      },
+      "confirmed_question_pool": {
+        "contract": "sitewise-confirmed-question-pool/1",
+        "accepted": 11,
+        "excluded": 0,
+        "v7_excluded": 11,
+        "authorized_baseline": 0
+      }
+    },
+    "verdict": {
+      "contract_version": "sitewise-assessment-progress/1",
+      "completed_stages": 5,
+      "remaining_stages": 0,
+      "total_stages": 5,
+      "progress_percent": 100,
+      "current_stage": 5,
+      "current_stage_key": "assessment_report",
+      "stages": [
+        {
+          "key": "select_property",
+          "number": 1,
+          "title": "Select property",
+          "state": "COMPLETE",
+          "complete": true,
+          "reason": null,
+          "completed_at": "2026-12-04 18:11:05.982386"
+        },
+        {
+          "key": "business_requirements",
+          "number": 2,
+          "title": "Business requirements",
+          "state": "COMPLETE",
+          "complete": true,
+          "reason": null,
+          "completed_at": "2026-12-04 18:15:42.625207+08:00"
+        },
+        {
+          "key": "location_evidence",
+          "number": 3,
+          "title": "Location evidence",
+          "state": "COMPLETE",
+          "complete": true,
+          "reason": null,
+          "completed_at": "2026-12-04 18:15:42.625207+08:00"
+        },
+        {
+          "key": "ai_explanation",
+          "number": 4,
+          "title": "AI recommendation explanation",
+          "state": "COMPLETE",
+          "complete": true,
+          "reason": null,
+          "completed_at": "2026-12-05 20:37:12.109347+08:00"
+        },
+        {
+          "key": "assessment_report",
+          "number": 5,
+          "title": "Assessment report",
+          "state": "COMPLETE",
+          "complete": true,
+          "reason": null,
+          "completed_at": null
+        }
+      ]
+    }
+  }
+}

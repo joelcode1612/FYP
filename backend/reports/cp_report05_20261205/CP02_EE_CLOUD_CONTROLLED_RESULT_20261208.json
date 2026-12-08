@@ -1,0 +1,48 @@
+{
+  "contract_version": "CP02-controlled-ee-cloud-verification/1",
+  "observed_at": "2026-12-08T01:10:00+08:00",
+  "classification": "CONTROLLED_SYNTHETIC_VERIFICATION_NOT_CUSTOMER_DEMAND",
+  "pathway": "Existing MD-03156 governed Explanation Engine service: Ee01Service snapshot -> dynamic question registry -> ExplanationPromptBinding -> TokenHarbor provider -> project1_ai attempt ledger -> V01-V10 validator -> append-only explanation store.",
+  "assessment_id": "58c02b83-a684-4f15-97c4-415c82169ae0",
+  "campaign_id": "8914840a-95de-49f6-a6b0-3e77ddc69500",
+  "synthetic_run_id": "6628d8a6-fe4e-4057-b1b2-fe0f62f0d33b",
+  "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f",
+  "snapshot_id": "31fcdfab-a874-4899-96ed-c5ba4667d7c1",
+  "source_fingerprint": "d3b77e67aa102241f6061283e808b844d894a04f1674ba133b1bce5a9456592c",
+  "prompt_version": "EE01-ENTREPRENEUR-REPORT-2",
+  "prompt_sha256": "3495c7701e6b24f1aa55656861396fcb974f4f19efb38d0c803dface462fb1ec",
+  "request_payload_sha256": "5b1fbb24bdd26d3f165528503da5c94e29663dc23868f81bb516d29279e20663",
+  "ledger": {
+    "run_id": "37e256b8-4f63-45cf-a464-c1e7dc1c23b5",
+    "attempt_no": 1,
+    "stage": "EXPLANATION",
+    "attempt_prompt_hash": "3495c7701e6b24f1aa55656861396fcb974f4f19efb38d0c803dface462fb1ec",
+    "attempt_request_hash": "819ad8967907924b1fadbe9ff869e14efbc5c344ece8bd28dea93ad8d91eb650",
+    "receipt_outcome": "returned",
+    "provider_response_status": 200,
+    "output_digest": "f14087f479a0dd5431b805cd4fd7d39069ccaabd2b551c633e17c0bae276fc38"
+  },
+  "provider": {
+    "request_id": "chatcmpl-4029979595014c6d818cb64bdc18da2d",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_tokens": 3087,
+    "completion_tokens": 2068,
+    "total_tokens": 5155
+  },
+  "governed_validation": {
+    "result": "REJECTED",
+    "code": "EXPLANATION_ENTREPRENEUR_COUNT_MISMATCH",
+    "persisted_as_candidate": false,
+    "reason": "The cloud candidate stated an option count that did not match the server-held count. The validator refused it; no agent prose or offline fixture was substituted.",
+    "retry": "Not performed automatically. The attempt is retained as the authoritative failure record."
+  },
+  "evidence_files": [
+    "backend/reports/cp_report05_20261205/CP02_EE_CLOUD_CONTROLLED_20261208/EXECUTION_MANIFEST.json",
+    "backend/reports/cp_report05_20261205/CP02_EE_CLOUD_CONTROLLED_20261208/provider-response.json",
+    "backend/reports/cp_report05_20261205/CP02_EE_CLOUD_CONTROLLED_20261208/provider-response.http.json"
+  ],
+  "prior_validated_cloud_explanations": {
+    "directory": "backend/reports/md03156_eval_20261206/explanations_entrepreneur_v2",
+    "status": "Earlier governed cloud runs in this same application pathway produced validated, persisted candidates; they remain authoritative evidence and were not overwritten."
+  }
+}

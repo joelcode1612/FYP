@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
 
 /// Introduction hero visual: a soft geospatial wash behind a commercial F&B
-/// property (shoplot / café frontage), with a Sitewise-blue location pin
+/// property (shoplot / café frontage), with a SiteWise-blue location pin
 /// anchoring the composition.
 ///
 /// This is presentation-only placeholder art. It intentionally draws a
 /// *commercial* unit — never a residential house — so the onboarding still
-/// reads as Sitewise's F&B commercial property product. Replace the painted
+/// reads as SiteWise's F&B commercial property product. Replace the painted
 /// unit with a real asset later without touching the page.
 
 class IntroHeroVisual extends StatelessWidget {
@@ -55,7 +55,7 @@ class IntroHeroVisual extends StatelessWidget {
               ),
             ),
 
-            // Sitewise-blue location pin near the property.
+            // SiteWise-blue location pin near the property.
             Positioned(
               left: 6,
               top: constraints.maxHeight * 0.10,
@@ -140,7 +140,7 @@ class _GeoWashPainter extends CustomPainter {
   bool shouldRepaint(covariant _GeoWashPainter oldDelegate) => false;
 }
 
-/// Sitewise-blue map pin with a soft shadow and a white core.
+/// SiteWise-blue map pin with a soft shadow and a white core.
 class _LocationPin extends StatelessWidget {
   const _LocationPin();
 

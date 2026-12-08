@@ -1,0 +1,273 @@
+{
+  "seed": 20261206,
+  "n": 60,
+  "archetypes": {
+    "A_ENTHUSIAST_NEARBY": 8,
+    "B_PRICE_SENSITIVE_NEARBY": 10,
+    "C_TAKEAWAY_CONVENIENCE": 5,
+    "D_SOCIAL_DINER": 7,
+    "E_LOW_INTEREST": 5,
+    "F_WIDER_PERMAS": 6,
+    "G_OUTSIDE_AREA": 3,
+    "H_UNDETERMINED": 4,
+    "I_BEVERAGE_LED": 4,
+    "J_DELIVERY_HOUSEHOLD": 3,
+    "K_INDIFFERENT_REACHABLE": 5
+  },
+  "scenario_coverage": {
+    "MINORITY_PREFERENCE": [
+      "O01_interest",
+      "O02_category",
+      "O05_importance",
+      "O05_necessity",
+      "O06_residency",
+      "O06_regular"
+    ],
+    "STRONG_ALIGNMENT": [
+      "O01_interest",
+      "O02_category",
+      "O02_component",
+      "O03_acceptability",
+      "O05_importance",
+      "O06_residency",
+      "O06_regular"
+    ],
+    "GENUINE_TIE": [
+      "O01_versus"
+    ],
+    "MIXED_PREFERENCE": [
+      "O01_versus",
+      "O02_category",
+      "O03_acceptability",
+      "O05_importance",
+      "O05_necessity"
+    ],
+    "NONRESPONSE": [
+      "O02_category",
+      "O02_component"
+    ],
+    "EXPECTATION_DISAGREEMENT": [
+      "O04_format"
+    ],
+    "WEAK_ALIGNMENT": [
+      "O05_necessity"
+    ]
+  },
+  "comparison": [
+    {
+      "question": "O01_interest",
+      "question_id": "v7:3e395f95-dcec-5483-bef0-6d6386c0fe0f",
+      "expected": "SOMEWHAT_INTERESTED",
+      "expected_share_pct": 43.3,
+      "modal": "SOMEWHAT_INTERESTED",
+      "modal_count": 26,
+      "margin": 12,
+      "verdict": "MATCH",
+      "scenarios": [
+        "MINORITY_PREFERENCE",
+        "STRONG_ALIGNMENT"
+      ],
+      "distribution": {
+        "VERY_INTERESTED": 14,
+        "SOMEWHAT_INTERESTED": 26,
+        "NEITHER_INTERESTED_NOR_UNINTERESTED": 11,
+        "NOT_AT_ALL_INTERESTED": 5,
+        "CANNOT_JUDGE": 4
+      }
+    },
+    {
+      "question": "O01_versus",
+      "question_id": "v7:90fdecf5-01f6-5482-afeb-ca67f11feca1",
+      "expected": "PREFER_PROPOSED",
+      "expected_share_pct": 40.0,
+      "modal": "PREFER_PROPOSED",
+      "modal_count": 24,
+      "margin": 0,
+      "verdict": "TIE",
+      "scenarios": [
+        "GENUINE_TIE",
+        "MIXED_PREFERENCE"
+      ],
+      "distribution": {
+        "PREFER_PROPOSED": 24,
+        "NO_PREFERENCE": 24,
+        "PREFER_EXISTING": 8,
+        "CANNOT_JUDGE": 4
+      }
+    },
+    {
+      "question": "O02_category",
+      "question_id": "v7:bf8499fc-97c1-5b8f-b6e2-5cb614c83919",
+      "expected": "BREAD_PASTRY",
+      "expected_share_pct": 38.3,
+      "modal": "BREAD_PASTRY",
+      "modal_count": 23,
+      "margin": 11,
+      "verdict": "MATCH",
+      "scenarios": [
+        "MINORITY_PREFERENCE",
+        "MIXED_PREFERENCE",
+        "NONRESPONSE",
+        "STRONG_ALIGNMENT"
+      ],
+      "distribution": {
+        "BREAD_PASTRY": 23,
+        "CAKES_DESSERTS": 8,
+        "COFFEE_TEA": 9,
+        "NONE_SET_ONLY": 5,
+        "NOT_SURE": 12,
+        "SNACKS": 3
+      }
+    },
+    {
+      "question": "O02_component",
+      "question_id": "v7:97e5c361-aa08-522f-bfa1-cf70659d43ab",
+      "expected": "LATTE",
+      "expected_share_pct": 41.7,
+      "modal": "LATTE",
+      "modal_count": 25,
+      "margin": 12,
+      "verdict": "MATCH",
+      "scenarios": [
+        "NONRESPONSE",
+        "STRONG_ALIGNMENT"
+      ],
+      "distribution": {
+        "LATTE": 25,
+        "NO_PREF": 13,
+        "CROISSANT": 13,
+        "NOT_SURE": 9
+      }
+    },
+    {
+      "question": "O03_acceptability",
+      "question_id": "v7:82a39f6c-c950-5bb4-b380-9837c0a50662",
+      "expected": "SOMEWHAT_ACCEPTABLE",
+      "expected_share_pct": 38.3,
+      "modal": "SOMEWHAT_ACCEPTABLE",
+      "modal_count": 23,
+      "margin": 13,
+      "verdict": "MATCH",
+      "scenarios": [
+        "MIXED_PREFERENCE",
+        "STRONG_ALIGNMENT"
+      ],
+      "distribution": {
+        "VERY_ACCEPTABLE": 7,
+        "SOMEWHAT_ACCEPTABLE": 23,
+        "SOMEWHAT_UNACCEPTABLE": 10,
+        "VERY_UNACCEPTABLE": 8,
+        "NEITHER_ACCEPTABLE_NOR_UNACCEPTABLE": 8,
+        "CANNOT_JUDGE": 4
+      }
+    },
+    {
+      "question": "O04_format",
+      "question_id": "v7:ea9e68c6-ab3f-5c4a-9b50-2ae4e1a2f7c3",
+      "expected": "DINE_IN",
+      "expected_share_pct": 25.0,
+      "modal": "TAKEAWAY",
+      "modal_count": 25,
+      "margin": 10,
+      "verdict": "DIVERGES",
+      "scenarios": [
+        "EXPECTATION_DISAGREEMENT"
+      ],
+      "distribution": {
+        "DINE_IN": 15,
+        "TAKEAWAY": 25,
+        "NO_PREFERENCE": 10,
+        "DELIVERY": 6,
+        "NOT_SURE": 4
+      }
+    },
+    {
+      "question": "O05_importance",
+      "question_id": "v7:e40b90fb-ab32-52f3-8628-0c24d565ceec",
+      "expected": "SOMEWHAT_IMPORTANT",
+      "expected_share_pct": 35.0,
+      "modal": "SOMEWHAT_IMPORTANT",
+      "modal_count": 21,
+      "margin": 9,
+      "verdict": "MATCH",
+      "scenarios": [
+        "MINORITY_PREFERENCE",
+        "MIXED_PREFERENCE",
+        "STRONG_ALIGNMENT"
+      ],
+      "distribution": {
+        "VERY_IMPORTANT": 12,
+        "SOMEWHAT_IMPORTANT": 21,
+        "NOT_VERY_IMPORTANT": 10,
+        "NOT_IMPORTANT_AT_ALL": 5,
+        "NEITHER": 8,
+        "CANNOT_JUDGE": 4
+      }
+    },
+    {
+      "question": "O05_necessity",
+      "question_id": "v7:e0ab22b0-2e4e-5679-ab34-f4d0d3ee3183",
+      "expected": "SEATING",
+      "expected_share_pct": 38.3,
+      "modal": "SEATING",
+      "modal_count": 23,
+      "margin": 3,
+      "verdict": "MATCH",
+      "scenarios": [
+        "MINORITY_PREFERENCE",
+        "MIXED_PREFERENCE",
+        "WEAK_ALIGNMENT"
+      ],
+      "distribution": {
+        "SEATING": 23,
+        "SEATING|QUICK_COLLECTION": 1,
+        "NONE_REQUIRED": 20,
+        "QUICK_COLLECTION|ADVANCE_ORDERING": 5,
+        "NOT_SURE": 4,
+        "ADVANCE_ORDERING": 7
+      }
+    },
+    {
+      "question": "O06_residency",
+      "question_id": "v7:75478fe4-0ec9-538d-a5ab-5afecc6c6678",
+      "expected": "NEARBY_RESIDENT",
+      "expected_share_pct": 78.3,
+      "modal": "NEARBY_RESIDENT",
+      "modal_count": 47,
+      "margin": 41,
+      "verdict": "MATCH",
+      "scenarios": [
+        "MINORITY_PREFERENCE",
+        "STRONG_ALIGNMENT"
+      ],
+      "distribution": {
+        "NEARBY_RESIDENT": 47,
+        "PERMAS_JAYA_NOT_NEARBY": 6,
+        "OUTSIDE_PERMAS_JAYA": 3,
+        "NOT_SURE": 4
+      }
+    },
+    {
+      "question": "O06_regular",
+      "question_id": "v7:5008296a-f332-55f0-8ef3-e99f891ff658",
+      "expected": "SOMEWHAT_INTERESTED",
+      "expected_share_pct": 43.3,
+      "modal": "SOMEWHAT_INTERESTED",
+      "modal_count": 26,
+      "margin": 16,
+      "verdict": "MATCH",
+      "scenarios": [
+        "MINORITY_PREFERENCE",
+        "STRONG_ALIGNMENT"
+      ],
+      "distribution": {
+        "VERY_INTERESTED": 7,
+        "SOMEWHAT_INTERESTED": 26,
+        "SOMEWHAT_UNINTERESTED": 10,
+        "NEITHER_INTERESTED_NOR_UNINTERESTED": 8,
+        "NOT_AT_ALL_INTERESTED": 5,
+        "CANNOT_JUDGE": 4
+      }
+    }
+  ]
+}

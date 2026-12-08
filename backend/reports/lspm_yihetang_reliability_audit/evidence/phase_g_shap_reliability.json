@@ -1,0 +1,167 @@
+{
+  "background": {
+    "path": "ml_reference\\glsm_shared\\SHAP_Background_PU_64.csv",
+    "rows": 32,
+    "feature_count": 64,
+    "seed_control": "shap.Explainer(seed=...)",
+    "max_evals": 129
+  },
+  "repeatability_same_background": {
+    "runs": [
+      {
+        "seed": 0,
+        "baseline": 0.4295716487805584,
+        "prediction": 0.08741093050482532,
+        "additivity_error": 1.3877787807814457e-16,
+        "corr_with_stored": 0.9700245357700857,
+        "max_abs_deviation_from_stored": 0.09075613187322776,
+        "top5_features": [
+          "pop_age_0_14_500m",
+          "worldpop_walk_reachable_10min",
+          "pop_age_35_49_500m",
+          "pop_age_0_14_1km",
+          "pop_age_25_34_500m"
+        ]
+      },
+      {
+        "seed": 1,
+        "baseline": 0.4295716487805584,
+        "prediction": 0.08741093050482532,
+        "additivity_error": 2.7755575615628914e-17,
+        "corr_with_stored": 0.8711895669447085,
+        "max_abs_deviation_from_stored": 0.14246786063705055,
+        "top5_features": [
+          "pop_age_0_14_500m",
+          "pop_age_35_49_500m",
+          "pop_age_25_34_1km",
+          "worldpop_walk_reachable_10min",
+          "pop_age_25_34_500m"
+        ]
+      },
+      {
+        "seed": 2,
+        "baseline": 0.4295716487805584,
+        "prediction": 0.08741093050482532,
+        "additivity_error": 2.7755575615628914e-17,
+        "corr_with_stored": 0.9812898747214012,
+        "max_abs_deviation_from_stored": 0.0922603455725304,
+        "top5_features": [
+          "pop_age_0_14_500m",
+          "pop_age_35_49_500m",
+          "pop_age_25_34_500m",
+          "pop_age_0_14_1km",
+          "worldpop_walk_reachable_10min"
+        ]
+      },
+      {
+        "seed": 3,
+        "baseline": 0.4295716487805584,
+        "prediction": 0.08741093050482532,
+        "additivity_error": 2.7755575615628914e-17,
+        "corr_with_stored": 0.9706581056794101,
+        "max_abs_deviation_from_stored": 0.08664455033449985,
+        "top5_features": [
+          "pop_age_35_49_500m",
+          "pop_age_0_14_500m",
+          "pop_age_25_34_500m",
+          "pop_age_25_34_1km",
+          "worldpop_walk_reachable_10min"
+        ]
+      },
+      {
+        "seed": 4,
+        "baseline": 0.4295716487805584,
+        "prediction": 0.08741093050482532,
+        "additivity_error": 8.326672684688674e-17,
+        "corr_with_stored": 0.9886001515186069,
+        "max_abs_deviation_from_stored": 0.044061744476587165,
+        "top5_features": [
+          "pop_age_25_34_500m",
+          "pop_age_35_49_500m",
+          "pop_age_0_14_500m",
+          "pop_age_0_14_1km",
+          "worldpop_walk_reachable_10min"
+        ]
+      }
+    ],
+    "contribution_sd_across_seeds_mean": 0.008729856180661516,
+    "contribution_sd_across_seeds_max": 0.05739870388808149,
+    "max_abs_dev_across_seeds": 0.14246786063705055,
+    "mean_abs_dev_across_seeds": 0.008906069785672852,
+    "prediction_invariant": true
+  },
+  "background_sensitivity": {
+    "runs": [
+      {
+        "background_rows": [
+          0,
+          8
+        ],
+        "baseline": 0.5548722849063695,
+        "corr_with_stored": 0.8807401412660533,
+        "max_abs_deviation_from_stored": 0.13211506622520403,
+        "top5_features": [
+          "pop_age_35_49_500m",
+          "pop_age_0_14_500m",
+          "pop_age_25_34_500m",
+          "worldpop_walk_reachable_10min",
+          "malls_count_1000m"
+        ]
+      },
+      {
+        "background_rows": [
+          8,
+          16
+        ],
+        "baseline": 0.48581866206525925,
+        "corr_with_stored": 0.9733391087634281,
+        "max_abs_deviation_from_stored": 0.04853582629472854,
+        "top5_features": [
+          "pop_age_35_49_500m",
+          "pop_age_25_34_500m",
+          "pop_age_0_14_1km",
+          "pop_age_0_14_500m",
+          "worldpop_walk_reachable_10min"
+        ]
+      },
+      {
+        "background_rows": [
+          16,
+          24
+        ],
+        "baseline": 0.343628683555377,
+        "corr_with_stored": 0.9774748829486805,
+        "max_abs_deviation_from_stored": 0.12503311879274695,
+        "top5_features": [
+          "pop_age_0_14_500m",
+          "pop_age_35_49_500m",
+          "pop_age_0_14_1km",
+          "pop_age_25_34_500m",
+          "worldpop_walk_reachable_10min"
+        ]
+      },
+      {
+        "background_rows": [
+          24,
+          32
+        ],
+        "baseline": 0.33396696459522773,
+        "corr_with_stored": 0.8824890055988226,
+        "max_abs_deviation_from_stored": 0.16778818221103625,
+        "top5_features": [
+          "pop_age_35_49_500m",
+          "pop_age_0_14_1km",
+          "worldpop_walk_reachable_10min",
+          "pop_age_50_64_500m",
+          "pop_age_25_34_1km"
+        ]
+      }
+    ],
+    "baseline_range": [
+      0.33396696459522773,
+      0.5548722849063695
+    ]
+  },
+  "top5_identical_across_seeds": false,
+  "stored_total_contribution": -0.34216071827573313
+}

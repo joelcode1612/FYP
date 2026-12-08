@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Sitewise — shared loading states
+   --------------------------------------------------------------------------
+   Scoped to `.ui-loading` and emitted only by `LoadingState` in
+   `shared/presentation/components/ui.dart`. Existing `.loading`, `.spinner`
+   and page-specific skeleton rules are untouched.
+
+   The SiteWise `--asw-*` tokens are defined only inside assessment/admin page
+   scopes, so each custom property falls back to the global design-system token
+   and finally to the approved blue/ink values. This keeps one visual language
+   on every shell without introducing a second palette.
+   ========================================================================== */
+
+.ui-loading {
+  --uil-action: var(--asw-action, var(--action, #1744bf));
+  --uil-action-deep: var(--asw-action-deep, var(--action-deep, #173b9d));
+  --uil-action-soft: var(--asw-action-soft, var(--geo-wash, #edf3ff));
+  --uil-ink: var(--asw-ink, var(--ink, #182235));
+  --uil-muted: var(--asw-muted, var(--muted, #475569));
+  --uil-border: var(--asw-border, var(--border, #e1e8f1));
+  --uil-soft: var(--asw-soft, var(--surface, #f7f9fd));
+  color: var(--uil-ink);
+  font-family: inherit;
+}
+
+.ui-loading__spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 2.5px solid var(--uil-border);
+  border-top-color: var(--uil-action);
+  animation: uil-spin 0.8s linear infinite;
+}
+
+.ui-loading__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ui-loading__message,
+.ui-loading__title,
+.ui-loading__detail {
+  margin: 0;
+}
+
+.ui-loading__message {
+  color: var(--uil-muted);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ui-loading__detail {
+  color: var(--uil-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Inline — a small section is loading; the rest of the page stays usable. */
+.ui-loading--inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 0;
+}
+
+/* Skeleton — initial page data. Existing Skeleton markup supplies the bars. */
+.ui-loading--skeleton {
+  display: block;
+}
+
+.ui-loading--skeleton .skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--uil-soft) 0%,
+    var(--uil-border) 50%,
+    var(--uil-soft) 100%
+  );
+  background-size: 200% 100%;
+  animation: uil-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Page — a blocking action owns the whole content area. */
+.ui-loading--page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 220px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.ui-loading--page .ui-loading__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--uil-border);
+  border-radius: 12px;
+  background: var(--uil-action-soft);
+  color: var(--uil-action);
+}
+
+.ui-loading--page .ui-loading__title {
+  color: var(--uil-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ui-loading--page .ui-loading__detail {
+  max-width: 42ch;
+}
+
+/* Overlay — a background refresh keeps saved content visible. */
+.ui-loading--overlay {
+  position: relative;
+  padding-top: 20px;
+}
+
+.ui-loading--overlay .ui-loading__bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--uil-border);
+}
+
+.ui-loading--overlay .ui-loading__bar::after {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--uil-action);
+  animation: uil-slide 1.6s ease-in-out infinite;
+}
+
+.ui-loading__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes uil-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes uil-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes uil-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+@media (max-width: 520px) {
+  .ui-loading--page {
+    min-height: 180px;
+    padding: 24px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-loading__spinner,
+  .ui-loading--skeleton .skeleton,
+  .ui-loading--overlay .ui-loading__bar::after {
+    animation: none;
+  }
+
+  .ui-loading--overlay .ui-loading__bar::after {
+    width: 100%;
+  }
+}

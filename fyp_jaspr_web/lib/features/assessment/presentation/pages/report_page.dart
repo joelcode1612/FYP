@@ -108,7 +108,7 @@ class _Report extends StatelessComponent {
           _row('Property type', property.propertyType, 'owner'),
           _row('Competitors nearby', '${a.competitorCount}', 'demo'),
           _row(
-            'Suitability score',
+            'Location Suitability Score',
             '${a.suitabilityScore.toStringAsFixed(0)}/100 · ${a.verdict}',
             'model',
           ),
@@ -224,10 +224,7 @@ class _Loading extends StatelessComponent {
   const _Loading({this.message = 'Loading…'});
 
   @override
-  Component build(BuildContext context) => div(classes: 'loading', [
-    span(classes: 'spinner', []),
-    Component.text(message),
-  ]);
+  Component build(BuildContext context) => loadingState(message);
 }
 
 class _NotFound extends StatelessComponent {

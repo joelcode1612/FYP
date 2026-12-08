@@ -35,6 +35,9 @@ class ChartSpecView extends StatelessComponent {
   /// Extra note shown under the chart, e.g. a section-level caveat.
   final String? note;
 
+  /// True only when the containing report supplies its evaluation-data notice.
+  final bool reportDisclosureShown;
+
   /// The small, neutral status chip a demonstration chart carries. Presentation
   /// only: it never changes the render state, which stays
   /// `SYNTHETIC_PREVIEW_ONLY`.
@@ -58,7 +61,8 @@ class ChartSpecView extends StatelessComponent {
   /// wording — rather than the all-caps technical banner it used to hold.
   static const String syntheticPreviewBannerText = dataOriginDisclosure;
 
-  const ChartSpecView({super.key, required this.spec, this.note});
+  const ChartSpecView({super.key, required this.spec, this.note,
+    this.reportDisclosureShown = false});
 
   @override
   Component build(BuildContext context) {
@@ -71,13 +75,13 @@ class ChartSpecView extends StatelessComponent {
           div(classes: 'sw-chart__eyebrow', [
             ...spec.reportSections.map((sectionId) => Pill(sectionId)),
             Pill(_responseKindLabel(spec.responseKind)),
-            if (spec.isSyntheticPreview) const Pill(demoModeLabel, tone: 'neutral'),
-            if (spec.admission.isHeld) const Pill('Not report-admissible', tone: 'warning'),
+            if (spec.isSyntheticPreview && !reportDisclosureShown) const Pill(demoModeLabel, tone: 'neutral'),
+            if (spec.admission.isHeld && !reportDisclosureShown) const Pill('Not report-admissible', tone: 'warning'),
           ]),
           h3(attributes: {'id': headingId}, [Component.text(spec.title)]),
           p(classes: 'sw-chart__question', [Component.text(spec.questionText)]),
         ]),
-        if (spec.isSyntheticPreview) _demoNote(),
+        if (spec.isSyntheticPreview && !reportDisclosureShown) _demoNote(),
         if (spec.renderState.disclosesCounts) _bars() else _notice(),
         _table(),
         if (spec.derivedLines.isNotEmpty) _derived(),
@@ -90,8 +94,8 @@ class ChartSpecView extends StatelessComponent {
           // terminals are exactly that case.
           Component.text('V = ${spec.measurement.substantive}.'),
         ]),
-        _limitations(),
-        div(classes: 'sw-chart__foot', [
+        if (!reportDisclosureShown) _limitations(),
+        if (!reportDisclosureShown) div(classes: 'sw-chart__foot', [
           _footItem('Question', '${spec.questionId} · ${spec.questionVersion}'),
           _footItem('Construct', spec.constructId),
           _footItem('Cohort', spec.cohortScope),

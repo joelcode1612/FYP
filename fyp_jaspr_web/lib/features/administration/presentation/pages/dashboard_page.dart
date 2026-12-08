@@ -267,7 +267,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ]),
       ),
       _panel(
-        'Agent inspection workload',
+        'Agent verification workload',
         _workload(
           _rows(data['workload']),
           data['workload_available'] == true,

@@ -4,7 +4,7 @@ import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_brand.dart';
 
 /// Mobile Home header — the reference pattern: a menu control on the left, the
-/// Sitewise wordmark centred, and a single utility action on the right.
+/// SiteWise wordmark centred, and a single utility action on the right.
 ///
 /// This is *page-level* chrome that scrolls with Home, not a Material [AppBar].
 /// Detail/tab pages keep using [MobileTopBar]. Home deliberately shows no

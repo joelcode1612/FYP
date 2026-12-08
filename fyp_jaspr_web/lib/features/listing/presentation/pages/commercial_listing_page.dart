@@ -68,10 +68,7 @@ class _CommercialListingPageState extends State<CommercialListingPage> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return div(classes: 'loading', [
-              span(classes: 'spinner', []),
-              Component.text('Loading listing…'),
-            ]);
+            return loadingState('Loading listing…');
           }
           final detail = snap.data;
           if (detail == null) {
