@@ -217,10 +217,9 @@ class _FakeCollectionPort implements Stage5CollectionPort {
 /// only authority in production; this fixture only lets the component test draw
 /// the enabled and disabled states deterministically.
 class _ReportEligibility implements Stage5ReportEligibilityPort {
-  const _ReportEligibility({this.available = false, this.reason});
+  const _ReportEligibility({this.available = false});
 
   final bool available;
-  final String? reason;
 
   @override
   Future<ApiResult<ReportEligibilitySnapshot>> read({
@@ -232,7 +231,6 @@ class _ReportEligibility implements Stage5ReportEligibilityPort {
         'report_preview_available': false,
         'findings_available': false,
         'collection_closure_required': false,
-        if (reason != null) 'reasons': [reason],
       }),
     );
   }

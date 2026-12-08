@@ -639,93 +639,80 @@ Future<void> _mount(
 // ------------------------------------------------------------------- tests
 
 void main() {
-  testComponents('the integrated panel states server counts and yield', (
+  testComponents('the V2 panel replaces the old generation report cards', (
     tester,
   ) async {
     await _mount(tester, _completeCampaign());
-    expect(find.text('Question Generation'), findsOneComponent);
-    expect(find.text('Requested'), findsComponents);
-    expect(find.text('Generated'), findsComponents);
-    expect(find.text('Remaining'), findsOneComponent);
-    expect(find.textContaining('4 of 4 questions generated'), findsOneComponent);
-    expect(find.text('100%'), findsComponents);
-    expect(find.textContaining('role: progressbar'), findsNothing);
+    expect(find.text('Adaptive Questionnaire'), findsOneComponent);
+    expect(find.text('Not started'), findsOneComponent);
+    expect(find.text('Number of questions'), findsOneComponent);
+    expect(find.text('Generate Adaptive Design'), findsOneComponent);
+    expect(find.text('Question Generation'), findsNothing);
+    expect(find.text('Initial generation'), findsNothing);
   });
 
-  testComponents('the three activities name authoritative execution states', (
+  testComponents('a partial campaign exposes only the V2 failure actions', (
     tester,
   ) async {
     await _mount(tester, _partialCampaign());
-    expect(find.text('Initial generation'), findsOneComponent);
-    expect(
-      find.text('Automatic recovery — Round 1'),
-      findsOneComponent,
-    );
-    expect(
-      find.text('Automatic recovery — Round 2'),
-      findsOneComponent,
-    );
+    expect(find.text('Adaptive Questionnaire'), findsOneComponent);
     expect(find.text('Action required'), findsComponents);
-    // Round 2 was never entered because round 1 stopped; it is not a tick.
-    expect(find.text('Not required'), findsOneComponent);
+    expect(find.text('Fix'), findsOneComponent);
+    expect(find.text('Drop'), findsOneComponent);
+    expect(find.text('Requested'), findsComponents);
+    expect(find.text('Saved'), findsComponents);
+    expect(find.text('Unresolved'), findsOneComponent);
+    expect(find.text('Initial generation'), findsNothing);
+    expect(find.text('Automatic recovery — Round 1'), findsNothing);
+    expect(find.text('Automatic recovery — Round 2'), findsNothing);
+    expect(find.text('Not required'), findsNothing);
   });
 
   testComponents(
-    'an unresolved initial campaign does not show unexecuted recovery as success',
+    'an unresolved initial campaign stays in the V2 failure state',
     (tester) async {
       await _mount(tester, _unresolvedInitialCampaign());
-      expect(find.text('Initial generation'), findsOneComponent);
-      expect(
-        find.text('Automatic recovery — Round 1'),
-        findsOneComponent,
-      );
-      expect(
-        find.text('Automatic recovery — Round 2'),
-        findsOneComponent,
-      );
-      // One is the activity state; the other is the campaign yield badge.
-      expect(find.text('Partial'), findsNComponents(2));
-      expect(find.text('Blocked'), findsOneComponent);
-      expect(find.text('Not executed'), findsOneComponent);
+      expect(find.text('Preparing'), findsComponents);
+      expect(find.textContaining('Checking the existing execution'), findsComponents);
+      expect(find.text('Fix'), findsNothing);
+      expect(find.text('Drop'), findsNothing);
+      expect(find.text('Initial generation'), findsNothing);
+      expect(find.text('Not executed'), findsNothing);
     },
   );
 
-  testComponents('only the currently running activity is Processing', (
+  testComponents('an in-flight campaign shows one indeterminate activity', (
     tester,
   ) async {
     for (final round in [0, 1, 2]) {
       await _mount(tester, _processingRound(round));
       expect(
-        find.text('Processing'),
-        findsOneComponent,
-        reason: 'round $round must be the only Processing activity',
+        find.text('Preparing'),
+        findsComponents,
+        reason: 'round $round must be shown as preparing, not as a percentage',
       );
-      expect(
-        withClass('s4d-gen__activity--active'),
-        findsOneComponent,
-        reason: 'round $round must be the only active row',
-      );
+      expect(find.textContaining('Preparing your questionnaire'), findsComponents);
+      expect(find.text('Processing'), findsNothing);
+      expect(withClass('s4d-gen__activity--active'), findsNothing);
     }
-    await _mount(tester, _processingRound(2));
-    expect(
-      find.textContaining('Automatic recovery round 2 is running'),
-      findsComponents,
-    );
   });
 
-  testComponents('a partial shortfall offers one compact resolution action', (
+  testComponents('a partial shortfall offers Fix and Drop, not a report card', (
     tester,
   ) async {
     await _mount(tester, _partialCampaign());
-    expect(find.text('2 questions still missing'), findsOneComponent);
+    expect(find.text('Action required'), findsComponents);
+    expect(find.text('Fix'), findsOneComponent);
+    expect(find.text('Drop'), findsOneComponent);
     expect(
       find.textContaining(
-        'Automatic recovery has ended. Your 3 generated questions are saved.',
+        'You requested 5 questions. After automatic recovery, 3 questions '
+        'have been successfully generated and saved.',
       ),
       findsOneComponent,
     );
-    expect(find.text('Generate questions'), findsNothing);
-    expect(find.text('Resolve generation shortfall'), findsOneComponent);
+    expect(find.text('Generate Adaptive Design'), findsNothing);
+    expect(find.text('Resolve generation shortfall'), findsNothing);
   });
 
   testComponents('the recovery popup uses the approved wording and actions', (
@@ -817,11 +804,13 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Complete your question generation'), findsNothing);
-    expect(find.text('2 questions still missing'), findsOneComponent);
+    expect(find.text('Action required'), findsComponents);
+    expect(find.text('Fix'), findsOneComponent);
+    expect(find.text('Drop'), findsOneComponent);
 
     await tester.click(
       find.ancestor(
-        of: find.text('Resolve generation shortfall'),
+        of: find.text('Fix'),
         matching: find.tag('button'),
       ),
     );
@@ -832,67 +821,59 @@ void main() {
     );
   });
 
-  testComponents('failure categories carry the server reason', (tester) async {
+  testComponents('the V2 surface does not repeat the internal failure ledger', (
+    tester,
+  ) async {
     await _mount(tester, _partialCampaign());
-    expect(
-      find.text('Why these questions are missing'),
-      findsOneComponent,
-    );
-    expect(find.textContaining('Measurement already exists'), findsOneComponent);
-    expect(
-      find.textContaining('Response did not meet the measurement contract'),
-      findsOneComponent,
-    );
-    expect(find.text('QG_REFERENCE_PERIOD_REQUIRED'), findsOneComponent);
+    expect(find.text('Why these questions are missing'), findsNothing);
+    expect(find.text('Measurement already exists'), findsNothing);
+    expect(find.text('QG_REFERENCE_PERIOD_REQUIRED'), findsNothing);
+    expect(find.text('Unresolved'), findsOneComponent);
   });
 
-  testComponents('a complete campaign offers no failure section', (tester) async {
+  testComponents('a complete campaign offers only the entry state', (
+    tester,
+  ) async {
     await _mount(tester, _completeCampaign());
     expect(find.text('Why these questions are missing'), findsNothing);
     expect(find.text('questions still missing'), findsNothing);
-    expect(find.text('Generate questions'), findsOneComponent);
-    expect(
-      find.text(
-        'Automatic recovery — Round 1',
-      ),
-      findsOneComponent,
-    );
+    expect(find.text('Generate Adaptive Design'), findsOneComponent);
+    expect(find.text('Automatic recovery — Round 1'), findsNothing);
   });
 
-  testComponents('generated questions still need review and confirmation', (
+  testComponents('generation alone never claims review completion', (
     tester,
   ) async {
     await _mount(tester, _partialCampaign());
     expect(
-      find.textContaining(
-        'Generated questions still need your review and confirmation.',
-      ),
-      findsOneComponent,
+      find.textContaining('Generated questions still need your review'),
+      findsNothing,
     );
+    expect(find.text('Action required'), findsComponents);
+    expect(find.text('Fix'), findsOneComponent);
+    expect(find.text('Drop'), findsOneComponent);
   });
 
-  testComponents('a campaign granted no recovery says so', (tester) async {
+  testComponents('a campaign granted no recovery still requires an owner act', (
+    tester,
+  ) async {
     final payload = _partialCampaign();
     final accounting = payload['accounting'] as Map<String, dynamic>;
     accounting['maximum_recovery_rounds'] = 0;
     accounting['recovery_rounds_used'] = 0;
     await _mount(tester, payload);
-    expect(
-      find.text('No automatic recovery was authorized for this campaign.'),
-      findsOneComponent,
-    );
-    expect(find.text('Not required'), findsComponents);
+    expect(find.text('No automatic recovery was authorized'), findsNothing);
+    expect(find.text('Action required'), findsComponents);
+    expect(find.text('Fix'), findsOneComponent);
+    expect(find.text('Drop'), findsOneComponent);
   });
 
-  testComponents('a blocked shortfall opens no popup and names the reason', (
-    tester,
-  ) async {
+  testComponents('a blocked shortfall opens no popup', (tester) async {
     await _mount(tester, _blockedCampaign());
     expect(find.text('Complete your question generation'), findsNothing);
-    expect(
-      find.textContaining('cannot be retried under the current recovery rules'),
-      findsOneComponent,
-    );
+    expect(find.text('Action required'), findsComponents);
+    expect(find.text('Fix'), findsOneComponent);
+    expect(find.text('Drop'), findsOneComponent);
   });
 
   testComponents('authoritative Stage 4 completion drives the rail tick', (

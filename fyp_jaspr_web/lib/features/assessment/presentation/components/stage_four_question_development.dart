@@ -41,6 +41,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_deve
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage4_adaptive_routing_panel.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_preparation_panel_v2.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/dashboard_kit.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
@@ -51,7 +52,7 @@ import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 /// the page to say so. This stamp is the answer to "which code am I looking
 /// at": if the rendered page does not carry it, the tab is stale and a reload
 /// is the fix — not another round of debugging the state.
-const String kStage4BuildStamp = 'stage4-20261208-adaptive-routing-ui';
+const String kStage4BuildStamp = 'stage4-20261208-adaptive-preparation-v2';
 
 class StageFourQuestionDevelopment extends StatefulComponent {
   const StageFourQuestionDevelopment({
@@ -102,6 +103,13 @@ class _StageFourQuestionDevelopmentState
   String? _handledRecoveryOutcome;
   bool _recoveryPopupOpen = false;
 
+  /// Local presentation acknowledgement of the owner's Drop decision.
+  ///
+  /// It never deletes a saved question or changes a server record. It only
+  /// keeps the questionnaire list and continuation closed until the owner
+  /// resumes preparation for the same binding.
+  bool _preparationDropped = false;
+
   Stage4DevelopmentNotifier get _notifier =>
       context.read(stage4DevelopmentProvider.notifier);
 
@@ -128,6 +136,7 @@ class _StageFourQuestionDevelopmentState
       attachChangeSyncTo(component.marketplaceAssessmentId);
       _handledRecoveryOutcome = null;
       _recoveryPopupOpen = false;
+      _preparationDropped = false;
       Future.microtask(() => _notifier.bind(component.marketplaceAssessmentId));
     }
   }
@@ -270,21 +279,21 @@ class _StageFourQuestionDevelopmentState
           )
         else ...[
           _objectivesPanel(state),
-          // One integrated generation surface: controls, server counts, the
-          // single progress bar, three activity rows and any shortfall notice
-          // live together. The old standalone "Generation result" card was a
-          // second report of the same campaign and is deliberately gone.
-          _generationPanel(state),
+          // V2 replaces the old generation/result/recovery cards with one
+          // preparation surface. The parent owns every real action and count.
+          _adaptivePreparationPanel(state),
         ],
-        // Existing-question review is an independent read. A generation-side
-        // objective failure must not hide successful question/pool readback.
-        if (state.questionsRead || state.questionsError != null)
+        // The questionnaire list is an owner review surface, not a fixture.
+        // It is shown only after the server confirms the current question pool
+        // and the owner has not dropped preparation for this binding.
+        if (!_preparationDropped && _designValidated(state))
           _questionsPanel(state),
-        // Adaptive Routing was previously unreachable from Stage 4: the backend
-        // routes existed, but this component never mounted a control that called
-        // them. It is mounted here, after the confirmed question pool, and uses
-        // its own notifier so a routing decision cannot alter generation state.
-        if (state.binding != null)
+        // Adaptive Routing stays after the confirmed pool. It keeps its own
+        // consent, review and adoption acts; a successful proposal never
+        // becomes an implied adoption.
+        if (!_preparationDropped &&
+            state.binding != null &&
+            _designValidated(state))
           Stage4AdaptiveRoutingPanel(
             args: state.binding!,
             questionsConfirmed: state.confirmed,
@@ -440,6 +449,240 @@ class _StageFourQuestionDevelopmentState
     ]);
   }
 
+  /// The server has answered the current preparation pass with a usable pool.
+  ///
+  /// This is deliberately not the same as `confirmed`: an owner must still be
+  /// able to see the saved questions and record intended answers before the
+  /// confirmed-pool readback can exist. It is also not a completion claim —
+  /// the Continue control and Stage 5 remain gated by the server's own
+  /// readiness verdict.
+  bool _designValidated(Stage4DevelopmentState state) {
+    final recovery = state.recovery;
+    return state.questionsRead &&
+        state.questions.isNotEmpty &&
+        !state.generationFailed &&
+        (recovery?.remaining ?? 0) == 0;
+  }
+
+  AdaptivePreparationViewV2 _preparationView(Stage4DevelopmentState state) {
+    if (state.loading) return AdaptivePreparationViewV2.busy;
+    if (state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null) {
+      return AdaptivePreparationViewV2.busy;
+    }
+    if (_preparationDropped) return AdaptivePreparationViewV2.dropped;
+    final recovery = state.recovery;
+    if (state.generationFailed || (recovery?.remaining ?? 0) > 0) {
+      return AdaptivePreparationViewV2.failed;
+    }
+    if (_designValidated(state)) {
+      return AdaptivePreparationViewV2.validated;
+    }
+    if (state.error != null || state.questionsError != null) {
+      return AdaptivePreparationViewV2.unavailable;
+    }
+    return AdaptivePreparationViewV2.idle;
+  }
+
+  String _preparationStatusLabel(AdaptivePreparationViewV2 view) =>
+      switch (view) {
+        AdaptivePreparationViewV2.idle => 'Not started',
+        AdaptivePreparationViewV2.busy => 'Preparing',
+        AdaptivePreparationViewV2.failed => 'Action required',
+        AdaptivePreparationViewV2.dropped => 'Incomplete',
+        AdaptivePreparationViewV2.validated => 'Validated',
+        AdaptivePreparationViewV2.unavailable => 'Unavailable',
+      };
+
+  void _dropPreparation() {
+    if (!mounted) return;
+    setState(() => _preparationDropped = true);
+  }
+
+  void _resumePreparation() {
+    if (!mounted) return;
+    setState(() => _preparationDropped = false);
+  }
+
+  Component _adaptivePreparationPanel(Stage4DevelopmentState state) {
+    final view = _preparationView(state);
+    final counts = _generationCounts(state);
+    final readyToGenerate = state.selectedObjectiveIds.isNotEmpty &&
+        !state.generating &&
+        !state.consentBusy &&
+        state.consentRequired == null;
+
+    return AdaptivePreparationPanelV2(
+      view: view,
+      statusLabel: _preparationStatusLabel(view),
+      quantityControl: (view == AdaptivePreparationViewV2.idle ||
+              view == AdaptivePreparationViewV2.dropped)
+          ? _quantityControlV2(state)
+          : null,
+      generateControl: view == AdaptivePreparationViewV2.idle
+          ? button(
+              classes: 'primary full',
+              attributes: {
+                'type': 'button',
+                if (!readyToGenerate) ...{
+                  'disabled': 'true',
+                  'title': 'Select at least one research objective.',
+                },
+              },
+              events: events(onClick: _notifier.generate),
+              [Component.text('Generate Adaptive Design')],
+            )
+          : null,
+      resumeControl: view == AdaptivePreparationViewV2.dropped
+          ? button(
+              classes: 'primary full',
+              attributes: const {'type': 'button'},
+              events: events(onClick: _resumePreparation),
+              [Component.text('Resume Preparation')],
+            )
+          : null,
+      fixControl: view == AdaptivePreparationViewV2.failed
+          ? button(
+              classes: 'primary',
+              attributes: const {'type': 'button'},
+              events: events(onClick: _openRecoveryPopup),
+              [Component.text('Fix')],
+            )
+          : null,
+      dropControl: view == AdaptivePreparationViewV2.failed
+          ? button(
+              classes: 'danger',
+              attributes: const {'type': 'button'},
+              events: events(onClick: _dropPreparation),
+              [Component.text('Drop')],
+            )
+          : null,
+      activity: (view == AdaptivePreparationViewV2.busy ||
+              view == AdaptivePreparationViewV2.unavailable)
+          ? _preparationActivity(state)
+          : null,
+      failureDetails: view == AdaptivePreparationViewV2.failed
+          ? _preparationFailureDetails(state, counts)
+          : null,
+      validatedSummary: view == AdaptivePreparationViewV2.validated
+          ? _preparationValidatedSummary(state)
+          : null,
+    );
+  }
+
+  Component _quantityControlV2(Stage4DevelopmentState state) {
+    final locked = state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null;
+    return div([
+      label(
+        attributes: const {'for': 's4d-quantity'},
+        [Component.text('Number of questions')],
+      ),
+      div(classes: 'count-row', [
+        button(
+          attributes: {
+            'type': 'button',
+            'aria-label': 'Decrease quantity',
+            if (locked ||
+                state.quantity <= kStage4GenerationRequestMinimum)
+              'disabled': 'true',
+          },
+          events: events(
+            onClick: () => _notifier.setQuantity(state.quantity - 1),
+          ),
+          [Component.text('−')],
+        ),
+        input(
+          classes: 's4d-quantity',
+          attributes: {
+            'id': 's4d-quantity',
+            'type': 'number',
+            'min': '$kStage4GenerationRequestMinimum',
+            'max': '$kStage4GenerationRequestMaximum',
+            'step': '1',
+            'value': '${state.quantity}',
+            'aria-label': 'Number of questions',
+            if (locked) 'disabled': 'true',
+          },
+          events: events<String>(
+            onInput: (value) {
+              final parsed = int.tryParse(value.trim());
+              if (parsed != null) _notifier.setQuantity(parsed);
+            },
+          ),
+        ),
+        button(
+          attributes: {
+            'type': 'button',
+            'aria-label': 'Increase quantity',
+            if (locked ||
+                state.quantity >= kStage4GenerationRequestMaximum)
+              'disabled': 'true',
+          },
+          events: events(
+            onClick: () => _notifier.setQuantity(state.quantity + 1),
+          ),
+          [Component.text('+')],
+        ),
+      ]),
+    ]);
+  }
+
+  Component _preparationActivity(Stage4DevelopmentState state) => div([
+    loadingState(
+      state.generating
+          ? 'Preparing your questionnaire…'
+          : 'Checking preparation status…',
+      detail: state.generating ? _activeRoundDetail(state) : null,
+      mode: LoadingMode.inline,
+      classes: 's4d-v2__activity',
+    ),
+    if (state.consentRequired != null) _consentPanel(state, state.consentRequired!),
+    if (state.consentError != null && state.consentRequired == null)
+      p(classes: 'status-text error', [Component.text(state.consentError!)]),
+    if (state.error != null)
+      p(classes: 'status-text error', [Component.text(state.error!)]),
+    if (state.questionsError != null)
+      p(classes: 'status-text error', [Component.text(state.questionsError!)]),
+  ]);
+
+  Component _preparationFailureDetails(
+    Stage4DevelopmentState state,
+    ({int requested, int generated, int remaining, int? percent}) counts,
+  ) =>
+      div([
+        if (state.generationMessage != null)
+          p([Component.text(state.generationMessage!)]),
+        div(classes: 's4d-v2__metrics', [
+          _preparationMetric('Requested', '${counts.requested}'),
+          _preparationMetric('Saved', '${counts.generated}'),
+          _preparationMetric('Unresolved', '${counts.remaining}'),
+        ]),
+      ]);
+
+  Component _preparationValidatedSummary(Stage4DevelopmentState state) =>
+      div(classes: 's4d-v2__metrics', [
+        _preparationMetric('Questions', '${state.questions.length}'),
+        _preparationMetric(
+          'Selected',
+          '${state.selectedQuestionIds.length}',
+        ),
+        _preparationMetric(
+          'Review required',
+          '${state.questions.length - state.selectedQuestionIds.length}',
+        ),
+      ]);
+
+  Component _preparationMetric(String label, String value) => div(
+    classes: 's4d-v2__metric',
+    [
+      strong([Component.text(value)]),
+      span([Component.text(label)]),
+    ],
+  );
+
   String _questionCount(int count) => switch (count) {
     0 => 'No question',
     1 => '1 question',
@@ -451,6 +694,9 @@ class _StageFourQuestionDevelopmentState
   /// Counts, percentage, activity and the next action all come from the same
   /// authoritative campaign report. A stored batch is a result, not a lock:
   /// the server owns the pass ceiling, consent and budget.
+  // Retained for diagnostic fixtures and the recovery dialog. V2 no longer
+  // renders this card in the normal Stage 4 interface.
+  // ignore: unused_element
   Component _generationPanel(Stage4DevelopmentState state) {
     final locked =
         state.generating || state.consentBusy || state.consentRequired != null;
@@ -2419,10 +2665,16 @@ class _StageFourQuestionDevelopmentState
           // empty selection cannot enable it: nothing has been confirmed.
           if (!state.confirmed ||
               state.selectedQuestionIds.isEmpty ||
+              !preparationComplete ||
+              _preparationDropped ||
               component.onContinue == null) ...{
             'disabled': 'true',
             'title': state.selectedQuestionIds.isEmpty
                 ? 'Tick the questions to use, then confirm them.'
+                : _preparationDropped
+                ? 'Resume preparation before continuing.'
+                : !preparationComplete
+                ? 'The server has not completed Stage 4 preparation yet.'
                 : 'The confirmed-question-pool readback does not yet hold '
                       'every ticked question. Re-confirm the ones named above.',
           },

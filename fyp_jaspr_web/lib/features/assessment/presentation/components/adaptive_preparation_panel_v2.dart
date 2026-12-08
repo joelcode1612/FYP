@@ -1,0 +1,115 @@
+/// Owner-approved V2 presentation shell for Stage 4 adaptive preparation.
+///
+/// This is presentation only. Every number and every action is supplied by the
+/// mounted parent from the existing backend-bound notifier; nothing here
+/// invents a question, a validation result, an adoption or a consent grant.
+library;
+
+import 'package:jaspr/dom.dart';
+import 'package:jaspr/jaspr.dart';
+
+enum AdaptivePreparationViewV2 {
+  idle,
+  busy,
+  failed,
+  dropped,
+  validated,
+  unavailable,
+}
+
+class AdaptivePreparationPanelV2 extends StatelessComponent {
+  const AdaptivePreparationPanelV2({
+    super.key,
+    required this.view,
+    required this.statusLabel,
+    this.quantityControl,
+    this.generateControl,
+    this.resumeControl,
+    this.fixControl,
+    this.dropControl,
+    this.activity,
+    this.failureDetails,
+    this.validatedSummary,
+  });
+
+  final AdaptivePreparationViewV2 view;
+  final String statusLabel;
+  final Component? quantityControl;
+  final Component? generateControl;
+  final Component? resumeControl;
+  final Component? fixControl;
+  final Component? dropControl;
+  final Component? activity;
+  final Component? failureDetails;
+  final Component? validatedSummary;
+
+  String get _viewClass => switch (view) {
+    AdaptivePreparationViewV2.idle => 'idle',
+    AdaptivePreparationViewV2.busy => 'busy',
+    AdaptivePreparationViewV2.failed => 'failed',
+    AdaptivePreparationViewV2.dropped => 'dropped',
+    AdaptivePreparationViewV2.validated => 'validated',
+    AdaptivePreparationViewV2.unavailable => 'unavailable',
+  };
+
+  @override
+  Component build(BuildContext context) {
+    final isEntry = view == AdaptivePreparationViewV2.idle ||
+        view == AdaptivePreparationViewV2.dropped;
+    final isBusy = view == AdaptivePreparationViewV2.busy ||
+        view == AdaptivePreparationViewV2.unavailable;
+
+    return section(
+      classes: 'subpanel s4d-v2 s4d-v2--$_viewClass',
+      attributes: const {'aria-label': 'Adaptive Questionnaire preparation'},
+      [
+        div(classes: 'section-title', [
+          h3([Component.text('Adaptive Questionnaire')]),
+          span(classes: 's4d-v2__status', [Component.text(statusLabel)]),
+        ]),
+        if (view == AdaptivePreparationViewV2.dropped)
+          div(classes: 's4d-v2__notice s4d-v2__notice--warn', [
+            strong([Component.text('Preparation incomplete')]),
+            p([Component.text('Saved work is preserved. Publication is unavailable.')]),
+          ]),
+        if (view == AdaptivePreparationViewV2.failed)
+          div(classes: 's4d-v2__notice s4d-v2__notice--error', [
+            strong([Component.text('Adaptive Design unsuccessful')]),
+            ?failureDetails,
+          ]),
+        if (view == AdaptivePreparationViewV2.validated &&
+            validatedSummary != null)
+          div(classes: 's4d-v2__validated', [validatedSummary!]),
+        if (isEntry) ...[
+          ?quantityControl,
+          p(classes: 's4d-v2__hint', [
+            Component.text('Maximum 15 questions per questionnaire.'),
+          ]),
+          div(classes: 's4d-v2__actions', [
+            if (view == AdaptivePreparationViewV2.idle && generateControl != null)
+              generateControl!,
+            if (view == AdaptivePreparationViewV2.dropped && resumeControl != null)
+              resumeControl!,
+          ]),
+        ],
+        if (isBusy) ...[
+          if (activity != null)
+            activity!
+          else
+            p(classes: 's4d-v2__hint', [
+              Component.text('Checking preparation status.'),
+            ]),
+        ],
+        if (view == AdaptivePreparationViewV2.failed)
+          div(classes: 's4d-v2__actions s4d-v2__actions--split', [
+            ?fixControl,
+            ?dropControl,
+          ]),
+        if (view == AdaptivePreparationViewV2.validated)
+          div(classes: 's4d-v2__success', [
+            Component.text('Provisional design validated against the current question versions.'),
+          ]),
+      ],
+    );
+  }
+}

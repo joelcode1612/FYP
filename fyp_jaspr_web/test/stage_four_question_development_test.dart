@@ -1412,17 +1412,17 @@ void main() {
     expect(find.text('Questions not generated'), findsNothing);
     expect(find.text('Pending'), findsComponents);
 
-    // The compact control states both quantities: new candidates to request
-    // and the separate 15-question final pool ceiling.
-    expect(find.text('Number of new questions'), findsOneComponent);
+    // The V2 preparation control states the requested quantity and the
+    // questionnaire ceiling without repeating the old generation report.
+    expect(find.text('Number of questions'), findsOneComponent);
     expect(
-      find.text('Maximum final questionnaire size: 15 questions.'),
+      find.text('Maximum 15 questions per questionnaire.'),
       findsOneComponent,
     );
 
     // The Generate control is present and enabled for a two-objective
     // selection; the request it sends is verified in the next test.
-    expect(find.text('Generate questions'), findsOneComponent);
+    expect(find.text('Generate Adaptive Design'), findsOneComponent);
     expect(find.textContaining('2 / 3 selected'), findsOneComponent);
   });
 
@@ -1518,12 +1518,12 @@ void main() {
       // Two eligible objectives are ticked; the unapproved one is not.
       expect(find.textContaining('2 / 3 selected'), findsOneComponent);
 
-      // The compact control starts at 10; no preset ladder is required.
-      expect(find.text('Number of new questions'), findsOneComponent);
+      // The V2 control starts at 10; no preset ladder is required.
+      expect(find.text('Number of questions'), findsOneComponent);
 
       await tester.click(
         find.ancestor(
-          of: find.text('Generate questions'),
+          of: find.text('Generate Adaptive Design'),
           matching: find.tag('button'),
         ),
       );
@@ -1629,7 +1629,7 @@ void main() {
   };
 
   testComponents(
-    'quantity controls and generated-question summary use the owner-facing copy',
+    'validated V2 pool uses owner-facing summary copy',
     (tester) async {
       final api = _FakeStageFourFive(
         candidateRows: [
@@ -1662,18 +1662,14 @@ void main() {
       await tester.pump();
 
       expect(find.text('Refresh saved questions'), findsNothing);
-      expect(find.text('Question Generation'), findsOneComponent);
-      expect(find.text('Number of new questions'), findsOneComponent);
-      expect(
-        find.text('Maximum final questionnaire size: 15 questions.'),
-        findsOneComponent,
-      );
-      expect(find.text('Saved question count: 1'), findsOneComponent);
-      expect(find.text('Selected questions: 1 / 15'), findsOneComponent);
-      expect(
-        find.text('Expected responses completed: 1 / 1'),
-        findsOneComponent,
-      );
+      expect(find.text('Adaptive Questionnaire'), findsOneComponent);
+      expect(find.text('Validated'), findsOneComponent);
+      // V2 retires the quantity entry once the current prepared pool is shown.
+      expect(find.text('Number of questions'), findsNothing);
+      expect(find.text('Maximum 15 questions per questionnaire.'), findsNothing);
+      expect(find.text('Questions'), findsOneComponent);
+      expect(find.text('Selected'), findsOneComponent);
+      expect(find.text('Review required'), findsOneComponent);
       expect(find.text('Confirm questions'), findsOneComponent);
       expect(find.text('BCB cp-bcb'), findsNothing);
     },
