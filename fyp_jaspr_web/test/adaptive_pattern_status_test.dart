@@ -12,6 +12,8 @@
 /// 7. Terminal adoption is read from the contract ledger, not a manifest.
 library;
 
+import 'package:jaspr_test/jaspr_test.dart';
+
 import 'package:sitewise_jaspr_web/features/assessment/application/adaptive_pattern_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.dart';
 
