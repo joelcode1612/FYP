@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
@@ -19,7 +17,7 @@ import 'package:sitewise_jaspr_web/features/assessment/presentation/components/g
 // above. The files themselves are untouched: ``research_workflow_panel.dart``
 // keeps its own tests, and the other three are still mounted by the stage pages.
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart'
-    show ActionButton, Skeleton;
+    show ActionButton, LoadingMode, LoadingState, Skeleton;
 import 'package:sitewise_jaspr_web/shared/presentation/components/map_dom.dart'
     show scrollDomIntoView;
 
@@ -76,7 +74,14 @@ class M2WorkflowPanel extends StatefulComponent {
   /// The panel never navigates itself and never calls this on a write receipt
   /// alone. The host owns navigation and re-checks readiness before opening
   /// Stage 3, so a failed confirmation or a held BCB leaves the owner here.
-  final void Function()? onSubmittedToStage3;
+  ///
+  /// Returns whether the host actually completed the transition. `true` means
+  /// the checkpoint changed and this panel is about to be unmounted, so the
+  /// panel keeps its "opening Stage 3" state and offers no second control.
+  /// `false` means the host's own readiness guard refused the move; the panel
+  /// then restores its action, because staying on Stage 2 with no way forward
+  /// would strand the owner on a declaration the server has already confirmed.
+  final Future<bool> Function()? onSubmittedToStage3;
 
   /// Reports the loaded instrument so the host can retire its older
   /// workspace-level Continue control on Restored V3. The panel remains the
@@ -116,6 +121,18 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   bool busy = true;
   String? error;
   String notice = '';
+
+  /// True from the moment this panel's own submission succeeded until the host
+  /// reports the outcome of the Stage 3 transition.
+  ///
+  /// While set, the panel has already done its one job — the declaration is
+  /// confirmed and verified — and the only thing left is the host's readiness
+  /// check and navigation. Rendering the primary action again in that window
+  /// produced the second "Continue to Stage 3" button: the same action, offered
+  /// twice, for a stage the owner had just asked to enter. The existing
+  /// "Opening Stage 3." notice and the panel's busy state carry that window, so
+  /// no new indicator is introduced.
+  bool _stage3TransitionPending = false;
 
   /// Announces a persisted change to the assessment this panel belongs to.
   ///
@@ -207,11 +224,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   final Set<String> _openM2Groups = {'location'};
 
-  Map<String, dynamic>? _worksheet;
-
-  /// UI-01: finding decisions persisted for the current revision, by finding id.
-  /// Only codes the backend accepts are ever stored here.
-  Map<String, String> _decisions = {};
   Map<String, dynamic>? _confirmation;
 
   /// The newest confirmation row, even when it is no longer current.
@@ -1078,6 +1090,16 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       notice = '';
     });
     try {
+      // CP04: when the host names the assessment outright, load it directly.
+      // Enumerating the account's whole assessment list first was a second,
+      // blocking request on the path to the questionnaire that this page never
+      // reads in embedded mode — the id is already known, and the backend still
+      // enforces ownership on the read itself (no validation is bypassed).
+      if (component.requireExplicitId && _selected.isNotEmpty) {
+        await _openInternal(_selected, request);
+        return;
+      }
+
       final rows = await AppLocator.m2.assessments();
       if (!mounted || request != _request) return;
       _assessments = rows;
@@ -1178,8 +1200,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     setState(() {
       _selected = id;
       _draft = draft;
-      _worksheet = null;
-      _decisions = {};
       _confirmation = null;
       _latestConfirmation = null;
       _contextStatus = null;
@@ -1200,21 +1220,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     // so it must not fetch the disclosure terms either: an unread disclosure is
     // a request nobody asked for. The terms are still read by the review path
     // (`_reviewDeclarations`), which is the only surface that shows the control.
-    // CP-10 DEF-06 state restoration: worksheet and confirmation are server
-    // state and must survive a reload. Without this, 'Save research
-    // objective' was permanently dead after any reload while the server
-    // honestly refuses a duplicate confirm — the objective was unreachable.
-    if (!component.embedded) {
-      try {
-        final sheet = await AppLocator.m2.worksheet(draft);
-        if (!mounted || request != _request) return;
-        if (sheet['revision'] == draft.revision) {
-          _worksheet = sheet;
-        }
-      } catch (_) {
-        // No worksheet is available; do not fabricate one.
-      }
-    }
     try {
       // One read answers both questions: `latestConfirmation` keeps a stale row
       // that `currentConfirmation` would discard, so the action can offer
@@ -1961,8 +1966,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         _showReview = false;
         _seedEditors(updated, preserve: preserved);
         // A new revision invalidates decisions recorded against the old one.
-        _decisions = {};
-        _worksheet = null;
         notice = preserved.isEmpty
             ? 'Answer saved successfully.'
             : 'Answer saved successfully. ${preserved.length} other unsaved '
@@ -1986,75 +1989,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   }
 
   // --- workflow ------------------------------------------------------------
-
-  // The evaluation trigger and its handler moved to the research stage
-  // (`Project1ResearchStagePanel._runBusinessReview`). Two buttons calling
-  // `bdj/evaluate` meant two places could spend an authorization for the same
-  // confirmed revision, and the one on this panel sat on the stage that does not
-  // read the result. This panel keeps the findings display and the finding
-  // decisions, which belong to the declaration review.
-
-  /// Findings on the current worksheet that still lack a persisted
-  /// `KEEP_ORIGINAL` decision. Confirmation is refused by the backend while any
-  /// remain, so the control stays disabled rather than inviting a 409.
-  List<String> get _undecidedFindingIds {
-    final sheet = _worksheet;
-    if (sheet == null) return const [];
-    return [
-      for (final f in (sheet['findings'] as List? ?? const []))
-        if (f is Map &&
-            f['id'] is String &&
-            _decisions[f['id']] != 'KEEP_ORIGINAL')
-          f['id'] as String,
-    ];
-  }
-
-  Future<void> _confirm() async {
-    final draft = _draft;
-    final sheet = _worksheet;
-    if (draft == null || sheet == null || busy) return;
-    if (_undecidedFindingIds.isNotEmpty) {
-      setState(
-        () => error =
-            'Each current finding needs a recorded KEEP_ORIGINAL decision before '
-            'confirmation. REVIEW_LATER is not confirmation.',
-      );
-      return;
-    }
-    final findings = [
-      for (final f in (sheet['findings'] as List? ?? const []))
-        if (f is Map && f['id'] is String) f['id'] as String,
-    ];
-    setState(() {
-      busy = true;
-      error = null;
-      notice = '';
-    });
-    try {
-      await AppLocator.m2.review(
-        draft,
-        marketplaceAssessmentId: component.marketplaceAssessmentId,
-      );
-      final result = await AppLocator.m2.confirm(draft, findings);
-      if (!mounted) return;
-      setState(() {
-        _confirmation = result;
-        notice =
-            'Business details confirmed. Question generation is a separate step.';
-      });
-      _announce('m2-declaration-confirmed');
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => error =
-              'Confirmation was refused. It requires a current review and an '
-              'explicit acknowledgement of every candidate finding.',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
 
   /// Embedded Stage 2: entrepreneur confirmation must precede BDJ.
   /// Does not run deterministic or cloud BDJ. The backend must implement the
@@ -2495,6 +2429,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         _showReview = false;
         _reviewedRevision = null;
         busy = false;
+        // The declaration is confirmed and verified: from here the only step
+        // left is the host's readiness check and navigation.
+        _stage3TransitionPending = true;
         notice = verified != null
             ? 'Your business details have been saved successfully. '
                   'Opening Stage 3.'
@@ -2507,7 +2444,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             ? 'RESTORED_V3_SUBMITTED_BCB_PERSISTED'
             : 'm2-declaration-confirmed',
       );
-      component.onSubmittedToStage3?.call();
+      await _handOffToStage3();
     } catch (failure) {
       if (!mounted) return;
       setState(() => error = _stage2Error(failure));
@@ -2553,18 +2490,48 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           _contextStatus = verified['status'] as Map<String, dynamic>;
         }
         busy = false;
+        _stage3TransitionPending = true;
         notice = verified != null
             ? 'Your business details have been saved successfully. '
                   'Opening Stage 3.'
             : 'Declaration confirmed at revision ${draft.revision}. '
                   'Opening Stage 3.';
       });
-      component.onSubmittedToStage3?.call();
+      await _handOffToStage3();
     } catch (failure) {
       if (!mounted) return;
       setState(() => error = _stage2Error(failure));
     } finally {
       if (mounted && busy) setState(() => busy = false);
+    }
+  }
+
+  /// Hands the verified declaration to the host and adopts its verdict.
+  ///
+  /// The host's own guard — readiness, then the active M2 link — is what
+  /// authorises the move, and it stays exactly where it is: this method only
+  /// waits for its answer. On `true` the panel keeps [_stage3TransitionPending]
+  /// set and the host unmounts it as the checkpoint changes. On `false` the
+  /// guard refused, so the panel puts its action back: the owner is still on
+  /// Stage 2, and a screen with a confirmed declaration and no control would be
+  /// a dead end.
+  Future<void> _handOffToStage3() async {
+    final handOff = component.onSubmittedToStage3;
+    if (handOff == null) {
+      if (mounted) setState(() => _stage3TransitionPending = false);
+      return;
+    }
+    var navigated = false;
+    try {
+      navigated = await handOff();
+    } catch (_) {
+      // A host that threw did not navigate. The confirmation stands; only the
+      // transition failed, so the control comes back rather than the panel
+      // claiming it opened a stage it never reached.
+      navigated = false;
+    }
+    if (!navigated && mounted) {
+      setState(() => _stage3TransitionPending = false);
     }
   }
 
@@ -2788,65 +2755,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     return text.endsWith('.') ? text : '$text.';
   }
 
-  /// UI-01: persist one permitted finding decision through the existing route.
-  ///
-  /// The backend accepts exactly two codes. `KEEP_ORIGINAL` means the
-  /// declaration stands as written — it is NOT scientific approval, NOT proof
-  /// the declaration is correct, and NOT resolution of the uncertainty.
-  /// `REVIEW_LATER` is recorded but never satisfies confirmation.
-  Future<void> _decide(String findingId, String decision) async {
-    final draft = _draft;
-    if (draft == null || busy) return;
-    setState(() {
-      busy = true;
-      error = null;
-      notice = '';
-    });
-    try {
-      final result = await AppLocator.m2.decide(
-        draft,
-        findingId,
-        decision,
-        _uuid4(),
-      );
-      if (!mounted) return;
-      final event = result['event'];
-      final saved = event is Map && event['decision'] is String
-          ? event['decision'] as String
-          : decision;
-      setState(() {
-        _decisions = {..._decisions, findingId: saved};
-        notice = saved == 'KEEP_ORIGINAL'
-            ? 'Decision recorded: the declaration stands as written. This is not '
-                  'scientific approval and does not resolve the uncertainty.'
-            : 'Decision recorded: review deferred. REVIEW_LATER does not satisfy '
-                  'confirmation.';
-      });
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => error =
-              'The finding decision was refused. Reload the current revision and '
-              'choose one of the two permitted decisions.',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  String _uuid4() {
-    final rnd = Random.secure();
-    final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = bytes
-        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-        .join();
-    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
-        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-  }
-
   /// Restore the persisted BCB status when a confirmed assessment is reopened.
   ///
   /// Read-only by construction: this calls the status endpoint and never the
@@ -3007,37 +2915,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       if (entry is String) entry,
   ];
 
-  Future<void> _readContextStatus() async {
-    final draft = _draft;
-    final confirmation = _confirmation;
-    if (draft == null || confirmation == null || busy) return;
-    setState(() {
-      busy = true;
-      error = null;
-      notice = '';
-    });
-    try {
-      final status = await AppLocator.m2.contextStatus(
-        draft.id,
-        confirmation['id'] as String,
-        draft.revision,
-      );
-      if (!mounted) return;
-      setState(() => _contextStatus = status);
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => error =
-              'The business-context status could not be read. Persisted BCB is '
-              'default-off and requires verified tenant/concept/geography/'
-              'purpose bindings.',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
   // --- rendering -----------------------------------------------------------
 
   /// True while the very first read is in flight and nothing has been resolved.
@@ -3058,15 +2935,21 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   );
 
   Component _statusLine() {
+    // CP05: initial load uses the shared skeleton. The message stays available
+    // to assistive technology through the live region, but the reader sees the
+    // page's own shape instead of a line of boilerplate that named nothing.
     if (_bootstrapping) {
-      return p(
-        classes: 'sr-muted',
-        attributes: const {'role': 'status', 'aria-live': 'polite'},
-        [Component.text('Loading your business declaration…')],
+      return const LoadingState(
+        'Loading the saved business declaration',
+        mode: LoadingMode.skeleton,
+        skeletonVariant: 'text',
+        skeletonCount: 2,
       );
     }
     if (busy) {
-      return p(classes: 'sr-muted', [Component.text('Working…')]);
+      // Busy is a write in flight; the save bar and the notice line already
+      // report it. A bare "Working…" here was noise, so it is gone.
+      return const Component.empty();
     }
     if (error != null) {
       return p(classes: 'm1-error', [Component.text(error!)]);
@@ -3074,9 +2957,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (notice.isNotEmpty) {
       return p(classes: 'm1-feedback', [Component.text(notice)]);
     }
-    return p(classes: 'sr-muted', [
-      Component.text('No action taken yet in this session.'),
-    ]);
+    // Idle: nothing has happened yet, and an empty-state sentence in the status
+    // slot only pushed the real content down.
+    return const Component.empty();
   }
 
   Component _chooser() {
@@ -4000,224 +3883,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       ActionButton(action.$1, variant: 'secondary', onClick: action.$2),
   ]);
 
-  /// Candidate BDJ evaluation panel — **retained, no longer mounted**.
-  ///
-  /// Stage 2 simplification removed this block from the Stage 2 surface: the
-  /// business review runs from Stage 3, which is the stage that reads its
-  /// result, and a Stage 2 panel that lists findings invited the owner to
-  /// resolve Stage 3 work before leaving Stage 2. The builder is kept verbatim
-  /// because deleting a governed surface needs the owner's approval, and the
-  /// findings/decision contract it renders is still live on the Stage 3 side.
-  ///
-  /// It was previously mounted from `build()` for a confirmed revision after
-  /// having been unreachable (DD-039). Pressing its button dispatched a real
-  /// governed model call under the adopted ruleset and required a real-data
-  /// authorization; that route is untouched and still reachable from Stage 3.
-  // ignore: unused_element
-  Component _bdj() {
-    final sheet = _worksheet;
-    final findings = [
-      for (final f in (sheet?['findings'] as List? ?? const []))
-        if (f is Map) f.cast<String, dynamic>(),
-    ];
-    return div(classes: 'stack', [
-      h2([Component.text('Business description and candidate BDJ')]),
-      p(classes: 'sr-muted', [
-        Component.text(
-          'The business review is run from Stage 3, which is the stage that '
-          'reads its result. This panel shows the findings already recorded for '
-          'the confirmed revision and the two decisions the backend accepts; it '
-          'does not dispatch a provider call.',
-        ),
-      ]),
-      if (sheet == null)
-        p(classes: 'sr-muted', [
-          Component.text('No evaluation has been read for this revision.'),
-        ])
-      else ...[
-        p(classes: 'sr-muted', [
-          Component.text(
-            'Worksheet at revision ${sheet['revision']} · findings '
-            '${findings.length}',
-          ),
-        ]),
-        for (final f in findings) _findingCard(f),
-        if (findings.isEmpty)
-          p(classes: 'sr-muted', [
-            Component.text(
-              'The ruleset recorded no candidate issue. That is not a viability '
-              'or completeness judgement.',
-            ),
-          ]),
-      ],
-    ]);
-  }
-
-  /// UI-01: one finding with its real source references and the two decisions
-  /// the backend actually accepts. No other code is offered.
-  Component _findingCard(Map<String, dynamic> f) {
-    final id = f['id'] as String? ?? '';
-    final decided = _decisions[id];
-    final draft = _draft;
-    final byId = <String, String>{};
-    final answerOf = <String, Map>{};
-    if (draft != null) {
-      draft.answers.forEach((key, value) {
-        if (value is Map) {
-          answerOf[key] = value;
-          final rid = value['id'];
-          if (rid is String) byId[rid] = key;
-        }
-      });
-    }
-    final refs = f['source_answer_ids'] is List
-        ? f['source_answer_ids'] as List
-        : const [];
-    final items = [for (final r in refs) byId['$r'] ?? '—'];
-    final values = [
-      for (final r in refs)
-        if (byId['$r'] != null)
-          '${byId['$r']} = ${jsonEncode(answerOf[byId['$r']]?['value_json'] ?? answerOf[byId['$r']]?['value'])}',
-    ];
-    return div(classes: 'stack', [
-      p([
-        Component.text(
-          '${f['rule_id'] ?? 'rule'} · ${f['issue_type'] ?? ''} · finding $id',
-        ),
-      ]),
-      p(classes: 'sr-muted', [
-        Component.text('Source items: ${items.join(', ')}'),
-      ]),
-      p(classes: 'sr-muted', [
-        Component.text(
-          'Declared values: ${values.isEmpty ? '—' : values.join(' · ')}',
-        ),
-      ]),
-      p([Component.text('${f['explanation'] ?? ''}')]),
-      p(classes: 'sr-muted', [
-        Component.text(
-          'Not proven: ${f['not_proven'] ?? '—'} · Next: '
-          '${f['next_action'] ?? '—'} · state ${f['review_state'] ?? '—'}',
-        ),
-      ]),
-      p(classes: 'sr-muted', [
-        Component.text(
-          decided == null
-              ? 'No decision recorded for this revision.'
-              : 'Recorded decision: $decided',
-        ),
-      ]),
-      div(classes: 'stack', [
-        button(
-          classes: 'sr-button',
-          attributes: {'type': 'button'},
-          onClick: busy || decided != null || id.isEmpty
-              ? null
-              : () => _decide(id, 'KEEP_ORIGINAL'),
-          [Component.text('Keep original declaration')],
-        ),
-        button(
-          classes: 'sr-button',
-          attributes: {'type': 'button'},
-          onClick: busy || decided != null || id.isEmpty
-              ? null
-              : () => _decide(id, 'REVIEW_LATER'),
-          [Component.text('Review later')],
-        ),
-      ]),
-      p(classes: 'sr-muted', [
-        Component.text(
-          '"Keep original" means the declaration stands as written. It is not '
-          'approval, not proof the declaration is correct, and not resolution of '
-          'the uncertainty.',
-        ),
-      ]),
-    ]);
-  }
-
-  /// What still blocks confirmation, in the entrepreneur's terms.
-  ///
-  /// Mirrors the server's rule (`effective_required` on applicable items) but
-  /// never decides confirmation itself — the backend still validates.
-  List<Map<String, dynamic>> _unresolvedRequired() {
-    final draft = _draft;
-    if (draft == null) return const [];
-    return [
-      for (final item in draft.items)
-        if (item['effective_required'] == true &&
-            (draft.answers[item['item_key']]?['answer_state']) != 'ANSWERED')
-          item,
-    ];
-  }
-
-  // ignore: unused_element
-  Component _confirmationSection() {
-    final result = _confirmation;
-    final unresolved = _unresolvedRequired();
-    return div(classes: 'stack', [
-      h2([Component.text('Confirmation and business context')]),
-      if (unresolved.isEmpty)
-        p(classes: 'small asw-muted', [
-          Component.text('Every required question has an answer.'),
-        ])
-      else
-        div(classes: 'm1-notice', [
-          p([
-            Component.text(
-              '${unresolved.length} required question(s) still need an answer '
-              'before this can be confirmed:',
-            ),
-          ]),
-          for (final item in unresolved)
-            p(classes: 'small asw-muted', [
-              Component.text(
-                '${item['item_key']} — ${item['title'] ?? item['question_text'] ?? ''}',
-              ),
-            ]),
-        ]),
-      button(
-        classes: 'sr-button',
-        attributes: {'type': 'button'},
-        onClick: busy || _worksheet == null || _undecidedFindingIds.isNotEmpty
-            ? null
-            : _confirm,
-        [Component.text('Record review + confirmation')],
-      ),
-      if (_worksheet != null && _undecidedFindingIds.isNotEmpty)
-        div(classes: 'm1-notice', [
-          Component.text(
-            '${_undecidedFindingIds.length} current finding(s) still need a '
-            'recorded KEEP_ORIGINAL decision. Confirmation stays disabled until '
-            'the backend prerequisites are met.',
-          ),
-        ]),
-      if (result != null)
-        p(classes: 'sr-muted', [
-          Component.text(
-            'Confirmation ${result['id']} · revision '
-            '${result['assessment_revision']} · snapshot digest '
-            '${result['snapshot_digest']} · qj_handoff_authorized = '
-            '${result['snapshot_json'] is Map ? (result['snapshot_json'] as Map)['qj_handoff_authorized'] : '—'}',
-          ),
-        ]),
-      button(
-        classes: 'sr-button',
-        attributes: {'type': 'button'},
-        onClick: busy || result == null ? null : _readContextStatus,
-        [Component.text('Read business-context status')],
-      ),
-      if (_contextStatus != null)
-        p(classes: 'sr-muted', [
-          Component.text(
-            'BCB status ${_contextStatus!['status']} · attempts '
-            '${_contextStatus!['attempt_count']} · source current '
-            '${_contextStatus!['source_is_current']} · last code '
-            '${_contextStatus!['last_code'] ?? 'none'}',
-          ),
-        ]),
-    ]);
-  }
-
   @override
   Component build(BuildContext context) => section(classes: 'stack stack--md', [
     // No page heading, stepper or per-stage body here. This panel is only ever
@@ -4713,6 +4378,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// confirmed and current it becomes a write-free "Continue" instead, so a
   /// second click can never write a second snapshot.
   ///
+  /// While [_stage3TransitionPending] the section renders nothing: this panel's
+  /// submission has already succeeded and the host is verifying the move, so a
+  /// second control would be the same action offered twice. The notice beside
+  /// it ("Opening Stage 3.") states what is happening, and the control returns
+  /// only if the host refuses the transition.
+  ///
   /// The AI-processing permission is deliberately *not* offered beside this
   /// button. Clicking submit is a declaration about business answers, not
   /// authorisation to send them to an external model, and a checkbox here made
@@ -4720,6 +4391,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// call actually happens — the Stage 3/4 generation action, which has its own
   /// single-use consent grant route (`POST …/qg-consents`).
   Component _stage2ActionSection() {
+    if (_stage3TransitionPending) return const Component.empty();
     final draft = _draft;
     if (draft == null) return div(const []);
     final action = _stage2Action;
@@ -4909,8 +4581,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         _confirmation = null;
         _reviewedRevision = null;
         _showReview = false;
-        _worksheet = null;
-        _decisions = {};
         saved++;
       } catch (failure) {
         failed.add(key);

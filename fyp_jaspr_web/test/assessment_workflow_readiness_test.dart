@@ -69,13 +69,20 @@ void main() {
 
   test('readiness rejects wrong assessment, unknown contract and inconsistent state', () {
     final value = <String, dynamic>{
-      'contract_version': 'sitewise-assessment-workflow/3',
+      'contract_version': 'sitewise-assessment-workflow/4',
       'assessment_id': 'synthetic',
       'stage_1': {'complete': true},
       'stage_2': {'complete': true},
       'stage_3': {'enterable': true},
     };
     expect(AssessmentApi.parseWorkflowReadiness(value, 'synthetic'), value);
+    expect(
+      AssessmentApi.parseWorkflowReadiness(
+        {...value, 'contract_version': 'sitewise-assessment-workflow/3'},
+        'synthetic',
+      ),
+      isA<Map<String, dynamic>>(),
+    );
     expect(() => AssessmentApi.parseWorkflowReadiness(value, 'other'), throwsFormatException);
     expect(() => AssessmentApi.parseWorkflowReadiness({...value, 'contract_version': 'other'}, 'synthetic'), throwsFormatException);
     expect(() => AssessmentApi.parseWorkflowReadiness({...value, 'stage_2': {'complete': false}}, 'synthetic'), throwsFormatException);

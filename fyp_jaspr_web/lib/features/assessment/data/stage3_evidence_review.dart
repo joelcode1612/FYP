@@ -116,6 +116,11 @@ Future<Stage3EvidenceReview> loadStage3EvidenceReview(
     throw StateError('Assessment source mismatch. Reload this stage.');
   }
   final notices = <String>[];
+  // CP04: the link lookup does not depend on the property-evidence read below,
+  // so it is issued first and awaited after that read — one round-trip instead
+  // of two. Evidence never throws (it reports `ok`), so this future is always
+  // awaited and cannot leak.
+  final linkFuture = AppLocator.m2.linkForMarketplace(assessmentId);
   EvidencePayload? evidence;
   if (record.propertyId.isNotEmpty) {
     final result = await api.evidence(record.propertyId);
@@ -135,7 +140,7 @@ Future<Stage3EvidenceReview> loadStage3EvidenceReview(
   M2Draft? draft;
   Map<String, dynamic>? confirmation, context;
   List<Map<String, dynamic>>? objectives;
-  final link = await AppLocator.m2.linkForMarketplace(assessmentId);
+  final link = await linkFuture;
   final m2Id = link?['m2_assessment_id'];
   if (m2Id is String && m2Id.isNotEmpty) {
     if (record.m2AssessmentId != null && record.m2AssessmentId != m2Id) {
@@ -143,8 +148,15 @@ Future<Stage3EvidenceReview> loadStage3EvidenceReview(
         'The assessment link changed. Reload before reviewing evidence.',
       );
     }
-    final current = await AppLocator.m2.read(m2Id);
-    final conf = await AppLocator.m2.currentConfirmation(m2Id);
+    // CP04: both reads are bound to the same m2Id and neither needs the other,
+    // so they run together. `Future.wait` reports a failure from either as the
+    // single error and keeps the sibling from surfacing unhandled.
+    final pair = await Future.wait<Object?>([
+      AppLocator.m2.read(m2Id),
+      AppLocator.m2.currentConfirmation(m2Id),
+    ]);
+    final current = pair[0] as M2Draft;
+    final conf = pair[1] as Map<String, dynamic>?;
     if (current.data['instrument']?['version_tag'] ==
         'M2V3-RESTORED-06c074e10dc6') {
       final response = await WebAuth.requestDetailed(
@@ -201,8 +213,13 @@ Future<Stage3EvidenceReview> loadStage3EvidenceReview(
           'Saved objective decisions could not be retrieved. Their count is unknown.',
         );
       }
-      final finalLink = await AppLocator.m2.linkForMarketplace(assessmentId);
-      final finalDraft = await AppLocator.m2.read(m2Id);
+      // CP04: these are two consistency re-reads, not a dependency chain.
+      final finalPair = await Future.wait<Object?>([
+        AppLocator.m2.linkForMarketplace(assessmentId),
+        AppLocator.m2.read(m2Id),
+      ]);
+      final finalLink = finalPair[0] as Map<String, dynamic>?;
+      final finalDraft = finalPair[1] as M2Draft;
       if (finalLink?['m2_assessment_id'] != m2Id ||
           finalDraft.revision != current.revision) {
         throw StateError(

@@ -24,6 +24,7 @@ from sitewise.repositories.fyp_property_repository import FypPropertyRepository
 from sitewise.services.address_preview_service import (
     canonical_address_hash,
     preview_address,
+    signing_configured,
     verify_confirmation_token,
 )
 from sitewise.services.address_validation_service import (
@@ -918,6 +919,8 @@ def _apply_address_confirmation(
     """
     if not token_value:
         return {"applied": False, "reason": "not_provided"}
+    if not signing_configured():
+        return {"applied": False, "reason": "signing_not_configured"}
     evidence = verify_confirmation_token(token_value)
     if evidence is None:
         return {"applied": False, "reason": "invalid_or_expired"}

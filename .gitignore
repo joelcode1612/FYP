@@ -91,6 +91,20 @@ backend/.env.local
 # ---------------------------------------------------------------------------
 backend/backups/
 
+# SEC-01/SEC-02/SEC-03: secret-bearing debug dumps and database backups.
+# These files are excluded from any submission candidate. Adding an ignore rule
+# does not untrack a file that is already tracked, and does not remove it from
+# Git history; credential rotation remains required.
+backend/var/tmp/_dupe_out.txt
+backend/var/backups/**/*.sql
+backend/var/backups/**/*.dump
+backend/var/backup/**/*.dump
+backend/candidates/**/recoverable.sql
+**/globals_*.sql
+**/*.dump
+**/*.sql.gz
+**/recoverable.sql
+
 # Environment backups anywhere (`.env.local.XXXXXXXX.bak`). Scoped to `.env`
 # so the `.py.bak` / `.dart.bak` source snapshots this project keeps remain
 # trackable.

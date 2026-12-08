@@ -509,11 +509,37 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   Component _contract(Stage4AdaptiveRoutingState state) {
     final contract = state.executionContract;
     final blockers = state.blockers;
+    final contractError = state.sourceErrors['contract'];
+    final adoptedPolicyStale =
+        contractError != null &&
+        contractError.contains('AR_EGD_ADOPTED_POLICY_BINDING_INVALID');
     return div(classes: 's4d-ar__stage', [
       h4([Component.text('5. Stage 5 execution contract')]),
+      // A stale adopted manifest is the one contract refusal the owner can act
+      // on themselves: the draft derivation does not depend on the adopted
+      // event, so "Prepare execution policy" re-derives for the current pool
+      // and adoption rebinds it. Without this notice the refusal reads as a
+      // dead end and every rerun click appears to do nothing.
+      if (adoptedPolicyStale)
+        div(classes: 's4d-ar__gate', [
+          strong([Component.text('Re-adoption required')]),
+          p([
+            Component.text(
+              'The adopted execution policy is bound to an older confirmed-pool '
+              'context, so the server refuses every rerun until it is re-adopted. '
+              'Use "Prepare execution policy" in the EGD policy section to derive '
+              'the policy for the current pool, review it, then use "Adopt '
+              'execution policy". Nothing is downgraded or bypassed by this.',
+            ),
+          ]),
+        ]),
       if (contract == null)
         p(classes: 'muted', [
-          Component.text('The execution contract has not been read.'),
+          Component.text(
+            adoptedPolicyStale
+                ? 'The execution contract read was refused by the server (see the notice above).'
+                : 'The execution contract has not been read.',
+          ),
         ])
       else ...[
         div(classes: 's4d-ar__facts', [

@@ -1,0 +1,36 @@
+
+PostgreSQL stand-alone backend 18.4
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X1_COLS cache_key,property_id,model_name,model_version,artifact_sha256,background_sha256,method,status,payload,reason,attempt_count,claimed_at,created_at,updated_at"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X2_COLS_READBACK id,snapshot_id,context_hash,context_json,status,created_at"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X3_EXPLANATION_ROWS total=17"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X4_READBACK_ROWS total=63"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X5_CATEGORY_CELLS total=297"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X6_SNAPSHOT_STATUS NOT_SHOWN=7, WITHHELD_NOT_AUTHORIZED=56"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X7_RELEASE_CLASS ADOPTED=6, SYNTHETIC_FIXTURE=38"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "X8_COLLECTION_STATE campaign_id,respondent_target,lifecycle_state,ended_at,end_reason,ended_by_user_id,state_revision,last_request_id,created_at,updated_at,evidence_cutoff,completion_policy,in_progress_disposition,target_at_closure,reached_at_closure"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 2026-12-09 03:57:35 +08 LOG:  checkpoint starting: shutdown immediate
+2026-12-09 03:57:35 +08 LOG:  checkpoint complete: wrote 2 buffers (0.0%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.032 s, total=0.125 s; sync files=4, longest=0.027 s, average=0.008 s; distance=7 kB, estimate=7 kB; lsn=79/A98290F8, redo lsn=79/A98290F8

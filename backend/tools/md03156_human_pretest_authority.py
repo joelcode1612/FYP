@@ -1,6 +1,6 @@
 """Authorise the bounded human development pretest for the current release.
 
-The respondent tabhello1612@gmail.com answers the published 10-question release
+The designated development respondent answers the published 10-question release
 through the ordinary Surveys interface. This is a development pretest, not
 customer fielding: it grants no production authority and is excluded from
 customer-demand findings. The six disclosures are reused verbatim from the
@@ -9,12 +9,14 @@ previous approved pretest, rebound to this release with a fresh notice hash.
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import UUID
 
 from sqlalchemy import text
 
+from sitewise.core.config import settings
 from sitewise.domain.customer_questionnaire import digest
 from sitewise.db.m2_session import get_m2_engine
 from sitewise.services import cq_production_authority as authority
@@ -22,7 +24,7 @@ from sitewise.services import cq_production_authority as authority
 OWNER = UUID('f56fa3fa-6dde-4176-92e5-d8a460aafd01')
 AID = UUID('58c02b83-a684-4f15-97c4-415c82169ae0')
 CAMPAIGN = UUID('8914840a-95de-49f6-a6b0-3e77ddc69500')
-RESPONDENT = UUID('32ef694a-69b0-4863-a77f-b9cf6c056b56')  # tabhello1612@gmail.com
+RESPONDENT = UUID('32ef694a-69b0-4863-a77f-b9cf6c056b56')  # development pretest identity
 RECEIPT = ('Owner authorised a bounded human development pretest of the MD-03156 '
            '10-question release for distribution verification')
 OUT = Path('reports/md03156_eval_20261206')
@@ -63,7 +65,7 @@ def main() -> int:
             return 1
 
     import psycopg2
-    con = psycopg2.connect('postgresql://postgres:123456@localhost:5432/Final_Location_Analysis')
+    con = psycopg2.connect(settings.database_url)
     try:
         cur = con.cursor()
         cur.execute('SELECT release_id FROM public.cq_campaigns WHERE id=%s', (str(CAMPAIGN),))
@@ -75,7 +77,8 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     payload = {'event_id': event['event_id'], 'policy': event['policy'],
                'production_fielding_authorized': event['production_fielding_authorized'],
-               'respondent_email': 'tabhello1612@gmail.com',
+               'respondent_email': os.environ.get(
+                   'SITEWISE_PRETEST_RESPONDENT_EMAIL', 'redacted@example.invalid'),
                'release_id': str(release_id),
                'campaign_id': str(CAMPAIGN)}
     (OUT / 'BOUNDED_PARTICIPATION_AUTHORITY.json').write_text(

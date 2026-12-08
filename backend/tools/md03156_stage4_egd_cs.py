@@ -21,6 +21,7 @@ from uuid import UUID
 import psycopg2
 from sqlalchemy.orm import Session
 
+from sitewise.core.config import settings
 from sitewise.db.m2_session import get_m2_engine
 from sitewise.project1.routing_design_engine import (
     AuthorizedTerminalPolicy, EvidenceMapping, EvidenceRequirement,
@@ -33,7 +34,7 @@ AID = UUID('58c02b83-a684-4f15-97c4-415c82169ae0')
 CID = '7287b560-82fa-4183-85e2-1a2f186c3cca'
 CTX = '5c3cefaf-0f14-5f98-9489-51fd5b2fbcf6'
 REVISION = 21
-DSN = 'postgresql://postgres:123456@localhost:5432/Final_Location_Analysis'
+DSN = settings.database_url
 RECEIPT = 'Owner reviewed the EGD-CS evidence catalogue against the confirmed pool'
 
 POPULATION = ('Nearby residents of the area around selected property MD-03156, '

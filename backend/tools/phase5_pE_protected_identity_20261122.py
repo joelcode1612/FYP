@@ -36,6 +36,7 @@ What this prototype deliberately does NOT do
 from __future__ import annotations
 
 import json
+import os
 import re
 import secrets
 import threading
@@ -55,8 +56,18 @@ PORT = 5433
 DB = "project1_security_prototype"
 OWNER_ROLE = "p1sec_owner"
 RUNTIME_ROLE = "p1sec_runtime"
-RUNTIME_PW = "p1sec_runtime_dev_only"   # disposable cluster only
-OWNER_PW = "p1sec_owner_dev_only"       # disposable cluster only
+def _required_password(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SystemExit(
+            f"Set {name} before running this disposable-cluster prototype; "
+            "role passwords are not stored in source."
+        )
+    return value
+
+
+RUNTIME_PW = _required_password("SITEWISE_P1SEC_RUNTIME_PASSWORD")
+OWNER_PW = _required_password("SITEWISE_P1SEC_OWNER_PASSWORD")
 
 OWNER_ID = "b9e62014-b7bc-426e-a950-a95b25965639"
 STRANGER_ID = "c70a999a-50c6-4a31-8f7a-b914d0a5c641"

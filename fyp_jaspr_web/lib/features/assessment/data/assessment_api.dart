@@ -933,7 +933,11 @@ final class AssessmentApi {
     final first = json['stage_1'];
     final second = json['stage_2'];
     final third = json['stage_3'];
-    if (json['contract_version'] != 'sitewise-assessment-workflow/3' ||
+    final contractVersion = json['contract_version'];
+    final supportedContract =
+        contractVersion == 'sitewise-assessment-workflow/3' ||
+        contractVersion == 'sitewise-assessment-workflow/4';
+    if (!supportedContract ||
         json['assessment_id'] != assessmentId ||
         first is! Map ||
         second is! Map ||

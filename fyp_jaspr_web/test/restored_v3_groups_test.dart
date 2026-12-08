@@ -136,7 +136,7 @@ void main() {
       requireExplicitId: true,
       embedded: true,
       marketplaceAssessmentId: fixture.iid,
-      onSubmittedToStage3: () => navigated = true,
+      onSubmittedToStage3: () async => navigated = true,
     ));
     await tester.pump();
     await tester.pump();

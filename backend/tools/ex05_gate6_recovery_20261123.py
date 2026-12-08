@@ -82,7 +82,8 @@ def db_identity() -> dict:
     password = re.match(
         r"^DATABASE_URL=[^:]+://[^:]+:([^@]+)@", text, re.M).group(1)
     conn = psycopg2.connect(
-        f"postgresql://postgres:{password}@127.0.0.1:5433/{DB_NAME}")
+        host="127.0.0.1", port=5433, dbname=DB_NAME,
+        user="postgres", password=password, connect_timeout=10)
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute("select current_database(), current_user")

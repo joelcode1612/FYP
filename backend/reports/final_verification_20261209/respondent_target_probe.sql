@@ -1,0 +1,4 @@
+select 'Y1_COLS_SESSIONS ' || string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='cq_sessions';
+select 'Y2_COLS_CONTROLS ' || string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='cq_session_controls';
+select 'Y3_COLLECTION ' || coalesce((select format('target=%s lifecycle=%s target_at_closure=%s reached_at_closure=%s policy=%s', respondent_target, lifecycle_state, target_at_closure, reached_at_closure, completion_policy) from public.cq_collection_state where campaign_id='d7d74886-3e6d-4456-84f0-7f628a708ef2'), 'ABSENT');
+select 'Y4_SESSION_STATUS ' || string_agg(status || '=' || n::text, ', ' order by status) from (select status, count(*) n from public.cq_sessions where campaign_id='d7d74886-3e6d-4456-84f0-7f628a708ef2' group by status) z;

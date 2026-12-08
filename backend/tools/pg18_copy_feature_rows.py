@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,6 +51,21 @@ def _source_password() -> str:
     raise SystemExit("DATABASE_URL not found in backend/.env")
 
 
+def _target_password() -> str:
+    """The PG18 test-cluster password, supplied by the operator."""
+    value = (
+        os.environ.get("SITEWISE_PG18_TEST_PASSWORD")
+        or os.environ.get("PG18_TEST_PASSWORD")
+        or ""
+    ).strip()
+    if not value:
+        raise SystemExit(
+            "Set SITEWISE_PG18_TEST_PASSWORD (or PG18_TEST_PASSWORD) before "
+            "running this tool; the test-cluster password is not stored in source."
+        )
+    return value
+
+
 def columns(conn, schema: str, table: str) -> list[str]:
     with conn.cursor() as cur:
         cur.execute(
@@ -78,7 +94,7 @@ def main() -> int:
         port=5544,
         dbname="project1_pg18_migrated_tests",
         user="postgres",
-        password="p1_pg18_dev_only_5544",
+        password=_target_password(),
         connect_timeout=10,
     )
 

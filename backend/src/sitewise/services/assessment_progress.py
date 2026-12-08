@@ -43,6 +43,38 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+import contextvars
+
+#: Request-scoped cache for the confirmed question pool. ``workflow_readiness``
+#: built the same pool three times per call -- once for canonical objectives,
+#: once for coverage and once for the composed verdict -- which measured at
+#: ~69% of a ~2s readiness read. The three call sites pass identical arguments
+#: and read one consistent snapshot, so the pool is built once per request.
+#: This lives in a ContextVar on purpose: it is scoped to a single ``load_evidence``
+#: call, never global and never shared across users or requests. Where the cache
+#: is unset (every other caller), behaviour is unchanged.
+_POOL_CACHE: contextvars.ContextVar[dict | None] = contextvars.ContextVar(
+    "assessment_progress_pool_cache", default=None)
+
+
+def _build_pool(session, *, assessment_id, actor_id, revision, confirmation_id):
+    """Build the confirmed question pool, reused once per request."""
+    from sitewise.services import confirmed_question_pool
+
+    cache = _POOL_CACHE.get()
+    key = (str(assessment_id), int(revision or 0), str(confirmation_id), str(actor_id))
+    if cache is not None:
+        pooled = cache.get(key)
+        if pooled is not None:
+            return pooled
+    pool = confirmed_question_pool.build(
+        session=session, actor_id=actor_id, assessment_id=assessment_id,
+        revision=revision, confirmation_id=confirmation_id)
+    if cache is not None:
+        cache[key] = pool
+    return pool
+
+
 CONTRACT_VERSION = "sitewise-assessment-progress/1"
 
 # (key, title) in workflow order. Titles are the server fallback; the workspace
@@ -775,13 +807,20 @@ def load_evidence(session, actor_id, marketplace_ids: Iterable, *,
             rows = []
         _absorb(result, rows)
 
-    _attach_stage3(result, session, actor_id, linked)
-    _attach_canonical_objectives(result, session, actor_id, linked)
-    # After Stage 3: only a record whose Stage 3 verdict is complete is composed
-    # or resolved, because stage 4 never reads either before ``STAGE_3_INCOMPLETE``.
-    _attach_composition(result, session, actor_id, linked)
-    _attach_coverage(result, session, actor_id, linked)
-    _attach_publication(result, actor_id, linked)
+    # CP-PERF: one confirmed-pool build per request instead of three. The cache
+    # is request-scoped (see _build_pool) and reset even if a helper raises.
+    token = _POOL_CACHE.set({})
+    try:
+        _attach_stage3(result, session, actor_id, linked)
+        _attach_canonical_objectives(result, session, actor_id, linked)
+        # After Stage 3: only a record whose Stage 3 verdict is complete is
+        # composed or resolved, because stage 4 never reads either before
+        # ``STAGE_3_INCOMPLETE``.
+        _attach_composition(result, session, actor_id, linked)
+        _attach_coverage(result, session, actor_id, linked)
+        _attach_publication(result, actor_id, linked)
+    finally:
+        _POOL_CACHE.reset(token)
 
     for evidence in result.values():
         evidence["preview"] = preview_status(evidence)
@@ -1002,7 +1041,6 @@ def _attach_canonical_objectives(result: dict, session, actor_id, linked: list) 
     objective authority from an unrelated entrepreneur-uncertainty table.
     """
     from sitewise.project1 import objective_identity
-    from sitewise.services import confirmed_question_pool
 
     for mid in linked:
         evidence = result.get(mid)
@@ -1019,9 +1057,9 @@ def _attach_canonical_objectives(result: dict, session, actor_id, linked: list) 
             continue
         savepoint = session.begin_nested()
         try:
-            pool = confirmed_question_pool.build(
-                session=session, actor_id=actor_id,
-                assessment_id=evidence["m2_assessment_id"],
+            pool = _build_pool(
+                session, assessment_id=evidence["m2_assessment_id"],
+                actor_id=actor_id,
                 revision=evidence["declaration"]["assessment_revision"],
                 confirmation_id=evidence["declaration"]["confirmation_id"])
             resolution = pool["resolution"]
@@ -1108,7 +1146,7 @@ def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:
     only built for them: stage 4 is BLOCKED on ``STAGE_3_INCOMPLETE`` before
     coverage is read.
     """
-    from sitewise.services import confirmed_question_pool, question_coverage
+    from sitewise.services import question_coverage
 
     for mid in linked:
         evidence = result.get(mid)
@@ -1127,8 +1165,8 @@ def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:
             continue
         savepoint = session.begin_nested()
         try:
-            pool = confirmed_question_pool.build(
-                session=session, actor_id=actor_id, assessment_id=m2_id,
+            pool = _build_pool(
+                session, assessment_id=m2_id, actor_id=actor_id,
                 revision=evidence["declaration"]["assessment_revision"],
                 confirmation_id=evidence["declaration"]["confirmation_id"])
             evidence["confirmed_question_pool"] = {
@@ -1305,7 +1343,6 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
         PreviewQuestionCatalogue,
         build_slot_values,
     )
-    from sitewise.services import confirmed_question_pool
     from sitewise.services import questionnaire_composition as composition
 
     # The objective-authority tables are RLS-scoped by ``project1_actor()``, and
@@ -1324,8 +1361,8 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
         concept_version=declarations["concept_version"],
         priced_offer=declarations["priced_offer"])
 
-    pool = confirmed_question_pool.build(
-        session=session, actor_id=actor_id, assessment_id=m2_id,
+    pool = _build_pool(
+        session, assessment_id=m2_id, actor_id=actor_id,
         revision=revision, confirmation_id=confirmation_id)
     admitted = composition.count_authorised_objectives(
         session, assessment_id=m2_id, confirmation_id=confirmation_id,

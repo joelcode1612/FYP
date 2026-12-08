@@ -1,0 +1,20 @@
+
+PostgreSQL stand-alone backend 18.4
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Y1_COLS_SESSIONS id,campaign_id,release_id,respondent_user_id,locale,revision,state,consented,consent_version,created_at"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Y2_COLS_CONTROLS session_id,research_mode,eligibility,qualification_version,source_json,source_hash,created_at"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Y3_COLLECTION ABSENT"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 2026-12-09 03:57:46 +08 ERROR:  column "status" does not exist at character 104
+2026-12-09 03:57:46 +08 HINT:  Perhaps you meant to reference the column "cq_sessions.state".
+2026-12-09 03:57:46 +08 STATEMENT:  select 'Y4_SESSION_STATUS ' || string_agg(status || '=' || n::text, ', ' order by status) from (select status, count(*) n from public.cq_sessions where campaign_id='d7d74886-3e6d-4456-84f0-7f628a708ef2' group by status) z;
+	
+backend> 2026-12-09 03:57:46 +08 LOG:  checkpoint starting: shutdown immediate
+2026-12-09 03:57:46 +08 LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.015 s, sync=0.021 s, total=0.152 s; sync files=3, longest=0.015 s, average=0.007 s; distance=0 kB, estimate=0 kB; lsn=79/A9829170, redo lsn=79/A9829170

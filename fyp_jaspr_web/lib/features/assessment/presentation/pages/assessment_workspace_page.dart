@@ -143,30 +143,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// Step 1's saved-property search query.
   String _propSearch = '';
 
-  /// Step 3's findings filter: `all` | `selected` | `unselected`.
-  String _evidenceFilter = 'all';
-
-  /// Step 3's findings search query.
-  String _evidenceSearch = '';
-
-  /// Step 3's findings the user marked for research (metric keys). Component
-  /// state only — the backend has no endpoint for these, so nothing here is
-  /// presented as persisted.
-  final Set<String> _bdjSelected = <String>{};
-
-  /// Step 3's expanded finding cards (metric keys).
-  final Set<String> _bdjExpanded = <String>{};
-
-  /// Step 3's objective decision: `confirm` | `refine` | `add`.
-  String _bdjDecision = 'confirm';
-
-  /// Step 3's follow-up note for refine / add decisions.
-  String _bdjDetails = '';
-
-  /// Step 3's decision-save status line; error renders in the warning tone.
-  String? _bdjStatus;
-  bool _bdjStatusError = false;
-
   /// Step 4's approve / reject decision per candidate id (`approve` | `reject`).
   final Map<String, String> _reviewDecisions = <String, String>{};
 
@@ -320,6 +296,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   Future<void> _refreshWorkflowReadiness(
     String assessmentId, {
     bool afterWrite = false,
+    String? untilStageEnterable,
   }) async {
     if (!mounted || _declarationEditing) return;
     if (_readinessAssessmentId != assessmentId) {
@@ -378,6 +355,15 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       });
       if (!result.ok) return;
       if (!afterWrite) return;
+      // "Stage 2 is complete" and "the checkpoint I am about to open is
+      // enterable" are two different facts, and this loop used to settle on the
+      // first. A caller that names its destination gets that destination's own
+      // verdict — the same predicate it checks immediately after — instead of a
+      // stop one fact early that then refuses a move the server allows.
+      if (untilStageEnterable != null) {
+        if (canViewAssessmentStage(untilStageEnterable, result.value)) return;
+        continue;
+      }
       if ((result.value?['stage_2'] as Map?)?['complete'] == true) return;
     }
   }
@@ -422,15 +408,30 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       !_readinessStale &&
       canViewAssessmentStage(key, _workflowReadiness);
 
-  Future<void> _continueToBusinessReview(String assessmentId) async {
+  /// Verifies the declaration, then opens Stage 3 — and reports which happened.
+  ///
+  /// This is the single transition the Stage 2 panel hands off to. It is the
+  /// caller's *only* outcome signal, so it answers `true` exactly when the
+  /// checkpoint actually moved: every refusal below — a failed readiness read, a
+  /// stale snapshot, a stage the server has not marked enterable, a changed M2
+  /// link, a thrown verification — answers `false` and leaves the owner on
+  /// Stage 2 with the reason on screen. Nothing here is bypassed to make the
+  /// navigation happen; the guard simply reports what it decided.
+  Future<bool> _continueToBusinessReview(String assessmentId) async {
     // The click usually follows a confirmation, so allow the bounded retry: a
     // read that lands before the write is visible must not report "confirm the
-    // declaration" for a declaration that is already confirmed.
-    await _refreshWorkflowReadiness(assessmentId, afterWrite: true);
+    // declaration" for a declaration that is already confirmed. The retry
+    // settles on Stage 3's own enterability, which is the fact this method
+    // checks next, rather than on Stage 2's completion.
+    await _refreshWorkflowReadiness(
+      assessmentId,
+      afterWrite: true,
+      untilStageEnterable: 'location_evidence',
+    );
     if (!mounted ||
         _readinessAssessmentId != assessmentId ||
         _declarationEditing) {
-      return;
+      return false;
     }
     final readinessM2 =
         (_workflowReadiness?['stage_2'] as Map?)?['m2_assessment_id'];
@@ -448,7 +449,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         _readinessError ??=
             'Confirm the current saved M2 declaration before continuing.';
       });
-      return;
+      return false;
     }
     // Stage 2 may never have been opened in this page instance. Always verify
     // the active relationship rather than comparing to an empty local cache.
@@ -464,7 +465,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           _declarationEditing ||
           readinessRequest != _readinessRequest ||
           linkRequest != _m2LinkRequest) {
-        return;
+        return false;
       }
       if (!matches) {
         setState(() {
@@ -476,7 +477,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           _readinessError =
               'The M2 link changed. Reload the linked questionnaire before continuing.';
         });
-        return;
+        return false;
       }
       setState(() {
         _m2LinkFor = assessmentId;
@@ -485,17 +486,19 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         _m2LinkError = null;
       });
       _openCheckpoint('location_evidence');
+      return true;
     } catch (error) {
       if (!mounted ||
           _readinessAssessmentId != assessmentId ||
           readinessRequest != _readinessRequest ||
           linkRequest != _m2LinkRequest) {
-        return;
+        return false;
       }
       setState(() {
         _readinessError = _m2FailureText(error);
         _readinessRetrievalFailed = true;
       });
+      return false;
     }
   }
 
@@ -731,8 +734,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _reportFuture = null;
     _resetReview();
     _propSearch = '';
-    _evidenceFilter = 'all';
-    _evidenceSearch = '';
     _notice = null;
     _writeError = null;
     // Entering or leaving the listing view: its reads and dialog state are
@@ -821,8 +822,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _reportFuture = null;
       _resetReview();
       _propSearch = '';
-      _evidenceFilter = 'all';
-      _evidenceSearch = '';
       _notice = null;
       _writeError = null;
       _busy = false;
@@ -855,8 +854,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _reportFuture = null;
       _resetReview();
       _propSearch = '';
-      _evidenceFilter = 'all';
-      _evidenceSearch = '';
       _notice = null;
       _writeError = null;
       _busy = false;
@@ -926,9 +923,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
 
   Future<ApiResult<EvidencePayload>> _evidence(String propertyId) =>
       _evidenceFuture ??= _api.evidence(propertyId);
-
-  void _retryEvidence(String propertyId) =>
-      setState(() => _evidenceFuture = _api.evidence(propertyId));
 
   /// Step 5's report read, memoised per assessment so switching checkpoints
   /// back and forth does not re-assemble the document on every tap.
@@ -2991,23 +2985,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
 
   // ------------------------------------------------- checkpoint step layouts
 
-  /// What each step is for, keyed by the backend's stage keys so the wording
-  /// and the stages can never drift apart.
-  static String _stageDescription(String stageKey) => switch (stageKey) {
-    'select_property' =>
-      'Review your selected property before entering your business details.',
-    'business_requirements' =>
-      'Provide your business details and research priorities.',
-    'location_evidence' =>
-      'Review your business information and relevant customer research '
-          'objectives.',
-    'ai_explanation' =>
-      'Generate and review customer research questions. Your expected answers '
-          'are not customer responses.',
-    'assessment_report' => 'Review and publish your customer questionnaire.',
-    _ => 'Continue this assessment to move closer to your report.',
-  };
-
   /// The reference's per-step heading: icon tile, kicker, title, description.
   Component _stepHeading({
     required String kicker,
@@ -3489,14 +3466,16 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       ...diagnostics,
     };
 
-    // The shared page mode replaces the former bespoke spinner markup while
-    // keeping diagnostics and the scoped entry-state class hook intact.
+    // CP05: a busy entry state is initial loading, so it renders the shared
+    // skeleton rather than a sentence. The title is still emitted through the
+    // live region for screen readers; the reader sees the page's real shape.
     if (busy) {
       return LoadingState(
         title,
         detail: detail,
-        mode: LoadingMode.page,
-        icon: 'fact_check',
+        mode: LoadingMode.skeleton,
+        skeletonVariant: 'block',
+        skeletonCount: 3,
         classes: 'm2-entry__state',
         attributes: stateAttributes,
       );
@@ -3609,517 +3588,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       return error.backendCode ?? error.userMessage;
     }
     return 'The M2 service could not be reached.';
-  }
-
-  // --------------------------------------------------- step 3: findings layout
-
-  /// Stage 3 remains in the persisted five-stage contract for compatibility,
-  /// but the legacy property/location-evidence questionnaire is no longer
-  /// rendered here. BDJ findings and research goals have their own governed
-  /// M2/Direct-QG workflow; this screen must not substitute catalogue metrics
-  /// for verified BDJ findings.
-  ///
-  /// **Not mounted.** No render path calls this builder, so its "Continue to
-  /// question review" button never reaches the DOM. The rendered Stage 4 entry
-  /// points are the journey stepper and the Stage 3 panel's own "View Stage 4"
-  /// control; both call [_openCheckpoint], which is what makes them the same
-  /// workflow. Recorded as DD-043 so a reader does not treat this label as a
-  /// control that exists.
-  // ignore: unused_element
-  List<Component> _findingsStep(
-    AssessmentRecord record,
-    AssessmentStage stage,
-  ) => [
-    div(classes: 'asw-stage3', [
-      _stepHeading(
-        kicker: 'Step 3 of 5',
-        title: stageHeading('location_evidence'),
-        icon: 'fact_check',
-        description:
-            'Review your business details to identify topics for customer '
-            'research.',
-      ),
-      section(classes: 'panel asw-inline', [
-        div(classes: 'panel__body stack stack--md', [
-          p(classes: 'body', [
-            Component.text(
-              'Review your research objectives and generated questions before '
-              'continuing.',
-            ),
-          ]),
-          ActionButton(
-            'Return to business details',
-            variant: 'secondary',
-            onClick: () => _openCheckpoint('business_requirements'),
-          ),
-          ActionButton(
-            'Continue to ${stageLabels['ai_explanation']}',
-            onClick: () => _openCheckpoint('ai_explanation'),
-          ),
-        ]),
-      ]),
-    ]),
-  ];
-
-  /// Left panel of step 3: the measured CATALOGUE evidence for the property.
-  /// UI-05: this is property evidence, NOT an M2 BDJ finding. Real BDJ findings
-  /// live in `m2_bdj_findings` and are rendered by M2WorkflowPanel.
-  /// Each card is a selectable evidence metric — a checkbox marks it for
-  /// research, the expander reveals its origin and information status. Values
-  /// are the backend's own.
-  // ignore: unused_element
-  Component _evidenceFindingsPanel(
-    AssessmentRecord record,
-  ) => FutureBuilder<ApiResult<EvidencePayload>>(
-    future: _evidence(record.propertyId),
-    builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
-        return section(classes: 'panel asw-inline', [
-          _panelHead(icon: 'layers', title: 'Business findings'),
-          div(classes: 'panel__body stack stack--md', [
-            Skeleton(variant: 'row'),
-            Skeleton(variant: 'row', count: 4),
-          ]),
-        ]);
-      }
-      final result = snapshot.data;
-      final payload = result?.ok == true ? result!.value : null;
-      if (payload == null || !payload.available) {
-        return section(classes: 'panel asw-inline', [
-          _panelHead(icon: 'layers', title: 'Business findings'),
-          div(classes: 'panel__body', [
-            div(classes: 'bdj-empty', [
-              p(classes: 'bdj-empty__title', [
-                Component.text('Evidence unavailable'),
-              ]),
-              p(classes: 'bdj-empty__body', [
-                Component.text(
-                  payload?.reason ??
-                      result?.failure?.message ??
-                      'The analysis pipeline has no evidence row for this '
-                          'property yet.',
-                ),
-              ]),
-              ActionButton(
-                'Try again',
-                variant: 'secondary',
-                onClick: () => _retryEvidence(record.propertyId),
-              ),
-            ]),
-          ]),
-        ]);
-      }
-
-      final metrics = [
-        for (final group in payload.groups)
-          for (final metric in group.metrics) (group: group, metric: metric),
-      ];
-      final selectedCount = metrics
-          .where((m) => _bdjSelected.contains(m.metric.key))
-          .length;
-      final needle = _evidenceSearch.trim().toLowerCase();
-      final visible = metrics.where((entry) {
-        final matchesFilter = switch (_evidenceFilter) {
-          'selected' => _bdjSelected.contains(entry.metric.key),
-          'unselected' => !_bdjSelected.contains(entry.metric.key),
-          _ => true,
-        };
-        if (!matchesFilter) return false;
-        if (needle.isEmpty) return true;
-        return '${entry.metric.label} ${entry.metric.key} '
-                '${entry.group.label}'
-            .toLowerCase()
-            .contains(needle);
-      }).toList();
-
-      return section(classes: 'panel asw-inline', [
-        _panelHead(
-          icon: 'layers',
-          title: 'Business findings (${metrics.length})',
-        ),
-        div(classes: 'panel__body stack stack--md', [
-          p(classes: 'bdj-desc', [
-            Component.text(
-              'These are the measured business findings for this property. Select the ones you want to explore further.',
-            ),
-          ]),
-          div(classes: 'asw-findtools', [
-            div(classes: 'tabs', [
-              _evidenceFilterTab('All (${metrics.length})', 'all'),
-              _evidenceFilterTab('Selected ($selectedCount)', 'selected'),
-              _evidenceFilterTab(
-                'Not selected (${metrics.length - selectedCount})',
-                'unselected',
-              ),
-            ]),
-            div(classes: 'asw-findsearch', [
-              SearchInput(
-                label: 'Search findings',
-                placeholder: 'Search findings…',
-                ariaLabel: 'Search findings',
-                onInput: (value) => setState(() => _evidenceSearch = value),
-              ),
-            ]),
-          ]),
-          if (visible.isEmpty)
-            div(classes: 'bdj-empty', [
-              Component.text(
-                'No findings match this view. Try another filter or search.',
-              ),
-            ])
-          else
-            div(classes: 'bdj-finding-list', [
-              for (final entry in visible)
-                _bdjFindingCard(entry.group, entry.metric),
-            ]),
-        ]),
-      ]);
-    },
-  );
-
-  /// One BDJ finding card: a checkbox to mark the metric for research, the
-  /// metric key as the id chip, and an expander with the metric's origin
-  /// group, information status and any recorded note.
-  Component _bdjFindingCard(EvidenceGroup group, EvidenceMetric metric) {
-    final key = metric.key;
-    final selected = _bdjSelected.contains(key);
-    final expanded = _bdjExpanded.contains(key);
-    final detail = (metric.note != null && metric.note!.isNotEmpty)
-        ? metric.note!
-        : metric.isAvailable
-        ? 'Measured value: ${_metricValue(metric)}.'
-        : 'No measured value has been recorded for this metric yet.';
-    return div(classes: 'bdj-finding${selected ? ' is-selected' : ''}', [
-      div(classes: 'bdj-finding__top', [
-        input(
-          classes: 'bdj-find-check',
-          attributes: {
-            'type': 'checkbox',
-            'aria-label': 'Select ${metric.label} for research',
-            // Jaspr's DOM renderer reflects `checked` only from the literal
-            // 'true' — an empty string renders the control unchecked.
-            if (selected) 'checked': 'true',
-          },
-          events: events(
-            onClick: () => setState(() {
-              selected ? _bdjSelected.remove(key) : _bdjSelected.add(key);
-            }),
-          ),
-        ),
-        div(classes: 'bdj-finding__body', [
-          div(classes: 'bdj-finding__heading', [
-            span(classes: 'bdj-id', [Component.text(key)]),
-            p(classes: 'bdj-finding__title', [Component.text(metric.label)]),
-            span(classes: 'bdj-state${selected ? ' selected' : ''}', [
-              Component.text(
-                selected ? 'Selected for research' : 'Not selected',
-              ),
-            ]),
-          ]),
-          p([Component.text(detail)]),
-        ]),
-        button(
-          classes: 'bdj-expand',
-          attributes: {
-            'type': 'button',
-            'aria-expanded': expanded ? 'true' : 'false',
-            'aria-label':
-                '${expanded ? 'Hide' : 'Show'} details for ${metric.label}',
-          },
-          events: events(
-            onClick: () => setState(() {
-              expanded ? _bdjExpanded.remove(key) : _bdjExpanded.add(key);
-            }),
-          ),
-          [Icon('expand_more', size: 'sm')],
-        ),
-      ]),
-      if (expanded)
-        div(classes: 'bdj-detail', [
-          div(classes: 'bdj-meta', [
-            div(classes: 'bdj-meta-item', [
-              div(classes: 'bdj-meta-label', [Component.text('Based on')]),
-              div(classes: 'bdj-meta-value', [Component.text(group.label)]),
-            ]),
-            div(classes: 'bdj-meta-item', [
-              div(classes: 'bdj-meta-label', [
-                Component.text('Information status'),
-              ]),
-              div(classes: 'bdj-meta-value', [
-                Component.text(
-                  metric.isAvailable
-                      ? 'Measured — ${_metricValue(metric)}'
-                      : 'Not measured',
-                ),
-              ]),
-            ]),
-          ]),
-          if (metric.note != null && metric.note!.isNotEmpty)
-            div(classes: 'bdj-consideration', [
-              strong([Component.text('Worth considering')]),
-              Component.text(metric.note!),
-            ]),
-          div(classes: 'bdj-action-row', [
-            button(
-              classes: 'bdj-action primary',
-              attributes: {'type': 'button'},
-              events: events(
-                onClick: () => setState(() => _bdjSelected.add(key)),
-              ),
-              [Component.text('✓ Include in research')],
-            ),
-            button(
-              classes: 'bdj-action',
-              attributes: {'type': 'button'},
-              events: events(
-                onClick: () => setState(() => _bdjSelected.remove(key)),
-              ),
-              [Component.text('Leave out')],
-            ),
-          ]),
-        ]),
-    ]);
-  }
-
-  Component _evidenceFilterTab(String label, String value) => button(
-    classes: 'tab${_evidenceFilter == value ? ' is-active' : ''}',
-    attributes: {
-      'type': 'button',
-      'aria-pressed': _evidenceFilter == value ? 'true' : 'false',
-    },
-    events: events(onClick: () => setState(() => _evidenceFilter = value)),
-    [Component.text(label)],
-  );
-
-  /// Right panel of step 3 (BDJ design): the proposed research objective,
-  /// derived from the findings marked for research, plus the decision to
-  /// record. Confirm saves through the existing stage endpoint; refine / add
-  /// notes are kept for the session only — the backend has no endpoint for
-  /// them, so nothing here claims server persistence.
-  // ignore: unused_element
-  Component _stageDecisionPanel(
-    AssessmentRecord record,
-    AssessmentStage stage,
-  ) => FutureBuilder<ApiResult<EvidencePayload>>(
-    future: _evidence(record.propertyId),
-    builder: (context, snapshot) {
-      final result = snapshot.connectionState == ConnectionState.done
-          ? snapshot.data
-          : null;
-      final payload = result?.ok == true ? result!.value : null;
-      final canDecide = !stage.isComplete && !stage.isUnavailable && !_busy;
-      final hasFollowUp = _bdjDecision == 'refine' || _bdjDecision == 'add';
-      final statusText =
-          _bdjStatus ??
-          (stage.isComplete
-              ? 'Recorded as complete.'
-              : stage.isUnavailable
-              ? 'This stage cannot be completed right now.'
-              : '');
-      return section(classes: 'panel asw-inline', [
-        _panelHead(icon: 'target', title: 'Research objective'),
-        div(classes: 'panel__body stack stack--md', [
-          p(classes: 'bdj-desc', [
-            Component.text(
-              '${_stageDescription(stage.key)} Check whether the proposed '
-              'research objective matches what you want to find out, then '
-              'record your decision.',
-            ),
-          ]),
-          div(classes: 'bdj-objective', [
-            div(classes: 'bdj-objective-title', [
-              Icon('flag', size: 'sm'),
-              Component.text('Proposed objective'),
-            ]),
-            p([Component.text(_bdjObjectiveText(payload))]),
-          ]),
-          p(classes: 'bdj-decision-title', [
-            Component.text('What would you like to do? '),
-            span(classes: 'bdj-required', [Component.text('*')]),
-          ]),
-          div(classes: 'bdj-choices', [
-            _bdjChoice(
-              record,
-              stage,
-              'confirm',
-              'check',
-              'Yes, this objective works',
-              // This used to read "…and record the stage as complete", which the
-              // action could not do: it wrote `location_evidence_at`, and the
-              // progress contract never reads that column for stage 3 — only the
-              // `sitewise-stage3-completion` verdict counts. Promising completion
-              // from a click that cannot deliver it is how a bar gets stuck while
-              // the page insists it moved.
-              'Keep this objective for this session.',
-            ),
-            _bdjChoice(
-              record,
-              stage,
-              'refine',
-              'search',
-              'Clarify the objective',
-              'Adjust the wording, customer group, or focus.',
-            ),
-            _bdjChoice(
-              record,
-              stage,
-              'add',
-              'add',
-              'Add another concern',
-              'Include something else you would like to research.',
-            ),
-          ]),
-          if (hasFollowUp)
-            div(classes: 'bdj-followup', [
-              label([
-                Component.text(
-                  _bdjDecision == 'refine'
-                      ? 'How would you change the objective?'
-                      : 'What else would you like to research?',
-                ),
-              ]),
-              textarea(
-                const [],
-                rows: 3,
-                placeholder: _bdjDecision == 'refine'
-                    ? 'Example: Focus on office workers within walking '
-                          'distance of the property…'
-                    : 'Example: Will customers use delivery services in '
-                          'this area?',
-                attributes: const {
-                  'maxlength': '600',
-                  'aria-label': 'Follow-up details',
-                },
-                onInput: (value) => _bdjDetails = value,
-              ),
-              small([
-                Component.text(
-                  'Use simple wording that describes what you want to learn.',
-                ),
-              ]),
-            ]),
-          if (stage.isUnavailable && stage.unavailableReason != null)
-            div(classes: 'notice notice-warn', [
-              Component.text(stage.unavailableReason!),
-            ]),
-          div(classes: 'bdj-decision-foot', [
-            div(classes: 'bdj-save-status${_bdjStatusError ? ' error' : ''}', [
-              Component.text(statusText),
-            ]),
-            ActionButton(
-              _busy ? 'Saving…' : 'Save decision',
-              icon: 'save',
-              onClick: canDecide ? () => _saveBdjDecision(record, stage) : null,
-            ),
-          ]),
-        ]),
-      ]);
-    },
-  );
-
-  /// One radio-style decision card. Clicking stores the decision in component
-  /// state; nothing is recorded until "Save decision" is pressed.
-  Component _bdjChoice(
-    AssessmentRecord record,
-    AssessmentStage stage,
-    String value,
-    String icon,
-    String title,
-    String detail,
-  ) {
-    final canDecide = !stage.isComplete && !stage.isUnavailable && !_busy;
-    final checked = _bdjDecision == value;
-    return label(classes: 'bdj-choice${canDecide ? '' : ' is-disabled'}', [
-      input(
-        attributes: {
-          'type': 'radio',
-          'name': 'bdj-decision',
-          'value': value,
-          // Jaspr reflects `checked` only from the literal 'true'.
-          if (checked) 'checked': 'true',
-          if (!canDecide) 'disabled': '',
-        },
-        events: events(
-          onClick: canDecide
-              ? () => setState(() {
-                  _bdjDecision = value;
-                  _bdjStatus = null;
-                  _bdjStatusError = false;
-                })
-              : null,
-        ),
-      ),
-      span(classes: 'bdj-choice-icon', [Icon(icon, size: 'sm')]),
-      span(classes: 'bdj-choice-text', [
-        Component.text(title),
-        small([Component.text(detail)]),
-      ]),
-    ]);
-  }
-
-  /// The proposed objective, composed honestly from the findings the user
-  /// marked for research — no model output and no invented claim.
-  String _bdjObjectiveText(EvidencePayload? payload) {
-    final selected = [
-      for (final group in payload?.groups ?? const <EvidenceGroup>[])
-        for (final metric in group.metrics)
-          if (_bdjSelected.contains(metric.key)) metric.label,
-    ];
-    if (selected.isEmpty) {
-      return 'Select findings on the left to shape the proposed research '
-          'objective.';
-    }
-    const maxListed = 3;
-    final listed = selected.take(maxListed).join(', ');
-    final more = selected.length > maxListed
-        ? ' and ${selected.length - maxListed} more'
-        : '';
-    return 'Assess $listed$more around the property, based on the findings '
-        'you marked for research.';
-  }
-
-  /// Validates the step-3 decision and records it **for this session only**.
-  ///
-  /// No branch writes a stage. The decision is the entrepreneur's own record of
-  /// what they want researched; stage 3's completeness belongs to its completion
-  /// contract, so this method cannot advance the bar and does not claim to.
-  void _saveBdjDecision(AssessmentRecord record, AssessmentStage stage) {
-    if (_bdjSelected.isEmpty) {
-      setState(() {
-        _bdjStatus = 'Select at least one finding for research.';
-        _bdjStatusError = true;
-      });
-      return;
-    }
-    final hasFollowUp = _bdjDecision == 'refine' || _bdjDecision == 'add';
-    if (hasFollowUp && _bdjDetails.trim().isEmpty) {
-      setState(() {
-        _bdjStatus = 'Please add a few details before saving.';
-        _bdjStatusError = true;
-      });
-      return;
-    }
-    if (_bdjDecision == 'confirm') {
-      // Deliberately **not** a stage write. Stage 3 is COMPLETE only when the
-      // `sitewise-stage3-completion` verdict says so; the old call here wrote
-      // `location_evidence_at`, which `assessment_progress.evaluate()` never
-      // reads for stage 3, so the request succeeded and the bar never moved.
-      // The decision is kept for the session and the copy says exactly that.
-      setState(() {
-        _bdjStatus =
-            'Objective kept for this session. Stage 3 is completed by its own '
-            'completion contract, not by this decision — open the stage to see '
-            'what it is still waiting for.';
-        _bdjStatusError = false;
-      });
-      return;
-    }
-    setState(() {
-      _bdjStatus =
-          'Noted for this session. Continue to '
-          '${stageLabels['ai_explanation']} to review the research questions.';
-      _bdjStatusError = false;
-    });
   }
 
   // ------------------------------------ step 4: research question review

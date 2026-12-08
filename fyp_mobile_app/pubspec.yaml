@@ -88,7 +88,7 @@ dependencies:
   qr_flutter: ^4.1.0
 
 # NATIVE ASSET BUILD OPTIONS FOR dartcv4 (opencv_dart) LIVE IN THE WORKSPACE
-# ROOT PUBSPEC (C:\Users\Lenovo\AndroidStudioProjects\FYP\pubspec.yaml), under
+# ROOT PUBSPEC (<repository-root>/pubspec.yaml), under
 # `hooks.user_defines.dartcv4.include_modules`.
 #
 # Why not here: native-assets user-defines are resolved from the ROOT package

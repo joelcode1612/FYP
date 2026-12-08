@@ -1,0 +1,52 @@
+
+PostgreSQL stand-alone backend 18.4
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R1_RELEASE SYNTHETIC_FIXTURE|2026-12-05 21:46:00.526118+08"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R2_CAMPAIGN 5d961aa4-a1af-4425-b21e-7c7b7cbdf60a|f56fa3fa-6dde-4176-92e5-d8a460aafd01"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R3_CAMPAIGN_RELEASE_MATCH true"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R4_SESSIONS sessions=13 distinct_respondents=13"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R5_RECEIPTS receipts=11"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R6_SNAPSHOTS snapshots=11 units=132"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R7_DENOMINATORS v7:0ff44:q=11,s=9,a=9,v=9 ; v7:4849f:q=11,s=9,a=9,v=9 ; v7:70352:q=11,s=9,a=9,v=9 ; v7:78d3c:q=11,s=9,a=9,v=9 ; v7:86ff5:q=11,s=9,a=9,v=9 ; v7:912ae:q=11,s=9,a=9,v=9 ; v7:b2a78:q=11,s=9,a=9,v=9 ; v7:b6a9e:q=11,s=9,a=9,v=9 ; v7:b8d27:q=11,s=9,a=9,v=9 ; v7:f32d2:q=11,s=11,a=11,v=10 ; v7:fff75:q=11,s=9,a=9,v=9"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "R8_RELEASE_BINDING snapshots_bound_to_release=11"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "M1_COLUMN_TYPES m2_qg_authorizations:character varying(64) ; m2_qg_candidates:character varying(64) ; m2_qg_consent_grants:character varying(64)"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "M2_ROWS auth=371 cand=19 grants=47"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "M3_OVERLEN auth=0 cand=0 grants=0"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "E1_EXPLANATION_TABLES ml_explanation_cache"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 2026-12-09 03:57:15 +08 LOG:  checkpoint starting: shutdown immediate
+2026-12-09 03:57:15 +08 LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.018 s, sync=0.014 s, total=0.105 s; sync files=3, longest=0.006 s, average=0.005 s; distance=0 kB, estimate=0 kB; lsn=79/A9827150, redo lsn=79/A9827150

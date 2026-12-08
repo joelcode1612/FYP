@@ -10,6 +10,7 @@ Run:
     PYTHONPATH=src .venv/Scripts/python.exe tools/phase2_gate1a_bcb_privileges_20261121.py
 """
 import json
+import os
 from pathlib import Path
 
 import psycopg2
@@ -17,7 +18,19 @@ import psycopg2
 TARGET_DB = "project1_workflow_tests"
 PORT = 5433
 ROLE = "p1_m2_runtime"
-ROLE_PW = "m2_runtime_dev_only"
+
+
+def _role_pw() -> str:
+    value = os.environ.get("SITEWISE_M2_RUNTIME_PASSWORD", "").strip()
+    if not value:
+        raise SystemExit(
+            "Set SITEWISE_M2_RUNTIME_PASSWORD before running this disposable-"
+            "cluster gate; the role password is not stored in source."
+        )
+    return value
+
+
+ROLE_PW = _role_pw()
 RECEIPT = "gate1a-bcb-grants-20261121"
 BACKEND = Path(__file__).resolve().parents[1]
 MIGRATION = BACKEND / "migrations/project1_ai/20261121_91_bcb_table_grants_disposable.sql"

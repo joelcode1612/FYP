@@ -19882,7 +19882,6 @@ input[type="range"] {
 .asw-stage3__workspace > .panel .panel__body { padding: 16px 18px 18px; }
 .asw-stage3 .panel__head { border-bottom: 0; padding: 18px 18px 0; }
 .asw-stage3 .panel__title { color: #101b36; font-size: 25px; font-weight: 800; }
-.asw-stage3 .bdj-desc { color: #4c6080; font-size: 15px; line-height: 1.7; }
 .asw-stage3 .asw-findtools { gap: 12px; margin: 16px 0; }
 .asw-stage3 .asw-findtools .tabs { gap: 7px; }
 .asw-stage3 .asw-findtools .tab {
@@ -19892,36 +19891,6 @@ input[type="range"] {
 }
 .asw-stage3 .asw-findtools .tab.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
 .asw-stage3 .asw-findsearch { min-width: 190px; }
-.asw-stage3 .bdj-finding-list { gap: 12px; }
-.asw-stage3 .bdj-finding {
-  border-color: #d8e2f1; border-radius: var(--radius); background: #fff;
-}
-.asw-stage3 .bdj-finding.is-selected { border-color: #b8cfff; background: #fbfdff; }
-.asw-stage3 .bdj-finding__top { padding: 14px 16px; }
-.asw-stage3 .bdj-id {
-  flex: none;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  border-radius: 7px;
-  background: #edf3ff;
-  color: #1542bb;
-  padding: 5px 9px;
-  font-weight: 800;
-}
-.asw-stage3 .bdj-state { flex: none; }
-.asw-stage3 .bdj-finding__title { color: #18294a; font-size: 17px; font-weight: 800; }
-.asw-stage3 .bdj-finding__body > p { color: #425778; line-height: 1.65; }
-.asw-stage3 .bdj-state.selected { color: #1d4ed8; }
-.asw-stage3 .bdj-detail { margin: 0 16px 16px 48px; padding-top: 12px; border-top: 1px solid #e6ecf4; }
-.asw-stage3 .bdj-meta { border-radius: var(--radius); background: #f2f5fa; }
-.asw-stage3 .bdj-consideration { border-radius: var(--radius-sm); background: #f7faff; }
-.asw-stage3 .bdj-action.primary { background: #eef4ff; border-color: #abc7ff; color: #1542bb; }
-.asw-stage3 .bdj-objective { border: 1px solid #dee7fa; background: #eff4ff; border-radius: var(--radius-lg); padding: 12px 14px; }
-.asw-stage3 .bdj-objective-title { color: #1542bb; font-weight: 800; }
-.asw-stage3 .bdj-objective p { background: #fff; border: 1px solid #dce5f2; border-radius: var(--radius-sm); padding: 12px 14px; color: #172642; line-height: 1.6; }
-.asw-stage3 .bdj-choice { border-radius: var(--radius); border-color: #d8e2f1; }
-.asw-stage3 .bdj-choice:hover, .asw-stage3 .bdj-choice:has(input:checked) { border-color: #7ca6ff; background: #edf3ff; }
-.asw-stage3 .bdj-decision-foot { border-top-color: #e6ecf4; }
 /* The two-column split depends on how much room the workspace actually has,
    not on the window width: the sidebar takes ~240px, so a 1000px window leaves
    ~700px of content and two columns would each be too narrow to read. */
@@ -19931,7 +19900,6 @@ input[type="range"] {
 @media (max-width: 860px) {
   .asw-stage3 .panel__head { padding: 19px 19px 0; }
   .asw-stage3__workspace > .panel .panel__body { padding: 20px 19px; }
-  .asw-stage3 .bdj-detail { margin-left: 0; }
 }
 
 /* ==========================================================================

@@ -94,6 +94,10 @@ class Settings(BaseSettings):
 
     # --- Application -------------------------------------------------------
     log_level: str = "INFO"
+    #: HMAC signing key for server-issued evidence (address-confirmation
+    #: tokens). There is no source-committed fallback: when this is empty,
+    #: address preview still works but signed confirmation is withheld and
+    #: draft validation fails closed. Operators must set a private random value.
     secret_key: str = ""
     cors_origins: str = (
         "http://localhost:8090,http://127.0.0.1:8090,http://localhost:3000,"

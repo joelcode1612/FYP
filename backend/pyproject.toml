@@ -20,8 +20,18 @@ dependencies = [
     # disappears on a version bump would break historical rows.
     "cryptography>=42",
     "supabase>=2.34",
+    # Direct imports, not just transitive conveniences: capture_storage.py
+    # imports storage3's client types, and the API layer imports starlette
+    # responses/exceptions directly. Declaring them keeps a clean install
+    # deterministic when a framework bump changes its transitive set.
+    "storage3>=2.0",
+    "starlette>=0.46",
     "httpx>=0.27",
     "numpy>=1.26",
+    # category_clsm.py imports pandas dynamically; pyproj is used by the
+    # feature-refresh and age-band raster services.
+    "pandas>=2.2",
+    "pyproj>=3.6",
     # Panorama stitching worker (cv2.Stitcher, the ported Dart pipeline).
     # headless: no GUI deps on the server; the worker only imread/imwrite.
     "opencv-python-headless>=4.10",

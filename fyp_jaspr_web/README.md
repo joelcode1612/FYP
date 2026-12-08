@@ -94,18 +94,18 @@ Initial setup: configure `backend/.env` locally (do not commit secret keys),
 install the backend virtual environment, and build the client assets:
 
 ```powershell
-cd C:\Users\Lenovo\AndroidStudioProjects\FYP\fyp_jaspr_web\tool
+cd fyp_jaspr_web/tool
 npm install
 npm run gen-auth-config
 npm run build-auth
-cd ..
+cd ../..
 jaspr build
 ```
 
 Start the app from the FYP project root:
 
 ```powershell
-cd C:\Users\Lenovo\AndroidStudioProjects\FYP
+# From the repository root (the directory containing run-sitewise.cmd)
 .\run-sitewise.cmd
 ```
 

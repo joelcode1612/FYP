@@ -143,36 +143,6 @@ class _FakeProposalPort implements BdjObjectiveProposalPort {
     required String contextId,
   }) async => throw StateError('The panel reads the list, not one proposal.');
 
-  /// Admission is a write, and most fixtures in this file never reach it.
-  ///
-  /// It has to be declared: the port gained `admit` when the "Admit objective"
-  /// control was added, and an `implements` double without it does not compile —
-  /// which is why this whole file failed to *load* rather than failing an
-  /// assertion. The default throws so a test that starts admitting by accident
-  /// gets a loud error; the selector test below installs [admitResult] first.
-  @override
-  Future<ApiResult<Map<String, dynamic>>> admit({
-    required String assessmentId,
-    required String proposalId,
-    required int expectedRevision,
-    required String contextId,
-    String? objectiveId,
-  }) async {
-    admitCalls.add('$proposalId|${objectiveId ?? 'auto'}');
-    final result = admitResult;
-    if (result == null) {
-      throw StateError('No fixture in this file admits an objective.');
-    }
-    return result;
-  }
-
-  /// Every recorded admit: `'proposalId|objective'`, `auto` when no objective
-  /// was sent. The selector test asserts the declared objective reaches the
-  /// body verbatim.
-  final List<String> admitCalls = <String>[];
-
-  /// When non-null, [admit] resolves with this envelope instead of throwing.
-  ApiResult<Map<String, dynamic>>? admitResult;
 }
 
 /// `GET …/objective-proposals` reads persisted rows and, per the contract,

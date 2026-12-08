@@ -99,13 +99,13 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return p(
-              attributes: const {'role': 'status'},
-              [
-                Component.text(
-                  'Loading your business and property information…',
-                ),
-              ],
+            // CP05: the shared skeleton, not a sentence. The message is still
+            // announced through the live region for assistive technology.
+            return const LoadingState(
+              'Loading your business and property information',
+              mode: LoadingMode.skeleton,
+              skeletonVariant: 'block',
+              skeletonCount: 3,
             );
           }
           final data = snapshot.data;

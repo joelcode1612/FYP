@@ -804,52 +804,10 @@ def _attempts_from_proposals(records: dict, revision) -> list[dict]:
     return list(seen.values())
 
 
-#: The BCB contract written by the Restored V3 deterministic builder. Its
-#: evaluation is computed from the confirmed answers by the restored engine and
-#: persisted in the packet itself; no BDJ dispatch exists on this pathway, so a
-#: BDJ attempt ledger can never be its evidence.
-RESTORED_CONTEXT_VERSION = "BCB-RESTORED-V3/1"
-
-
-def _deterministic_evaluation(records: dict, *, revision) -> dict:
-    """T3-04 on the deterministic (Restored V3) contract.
-
-    The predicate's question is unchanged -- "did an evaluation of this
-    confirmation run to completion?" -- but the current architecture answers it
-    with the restored engine's own output rather than a BDJ result row. The
-    evidence is the packet's ``measurement_readiness``: one row per objective,
-    produced by the deterministic evaluation over the confirmed answers, with
-    the ruleset and catalogue versions pinned beside it. A packet without those
-    rows is an incomplete evaluation and fails closed.
-
-    Bound to the current confirmation by the caller: the context row is read by
-    ``confirmation_id``, so a packet from an older confirmation is never seen
-    here. Nothing is marked satisfied merely because the stage was visited.
-    """
-    context = records.get("context") or {}
-    rows = context.get("readiness_rows")
-    rules = context.get("rules_version")
-    catalogue = context.get("catalogue_version")
-    evidence = {
-        "contract": "deterministic",
-        "context_version": context.get("context_version"),
-        "assessment_revision": revision,
-        "readiness_rows": rows,
-        "rules_version": rules,
-        "catalogue_version": catalogue,
-    }
-    if context.get("context_version") != RESTORED_CONTEXT_VERSION:
-        return _pred("T3-04", False, "DETERMINISTIC_CONTEXT_UNAVAILABLE",
-                     **evidence)
-    if not rows or int(rows) < 6:
-        return _pred("T3-04", False, "DETERMINISTIC_EVALUATION_INCOMPLETE",
-                     **evidence)
-    if not rules or not catalogue:
-        return _pred("T3-04", False, "DETERMINISTIC_EVALUATION_UNVERSIONED",
-                     **evidence)
-    return _pred("T3-04", True, "DETERMINISTIC_EVALUATION_VERIFIED", **evidence)
-
-
+# Restored V3 Stage 3 completion is owned exclusively by `RestoredV3Review`
+# (called from `assessment_progress._attach_stage3`). The former deterministic
+# T3-04 branch here was unreachable in production and has been removed; see
+# deliverables/gstack/LEGACY_ARCHITECTURE_DEPENDENCY_AUDIT.md §3.
 def _objective_evaluation(records: dict, *, revision, actor: str) -> dict:
     """T3-04 on the objective arm: was there a completed evaluation here?
 
@@ -1174,15 +1132,9 @@ def decide(records: dict) -> dict:
     # ``bdj_results`` row for this revision); ``objective`` is decided from the
     # attempt ledger the objective route actually writes, because that arm never
     # stores a ``bdj_results`` row at all.
-    restored = ((records.get("context") or {}).get("context_version")
-                == RESTORED_CONTEXT_VERSION)
-    if restored:
-        # The deterministic contract evaluates the confirmation itself. It has
-        # no BDJ dispatch by design, so its own persisted evaluation is the
-        # evidence; requiring a BDJ attempt here would make stage 3 unreachable
-        # for every Restored V3 assessment.
-        preds["T3-04"] = _deterministic_evaluation(records, revision=revision)
-    elif records.get("contract") == "objective":
+    # Restored V3 never reaches this module: assessment_progress._attach_stage3
+    # routes it to RestoredV3Review and returns before stage3_completion.evaluate.
+    if records.get("contract") == "objective":
         preds["T3-04"] = _objective_evaluation(records, revision=revision, actor=actor)
     else:
         preds["T3-04"] = _findings_evaluation(

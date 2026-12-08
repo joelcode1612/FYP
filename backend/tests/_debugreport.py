@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import pathlib
 
-_OUT = pathlib.Path(
-    "C:/Users/Lenovo/AndroidStudioProjects/FYP/.workbuddy-ai/tmp/failures.txt"
-)
+_OUT = pathlib.Path(__file__).resolve().parents[2] / ".workbuddy-ai/tmp/failures.txt"
 
 
 def pytest_runtest_logreport(report):
@@ -16,4 +14,5 @@ def pytest_runtest_logreport(report):
 
 
 def pytest_sessionstart(session):
+    _OUT.parent.mkdir(parents=True, exist_ok=True)
     _OUT.write_text("", encoding="utf-8")

@@ -1,0 +1,24 @@
+
+PostgreSQL stand-alone backend 18.4
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Z1_SESSION_STATE ACTIVE=1, SUBMITTED=11, WITHDRAWN=1"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Z2_ELIGIBILITY ELIGIBLE=13"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Z3_RECEIPT_BACKED eligible_submitted_distinct_with_receipt=11"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Z4_COLLECTION_ROWS total=4"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 	 1: ?column?	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: ?column? = "Z5_COLLECTION_WITH_TARGET de3121ff-8e96-46dc-9330-1cc438b143a5:target=130,lifecycle=ENDED ; f4902d2c-1588-4fb7-a082-ec9529f5d138:target=137,lifecycle=OPEN ; 8c5d7e45-89d5-4668-b25c-3d81ddf8edca:target=100,lifecycle=OPEN ; 79f673c2-143c-454e-ad8d-06212b257ea4:target=100,lifecycle=OPEN"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 2026-12-09 03:57:57 +08 LOG:  checkpoint starting: shutdown immediate
+2026-12-09 03:57:57 +08 LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.025 s, sync=0.089 s, total=0.185 s; sync files=4, longest=0.056 s, average=0.023 s; distance=7 kB, estimate=7 kB; lsn=79/A982B140, redo lsn=79/A982B140

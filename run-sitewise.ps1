@@ -85,7 +85,11 @@ if ($AllowLan -and $BindHost -eq '127.0.0.1') {
 
 if (-not (Test-Path -LiteralPath $pythonExe)) {
     Write-Host "ERROR: missing backend virtual environment: $pythonExe" -ForegroundColor Red
-    Write-Host '       create it first (python -m venv backend/.venv + pip install -r backend/requirements.txt).'
+    Write-Host '       create it first from the repository root:'
+    Write-Host '         python -m venv backend/.venv'
+    Write-Host '         backend/.venv/Scripts/python.exe -m pip install -e backend'
+    Write-Host '       backend/pyproject.toml is the authoritative dependency manifest;'
+    Write-Host '       do not install from the stale repository-root requirements.txt.'
     exit 1
 }
 

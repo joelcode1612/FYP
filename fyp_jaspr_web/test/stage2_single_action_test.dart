@@ -114,7 +114,7 @@ void main() {
   });
   tearDown(() => AppLocator.m2 = original);
 
-  Component panel(void Function() onContinue) => M2WorkflowPanel(
+  Component panel(Future<bool> Function() onContinue) => M2WorkflowPanel(
     assessmentId: fixture.mid,
     requireExplicitId: true,
     embedded: true,
@@ -126,7 +126,7 @@ void main() {
     tester,
   ) async {
     client.confirmedAt = null;
-    tester.pumpComponent(panel(() {}));
+    tester.pumpComponent(panel(() async => false));
     await tester.pump();
     await tester.pump();
     expect(find.text('Submit & Continue to Stage 3'), findsOneComponent);
@@ -138,7 +138,7 @@ void main() {
     'a confirmation from an earlier revision offers Reconfirm & Continue to Stage 3',
     (tester) async {
       client.confirmedAt = 0;
-      tester.pumpComponent(panel(() {}));
+      tester.pumpComponent(panel(() async => false));
       await tester.pump();
       await tester.pump();
       expect(find.text('Reconfirm & Continue to Stage 3'), findsOneComponent);
@@ -153,7 +153,7 @@ void main() {
       client.confirmedAt = 1;
       client.restoredV3 = false;
       var continued = false;
-      tester.pumpComponent(panel(() => continued = true));
+      tester.pumpComponent(panel(() async => continued = true));
       await tester.pump();
       await tester.pump();
       expect(find.text('Continue to Stage 3'), findsOneComponent);
@@ -182,7 +182,7 @@ void main() {
     'an edited answer turns a current confirmation into Reconfirm',
     (tester) async {
       client.confirmedAt = 1;
-      tester.pumpComponent(panel(() {}));
+      tester.pumpComponent(panel(() async => false));
       await tester.pump();
       await tester.pump();
       expect(find.text('Continue to Stage 3'), findsOneComponent);

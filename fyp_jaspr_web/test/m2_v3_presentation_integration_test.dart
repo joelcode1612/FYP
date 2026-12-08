@@ -95,7 +95,7 @@ void main() {
     AppLocator.m2 = original;
     if (!client.receipt.isCompleted) client.receipt.complete();
   });
-  Component panel({VoidCallback? onSubmitted}) => M2WorkflowPanel(
+  Component panel({Future<bool> Function()? onSubmitted}) => M2WorkflowPanel(
         assessmentId: fixture.mid,
         requireExplicitId: true,
         embedded: true,
@@ -147,7 +147,7 @@ void main() {
       (tester) async {
     client.leaveOneUnanswered = true;
     var navigated = false;
-    tester.pumpComponent(panel(onSubmitted: () => navigated = true));
+    tester.pumpComponent(panel(onSubmitted: () async => navigated = true));
     await tester.pump();
     await tester.pump();
     for (var i = 0; i < 4; i++) {
@@ -190,7 +190,10 @@ void main() {
       (tester) async {
     client.verifiedContext = true;
     var navigations = 0;
-    tester.pumpComponent(panel(onSubmitted: () => navigations++));
+    tester.pumpComponent(panel(onSubmitted: () async {
+      navigations++;
+      return true;
+    }));
     await tester.pump();
     await tester.pump();
     // The one Stage 2 action lives on the final review screen.
@@ -219,7 +222,7 @@ void main() {
     client.verifiedContext = true;
     client.staleContext = true;
     var navigated = false;
-    tester.pumpComponent(panel(onSubmitted: () => navigated = true));
+    tester.pumpComponent(panel(onSubmitted: () async => navigated = true));
     await tester.pump();
     await tester.pump();
     for (var i = 0; i < 4; i++) {

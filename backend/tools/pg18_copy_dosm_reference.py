@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,6 +31,25 @@ def _pw() -> str:
         if line.startswith("DATABASE_URL="):
             return line.split("://", 1)[1].split("@", 1)[0].split(":", 1)[1]
     raise SystemExit("no DATABASE_URL")
+
+
+def _target_pw() -> str:
+    """The PG18 test-cluster password, supplied by the operator.
+
+    It is deliberately not committed: a literal here is a repository secret
+    even when the cluster is described as development-only.
+    """
+    value = (
+        os.environ.get("SITEWISE_PG18_TEST_PASSWORD")
+        or os.environ.get("PG18_TEST_PASSWORD")
+        or ""
+    ).strip()
+    if not value:
+        raise SystemExit(
+            "Set SITEWISE_PG18_TEST_PASSWORD (or PG18_TEST_PASSWORD) before "
+            "running this tool; the test-cluster password is not stored in source."
+        )
+    return value
 
 
 def columns(conn, schema: str, table: str) -> list[str]:
@@ -53,7 +73,7 @@ def main() -> int:
     )
     tgt = psycopg2.connect(
         host="127.0.0.1", port=5544, dbname="project1_pg18_migrated_tests",
-        user="postgres", password="p1_pg18_dev_only_5544", connect_timeout=10,
+        user="postgres", password=_target_pw(), connect_timeout=10,
     )
 
     with src.cursor() as cur:

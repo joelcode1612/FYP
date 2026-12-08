@@ -73,10 +73,15 @@ def _google_note(google_error: str | None) -> str | None:
         return google_error
     return f"{FALLBACK_GOOGLE_NOTE} {google_error}"
 
-#: Fallback signing secret so a dev environment without SECRET_KEY still
-#: produces verifiable (short-lived) tokens instead of silently dropping the
-#: whole confirm flow. Production sets SECRET_KEY.
-_TOKEN_FALLBACK_SECRET = "sitewise.address-confirmation.fallback-v1"
+class AddressConfirmationUnavailable(RuntimeError):
+    """Raised when address-confirmation signing has no configured key.
+
+    There is deliberately no source-committed fallback: a public constant is
+    guessable from the repository and would let a client forge a "validated"
+    address verdict. Callers must degrade to an unsigned preview rather than
+    mint evidence that the server cannot trust.
+    """
+
 
 MATCH_CLASSES = ("precise", "approximate", "ambiguous", "not_found", "service_unavailable")
 
@@ -107,9 +112,18 @@ def canonical_address_hash(
     return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
 
+def signing_configured() -> bool:
+    """True when address-confirmation evidence can be signed safely."""
+    return bool((settings.secret_key or "").strip())
+
+
 def _secret() -> bytes:
-    key = settings.secret_key
-    return (key or _TOKEN_FALLBACK_SECRET).encode("utf-8")
+    key = (settings.secret_key or "").strip()
+    if not key:
+        raise AddressConfirmationUnavailable(
+            "ADDRESS_CONFIRMATION_SIGNING_NOT_CONFIGURED"
+        )
+    return key.encode("utf-8")
 
 
 def _b64u_encode(data: bytes) -> str:
@@ -155,7 +169,13 @@ def verify_confirmation_token(token: str | None) -> dict | None:
     if not token or len(token) > 4096 or token.count(".") != 1:
         return None
     body, _, signature = token.partition(".")
-    expected = hmac.new(_secret(), body.encode("ascii"), hashlib.sha256).hexdigest()
+    try:
+        secret = _secret()
+    except AddressConfirmationUnavailable:
+        # Fail closed: an unconfigured deployment must never accept evidence
+        # signed with a key an attacker could know from the source tree.
+        return None
+    expected = hmac.new(secret, body.encode("ascii"), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(signature, expected):
         return None
     try:
@@ -534,8 +554,8 @@ def _attach_confirmation(result: dict) -> dict:
         return result
     if result["match_class"] == "precise":
         result["verified_at"] = datetime.now(UTC).isoformat()
-    result["confirmation"] = {
-        "token": issue_confirmation_token(
+    try:
+        token = issue_confirmation_token(
             address_hash=result["address_hash"],
             match_class=result["match_class"],
             status=result.get("status") or "partially_validated",
@@ -543,7 +563,18 @@ def _attach_confirmation(result: dict) -> dict:
             latitude=result["latitude"],
             longitude=result["longitude"],
             provider=result["provider"] or "unknown",
-        ),
+        )
+    except AddressConfirmationUnavailable:
+        # The preview itself is still useful. What is withheld is the signed
+        # evidence a draft would need to claim server validation.
+        result["notes"].append(
+            "Address confirmation is unavailable because the server signing "
+            "key is not configured. The preview is shown, but this address "
+            "cannot be saved as validated until an operator configures it."
+        )
+        return result
+    result["confirmation"] = {
+        "token": token,
         "expires_in_seconds": CONFIRMATION_TOKEN_TTL_SECONDS,
         "address_hash": result["address_hash"],
     }

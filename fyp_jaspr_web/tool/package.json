@@ -1,6 +1,9 @@
 {
   "name": "sitewise-web-tools",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "build-auth": "esbuild auth_client.js --bundle --platform=browser --format=iife --minify --outfile=../web/auth_bundle.js",
     "gen-auth-config": "node gen_auth_config.js",

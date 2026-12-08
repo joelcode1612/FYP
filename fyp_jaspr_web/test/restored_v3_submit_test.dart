@@ -230,7 +230,10 @@ void main() {
         requireExplicitId: true,
         embedded: true,
         marketplaceAssessmentId: fixture.iid,
-        onSubmittedToStage3: () => navigated++,
+        onSubmittedToStage3: () async {
+          navigated++;
+          return true;
+        },
       ),
     );
     await tester.pump();
@@ -241,7 +244,10 @@ void main() {
     // Navigation is the last step of the sequence, after the confirmation and
     // the persisted business context have both been verified.
     expect(navigated, 1);
-    expect(find.text('Continue to Stage 3'), findsOneComponent);
+    // The transition is the panel's last act: once the host reports that it
+    // opened Stage 3, no second "Continue to Stage 3" control is offered for a
+    // stage the owner has already been taken to.
+    expect(find.text('Continue to Stage 3'), findsNothing);
     expect(backend.confirmPosts, 1);
     // The order is part of the contract: review, then confirm, then status,
     // then the packet read. Nothing navigates on a receipt.
@@ -274,7 +280,7 @@ void main() {
         requireExplicitId: true,
         embedded: true,
         marketplaceAssessmentId: fixture.iid,
-        onSubmittedToStage3: () {},
+        onSubmittedToStage3: () async => false,
       ),
     );
     await tester.pump();
