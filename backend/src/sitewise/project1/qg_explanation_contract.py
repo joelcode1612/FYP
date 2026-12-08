@@ -146,7 +146,11 @@ class QGExplanationInput(StrictModel):
 
     # -- provenance of the proposal -----------------------------------------
     execution_mode: str = Field(min_length=1, max_length=32)
-    prompt_version: str | None = Field(default=None, max_length=64)
+    # Adaptive-aware generation binds governed 69-character versions. A 64
+    # character cap here rejected a real adaptive candidate before an
+    # explanation could even be assembled. Keep this aligned with the
+    # widened DB columns and the prompt registry, not with the legacy keys.
+    prompt_version: str | None = Field(default=None, max_length=256)
     prompt_sha256: str | None = Field(default=None, max_length=64)
     context_packet_hash: str | None = Field(default=None, max_length=64)
     model_returned: str | None = Field(default=None, max_length=128)

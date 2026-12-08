@@ -55,7 +55,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 
 from sitewise.domain.cq_runtime import CqRefused
 from sitewise.domain.customer_questionnaire import digest
@@ -138,14 +138,16 @@ class CollectionStateService:
 
     # -- progress ---------------------------------------------------------
 
-    def _counts(self, c, campaign_id):
+    def _counts(self, c, campaign_id, valid_sessions=None):
         """The ten distinguished counts, from persisted rows only.
 
         ``eligible_submitted_respondents`` is the operational completion metric
         the assignment asks for: distinct respondents, eligible per the
         ``cq_session_controls`` eligibility contract (the same column EE-01's own
         qualification reads), with a SUBMITTED session **and** a receipt that
-        passes the integrity checks below.
+        passes the integrity checks in :meth:`_receipts`. A submitted but
+        receipt-less or integrity-failed session is reported in the diagnostic
+        counts and never advances the respondent target.
         """
         row = c.execute(text("""
             WITH scope AS (
@@ -175,7 +177,27 @@ class CollectionStateService:
               count(*) FILTER (WHERE NOT synthetic)                           AS genuine_sessions
               FROM scope
         """), {'cid': campaign_id}).mappings().one()
-        return dict(row)
+        out = dict(row)
+
+        # Intersect with receipt integrity before the count can drive a target.
+        # The stored eligibility column is authoritative for *who* is eligible;
+        # the receipt is authoritative for *which sessions completed validly*.
+        valid_ids = sorted(str(v) for v in (valid_sessions or ()))
+        if valid_ids:
+            valid_count = c.execute(text("""
+                SELECT count(DISTINCT s.respondent_user_id)
+                  FROM cq_sessions s
+                  JOIN cq_session_controls ctl ON ctl.session_id = s.id
+                 WHERE s.campaign_id = :cid
+                   AND s.state = 'SUBMITTED'
+                   AND ctl.eligibility = 'ELIGIBLE'
+                   AND s.id::text IN :valid_ids
+            """).bindparams(bindparam('valid_ids', expanding=True)),
+                {'cid': campaign_id, 'valid_ids': valid_ids}).scalar()
+        else:
+            valid_count = 0
+        out['valid_eligible_submitted_respondents'] = int(valid_count or 0)
+        return out
 
     def _receipts(self, c, campaign_id):
         """Receipt integrity, using the same checks the session read path applies.
@@ -336,13 +358,15 @@ class CollectionStateService:
         return {r['scenario']: r['n'] for r in rows}
 
     def _progress(self, c, campaign, state):
-        counts = self._counts(c, campaign['id'])
         receipts = self._receipts(c, campaign['id'])
+        counts = self._counts(
+            c, campaign['id'], frozenset(receipts['_valid_sessions'])
+        )
         ee01 = self._ee01(c, campaign['id'])
         scope = self._scope_of(c, campaign['id'])
 
         target = state['respondent_target'] if state is not None else None
-        actual = counts['eligible_submitted_respondents']
+        actual = counts['valid_eligible_submitted_respondents']
 
         if target is None:
             remaining = None
@@ -362,6 +386,8 @@ class CollectionStateService:
             'open_sessions': counts['open_sessions'],
             'submitted_sessions': counts['submitted_sessions'],
             'eligible_submitted_respondents': actual,
+            'eligible_submitted_respondents_before_receipt_check':
+                counts['eligible_submitted_respondents'],
             'screened_out_respondents': counts['screened_out_respondents'],
             'unresolved_respondents': counts['unresolved_respondents'],
             'withdrawn_respondents': counts['withdrawn_respondents'],
@@ -392,10 +418,11 @@ class CollectionStateService:
             'synthetic_sessions': counts['synthetic_sessions'],
             'genuine_sessions': counts['genuine_sessions'],
             'real_reportable': scope != 'SYNTHETIC_DEVELOPER_PREVIEW',
-            'note': ('Valid completed respondents are counted from persisted '
-                     'submissions and receipts. Reaching the target satisfies '
-                     'only the respondent-count requirement; it is not '
-                     'scientific sufficiency and does not authorise findings.'),
+            'note': ('Valid completed respondents are distinct eligible '
+                     'SUBMITTED sessions whose stored receipt passes integrity '
+                     'checks. Reaching the target satisfies only the '
+                     'respondent-count requirement; it is not scientific '
+                     'sufficiency and does not authorise findings.'),
         }
 
     @staticmethod

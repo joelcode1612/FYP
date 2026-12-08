@@ -241,11 +241,13 @@ key.properties
 !/backend/tests/test_compact_qg_citations.py
 !/backend/tests/test_qg_generation_status_unknown.py
 !/backend/tests/test_adaptive_journey_plan.py
+!/backend/tests/test_cq_collection_progress.py
 !/backend/tests/test_cp_qg_recovery_generation.py
 !/backend/tests/test_qg_recovery.py
 !/backend/tests/test_security_audit_gotrue.py
 !/backend/tests/test_expanded64_recovery.py
 !/backend/tests/project1/test_adaptive_customer_service_paths.py
+!/backend/tests/project1/test_adaptive_prompt_version_compatibility.py
 
 # ---------------------------------------------------------------------------
 # Residue rules, 2026-12-03.
