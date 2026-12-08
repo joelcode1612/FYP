@@ -290,6 +290,34 @@ __all__ = [
 ]
 
 
+#: The one naming rule for confirmed-pool question tokens. Every producer
+#: (:func:`build_confirmed_pool_context`) and every read-only consumer (the
+#: adaptive design cards' pattern evidence) must derive the token through this
+#: function so the two can never disagree about what a stored condition fact
+#: refers to.
+def question_fact_token(question_id: str) -> str:
+    return 'Q_' + str(question_id).replace('v7:', '').replace('-', '').upper()
+
+
+def parse_option_fact(fact: str) -> tuple[str, int] | None:
+    """Split a stored condition fact into ``(question token, option index)``.
+
+    Returns ``None`` for facts that are not answer-option facts (governed
+    derived Boolean facts and the fixed legacy facts). Parsing only — the
+    caller supplies the codebook that gives the index a code.
+    """
+    text = str(fact)
+    if '_C' not in text:
+        return None
+    head, _, tail = text.rpartition('_C')
+    if not head:
+        return None
+    try:
+        return head, int(tail)
+    except ValueError:
+        return None
+
+
 def build_confirmed_pool_context(pool: dict, derived_facts=()) -> DesignContext:
     """All and only current owner-confirmed questions; no fixture bank or slicing.
 
@@ -326,7 +354,7 @@ def build_confirmed_pool_context(pool: dict, derived_facts=()) -> DesignContext:
                 'legacy_measurement':(body.get('legacy_candidate') or {}).get('fixed_measurement'),
                 'options':body['options'],'selection_limits':[
                     body.get('min_selections'),body.get('max_selections')]}))
-        token='Q_'+qid.replace('v7:','').replace('-','').upper()
+        token = question_fact_token(qid)
         facts[token+'_ANSWERED']=FactSpec(token+'_ANSWERED','BOOLEAN',qid,description='A valid accepted answer exists for this exact question version.')
         for index,code in enumerate(codes):
             fid=token+'_C'+str(index)
@@ -367,7 +395,7 @@ def confirmed_answer_facts(context: DesignContext, answers: dict[str,list[str]])
         chosen=answers.get(question.question_id)
         if chosen is not None and (not chosen or len(chosen)!=len(set(chosen)) or not set(chosen)<=set(question.codes)):
             raise WorkflowHeld('RD_DYNAMIC_ANSWER_CODE_INVALID')
-        token='Q_'+question.question_id.replace('v7:','').replace('-','').upper()
+        token=question_fact_token(question.question_id)
         values[token+'_ANSWERED']=chosen is not None
         for i,code in enumerate(question.codes):
             values[token+'_C'+str(i)]=None if chosen is None else code in chosen

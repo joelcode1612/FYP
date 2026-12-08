@@ -420,6 +420,48 @@ def _rule_sentence(conditions, operator: str, effect: str, question_id: str) -> 
     return _effect_sentence(effect, question_id).replace('{{conditions}}', body)
 
 
+def resolve_condition_evidence(conditions, fact_codes) -> list[dict]:
+    """Resolve stored condition facts into structured, code-level evidence.
+
+    ``fact_codes`` maps a question token to ``{'question_id', 'codes'}``. The
+    token and index semantics come from
+    :func:`sitewise.project1.routing_design_context.question_fact_token` /
+    :func:`...parse_option_fact`, the same functions that minted the fact ids —
+    so an ``ANSWER_OPTION`` entry carries the exact code the runtime compares.
+
+    Kinds are exhaustive and honest:
+    - ``ANSWER_OPTION`` — resolved to (question, option index, code).
+    - ``ANSWER_OPTION_UNRESOLVED`` — answer-option shaped but the codebook for
+      its question was not supplied; the fact id is retained verbatim.
+    - ``OTHER_FACT`` — not an answer-option fact (legacy fixed fact or a
+      governed derived Boolean fact); never guessed into an answer.
+    """
+    out = []
+    for raw in conditions or []:
+        if isinstance(raw, str):
+            try:
+                raw = json.loads(raw)
+            except ValueError:
+                raw = {'fact': raw}
+        if not isinstance(raw, dict) or not raw.get('fact'):
+            continue
+        fact = str(raw['fact'])
+        from sitewise.project1.routing_design_context import parse_option_fact
+        parsed = parse_option_fact(fact)
+        spec = fact_codes.get(parsed[0]) if parsed else None
+        if parsed and spec and 0 <= parsed[1] < len(spec['codes']):
+            out.append({'fact': fact,
+                        'kind': 'ANSWER_OPTION',
+                        'question_id': spec['question_id'],
+                        'option_index': parsed[1],
+                        'code': spec['codes'][parsed[1]]})
+        elif parsed:
+            out.append({'fact': fact, 'kind': 'ANSWER_OPTION_UNRESOLVED'})
+        else:
+            out.append({'fact': fact, 'kind': 'OTHER_FACT'})
+    return out
+
+
 def _candidate_reason(source: str | None) -> str:
     """Why a candidate card is not applied, in terms of what it actually is.
 
@@ -443,13 +485,21 @@ def _candidate_reason(source: str | None) -> str:
 
 
 def additional_designs(session, *, assessment_id: str, revision: int,
-                       context_id: str | None, is_current) -> list[DesignCard]:
+                       context_id: str | None, is_current,
+                       fact_codes: dict | None = None) -> list[DesignCard]:
     """Cards for the additional designs recorded against this assessment.
 
     ``is_current`` is passed in rather than recomputed: the API already has the
     binding and the fingerprint, and a second implementation of currentness here
     would be a second answer to the same question.
+
+    ``fact_codes`` optionally supplies the confirmed-pool codebook so each
+    card's provenance carries the structured transition evidence the pattern
+    status reads: the rule's effects and each condition resolved to the exact
+    answer-option code it tests (or an honest unresolved marker). It is
+    read-only evidence — it never changes whether a card is applied.
     """
+    fact_codes = fact_codes or {}
     cards: list[DesignCard] = []
     rows = session.execute(_ACTIVE_RULES,
                            {'assessment_id': assessment_id}).mappings().all()
@@ -480,7 +530,12 @@ def additional_designs(session, *, assessment_id: str, revision: int,
                         'candidate_status': row['candidate_status'],
                         'semantic_state': row['semantic_state'],
                         'adopted_at': (row['adopted_at'].isoformat()
-                                       if row['adopted_at'] else None)},
+                                       if row['adopted_at'] else None),
+                        'routing_effects': [{'question_id': row['question_id'],
+                                             'effect': row['effect']}],
+                        'logical_operator': row['logical_operator'],
+                        'conditions': resolve_condition_evidence(
+                            row['conditions'], fact_codes)},
         ))
 
     for row in session.execute(_REVIEW_CANDIDATES,
@@ -515,18 +570,25 @@ def additional_designs(session, *, assessment_id: str, revision: int,
                         'candidate_status': row['status'],
                         'semantic_state': row['semantic_state'],
                         'candidate_id':str(row['id']),
-                        'transition_design':(row['pretest_evidence'] or {}).get('transition_design')},
+                        'transition_design':(row['pretest_evidence'] or {}).get('transition_design'),
+                        'routing_effects': [] if independent else list(
+                            payload.get('routing_effects') or []),
+                        'logical_operator': None if independent else (payload.get('logical_operator') or 'ALL'),
+                        'conditions': [] if independent else resolve_condition_evidence(
+                            payload.get('cause_conditions'), fact_codes)},
         ))
     return cards
 
 
 def compose(session, *, assessment_id: str, revision: int,
-            context_id: str | None, is_current) -> dict:
+            context_id: str | None, is_current,
+            fact_codes: dict | None = None) -> dict:
     """The whole section: fixed core first, then additional designs."""
     fixed = fixed_core_designs()
     additional = additional_designs(session, assessment_id=assessment_id,
                                     revision=revision, context_id=context_id,
-                                    is_current=is_current)
+                                    is_current=is_current,
+                                    fact_codes=fact_codes)
     return {
         'assessment_id': assessment_id,
         'assessment_revision': revision,

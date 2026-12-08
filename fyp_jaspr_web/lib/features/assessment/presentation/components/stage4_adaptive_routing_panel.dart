@@ -13,6 +13,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
+import 'package:sitewise_jaspr_web/features/assessment/application/adaptive_pattern_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
@@ -490,38 +491,27 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   ///
   /// 1. **Prepared is never adopted.** A terminal kind present in the prepared
   ///    manifest is shown as "Prepared — not adopted" until the authoritative
-  ///    adoption verdict (`ready_set_policy_adopted`, from the execution
-  ///    contract) names it adopted.
-  /// 2. **Branching and skip are not inferred.** The design cards carry no
-  ///    transition-kind data, so P02 and P03 report "Not evaluated" instead of
-  ///    a fabricated count derived from applied-card totals. The authoritative
-  ///    pattern contract is owned by the functional verification track; when
-  ///    it exposes transition kinds, these two rows adopt it.
+  ///    adoption verdict (`adopted_terminal_policy_kinds` from the execution
+  ///    contract's adoption ledger) names it adopted.
+  /// 2. **Branching and skip are derived, not inferred.** The authoritative
+  ///    pattern contract (`adaptive_pattern_status.dart`, functional track)
+  ///    now exposes structured transition evidence on the design cards:
+  ///    P02 counts answer-option branch points, P03 counts applied exclusion
+  ///    gates, and the two are reported separately.
+  ///
+  /// Every status string comes from `deriveAdaptivePatternStatus`; this panel
+  /// composes nothing.
   Component _patternStatus(
     Stage4AdaptiveRoutingState state,
     Map<String, dynamic>? prepared,
   ) {
-    final designs = state.designs;
-    final notApplied = designs.where((d) => !d.applied).length;
-    final unresolved = state.blockers.length;
-    final terminals = (prepared?['terminal_policies'] as List?) ?? const [];
-    final kinds = {
-      for (final row in terminals)
-        if (row is Map) (row['kind'] ?? '').toString(),
-    };
-    String terminalStatus(String kind) {
-      if (state.policyAdopted) {
-        return kinds.contains(kind)
-            ? 'Adopted for this questionnaire'
-            : 'Not part of the adopted policy';
-      }
-      if (kinds.contains(kind)) return 'Prepared — not adopted';
-      if (state.wholePoolReady) {
-        return 'Validated pool ready — not adopted';
-      }
-      return 'Not present in this design yet';
-    }
-
+    final status = deriveAdaptivePatternStatus(
+      designs: state.designs,
+      executionContract: state.executionContract,
+      preparedPolicy: prepared,
+      wholePoolReady: state.wholePoolReady,
+      contractReadFailed: state.sourceErrors.containsKey('contract'),
+    );
     Component row(String label, String status, String detail) => div(
       classes: 's4d-ar__fact',
       attributes: {'title': detail},
@@ -540,35 +530,32 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
         ),
       ]),
       div(classes: 's4d-ar__facts', [
-        row('P01 — Screen-out', terminalStatus('SCREEN_OUT'),
-            'Terminal kind SCREEN_OUT in the prepared or adopted execution policy.'),
+        row('P01 — Screen-out', status.p01ScreenOut,
+            'SCREEN_OUT adopted in the execution contract ledger; a prepared manifest alone never counts as adopted.'),
         row(
           'P02 — Conditional branching',
-          'Not evaluated',
-          'Authoritative transition-kind data is not exposed yet; the validated '
-          'dispositions are the design cards in the adaptive design section.',
+          status.p02ConditionalBranching,
+          'Answer-option branch points from applied rules\' structured transition evidence.',
         ),
         row(
           'P03 — Skip logic',
-          'Not evaluated',
-          'Authoritative transition-kind data is not exposed yet; the validated '
-          'dispositions are the design cards in the adaptive design section.',
+          status.p03SkipLogic,
+          'Applied question-exclusion gates from the same structured evidence, reported separately from P02.',
         ),
-        row('P04 — Early completion', terminalStatus('EARLY_COMPLETE'),
-            'Terminal kind EARLY_COMPLETE in the prepared or adopted execution policy.'),
+        row('P04 — Early completion', status.p04EarlyCompletion,
+            'EARLY_COMPLETE adopted in the execution contract ledger.'),
         row(
           'P05 — Normal completion',
-          state.wholePoolReady
-              ? 'Supported; stopping policy of the confirmed pool'
-              : 'Supported capability; pool not fully dispositioned yet',
-          'NORMAL_COMPLETE is the confirmed pool stopping policy.',
+          status.p05NormalCompletion,
+          'NORMAL_COMPLETE completion authority comes from the adopted ready-set policy, not pool readiness alone.',
         ),
-        if (notApplied > 0)
-          row('Not applied designs', '$notApplied',
-              'Each card states the backend reason it is not applied.'),
-        if (unresolved > 0)
-          row('Unresolved requirements', '$unresolved',
-              'Server-reported blockers on the contract or policy.'),
+        if (status.independentConfirmedCount > 0)
+          row('Confirmed independent questions',
+              '${status.independentConfirmedCount}',
+              'Independent applicability is confirmed separately; never counted as conditional rules.'),
+        if (status.branchPointParents.isNotEmpty)
+          row('Branch parents', status.branchPointParents.join(', '),
+              'Parent questions whose answer options gate different downstream questions.'),
       ]),
     ]);
   }

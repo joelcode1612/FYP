@@ -269,7 +269,18 @@ def execution_contract_readiness(session,engine,*,actor_id,assessment_id,expecte
         'context_digest':context.digest() if context else None,'pool_confirmation_id':pool['confirmation_id'],
         'supported_modes':['LEGACY_TRAVERSAL/1','EGD_CS_READY_SET/1'],
         'future_compilation_mode':'EGD_CS_READY_SET/1' if adopted else 'LEGACY_TRAVERSAL/1',
-        'ready_set_policy_adopted':bool(adopted),'historical_releases_changed':False,
+        'ready_set_policy_adopted':bool(adopted),
+        # Authoritative pattern-status evidence, read from the adoption ledger
+        # (routing_design_events), never from a prepared-but-unadopted manifest.
+        # NORMAL_COMPLETE is compiled into every confirmed-pool design; the extra
+        # kinds exist only when an owner adopted a terminal policy of that kind.
+        'adopted_terminal_policy_kinds':(
+            ['NORMAL_COMPLETE']+
+            sorted({t.kind for t in (adopted['compiled_terminal_policies'] or ())})
+            if adopted else []),
+        'adopted_stopping_policy_id':(adopted['policy'].stopping_policy_id if adopted else None),
+        'adopted_manifest_sha256':(adopted.get('manifest_sha256') if adopted else None),
+        'historical_releases_changed':False,
         'blockers':routing_blockers if adopted else (['RD_CONFIRMED_POOL_EMPTY'] if not questions else [])+
             ['AR_EGD_APPROVED_EVIDENCE_CATALOGUE_REQUIRED','AR_EGD_EXACT_RELEASE_EXECUTION_POLICY_ADOPTION_REQUIRED'],
         'groups_enabled':False,'burden_budget_enabled':False,

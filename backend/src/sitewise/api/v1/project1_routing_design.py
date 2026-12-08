@@ -72,6 +72,7 @@ from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.project1 import adaptive_design_cards as design_cards
 from sitewise.project1 import routing_design_binding as binding_resolver
 from sitewise.project1 import routing_design_store as store
+from sitewise.project1.routing_design_context import question_fact_token
 from sitewise.project1.contracts import WorkflowHeld
 
 router = APIRouter()
@@ -444,15 +445,24 @@ def designs(
             expected_fingerprint=wanted)
 
     try:
-        result=design_cards.compose(
-            session, assessment_id=str(assessment_id),
-            revision=assessment['revision'],
-            context_id=str(context['context_id']) if context else None,
-            is_current=is_current)
         from sitewise.project1.qg_v7_store import read as question_read
         from sitewise.db.m2_session import get_m2_engine
         questions=question_read(get_m2_engine(),actor_id=user.user_id,assessment_id=assessment_id)['questions']
         by_id={'v7:'+str(q['question_row_id']):q for q in questions}
+        # The confirmed-pool codebook, keyed by the same fact tokens the
+        # routing context mints (question_fact_token). This lets each design
+        # card carry its conditions resolved to the exact answer-option code
+        # the runtime compares — read-only pattern evidence, never an
+        # applicability verdict of its own.
+        fact_codes={}
+        for qid,q in by_id.items():
+            fact_codes[question_fact_token(qid)]={'question_id':qid,
+                'codes':[str(o.get('code')) for o in (q['question_json'].get('options') or [])]}
+        result=design_cards.compose(
+            session, assessment_id=str(assessment_id),
+            revision=assessment['revision'],
+            context_id=str(context['context_id']) if context else None,
+            is_current=is_current, fact_codes=fact_codes)
         dynamic=any(any(q in by_id for q in card['questions']) for card in result['designs'])
         if dynamic:
             result['designs']=[c for c in result['designs'] if c['kind']!='FIXED_CORE']
