@@ -1,0 +1,296 @@
+/* Scoped to the adaptive assessment panels. Map variables to existing SiteWise theme tokens. */
+
+.sw-adaptive {
+  --sw-blue: var(--action, var(--primary-color, #1553cf));
+  --sw-ink: var(--ink, var(--text-color, #18263b));
+  --sw-muted: var(--muted, #586678);
+  --sw-border: var(--border, #dce2e9);
+  --sw-soft: var(--surface-soft, #f5f7fa);
+  --sw-warn: #945417;
+  color: var(--sw-ink);
+  font-family: inherit;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sw-adaptive *,
+.sw-adaptive *::before,
+.sw-adaptive *::after {
+  box-sizing: border-box;
+}
+
+.sw-adaptive .sw-panel {
+  background: white;
+  border: 1px solid var(--sw-border);
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+
+.sw-adaptive .sw-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sw-adaptive h2,
+.sw-adaptive h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sw-adaptive h2 { font-size: 20px; }
+.sw-adaptive h3 { font-size: 16px; }
+
+.sw-adaptive p {
+  margin: 7px 0;
+  color: var(--sw-muted);
+  font-size: 14px;
+}
+
+.sw-adaptive .sw-note {
+  font-size: 13px;
+  color: var(--sw-muted);
+}
+
+.sw-adaptive .sw-status {
+  font-size: 12px;
+  font-weight: 650;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #eef1f5;
+  color: #536175;
+  white-space: normal;
+}
+
+.sw-adaptive .sw-status[data-tone='attention'] {
+  background: #fff4e5;
+  color: #8b4c13;
+}
+
+.sw-adaptive .sw-status[data-tone='active'] {
+  background: #eaf1ff;
+  color: #174bb1;
+}
+
+.sw-adaptive .sw-status[data-tone='done'] {
+  background: #edf5ff;
+  color: #194f9f;
+}
+
+.sw-adaptive .sw-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.sw-adaptive .sw-metric {
+  padding: 12px;
+  border: 1px solid var(--sw-border);
+  border-radius: 9px;
+  min-width: 0;
+}
+
+.sw-adaptive .sw-metric strong {
+  font-size: 26px;
+  display: block;
+  line-height: 1.2;
+  color: #173b63;
+  font-variant-numeric: tabular-nums;
+}
+
+.sw-adaptive .sw-metric span {
+  font-size: 12px;
+  color: var(--sw-muted);
+}
+
+.sw-adaptive .sw-progress {
+  width: 100%;
+  height: 8px;
+  display: block;
+  accent-color: var(--sw-blue);
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 10px 0 16px;
+}
+
+.sw-adaptive .sw-progress::-webkit-progress-bar { background: #e2e8f0; }
+.sw-adaptive .sw-progress::-webkit-progress-value { background: var(--sw-blue); }
+.sw-adaptive .sw-progress::-moz-progress-bar { background: var(--sw-blue); }
+
+.sw-adaptive .sw-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #e9edf1;
+  padding: 12px 0;
+  min-width: 0;
+}
+
+.sw-adaptive .sw-row:first-child { border-top: 0; }
+.sw-adaptive .sw-row strong { display: block; font-size: 14px; }
+.sw-adaptive .sw-row .sw-note { display: block; margin-top: 2px; }
+.sw-adaptive .sw-row > div:first-child { flex: 1; min-width: 0; }
+
+.sw-adaptive .sw-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.sw-adaptive button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--sw-border);
+  padding: 10px 14px;
+  background: white;
+  color: var(--sw-ink);
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.sw-adaptive .sw-primary {
+  background: var(--sw-blue);
+  color: white;
+  border-color: var(--sw-blue);
+}
+
+.sw-adaptive button:disabled,
+.sw-adaptive button[aria-disabled='true'] {
+  background: #e4e8ee;
+  color: #69778a;
+  border-color: #e4e8ee;
+  cursor: not-allowed;
+}
+
+.sw-adaptive button:focus-visible,
+.sw-adaptive summary:focus-visible,
+.sw-adaptive a:focus-visible {
+  outline: 3px solid #739ef8;
+  outline-offset: 3px;
+}
+
+.sw-adaptive .sw-callout {
+  background: #f6f8fc;
+  border: 1px solid #e1e8f3;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+.sw-adaptive .sw-callout strong { font-size: 14px; }
+
+.sw-adaptive details {
+  border-top: 1px solid #e4e9ef;
+  padding: 12px 0;
+}
+
+.sw-adaptive summary {
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sw-adaptive .sw-rule {
+  border-left: 3px solid var(--sw-blue);
+  padding: 8px 12px;
+  background: #f5f8fd;
+  border-radius: 4px;
+  margin: 8px 0;
+}
+
+.sw-adaptive .sw-rule p { margin: 4px 0; }
+
+.sw-adaptive .sw-options {
+  padding-left: 22px;
+  font-size: 14px;
+  color: var(--sw-muted);
+}
+
+.sw-adaptive .sw-options li { margin: 4px 0; }
+
+.sw-adaptive .sw-tag {
+  font-size: 12px;
+  color: var(--sw-muted);
+  font-weight: 600;
+}
+
+.sw-adaptive .sw-pending {
+  padding: 14px;
+  background: #f6f8fa;
+  border: 1px dashed #d7dfe9;
+  border-radius: 8px;
+  color: var(--sw-muted);
+  font-size: 14px;
+  margin-top: 14px;
+}
+
+.sw-adaptive .sw-step {
+  flex: 1;
+  min-width: 96px;
+  border-top: 3px solid #dce2e9;
+  padding: 8px 4px;
+  font-size: 12px;
+  color: var(--sw-muted);
+}
+
+.sw-adaptive .sw-step[data-active='true'] {
+  border-color: var(--sw-blue);
+  color: var(--sw-blue);
+  font-weight: 700;
+}
+
+.sw-adaptive .sw-step[data-complete='true'] { border-color: #8da9d7; }
+
+.sw-adaptive input[type='number'] {
+  font: inherit;
+  border: 1px solid var(--sw-border);
+  padding: 9px;
+  border-radius: 8px;
+  max-width: 100%;
+  width: 130px;
+}
+
+.sw-adaptive label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sw-adaptive-stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sw-adaptive .sw-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--sw-ink);
+}
+
+.sw-adaptive .sw-check input { margin-top: 2px; }
+
+@media (max-width: 480px) {
+  .sw-adaptive .sw-panel { padding: 14px; }
+  .sw-adaptive .sw-metrics { gap: 6px; }
+  .sw-adaptive .sw-metric { padding: 9px; }
+  .sw-adaptive .sw-metric strong { font-size: 21px; }
+  .sw-adaptive .sw-row { gap: 8px; }
+  .sw-adaptive .sw-actions > * { flex: 1 1 auto; }
+  .sw-adaptive .sw-step { min-width: 65px; font-size: 11px; }
+}
