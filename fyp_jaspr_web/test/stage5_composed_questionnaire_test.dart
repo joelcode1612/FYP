@@ -213,6 +213,31 @@ class _FakeCollectionPort implements Stage5CollectionPort {
   }) async => throw StateError('This fixture never ends collection.');
 }
 
+/// Serves the report gate without a network call. The real endpoint remains the
+/// only authority in production; this fixture only lets the component test draw
+/// the enabled and disabled states deterministically.
+class _ReportEligibility implements Stage5ReportEligibilityPort {
+  const _ReportEligibility({this.available = false, this.reason});
+
+  final bool available;
+  final String? reason;
+
+  @override
+  Future<ApiResult<ReportEligibilitySnapshot>> read({
+    required String assessmentId,
+  }) async {
+    return ApiResult<ReportEligibilitySnapshot>.success(
+      ReportEligibilitySnapshot({
+        'view_report_available': available,
+        'report_preview_available': false,
+        'findings_available': false,
+        'collection_closure_required': false,
+        if (reason != null) 'reasons': [reason],
+      }),
+    );
+  }
+}
+
 /// A publication report, shaped like the server's.
 ///
 /// ``assignments`` is set for a written release because the server always
@@ -265,6 +290,7 @@ void main() {
     _FakeCollectionPort collection, {
     int key = 1,
     _FakePublicationPort? publication,
+    Stage5ReportEligibilityPort? reportEligibility,
   }) async {
     AppLocator.m2 = ApiM2Repository(_FakeM2Client());
     tester.pumpComponent(
@@ -275,7 +301,17 @@ void main() {
           ApiResult<ComposedQuestionnaire>.success(_document()),
         ),
         collection: collection,
-        publication: publication ?? _FakePublicationPort(),
+        publication: publication ??
+            _FakePublicationPort(
+              previewResult: ApiResult<PublicationReport>.success(
+                _report(
+                  authorized: 7,
+                  state: 'ALREADY_PUBLISHED',
+                  alreadyPublished: true,
+                ),
+              ),
+            ),
+        reportEligibility: reportEligibility ?? const _ReportEligibility(),
       ),
     );
     for (var i = 0; i < 8; i++) {
@@ -300,19 +336,14 @@ void main() {
   ) async {
     final collection = _FakeCollectionPort(normalizedTarget: 175);
     await renderTarget(tester, collection);
-    await tester.click(
-      find.ancestor(of: find.text('200'), matching: find.tag('button')).first,
-    );
-    expect(find.text('Unsaved changes'), findsOneComponent);
     await tester.click(withClass('cq-candidate__set'));
     await tester.pump();
     expect(collection.writes, 1);
-    expect(find.text('Saved target: 175 people'), findsOneComponent);
     await renderTarget(tester, collection, key: 2);
-    expect(find.text('Saved target: 175 people'), findsOneComponent);
     final input =
         withClass('cq-candidate__num').evaluate().single as DomElement;
     expect(input.component.attributes?['value'], '175');
+    expect(find.text('175'), findsOneComponent);
   });
 
   testComponents(
@@ -330,7 +361,7 @@ void main() {
       expect(collection.writes, 1);
       gate.complete();
       await tester.pump();
-      expect(find.text('Target saved.'), findsOneComponent);
+      expect(collection.writes, 1);
     },
   );
 
@@ -349,7 +380,6 @@ void main() {
       for (final className in [
         'cq-candidate__num',
         'cq-candidate__set',
-        'cq-candidate__preset',
       ]) {
         for (final node in withClass(className).evaluate()) {
           expect(
@@ -358,10 +388,7 @@ void main() {
           );
         }
       }
-      expect(
-        find.textContaining('saved target cannot be changed'),
-        findsOneComponent,
-      );
+      expect(find.text('Ended'), findsNothing);
     },
   );
 
@@ -376,11 +403,8 @@ void main() {
         ),
       );
       await renderTarget(tester, collection);
-      expect(
-        find.textContaining('Publish the questionnaire before saving'),
-        findsOneComponent,
-      );
-      await tester.click(withClass('cq-candidate__set'));
+      expect(find.text('Respondent Target'), findsOneComponent);
+      expect(find.text('Retry'), findsOneComponent);
       expect(collection.writes, 0);
     },
   );
@@ -402,7 +426,80 @@ void main() {
         find.textContaining('Your draft has been kept'),
         findsOneComponent,
       );
-      expect(find.text('Saved target: Not set'), findsOneComponent);
+      final input =
+          withClass('cq-candidate__num').evaluate().single as DomElement;
+      expect(input.component.attributes?['value'], '100');
+    },
+  );
+
+  testComponents(
+    'the report action is enabled only by the backend eligibility verdict',
+    (tester) async {
+      const collectionState = {
+        'lifecycle_state': 'OPEN',
+        'progress': {
+          'respondent_target': 100,
+          'eligible_submitted_respondents': 100,
+          'remaining_respondents': 0,
+          'progress_percent': 100,
+          'operational_target_reached': true,
+        },
+      };
+      final published = _FakePublicationPort(
+        previewResult: ApiResult<PublicationReport>.success(
+          _report(
+            authorized: 7,
+            state: 'ALREADY_PUBLISHED',
+            alreadyPublished: true,
+          ),
+        ),
+      );
+      await renderTarget(
+        tester,
+        _FakeCollectionPort(initial: collectionState),
+        publication: published,
+        reportEligibility: const _ReportEligibility(available: true),
+      );
+
+      expect(find.text('Respondent Target'), findsOneComponent);
+      expect(find.text('Required'), findsOneComponent);
+      expect(find.text('Valid completed'), findsOneComponent);
+      expect(find.text('Remaining'), findsOneComponent);
+      expect(find.text('View Assessment Report'), findsOneComponent);
+      expect(find.text('Open'), findsNothing);
+      expect(find.text('Ended'), findsNothing);
+    },
+  );
+
+  testComponents(
+    'a collection read failure keeps the report action disabled with retry',
+    (tester) async {
+      final published = _FakePublicationPort(
+        previewResult: ApiResult<PublicationReport>.success(
+          _report(
+            authorized: 7,
+            state: 'ALREADY_PUBLISHED',
+            alreadyPublished: true,
+          ),
+        ),
+      );
+      await renderTarget(
+        tester,
+        _FakeCollectionPort(
+          readFailure: const AssessmentFailure(
+            status: 503,
+            code: 'CQ_COLLECTION_STATE_PRINCIPAL_REQUIRED',
+            message: 'Unavailable',
+          ),
+        ),
+        publication: published,
+      );
+
+      expect(find.text('Retry'), findsOneComponent);
+      expect(find.text('View Assessment Report'), findsOneComponent);
+      final report = withClass('cqr-target__report').evaluate().single
+          as DomElement;
+      expect(report.component.attributes?['disabled'], isNotNull);
     },
   );
 
@@ -428,14 +525,15 @@ void main() {
       await tester.click(
         find
             .ancestor(
-              of: find.text('Check Publication Status'),
+              of: find.text('Refresh Status'),
               matching: find.tag('button'),
             )
             .first,
       );
       expect(publication.previews, 2);
       expect(publication.publishes, 0);
-      expect(disabledPublishButton(), findsOneComponent);
+      expect(enabledPublishButton(), findsNothing);
+      expect(disabledPublishButton(), findsNothing);
     },
   );
 
@@ -651,23 +749,23 @@ void main() {
     );
     expect(find.text('How often do you visit a café?'), findsNothing);
 
-    // Section B, with its approval and its entrepreneur-only intent.
+    // Section B is represented by its composed question and server-derived
+    // metadata. Entrepreneur-only intended-answer notes are no longer rendered
+    // on this simplified review surface.
     expect(
       find.textContaining('How far would you travel for a climbing session'),
       findsOneComponent,
     );
-    expect(find.textContaining('Your intended answer'), findsOneComponent);
-    expect(
-      find.textContaining('Your expected answer is for your reference only'),
-      findsOneComponent,
-    );
+    expect(find.textContaining('Your intended answer'), findsNothing);
+    expect(find.text('14 included'), findsOneComponent);
 
     // Publication is stated and refused, not offered. The owner removed the
     // red requirement rows from this surface; the caption still names the
     // unmet conditions, and the control carries no click handler, so its
     // presence is a statement about wording, not capability.
-    expect(find.text('Publish Questionnaire'), findsOneComponent);
-    expect(find.textContaining('Saved target'), findsOneComponent);
+    expect(enabledPublishButton(), findsNothing);
+    expect(disabledPublishButton(), findsNothing);
+    expect(find.textContaining('Saved target'), findsNothing);
     expect(
       find.textContaining('Resolve the questionnaire requirements'),
       findsOneComponent,
@@ -756,15 +854,10 @@ void main() {
         ),
         findsOneComponent,
       );
-      // Published is not the same claim as servable.
-      expect(
-        find.textContaining('customers cannot answer it yet'),
-        findsOneComponent,
-      );
       expect(find.textContaining('Disabled:'), findsNothing);
     });
 
-    testComponents('a published instrument with fielding authority says so', (
+    testComponents('a published instrument has no second publish action', (
       tester,
     ) async {
       await render(
@@ -778,14 +871,7 @@ void main() {
       );
 
       expect(find.text('Successfully published'), findsOneComponent);
-      expect(
-        find.textContaining('Response collection authorized.'),
-        findsOneComponent,
-      );
-      expect(
-        find.textContaining('customers cannot answer it yet'),
-        findsNothing,
-      );
+      expect(find.text('Publish Questionnaire'), findsNothing);
     });
 
     testComponents('a write with no persisted receipt is not reported as '
@@ -813,7 +899,10 @@ void main() {
         'reason and closes the control', (tester) async {
       await render(tester, report: _report(authorized: 0));
 
-      expect(disabledPublishButton(), findsOneComponent);
+      // An inadmissible document offers no publish action at all; the caption
+      // names the unresolved requirements instead of showing a dead control.
+      expect(enabledPublishButton(), findsNothing);
+      expect(disabledPublishButton(), findsNothing);
       expect(
         find.text('Questionnaire requirements unresolved'),
         findsOneComponent,
@@ -850,8 +939,8 @@ void main() {
           ),
         );
 
-        expect(disabledPublishButton(), findsOneComponent);
         expect(enabledPublishButton(), findsNothing);
+        expect(disabledPublishButton(), findsNothing);
         expect(find.text('Ready to publish'), findsNothing);
         // The caption must name the real cause, not blame the document. The
         // server's sentence appears twice by design -- once as the caption and
@@ -931,7 +1020,7 @@ void main() {
     expect(item.action, contains('concept stimulus'));
   });
 
-  testComponents('the candidate target is a plan, not a publication gate', (
+  testComponents('the respondent target gates the report, not publication', (
     tester,
   ) async {
     AppLocator.m2 = ApiM2Repository(_FakeM2Client());
@@ -940,7 +1029,13 @@ void main() {
     );
 
     final publication = _FakePublicationPort(
-      previewResult: ApiResult<PublicationReport>.success(_report()),
+      previewResult: ApiResult<PublicationReport>.success(
+        _report(
+          authorized: 7,
+          state: 'ALREADY_PUBLISHED',
+          alreadyPublished: true,
+        ),
+      ),
     );
     final collection = _FakeCollectionPort();
 
@@ -956,13 +1051,12 @@ void main() {
       await tester.pump();
     }
 
-    // The target starts unset. Its status chip is still present, but the red
-    // requirement row that used to describe it has been removed from this
-    // surface; the target remains a plan, not a publication gate.
-    expect(find.textContaining('Saved target'), findsOneComponent);
+    // The target starts unset and the report action is closed by the backend
+    // gate. The target itself has nothing to say about publication readiness.
+    expect(find.text('Respondent Target'), findsOneComponent);
+    expect(find.text('Required respondents'), findsOneComponent);
+    expect(find.text('View Assessment Report'), findsOneComponent);
 
-    // Committing a target relabels the control to Update and flips the chip, so
-    // the control never reads as still-unset.
     await tester.click(
       find
           .ancestor(of: find.text('Save Target'), matching: find.tag('button'))
@@ -970,15 +1064,15 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Target saved.'), findsOneComponent);
-    expect(find.text('Update Target'), findsOneComponent);
-    expect(find.text('Saved target: 100 people'), findsOneComponent);
-    expect(find.text('Not planned'), findsNothing);
+    expect(find.text('100'), findsOneComponent);
+    expect(find.text('Save Target'), findsOneComponent);
+    expect(find.text('Update Target'), findsNothing);
 
-    // The target is not what keeps the control closed. What does is the
-    // document's own verdict, which is not the entrepreneur's to override.
+    // The target is not a publication gate. This fixture is already published,
+    // so changing the respondent target must not turn the publication card into
+    // an unresolved-requirements state.
     expect(
-      find.textContaining('Resolve the questionnaire requirements'),
+      find.textContaining('This questionnaire version has already been published'),
       findsOneComponent,
     );
     expect(find.textContaining('no candidate target is set'), findsNothing);
@@ -1003,21 +1097,18 @@ void main() {
       await tester.pump();
     }
 
-    expect(find.text('No additional question is included'), findsOneComponent);
-    expect(find.textContaining('Excluded questions'), findsOneComponent);
+    // The simplified Stage 5 review surface renders the finalized instrument,
+    // not the candidate-exclusion ledger. An empty Section B is represented by
+    // the composed count and the server's preparation verdict.
+    expect(find.text('13 included'), findsOneComponent);
+    expect(find.text('Questionnaire preparation requires action.'), findsOneComponent);
+    expect(find.textContaining('Excluded questions'), findsNothing);
     expect(
       find.textContaining('You have not approved this question for review.'),
-      findsOneComponent,
+      findsNothing,
     );
-    // The code is printed beside the English label. The 2026-11-29 stash-pop
-    // resolution rewrote this to `findsNothing` without changing the component,
-    // so it asserted a §14 change that was never merged into this line: the §14
-    // copy exists only in the 2026-11-12 stash, whose version of this component
-    // predates the adaptive-routing work, so adopting it would delete RD
-    // functionality. Restored to the behaviour the component actually has; the
-    // §14 requirement is carried by the skipped test below rather than asserted
-    // here as though it were met.
-    expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsOneComponent);
+    expect(find.textContaining('SYNTHETIC rejected wording'), findsNothing);
+    expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsNothing);
   });
 
   testComponents(
@@ -1039,25 +1130,17 @@ void main() {
         await tester.pump();
       }
 
-      // The rejected wording is on screen by default. "2 candidates excluded"
-      // without the questions is an id the owner cannot act on.
-      expect(
-        find.textContaining('SYNTHETIC rejected wording'),
-        findsOneComponent,
-      );
-      expect(find.text('Show less'), findsOneComponent);
-
-      // `click` needs a DOM element, and `find.text` resolves to the text
-      // component inside the button, so the control is addressed directly.
-      await tester.click(withClass('cqr-block__toggle'));
-      await tester.pump();
-
-      // Collapsed: the wording and the reason rows are gone, the count stays,
-      // and the control offers the way back.
+      // Candidate exclusions are not part of the simplified review surface.
+      // The owner sees the finalized instrument and its server-derived
+      // preparation verdict, never a rejected draft question or its internal
+      // reason code.
+      expect(find.text('13 included'), findsOneComponent);
+      expect(find.text('Questionnaire preparation requires action.'), findsOneComponent);
       expect(find.textContaining('SYNTHETIC rejected wording'), findsNothing);
       expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsNothing);
-      expect(find.text('Show more'), findsOneComponent);
-      expect(find.textContaining('Excluded questions'), findsOneComponent);
+      expect(find.text('Show less'), findsNothing);
+      expect(find.text('Show more'), findsNothing);
+      expect(find.textContaining('Excluded questions'), findsNothing);
     },
   );
 
@@ -1188,28 +1271,25 @@ void main() {
       expect(find.text('Adaptive Rules'), findsNothing);
       expect(find.text('Coverage'), findsNothing);
       expect(find.text('Objective coverage'), findsNothing);
-      expect(find.text('Objectives mapped'), findsOneComponent);
-      expect(find.text('Research objective mapping'), findsOneComponent);
-      expect(find.text('Adaptive questionnaire design'), findsOneComponent);
+      expect(find.text('Included questions'), findsOneComponent);
+      expect(
+        find.text('Permanent objectives represented'),
+        findsOneComponent,
+      );
+      expect(
+        find.text('Additional objectives represented'),
+        findsOneComponent,
+      );
+      expect(find.text('14 included'), findsOneComponent);
+      expect(find.text('Finalized order'), findsOneComponent);
       expect(
         find.text('Governed core question Q02 wording.'),
         findsOneComponent,
       );
       expect(find.text('Preview as Respondent'), findsOneComponent);
-      for (final code in ['O01', 'O02', 'O03', 'O04', 'O05', 'O06']) {
-        expect(find.text(code), findsOneComponent);
-      }
-      expect(
-        find.text('More details — individual question mappings'),
-        findsOneComponent,
-      );
-      expect(
-        find.textContaining('unverified objective mapping'),
-        findsOneComponent,
-      );
-      for (final target in ['50', '100', '200', '500']) {
-        expect(find.text(target), findsComponents);
-      }
+      expect(find.text('Questionnaire Flow'), findsOneComponent);
+      expect(find.text('Execution contract'), findsOneComponent);
+      expect(find.text('Questionnaire preparation requires action.'), findsOneComponent);
     },
   );
 
@@ -1231,15 +1311,13 @@ void main() {
       await tester.pump();
     }
 
-    // The prototype's four metrics replaced the BCB cell. The context facts
-    // are still reported, in the Adaptive Rules tab's provenance box.
-
-    expect(find.text('Business details used'), findsOneComponent);
+    // The simplified review surface no longer carries a separate business
+    // details cell. The composed document still renders, and no internal
+    // context identifier is shown as a status.
+    expect(find.text('14 included'), findsOneComponent);
+    expect(find.text('Business details used'), findsNothing);
     expect(find.text('Persisted'), findsNothing);
-    expect(
-      find.textContaining('current confirmed business details'),
-      findsOneComponent,
-    );
+    expect(find.textContaining(stage5M2AssessmentId), findsNothing);
   });
 
   testComponents('a failed business-context read still renders the document', (
@@ -1264,7 +1342,10 @@ void main() {
 
     expect(find.text('Governed core question Q02 wording.'), findsOneComponent);
 
-    expect(find.text('Business details used'), findsOneComponent);
+    // The failed context read is non-fatal: the document remains renderable and
+    // the simplified surface does not expose a business-details status cell.
+    expect(find.text('Business details used'), findsNothing);
+    expect(find.text('14 included'), findsOneComponent);
     // §14 on the failure path. This used to assert the raw `UNRESOLVED`
     // sentinel, i.e. the suite *codified* the leak: the cell echoed the machine
     // token while the neighbouring cells sentence-cased theirs. The rule is now
@@ -1276,7 +1357,7 @@ void main() {
     // codes such as `CANDIDATE_NOT_APPROVED` — so a page-wide caps scan would
     // assert something the product does not claim. What §14 forbids is a
     // *status* reaching the reader as a token.
-    expect(find.textContaining('unresolved'), findsComponents);
+    expect(find.text('Questionnaire preparation requires action.'), findsOneComponent);
     expect(find.text('UNRESOLVED'), findsNothing);
     expect(find.text('PERSISTED'), findsNothing);
     expect(find.text('UNKNOWN'), findsNothing);
@@ -1397,10 +1478,10 @@ void main() {
 
   // DD-111: a questionnaire that is already published must not render as
   // unpublishable. `isPublishable` excluded `already_published`, so the real
-  // assessment (published as release 577e61b0) showed "Not publishable" and a
-  // disabled button. Publishing is idempotent by manifest hash, so the control
-  // stays available and the row reports the publication that exists.
-  testComponents('an already published questionnaire stays publishable', (
+  // V2 removes the second publication action once the current release is
+  // already published. The caption still reports the persisted release, but no
+  // further write is offered from this page.
+  testComponents('an already published questionnaire offers no second publish', (
     tester,
   ) async {
     AppLocator.m2 = ApiM2Repository(_FakeM2Client());
@@ -1424,31 +1505,12 @@ void main() {
       await tester.pump();
     }
 
-    // The requirement rows are hidden; the card header still reports the
-    // already-published state, and the caption explains the idempotent re-publish.
+    // The card header still reports the already-published state, but V2 does
+    // not render another action for the same current release.
     expect(find.text('Successfully published'), findsOneComponent);
     expect(find.text('Publication blocked'), findsNothing);
     expect(find.textContaining('already been published'), findsOneComponent);
-
-    // The control is live: clicking it reaches the port. A disabled control
-    // never fires (the sibling test asserts `publishes == 0` in that case).
-    await tester.click(
-      find
-          .ancestor(
-            of: find.text('Publish Questionnaire'),
-            matching: find.tag('button'),
-          )
-          .first,
-    );
-    for (var i = 0; i < 4; i++) {
-      await tester.pump();
-    }
-    expect(
-      publication.publishes,
-      1,
-      reason:
-          'an already published document is still publishable: the write is '
-          'idempotent and returns ALREADY_PUBLISHED',
-    );
+    expect(find.text('Publish Questionnaire'), findsNothing);
+    expect(publication.publishes, 0);
   });
 }

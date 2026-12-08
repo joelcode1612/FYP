@@ -2162,3 +2162,107 @@
   border-radius: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* Approved V2 consolidated respondent collection. */
+.cq5 .cqr-collection__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.cq5 .cqr-collection__metric {
+  border: 1px solid var(--asw-line,#e2e8f0);
+  border-radius: 9px;
+  padding: 10px;
+  background: var(--asw-soft,#f8fafc);
+  min-width: 0;
+}
+.cq5 .cqr-collection__metric strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--asw-ink,#172b46);
+  font-variant-numeric: tabular-nums;
+}
+.cq5 .cqr-collection__metric span {
+  display: block;
+  font-size: 11px;
+  color: var(--asw-muted,#64748b);
+}
+.cq5 .cqr-collection__progress {
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+  margin: 0 0 14px;
+}
+.cq5 .cqr-collection__progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary-color,#2563eb);
+}
+
+/* Approved simplified Stage 5 respondent target. */
+.cq5 .cqr-target {
+  padding: 0 0 16px;
+}
+.cq5 .cqr-target > h3 {
+  margin: 0;
+  padding: 14px 18px 10px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--asw-ink,#172b46);
+}
+.cq5 .cqr-target__label {
+  display: block;
+  margin: 0 18px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--asw-muted,#64748b);
+}
+.cq5 .cqr-target__input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 18px 12px;
+}
+.cq5 .cqr-target__input-row .cq-candidate__num {
+  width: 84px;
+  flex: 0 0 84px;
+}
+.cq5 .cqr-target__input-row .cq-candidate__set {
+  margin-left: 0;
+}
+.cq5 .cqr-target .cqr-collection__metrics {
+  margin: 0 18px 12px;
+}
+.cq5 .cqr-target .cqr-collection__progress {
+  margin: 0 18px 12px;
+}
+.cq5 .cqr-target__note {
+  margin: 0 18px 10px;
+  color: var(--asw-muted,#64748b);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.cq5 .cqr-target__error {
+  display: grid;
+  gap: 8px;
+}
+.cq5 .cqr-target__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cq5 .cqr-target__report {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 0 18px;
+  text-align: center;
+  text-decoration: none;
+}
+.cq5 .cqr-target__report[disabled],
+.cq5 .cqr-target__report.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

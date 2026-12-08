@@ -64,13 +64,17 @@ class CustomerQuestionnaireStep5 extends StatefulComponent {
   /// ability to mint the instrument it renders.
   final Stage5PublicationPort publication;
 
-  /// The collection transport: the authoritative respondent target, the
-  /// progress derived from persisted records, and End Collection.
+  /// The collection transport: the authoritative respondent target and the
+  /// progress derived from persisted records.
   ///
   /// A separate port for the same reason publication is one: configuring a
-  /// collection and ending it are different acts from publishing the
-  /// instrument, and they run as a different principal.
+  /// collection is a different act from publishing the instrument, and it runs
+  /// as a different principal.
   final Stage5CollectionPort collection;
+
+  /// The server's report gate. The button never computes eligibility locally;
+  /// it reads this endpoint and fails closed when the read is unavailable.
+  final Stage5ReportEligibilityPort reportEligibility;
 
   /// Returns to Stage 4. Null when the caller cannot navigate.
   final void Function()? onBack;
@@ -85,6 +89,7 @@ class CustomerQuestionnaireStep5 extends StatefulComponent {
     this.api = const Stage5ComposedApi(),
     this.publication = const Stage5PublicationApi(),
     this.collection = const Stage5CollectionApi(),
+    this.reportEligibility = const Stage5ReportEligibilityApi(),
     this.onBack,
     this.busy = false,
   });
@@ -211,19 +216,12 @@ class _CustomerQuestionnaireStep5State
   /// True while the on-screen terms differ from what the server has stored.
   bool _privacyEdited = true;
 
-  // -- candidate target (fielding plan) --------------------------------------
+  // -- respondent target -----------------------------------------------------
   //
-  // How many candidates the entrepreneur intends to field this questionnaire
-  // to. It is their own planning figure, never a count of responses the server
-  // has collected.
-  //
-  // It is **not** a publication gate. It used to be, and because the figure
-  // lived only in this component's state it made the publish control look
-  // broken for anyone who had not typed a number -- while the number itself
-  // reached no server and changed nothing about the instrument. Publication
-  // readiness is now the server's answer (see [_publication]); the target
-  // remains as a planning note. Null means "not set yet", which is different
-  // from zero and is never rendered as zero.
+  // The saved target is the minimum number of valid completed respondents
+  // required for report access. It is persisted by the collection service and
+  // never computed here. Null means "not saved yet", which is different from
+  // zero and is never rendered as zero.
   int? _candidateTarget;
 
   /// The value the slider and number box are showing but that has not been
@@ -297,6 +295,12 @@ class _CustomerQuestionnaireStep5State
   CollectionSnapshot? _collection;
   String? _collectionNote;
 
+  /// The server's report gate. Kept separate from [_collection]: a readable
+  /// target with an unmet report gate is an expected state, not an error.
+  ReportEligibilitySnapshot? _reportEligibility;
+  String? _reportEligibilityNote;
+  bool _reportEligibilityLoading = true;
+
   /// Adaptive routing for this assessment. Independent of the composition, like
   /// the collection read: a questionnaire can be composed and blocked while
   /// routing is readable, and the card must say what it knows either way.
@@ -325,6 +329,7 @@ class _CustomerQuestionnaireStep5State
   /// response is applied only if it is still the newest one for that resource.
   int _collectionTicket = 0;
   int _publicationTicket = 0;
+  int _reportEligibilityTicket = 0;
 
   @override
   void initState() {
@@ -401,6 +406,9 @@ class _CustomerQuestionnaireStep5State
       _collectionCode = null;
       _collectionLoading = true;
       _collectionBusy = false;
+      _reportEligibility = null;
+      _reportEligibilityNote = null;
+      _reportEligibilityLoading = true;
       _candidateEdited = false;
       _candidateDraft = '100';
       _targetValidation = null;
@@ -445,6 +453,10 @@ class _CustomerQuestionnaireStep5State
       // leave the card stuck on "Reading collection state from the server",
       // which reads as a hang rather than as the real answer.
       unawaited(_loadCollection(m2Id, request));
+      // Report eligibility is the fourth independent read. It answers the
+      // report gate, not publication readiness, and must still be known when
+      // composition is stale or blocked.
+      unawaited(_loadReportEligibility(m2Id, request));
       // Routing is equally independent of composition, and equally worth
       // reading before the composition gate: a stale declaration must not
       // hide what is in force.
@@ -1109,7 +1121,11 @@ class _CustomerQuestionnaireStep5State
               classes: 'cqr-status-loading',
             )
           else ...[
-            if (_publishAvailable)
+            if (published)
+              div(classes: 'cqr-pad', [
+                p([Component.text(_publishCaption(document))]),
+              ])
+            else if (_publishAvailable)
               div(classes: 'cqr-gate__act', [
                 p([Component.text(_publishCaption(document))]),
                 button(
@@ -1134,8 +1150,7 @@ class _CustomerQuestionnaireStep5State
               ),
           ],
           if (!pending) _readinessDetails(document),
-          if (!pending) _collectionSection(published),
-          if (!pending) _participationSection(published),
+          if (!pending) _respondentTargetSection(published),
           if (!pending && _hasPublicationDiagnostics) _publishDetails(),
         ]),
       ],
@@ -1287,48 +1302,171 @@ class _CustomerQuestionnaireStep5State
     ]);
   }
 
-  /// The only post-publication management path this screen owns is the
-  /// server-backed respondent target. It is mounted only when the publication
-  /// report says a release exists and the collection service answered. Closing
-  /// a collection remains a separate, explicitly authorized operation.
-  Component _collectionSection(bool published) {
+  /// The simplified post-publication surface: one respondent target, the
+  /// server-derived completion figures, one progress bar and one report action.
+  ///
+  /// Invitation, authorization and lifecycle operations remain backend
+  /// capabilities; they are deliberately not presented as additional panels
+  /// here. No figure on this card is computed in the browser.
+  Component _respondentTargetSection(bool published) {
     if (!published) return const Component.empty();
-    if (_collectionLoading) {
-      return div(classes: 'cqr-collection cqr-pad', [
-        loadingState(
-          'Checking collection state…',
-          mode: LoadingMode.inline,
-        ),
+    if (_collectionLoading || _reportEligibilityLoading) {
+      return section(classes: 'cqr-card cqr-target', [
+        h3([Component.text('Respondent Target')]),
+        div(classes: 'cqr-pad', [
+          loadingState(
+            'Checking respondent target…',
+            mode: LoadingMode.inline,
+          ),
+        ]),
       ]);
     }
     final collection = _collection;
     if (collection == null) {
-      return div(classes: 'cqr-collection cqr-pad', [
-        p([
-          Component.text(
-            'Collection state could not be checked. The published release is '
-            'unchanged.',
-          ),
+      return section(classes: 'cqr-card cqr-target', [
+        h3([Component.text('Respondent Target')]),
+        div(classes: 'cqr-pad cqr-target__error', [
+          p([Component.text(_collectionNote ?? 'Collection state is unavailable.')]),
+          div(classes: 'cqr-target__actions', [
+            _reportControl(enabled: false),
+            button(
+              classes: 'cq-secondary',
+              attributes: const {'type': 'button'},
+              events: events(onClick: _retryCollectionState),
+              [Component.text('Retry')],
+            ),
+          ]),
         ]),
       ]);
     }
-    return details(classes: 'cqr-collection', [
-      summary(classes: 'cqr-ready__summary', [
-        Component.text('Collection management'),
-        span(classes: 'cqr-ready__count', [
-          Component.text(collection.isEnded ? 'Ended' : 'Open'),
-        ]),
+    final saved = _candidateTarget;
+    final parsed = _clampCandidate(_candidateDraft);
+    final locked = collection.isEnded || _collectionBusy;
+    final canSave = !locked && parsed != null && parsed != saved;
+    final available = _reportEligibility?.available == true;
+    final percent = collection.progressPercent?.clamp(0, 100) ?? 0;
+    return section(classes: 'cqr-card cqr-target', [
+      h3([Component.text('Respondent Target')]),
+      label(
+        classes: 'cqr-target__label',
+        attributes: const {'for': 'cq-respondent-target'},
+        [Component.text('Required respondents')],
+      ),
+      div(classes: 'cqr-target__input-row', [
+        input(
+          type: InputType.number,
+          classes: 'cq-candidate__num',
+          attributes: {
+            'id': 'cq-respondent-target',
+            'min': '$_candidateMin',
+            'max': '$_candidateMax',
+            'step': '1',
+            'inputmode': 'numeric',
+            'value': _candidateDraft,
+            'aria-label': 'Required respondents',
+            'aria-invalid': (_targetValidation != null).toString(),
+            if (locked) 'disabled': '',
+          },
+          events: events<String>(onInput: _editTarget),
+        ),
+        button(
+          classes: 'cq-candidate__set',
+          attributes: {'type': 'button', if (!canSave) 'disabled': ''},
+          events: events(onClick: canSave ? _saveTarget : null),
+          [Component.text(_collectionBusy ? 'Saving…' : 'Save Target')],
+        ),
       ]),
-      if (collection.isEnded)
-        p(classes: 'cqr-pad', [
-          Component.text(
-            'Collection has ended. The saved target cannot be changed.',
+      div(classes: 'cqr-collection__metrics', [
+        _collectionMetric('Required', saved),
+        _collectionMetric(
+          'Valid completed',
+          collection.eligibleSubmittedRespondents,
+        ),
+        _collectionMetric('Remaining', collection.remainingRespondents),
+      ]),
+      div(
+        classes: 'cqr-collection__progress',
+        attributes: {
+          'role': 'progressbar',
+          'aria-label': 'Respondent collection progress',
+          'aria-valuemin': '0',
+          'aria-valuemax': '100',
+          'aria-valuenow': '$percent',
+        },
+        [
+          div(
+            classes: 'cqr-collection__progress-fill',
+            attributes: {'style': 'width: $percent%'},
+            const [],
           ),
-        ])
-      else
-        _candidateTargetBlock(),
+        ],
+      ),
+      if (_targetValidation != null || _collectionNote != null)
+        p(classes: 'cqr-target__note', [
+          Component.text(_targetValidation ?? _collectionNote ?? ''),
+        ]),
+      if (!available)
+        p(classes: 'cqr-target__note', [
+          Component.text(_reportGateMessage()),
+        ]),
+      _reportControl(enabled: available),
     ]);
   }
+
+  Component _reportControl({required bool enabled}) {
+    const label = 'View Assessment Report';
+    if (enabled) {
+      final href =
+          '/entrepreneur/assessment-report'
+          '?assessment=${Uri.encodeComponent(component.assessmentId)}';
+      return AppLink(
+        to: href,
+        classes: 'cq-publish cqr-target__report',
+        children: const [Component.text(label)],
+      );
+    }
+    return button(
+      classes: 'cq-publish cqr-target__report',
+      attributes: const {'type': 'button', 'disabled': ''},
+      events: events(onClick: null),
+      const [Component.text(label)],
+    );
+  }
+
+  /// Human-readable reason for the disabled report action. Technical codes stay
+  /// out of the default owner view; the API still carries them verbatim.
+  String _reportGateMessage() {
+    if (_reportEligibilityLoading) return 'Checking report eligibility…';
+    if (_reportEligibilityNote != null) {
+      return 'Report eligibility is unavailable. Retry to check again.';
+    }
+    final eligible = _reportEligibility;
+    if (eligible == null) return 'Report eligibility is unavailable.';
+    return switch (eligible.blockingReason) {
+      'COLLECTION_TARGET_NOT_SET' =>
+        'Save a respondent target before opening the report.',
+      'COLLECTION_TARGET_NOT_REACHED' =>
+        'The required number of valid completed respondents has not been reached.',
+      'DEVELOPER_PREVIEW_EVIDENCE_NOT_REPORTABLE' =>
+        'This evidence is not reportable.',
+      'MEASUREMENT_NOT_COMPUTED' =>
+        'Report measurements are not available yet.',
+      'SCIENTIFIC_AUTHORITY_UNVERIFIED' =>
+        'The scientific evidence has not been accepted.',
+      'REPORT_CONTEXT_UNAVAILABLE' =>
+        'The report context is not available.',
+      null => 'The report is not available yet.',
+      final String code => 'The report is not available yet. ($code)',
+    };
+  }
+
+  Component _collectionMetric(String label, int? value) => div(
+    classes: 'cqr-collection__metric',
+    [
+      strong([Component.text(value?.toString() ?? '—')]),
+      span([Component.text(label)]),
+    ],
+  );
 
   /// CP-02: the customer-participation authority, and the controls that reach it.
   ///
@@ -1336,6 +1474,9 @@ class _CustomerQuestionnaireStep5State
   /// owner decision recorded against that release. This card is the only place
   /// in the application that can make it, so without it every campaign stayed on
   /// the isolated development path no matter how many times it was published.
+  // Retained as a backend capability adapter for a future dedicated access
+  // surface. The simplified Stage 5 does not mount it.
+  // ignore: unused_element
   Component _participationSection(bool published) {
     if (!published) return const Component.empty();
     final campaignId = _publication?.campaignId;
@@ -1346,7 +1487,7 @@ class _CustomerQuestionnaireStep5State
     final blockers = state?['fielding_blockers'];
     return details(classes: 'cqr-participation', [
       summary(classes: 'cqr-ready__summary', [
-        Component.text('Customer participation'),
+        Component.text('Respondent access'),
         span(classes: 'cqr-ready__count', [
           Component.text(authorized ? 'Authorised' : 'Not authorised'),
         ]),
@@ -1355,11 +1496,8 @@ class _CustomerQuestionnaireStep5State
         p([
           Component.text(
             authorized
-                ? 'Invited customers can answer this published questionnaire. '
-                      'Responses are collected under the privacy notice below.'
-                : 'Publishing the questionnaire does not authorise customer '
-                      'participation. Review the privacy notice, save the terms, '
-                      'then authorise fielding.',
+                ? 'Invited customers can answer this published questionnaire.'
+                : 'Set the privacy notice below, then authorise respondent access.',
           ),
         ]),
         if (blockers is List && blockers.isNotEmpty)
@@ -1739,12 +1877,17 @@ class _CustomerQuestionnaireStep5State
   /// version also required a locally typed candidate target and a hard-coded
   /// `false` "endpoint wired" flag, which is why the control could never open
   /// (DD-096).
-  bool get _publishAvailable =>
-      !_publishing &&
-      !_checkingPublication &&
-      _publishCode == null &&
-      _publishNote == null &&
-      (_publication?.isPublishable ?? false);
+  bool get _publishAvailable {
+    final report = _publication;
+    return !_publishing &&
+        !_checkingPublication &&
+        _publishCode == null &&
+        _publishNote == null &&
+        report != null &&
+        !report.isAlreadyPublished &&
+        !report.receiptVerified &&
+        report.isPublishable;
+  }
 
   /// The server's publication decision is the single authority for this
   /// control: the button and the caption beneath it must never disagree.
@@ -1779,7 +1922,7 @@ class _CustomerQuestionnaireStep5State
       final stamp = document.publicationReadiness.testOnly
           ? ' This is a TEST ONLY release.'
           : '';
-      return 'This questionnaire version has already been published. Publishing again will not create a duplicate.$stamp${_fieldingNote(report)}';
+      return 'This questionnaire version has already been published. Publishing again will not create a duplicate.$stamp';
     }
     if (report.isPublished)
       return 'Publication could not be verified. Check publication status before trying again.';
@@ -1811,6 +1954,7 @@ class _CustomerQuestionnaireStep5State
   /// A published instrument that is not authorised for production fielding is
   /// exactly the state both releases in this build are in, so it must read as
   /// "published but not servable" rather than as a bare success.
+  // ignore: unused_element
   String _fieldingNote(PublicationReport report) {
     if (report.productionFieldingAuthorized && report.runtimeActivated) {
       return ' Response collection authorized.';
@@ -1854,123 +1998,6 @@ class _CustomerQuestionnaireStep5State
         : null;
     _collectionNote = null;
   });
-
-  /// Campaign-bound planning only. A target never grants publication authority.
-  Component _candidateTargetBlock() {
-    final ended = _collection?.isEnded == true;
-    final editingDisabled = _collectionBusy || ended;
-    final parsed = _clampCandidate(_candidateDraft);
-    final dirty = _candidateEdited && parsed != _candidateTarget;
-    final canSave =
-        !editingDisabled &&
-        !_collectionLoading &&
-        _collection != null &&
-        parsed != null &&
-        parsed != _candidateTarget;
-    final state = _collectionBusy
-        ? 'Saving…'
-        : ended
-        ? 'Collection ended'
-        : _targetValidation != null
-        ? 'Check your target'
-        : dirty
-        ? 'Unsaved changes'
-        : _candidateTarget != null
-        ? 'Saved'
-        : 'Not saved';
-    return div(classes: 'cq-candidate', [
-      p(classes: 'cq-candidate__meta', [
-        Component.text(
-          _collectionLoading
-              ? 'Loading saved target…'
-              : _collection == null
-              ? 'Saved target unavailable'
-              : 'Saved target: ${_candidateTarget == null ? 'Not set' : '${_candidateTarget!} people'}',
-        ),
-      ]),
-      label(
-        attributes: const {'for': 'cq-respondent-target'},
-        [Component.text('Draft respondent target')],
-      ),
-      div(classes: 'cq-candidate__row', [
-        input(
-          type: InputType.number,
-          classes: 'cq-candidate__num',
-          attributes: {
-            'id': 'cq-respondent-target',
-            'min': '$_candidateMin',
-            'max': '$_candidateMax',
-            'step': '1',
-            'inputmode': 'numeric',
-            'value': _candidateDraft,
-            'aria-label': 'Draft respondent target',
-            'aria-describedby': 'cq-target-help cq-target-feedback',
-            'aria-invalid': (_targetValidation != null).toString(),
-            if (editingDisabled) 'disabled': '',
-          },
-          events: events<String>(onInput: _editTarget),
-        ),
-        span(classes: 'cq-candidate__unit', [Component.text('people')]),
-      ]),
-      small(id: 'cq-target-help', [
-        Component.text('Whole numbers from 1 to 9,999.'),
-      ]),
-      div(classes: 'cq-candidate__presets', [
-        for (final preset in const [50, 100, 200, 500])
-          button(
-            classes: 'cq-candidate__preset',
-            attributes: {
-              'type': 'button',
-              'aria-label': 'Set draft target to $preset',
-              'aria-pressed': (parsed == preset).toString(),
-              if (editingDisabled) 'disabled': '',
-            },
-            events: events(
-              onClick: editingDisabled ? null : () => _editTarget('$preset'),
-            ),
-            [Component.text('$preset')],
-          ),
-      ]),
-      button(
-        classes: 'cq-candidate__set',
-        attributes: {'type': 'button', if (!canSave) 'disabled': ''},
-        events: events(onClick: canSave ? _saveTarget : null),
-        [
-          Component.text(
-            _collectionBusy
-                ? 'Saving…'
-                : _candidateTarget == null
-                ? 'Save Target'
-                : 'Update Target',
-          ),
-        ],
-      ),
-      p(
-        id: 'cq-target-feedback',
-        classes: 'cq-candidate__note',
-        attributes: const {'role': 'status', 'aria-live': 'polite'},
-        [Component.text(_targetValidation ?? _collectionNote ?? state)],
-      ),
-      if (ended)
-        p([
-          Component.text(
-            'Collection has ended. The saved target cannot be changed.',
-          ),
-        ]),
-      if (_collectionCode == Stage5CollectionCodes.campaignNotFound)
-        p([
-          Component.text(
-            'Publish the questionnaire before saving a respondent target. Your draft is not saved yet.',
-          ),
-        ])
-      else if (!_collectionLoading && _collection == null)
-        p([
-          Component.text(
-            'The target service is unavailable. Saving is disabled until collection status can be checked.',
-          ),
-        ]),
-    ]);
-  }
 
   /// Asks the publication service what publishing would do. Read-only.
   ///
@@ -2259,6 +2286,61 @@ class _CustomerQuestionnaireStep5State
     }
   }
 
+  /// Reads the backend's report gate. A failed read is kept as a compact,
+  /// retryable state: it closes the report button but never invents eligibility
+  /// or erases the collection figures already read from the server.
+  Future<void> _loadReportEligibility(String m2Id, int request) async {
+    if (!mounted || request != _loadRequest) return;
+    final ticket = ++_reportEligibilityTicket;
+    setState(() => _reportEligibilityLoading = true);
+    try {
+      final result = await component.reportEligibility.read(
+        assessmentId: m2Id,
+      );
+      if (!mounted ||
+          request != _loadRequest ||
+          ticket != _reportEligibilityTicket)
+        return;
+      setState(() {
+        _reportEligibility = result.ok ? result.value : null;
+        _reportEligibilityNote = result.ok
+            ? null
+            : result.failure?.message ?? 'Report eligibility could not be read.';
+      });
+    } on Object catch (error) {
+      if (!mounted ||
+          request != _loadRequest ||
+          ticket != _reportEligibilityTicket)
+        return;
+      setState(() {
+        _reportEligibility = null;
+        _reportEligibilityNote = 'Report eligibility could not be read: $error';
+      });
+    } finally {
+      if (mounted &&
+          request == _loadRequest &&
+          ticket == _reportEligibilityTicket) {
+        setState(() => _reportEligibilityLoading = false);
+      }
+    }
+  }
+
+  /// Collection figures and the report gate are two reads of one persisted
+  /// state. Any owner action that changes the target or collection refreshes
+  /// both, so the button cannot linger on a verdict from an older target.
+  Future<void> _reloadCollectionAndEligibility(int request) async {
+    final m2Id = _m2Id;
+    if (m2Id == null) return;
+    await _loadCollection(m2Id, request);
+    await _loadReportEligibility(m2Id, request);
+  }
+
+  void _retryCollectionState() {
+    final m2Id = _m2Id;
+    if (m2Id == null) return;
+    unawaited(_reloadCollectionAndEligibility(_loadRequest));
+  }
+
   Future<void> _saveTarget() async {
     final m2Id = _m2Id;
     final target = _clampCandidate(_candidateDraft);
@@ -2317,7 +2399,12 @@ class _CustomerQuestionnaireStep5State
               : 'The target could not be saved. Your draft has been kept. Try again later.';
         }
       });
-      if (result.ok) _announce('collection-target-saved');
+      if (result.ok) {
+        // The target is a report-access requirement, so the gate must be
+        // recomputed from the server after the write. No optimistic unlock.
+        await _reloadCollectionAndEligibility(request);
+        _announce('collection-target-saved');
+      }
     } on Object catch (_) {
       if (mounted && request == _loadRequest)
         setState(
@@ -2404,7 +2491,7 @@ class _CustomerQuestionnaireStep5State
       // what a respondent target belongs to — so the collection state is
       // re-read now rather than left stale until the next page load. No browser
       // reload, and no optimistic local guess about what was written.
-      await _loadCollection(m2Id, request);
+      await _reloadCollectionAndEligibility(request);
       // And every other surface that reports stage progress is told: a
       // published instrument is what stage 5 completion reads, so the workspace
       // rail and the report gate must move with it.

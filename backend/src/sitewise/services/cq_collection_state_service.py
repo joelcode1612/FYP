@@ -2,24 +2,29 @@
 
 What this owns
 --------------
-* the entrepreneur's **respondent target** — a planning figure, never a count of
-  responses received. It used to live only in
-  ``respondent_target_store_browser.dart``, a localStorage entry that no shipped
-  code reads: the built bundle contains neither the class nor its key, so the
-  "the target gates the report" claim in its doc comment described nothing.
+* the entrepreneur's **respondent target** — the minimum number of valid
+  completed respondents required before report access can be considered. It is
+  stored on the server, not in browser state. It is a sufficient respondent
+  count, not scientific sufficiency and not a report-release authority by
+  itself.
 * **collection progress** derived from the persisted sessions, controls,
-  receipts and EE-01 snapshots — never from a cached browser number.
+  receipts and EE-01 snapshots — never from a cached browser number. Reaching
+  the target does not end collection.
 * the **collection lifecycle** for a campaign: OPEN, then ENDED by an explicit
   act. ``cq_lifecycle_events`` could not carry this — its ``action`` check admits
-  only PAUSE/RESUME and its keys are session-scoped.
+  only PAUSE/RESUME and its keys are session-scoped. Closure records an evidence
+  cutoff; it is no longer itself a precondition for report access.
 
 Principal and transaction discipline
 ------------------------------------
 Every statement runs as ``p1_ee01_runtime`` (the CQ write principal) inside a
 transaction with ``project1.actor_id`` bound, so the row-level policies on
-``cq_collection_state`` decide what is visible. The service refuses to run under
-any other role rather than silently returning zero rows, which is what an
-RLS-scoped read does when the principal is wrong.
+``cq_collection_state`` decide what is visible. The DSN may log in as a
+nonprivileged member of that NOLOGIN role; the existing CQ principal-binding
+path establishes it with ``SET LOCAL ROLE`` and verifies the effective role and
+actor. The service refuses to run under any other role rather than silently
+returning zero rows, which is what an RLS-scoped read does when the principal is
+wrong.
 
 Concurrency
 -----------
@@ -99,13 +104,16 @@ class CollectionStateService:
     @contextmanager
     def connection(self, actor):
         with self.engine.begin() as c:
-            role = c.execute(text(
-                'SELECT current_user, rolsuper, rolbypassrls '
-                'FROM pg_roles WHERE rolname = current_user')).one()
-            if role != (PRINCIPAL, False, False):
-                raise CqRefused('CQ_COLLECTION_STATE_PRINCIPAL_REQUIRED', 503)
-            c.execute(text("SELECT set_config('project1.actor_id', :a, true)"),
-                      {'a': str(actor)})
+            # Reuse the same principal binding as the respondent path. A login
+            # that is a member of the NOLOGIN runtime role reaches the effective
+            # principal through SET LOCAL ROLE here; the previous literal-role
+            # check rejected that legitimate production configuration before
+            # the service could read anything.
+            try:
+                from sitewise.repositories.cq_repository import bind_cq_principal
+                bind_cq_principal(c, actor)
+            except CqRefused as exc:
+                raise CqRefused('CQ_COLLECTION_STATE_PRINCIPAL_REQUIRED', 503) from exc
             yield c
 
     def _campaign(self, c, actor, assessment_id):
@@ -384,7 +392,9 @@ class CollectionStateService:
             'synthetic_sessions': counts['synthetic_sessions'],
             'genuine_sessions': counts['genuine_sessions'],
             'real_reportable': scope != 'SYNTHETIC_DEVELOPER_PREVIEW',
-            'note': ('Operational counts only. Reaching the target is not '
+            'note': ('Valid completed respondents are counted from persisted '
+                     'submissions and receipts. Reaching the target satisfies '
+                     'only the respondent-count requirement; it is not '
                      'scientific sufficiency and does not authorise findings.'),
         }
 
@@ -438,23 +448,20 @@ class CollectionStateService:
     # -- report eligibility ----------------------------------------------
 
     def report_eligibility(self, actor, assessment_id):
-        """Six separate answers, never collapsed into one "can I see the report".
+        """Separate report facts, with one explicit owner-facing gate.
 
-        The assignment's whole point is that these are different facts:
+        The respondent target is now a real respondent-count requirement: the
+        report cannot be opened until the saved target is met by distinct valid
+        completed respondents. It is still only that requirement. Scientific
+        authority, findings authorization, evidence scope and report context
+        remain independent gates and are never inferred from the count.
 
-        1. the entrepreneur's operational target was reached — a planning fact;
-        2. customer data collection was closed — a lifecycle fact;
-        3. EE-01 computed a measurement — a computation fact;
-        4. the scientific evidence was accepted — an authority fact that nothing
-           in this system currently grants;
-        5. the findings were authorised for release — a governance fact;
-        6. the report is viewable — which may be true as a *preview* while 4 and 5
-           are both false.
-
-        Reaching the target does not establish scientific sufficiency, and a
-        successful EE-01 calculation does not authorise findings. Each answer
-        therefore carries its own reason code, and ``report_viewable`` never
-        implies that findings are present.
+        Collection closure used to be appended to the blocking reasons. Owner
+        direction 2026-12-08 removes it as a precondition: closing a collection
+        creates an evidence cutoff and freezes that closure record, but the
+        report may be read from an already accepted snapshot while collection is
+        still open. The closure fact is therefore reported for provenance, not
+        used to withhold the report.
         """
         with self.connection(actor) as c:
             campaign = self._campaign(c, actor, assessment_id)
@@ -465,24 +472,34 @@ class CollectionStateService:
             concepts = {}
             reasons = []
 
-            # 1. operational target
-            if progress['respondent_target'] is None:
-                concepts['operational_target_reached'] = {
-                    'value': None, 'reason': 'COLLECTION_TARGET_NOT_SET'}
-                reasons.append('COLLECTION_TARGET_NOT_SET')
-            elif progress['operational_target_reached']:
-                concepts['operational_target_reached'] = {'value': True, 'reason': None}
+            # 1. respondent-count requirement
+            target = progress['respondent_target']
+            valid_count = progress['eligible_submitted_respondents']
+            if target is None:
+                count_value = None
+                count_reason = 'COLLECTION_TARGET_NOT_SET'
             else:
-                concepts['operational_target_reached'] = {
-                    'value': False, 'reason': 'COLLECTION_TARGET_NOT_REACHED'}
-                reasons.append('COLLECTION_TARGET_NOT_REACHED')
+                count_value = bool(progress['operational_target_reached'])
+                count_reason = None if count_value else 'COLLECTION_TARGET_NOT_REACHED'
+            concepts['respondent_count_requirement_satisfied'] = {
+                'value': count_value,
+                'reason': count_reason,
+                'respondent_target': target,
+                'valid_completed_respondents': valid_count,
+                'remaining_respondents': progress['remaining_respondents'],
+            }
+            concepts['operational_target_reached'] = {
+                'value': count_value, 'reason': count_reason}
+            if count_reason is not None:
+                reasons.append(count_reason)
 
-            # 2. collection closed
+            # 2. collection closure, reported for evidence-cutoff provenance only.
             closed = bool(state is not None and state['lifecycle_state'] == 'ENDED')
             concepts['collection_closed'] = {
-                'value': closed, 'reason': None if closed else 'COLLECTION_STILL_OPEN'}
-            if not closed:
-                reasons.append('COLLECTION_STILL_OPEN')
+                'value': closed,
+                'reason': None,
+                'evidence_cutoff': _iso(state['evidence_cutoff']) if closed else None,
+            }
 
             # 3. measurement computed
             computed = snapshot.get('snapshot_id') is not None
@@ -499,8 +516,7 @@ class CollectionStateService:
             if not computed:
                 reasons.append('MEASUREMENT_NOT_COMPUTED')
 
-            # 4. scientific evidence accepted. Read from the persisted metadata,
-            #    never inferred from the presence of numbers.
+            # 4. scientific evidence accepted. Read from persisted metadata.
             authority = None
             gaps = []
             readback = None
@@ -517,9 +533,6 @@ class CollectionStateService:
             accepted = authority == 'AUTHORITY_VERIFIED'
             concepts['scientific_evidence_accepted'] = {
                 'value': accepted,
-                # With no measurement there is no evidence to accept, and saying
-                # "authority unverified" would imply a measurement exists whose
-                # authority is merely unproven.
                 'reason': (None if accepted
                            else ('MEASUREMENT_NOT_COMPUTED' if not computed
                                  else 'SCIENTIFIC_AUTHORITY_UNVERIFIED')),
@@ -529,7 +542,7 @@ class CollectionStateService:
             if computed and not accepted:
                 reasons.append('SCIENTIFIC_AUTHORITY_UNVERIFIED')
 
-            # 5. findings authorised. The existing readback status is the
+            # 5. findings authorized. The existing readback status is the
             #    authority and is passed through unchanged, never re-derived.
             readback_status = readback['status'] if readback else None
             authorised = readback_status is not None and 'WITHHELD' not in readback_status
@@ -544,36 +557,54 @@ class CollectionStateService:
             elif not authorised:
                 reasons.append(readback_status)
 
-            # 6. viewable. A preview report may be opened while 4 and 5 are false;
-            #    that is existing permitted access and is preserved. It never
-            #    carries findings.
-            viewable = readback_status is not None
-            concepts['report_viewable'] = {
-                'value': viewable,
-                'reason': None if viewable else 'REPORT_CONTEXT_UNAVAILABLE',
-                'mode': 'PREVIEW_WITHHELD_FINDINGS' if viewable and not authorised
-                        else ('FINAL' if authorised else None),
-                'findings_included': False,
+            # 6. report context is present. This preserves the older preview
+            #    distinction without treating it as owner report access.
+            context_present = readback_status is not None
+            concepts['report_context_present'] = {
+                'value': context_present,
+                'reason': None if context_present else 'REPORT_CONTEXT_UNAVAILABLE',
+                'readback_status': readback_status,
             }
 
-            if progress['evidence_scope'] == 'SYNTHETIC_DEVELOPER_PREVIEW':
+            # 7. owner-facing report access. Every gate must pass. Closure is
+            #    deliberately absent; an accepted snapshot remains usable while
+            #    collection continues.
+            reportable_scope = progress['real_reportable']
+            viewable = bool(
+                count_value is True
+                and computed
+                and accepted
+                and authorised
+                and context_present
+                and reportable_scope
+            )
+            if not reportable_scope:
                 reasons.append('DEVELOPER_PREVIEW_EVIDENCE_NOT_REPORTABLE')
+            concepts['report_viewable'] = {
+                'value': viewable,
+                'reason': None if viewable else (reasons[0] if reasons else 'CQ_REPORT_NOT_ELIGIBLE'),
+                'mode': 'FINAL' if viewable else None,
+                'findings_included': authorised and viewable,
+            }
 
             return {
-                'contract_version': 'cq-report-eligibility/1',
+                'contract_version': 'cq-report-eligibility/2',
                 'assessment_id': str(assessment_id),
                 'campaign_id': str(campaign['id']),
                 'release_id': str(campaign['release_id']),
                 'concepts': concepts,
                 'view_report_available': viewable,
-                'findings_available': authorised,
+                'report_preview_available': context_present,
+                'findings_available': authorised and viewable,
+                'collection_closure_required': False,
                 'reasons': reasons,
                 'evidence_scope': progress['evidence_scope'],
                 'real_reportable': progress['real_reportable'],
                 'progress': progress,
-                'note': ('Reaching the operational target does not establish '
-                         'scientific sufficiency; a computed measurement does not '
-                         'authorise findings.'),
+                'note': ('The saved respondent target is a respondent-count '
+                         'requirement, not scientific sufficiency. Collection '
+                         'closure is not required to open an already admissible '
+                         'report.'),
             }
 
     # -- write: target ----------------------------------------------------

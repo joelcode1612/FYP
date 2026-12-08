@@ -11,11 +11,11 @@
 ///
 /// * the path parameter is the **M2** assessment id, the same id the publication
 ///   and composed routes take — not the marketplace assessment id;
-/// * the respondent target is **not** a publication gate. It is the
-///   entrepreneur's own planning figure, and it is stored on the server so it
-///   survives a reload, a logout, a device change and an application restart. It
-///   used to live only in component state, which meant the number a reader typed
-///   disappeared the moment the page reloaded;
+/// * the respondent target is the **minimum number of valid completed
+///   respondents required before report access can be considered**. It is stored
+///   on the server so it survives a reload, a logout, a device change and an
+///   application restart. It used to live only in component state, which meant
+///   the number a reader typed disappeared the moment the page reloaded;
 /// * collection progress is **derived by the server** from persisted sessions,
 ///   receipts and measurement snapshots. This client never computes a count, and
 ///   a value it does not receive is rendered as unknown rather than as zero.
@@ -109,6 +109,96 @@ class CollectionSnapshot {
       (closure?['closed_below_target'] as bool?) ?? false;
 
   int? get openSessionsCount => openSessions;
+}
+
+/// The server's answer to "may the owner open the assessment report".
+///
+/// The collection read and the eligibility read are deliberately separate:
+/// collection can be readable while its respondent target is unmet, and an
+/// eligibility read can be unavailable while the saved target is still visible.
+/// The button must therefore fail closed only on the gate, never erase the
+/// progress figures the collection endpoint did provide.
+class ReportEligibilitySnapshot {
+  const ReportEligibilitySnapshot(this.raw);
+
+  final Map<String, dynamic> raw;
+
+  Map<String, dynamic> get _concepts =>
+      (raw['concepts'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
+
+  bool get available => raw['view_report_available'] == true;
+
+  /// The older preview distinction is preserved separately: a report context
+  /// may exist while the owner-facing gate is closed.
+  bool get previewAvailable => raw['report_preview_available'] == true;
+
+  bool get findingsAvailable => raw['findings_available'] == true;
+
+  bool get collectionClosureRequired =>
+      raw['collection_closure_required'] == true;
+
+  bool? get respondentCountRequirementSatisfied {
+    final concept = _concepts['respondent_count_requirement_satisfied'];
+    if (concept is! Map) return null;
+    final value = concept['value'];
+    return value is bool ? value : null;
+  }
+
+  String? get blockingReason {
+    final reasons = raw['reasons'];
+    if (reasons is List && reasons.isNotEmpty) {
+      final first = reasons.first;
+      if (first is String && first.isNotEmpty) return first;
+    }
+    final concept = _concepts['report_viewable'];
+    if (concept is Map && concept['reason'] is String) {
+      final reason = concept['reason'] as String;
+      if (reason.isNotEmpty) return reason;
+    }
+    return null;
+  }
+}
+
+/// Transport port for the existing report-eligibility endpoint. No new report
+/// gate is introduced in the browser: the server remains the only authority.
+abstract interface class Stage5ReportEligibilityPort {
+  Future<ApiResult<ReportEligibilitySnapshot>> read({
+    required String assessmentId,
+  });
+}
+
+final class Stage5ReportEligibilityApi implements Stage5ReportEligibilityPort {
+  const Stage5ReportEligibilityApi();
+
+  @override
+  Future<ApiResult<ReportEligibilitySnapshot>> read({
+    required String assessmentId,
+  }) async {
+    final path =
+        '$_base/${Uri.encodeComponent(assessmentId)}/collection/report-eligibility';
+    final response = await WebAuth.requestDetailed(path);
+    if (response['ok'] != true) {
+      return ApiResult<ReportEligibilitySnapshot>.error(
+        AssessmentFailure(
+          status: response['status'] as int?,
+          code: response['code'] as String?,
+          message: response['message'] as String? ??
+              'Report eligibility could not be checked.',
+        ),
+      );
+    }
+    final payload = response['body'];
+    if (payload is! Map<String, dynamic>) {
+      return ApiResult<ReportEligibilitySnapshot>.error(
+        const AssessmentFailure(
+          message: 'The report eligibility response was not readable.',
+        ),
+      );
+    }
+    return ApiResult<ReportEligibilitySnapshot>.success(
+      ReportEligibilitySnapshot(payload),
+    );
+  }
 }
 
 /// Transport port, so a component test can render a recorded snapshot without

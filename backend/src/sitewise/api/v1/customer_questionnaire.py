@@ -168,24 +168,31 @@ def get_publication_service():
 
 
 def get_collection_state_service():
-    """Respondent target and collection lifecycle (DD-097).
+    """Respondent target, progress and report eligibility (DD-097).
 
     Runs as ``p1_ee01_runtime`` — the CQ *write* principal — not the publisher
     and not the M2 read-only login. Publishing starts a collection; configuring
     and ending one is a different act with a different principal, which is why
     the migration grants the publisher SELECT only.
+
+    The configured login is allowed to be a nonprivileged member of that NOLOGIN
+    role, the same path ``get_cq_engine`` and ``bind_cq_principal`` already use
+    for respondent sessions. Requiring the DSN username to literally be the
+    role name made every collection read unavailable in the deployed database.
     """
     from sqlalchemy.engine import make_url
+    from sitewise.repositories.cq_repository import get_cq_engine
     from sitewise.services.cq_collection_state_service import CollectionStateService
-    raw=settings.ee01_database_url.get_secret_value()
+    raw=(settings.cq_execution_database_url.get_secret_value()
+         or settings.ee01_database_url.get_secret_value())
     if not raw:
         raise HTTPException(503,detail={'code':'CQ_COLLECTION_STATE_TARGET_UNVERIFIED'})
     url=make_url(raw)
     if (url.drivername!='postgresql+psycopg2'
             or url.database!=settings.ee01_expected_database
-            or url.username!='p1_ee01_runtime'):
+            or not url.username):
         raise HTTPException(503,detail={'code':'CQ_COLLECTION_STATE_TARGET_UNVERIFIED'})
-    return CollectionStateService(_ee01_engine(raw))
+    return CollectionStateService(get_cq_engine())
 
 
 Collection=Annotated[object,Depends(get_collection_state_service)]
@@ -262,7 +269,19 @@ def measurement_readback(assessment_id:UUID,campaign_id:UUID,snapshot_id:UUID,us
 
 
 @router.get('/assessments/{assessment_id}/campaigns/{campaign_id}/measurements/{snapshot_id}/report-readback')
-def measurement_report_readback(assessment_id:UUID,campaign_id:UUID,snapshot_id:UUID,user:Owner,service:Ee01,response:Response):
+def measurement_report_readback(assessment_id:UUID,campaign_id:UUID,snapshot_id:UUID,user:Owner,
+                                service:Ee01,collection:Collection,response:Response):
+    """Report context, admitted only when the collection gate passes.
+
+    The eligibility service is the single backend authority for both the Stage 5
+    button and this direct report API. A caller cannot skip the UI and read a
+    report before the saved respondent target and the existing integrity,
+    readiness and authorization gates pass.
+    """
+    eligibility=collection.report_eligibility(user.user_id,assessment_id)
+    if not eligibility.get('view_report_available'):
+        reasons=eligibility.get('reasons') or ['CQ_REPORT_NOT_ELIGIBLE']
+        raise CqRefused(reasons[0],409)
     return call(response,lambda:service.report_readback(user.user_id,assessment_id,campaign_id,snapshot_id,
                                                         synthetic_preview=_synthetic_preview(user)))
 
