@@ -645,16 +645,36 @@ class _StageFourQuestionDevelopmentState
   Component _preparationFailureDetails(
     Stage4DevelopmentState state,
     ({int requested, int generated, int remaining, int? percent}) counts,
-  ) =>
-      div([
-        if (state.generationMessage != null)
-          p([Component.text(state.generationMessage!)]),
-        div(classes: 's4d-v2__metrics', [
+  ) {
+    // When neither a campaign report nor a batch result exists, the server
+    // holds no counts for this attempt: generation never initialized. Zeroes
+    // here would fabricate an authoritative-looking result, so the metrics
+    // say "unavailable" and the sentence states why instead.
+    final initialized = state.recovery != null || state.batch != null;
+    return div([
+      if (state.generationMessage != null)
+        p([Component.text(state.generationMessage!)]),
+      div(classes: 's4d-v2__metrics', [
+        if (initialized) ...[
           _preparationMetric('Requested', '${counts.requested}'),
           _preparationMetric('Saved', '${counts.generated}'),
           _preparationMetric('Unresolved', '${counts.remaining}'),
+        ] else ...[
+          _preparationMetric('Requested', '—'),
+          _preparationMetric('Saved', '—'),
+          _preparationMetric('Unresolved', '—'),
+        ],
+      ]),
+      if (!initialized)
+        p(classes: 'muted', [
+          Component.text(
+            'Generation did not initialize, so the server holds no campaign '
+            'counts for this attempt. These values are unavailable rather '
+            'than zero.',
+          ),
         ]),
-      ]);
+    ]);
+  }
 
   Component _preparationValidatedSummary(Stage4DevelopmentState state) =>
       div(classes: 's4d-v2__metrics', [
@@ -1375,7 +1395,70 @@ class _StageFourQuestionDevelopmentState
 
   Component _recoveryDialog(Stage4DevelopmentState state) {
     final report = state.recovery;
-    if (report == null) return div(const []);
+    if (report == null) {
+      // No campaign exists: this failure happened before generation
+      // initialized, so question recovery is neither possible nor honest to
+      // offer. The previous branch here rendered an empty div, which read to
+      // the owner as a dead Fix button. Offer the initialization retry
+      // instead: the refusal happened before any provider dispatch, so there
+      // is no unknown provider outcome to reconcile and no budget was spent.
+      return SitewiseDialog(
+        title: 'Generation did not start',
+        ariaLabel: 'Adaptive generation initialization failure',
+        panelClass: 's4d-recovery-dialog',
+        onClose: _closeRecoveryPopup,
+        body: div(classes: 's4d-recovery', [
+          div(classes: 's4d-recovery__header', [
+            div(classes: 's4d-recovery__heading', [
+              h3([Component.text('Generation did not start')]),
+              span(classes: 's4d-recovery__status', [
+                Component.text('Nothing was generated'),
+              ]),
+            ]),
+            button(
+              classes: 'btn btn--ghost s4d-recovery__close',
+              attributes: const {
+                'type': 'button',
+                'aria-label': 'Close dialog',
+              },
+              events: events(onClick: _closeRecoveryPopup),
+              [const Icon('close', label: 'Close dialog')],
+            ),
+          ]),
+          p(classes: 's4d-recovery__description', [
+            Component.text(
+              state.generationMessage ??
+                  'The generation request was refused by the server before a '
+                  'campaign was created.',
+            ),
+          ]),
+          p([
+            Component.text(
+              'No provider dispatch was made for this attempt and no budget '
+              'was consumed, so there is no shortfall to recover. Retrying '
+              'initializes a new generation campaign for the same selection.',
+            ),
+          ]),
+          div(classes: 's4d-recovery__actions', [
+            button(
+              classes: 'btn btn--ghost',
+              attributes: const {'type': 'button'},
+              events: events(onClick: _closeRecoveryPopup),
+              [Component.text('Close')],
+            ),
+            button(
+              classes: 'primary',
+              attributes: const {'type': 'button'},
+              events: events(onClick: () {
+                _closeRecoveryPopup();
+                _notifier.generate();
+              }),
+              [Component.text('Retry generation')],
+            ),
+          ]),
+        ]),
+      );
+    }
     final eligible = _recoveryEligibleQuantity(report);
     final generated = report.persisted;
     final ineligible = report.remaining - eligible;
