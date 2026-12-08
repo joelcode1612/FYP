@@ -327,8 +327,35 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         manifest['recovery_acknowledgement']=recovery_acknowledgement
         manifest['cumulative_dispatch_ceiling']=recovery_acknowledgement['cumulative_dispatch_ceiling']
         manifest['prior_reserved_dispatches']=recovery_acknowledgement['cumulative_dispatch_ceiling']-remaining
+    # CP20 (owner-approved 2026-12-09): report how many of the planned calls are
+    # already covered by a valid, unused, exactly-bound consent slot. This is a
+    # read-only count using the SAME predicate ``issue()`` resolves with, so the
+    # flag can never name a slot the dispatch itself would refuse: single-use,
+    # unexpired, unrevoked, owner-bound, exact input/prompt/model/quantity/hash.
+    # When every call is covered, the client may dispatch without a redundant
+    # consent prompt; nothing here creates consent or widens scope.
+    covered = 0
+    if calls:
+        with engine.connect() as conn:
+            _bind(conn, actor_id)
+            for call in calls:
+                n = conn.execute(text(f"""SELECT count(*) FROM {TABLE}
+                    WHERE owner_user_id=:u AND assessment_id=:a AND confirmation_id=:c
+                      AND objective_id=:o AND input_sha256=:input AND prompt_sha256=:prompt
+                      AND model=:model AND endpoint=:endpoint AND quantity=:q
+                      AND context_packet_hash=:hash AND consumed_at IS NULL
+                      AND revoked_at IS NULL AND expires_at>now()"""),
+                    {'u': str(actor_id), 'a': str(assessment_id), 'c': call['confirmation_id'],
+                     'o': call['objective_id'], 'input': call['input_sha256'],
+                     'prompt': call['prompt_sha256'], 'model': call['model'],
+                     'endpoint': call['endpoint'], 'q': call['quantity'],
+                     'hash': call['bcb_fingerprint']}).scalar_one()
+                if n:
+                    covered += 1
+    manifest['covered_by_existing_consent'] = covered
     return {'manifest':manifest,'manifest_sha256':digest(manifest),
-            'schema_adopted':schema,'ready_for_consent':schema and bool(calls)}
+            'schema_adopted':schema,'ready_for_consent':schema and bool(calls),
+            'ready_for_covered_dispatch':schema and bool(calls) and covered == len(calls)}
 
 
 def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,

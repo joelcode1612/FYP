@@ -23,6 +23,7 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     super.key,
     required this.args,
     required this.questionsConfirmed,
+    this.waiting = false,
   });
 
   final Stage4DevelopmentArgs args;
@@ -33,6 +34,11 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   /// recorded as confirmed. This is a display gate only: every execution route
   /// independently re-reads the authoritative pool.
   final bool questionsConfirmed;
+
+  /// CP16: true while question preparation above is still incomplete. The
+  /// sections stay visible and state their exact waiting prerequisites; every
+  /// execution action inside remains disabled by its own backend gate.
+  final bool waiting;
 
   @override
   Component build(BuildContext context) {
@@ -70,6 +76,24 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
           state.policyAdopted ? 'ok' : state.wholePoolReady ? 'info' : 'held',
         ),
       ]),
+      // CP16: the waiting banner names the exact missing prerequisites so the
+      // visible-but-blocked sections are understandable. It is a status, not
+      // an error, and it disables nothing on its own — each action below is
+      // disabled by its own backend gate.
+      if (waiting)
+        div(classes: 's4d-ar__gate', [
+          strong([Component.text('Waiting on question preparation')]),
+          p([
+            Component.text(
+              !questionsConfirmed
+                  ? 'These sections show their current preparation state, but '
+                      'their actions stay unavailable until a question '
+                      'selection is confirmed in Section 1.'
+                  : 'These sections are visible for review; their actions '
+                      'unlock when the preparation above finishes.',
+            ),
+          ]),
+        ]),
       if (!questionsConfirmed)
         div(classes: 's4d-ar__gate', [
           strong([Component.text('Confirm the question pool first')]),

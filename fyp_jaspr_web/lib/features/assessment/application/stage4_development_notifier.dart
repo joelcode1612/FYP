@@ -1697,6 +1697,30 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       return;
     }
 
+    // CP20 (owner-approved): when every planned call is already covered by a
+    // valid, unused, exactly-bound consent slot, dispatch directly. The
+    // backend resolves those slots per call at issuance — the same predicate
+    // this flag was computed with — so no new consent row is created, nothing
+    // is replayed, and scope, budget, revision and expiry all still bind.
+    // Partial coverage still routes through the consent disclosure: mixing a
+    // covered call with a fresh grant in one silent pass would make the
+    // owner's acknowledgement impossible to read honestly.
+    if (manifest['ready_for_covered_dispatch'] == true) {
+      final covered = manifest['covered_by_existing_consent'];
+      _pendingExecutionKind = Stage4ExecutionKind.manualRecovery;
+      state = state.copyWith(
+        generating: false,
+        clearGenerationMessage: true,
+        generationFailed: false,
+        generationMessage:
+            'Retry covered by $covered existing unused authorization slot'
+            '${covered == 1 ? '' : 's'} — no new consent needed. Dispatching '
+            'the same bound scope.',
+      );
+      await _dispatchCanonical(args, objectiveIds, dispatchable);
+      return;
+    }
+
     _consentBinding = args;
     _consentObjectives = List<String>.unmodifiable(objectiveIds);
     _consentQuantity = dispatchable;

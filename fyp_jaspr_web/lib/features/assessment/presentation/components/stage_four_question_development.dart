@@ -60,6 +60,7 @@ class StageFourQuestionDevelopment extends StatefulComponent {
     required this.marketplaceAssessmentId,
     this.onContinue,
     this.onCompleteMissingInputs,
+    this.onStage4StateChanged,
     this.workflowReadiness,
   });
 
@@ -76,6 +77,12 @@ class StageFourQuestionDevelopment extends StatefulComponent {
   /// Opens Stage 5. Null disables the control.
   final void Function()? onContinue;
   final void Function()? onCompleteMissingInputs;
+
+  /// CP19: invoked after a Stage 4 action changes persisted state (selection
+  /// confirmation, a generation pass). The workspace refetches the
+  /// authoritative `/workflow-readiness` payload so the checklist and the
+  /// shared stepper reflect the new verdict instead of a stale snapshot.
+  final Future<void> Function()? onStage4StateChanged;
 
   /// The workspace's read-only `/workflow-readiness` payload.
   ///
@@ -293,15 +300,18 @@ class _StageFourQuestionDevelopmentState
         if (!_preparationDropped &&
             (state.questionsRead || state.questions.isNotEmpty))
           _questionsPanel(state),
-        // Adaptive Routing stays after the confirmed pool. It keeps its own
-        // consent, review and adoption acts; a successful proposal never
-        // becomes an implied adoption.
-        if (!_preparationDropped &&
-            state.binding != null &&
-            _designValidated(state))
+        // CP16: Sections 2 and 3 mount whenever the assessment has a routing
+        // binding, even while generation or confirmation is incomplete. Panel
+        // visibility is separate from action eligibility: the routing panel
+        // renders its own waiting and blocked states, and every execution
+        // control inside it stays disabled until its backend prerequisite is
+        // genuinely satisfied. Hiding the sections entirely made the owner
+        // guess at prerequisites the interface never named.
+        if (!_preparationDropped && state.binding != null)
           Stage4AdaptiveRoutingPanel(
             args: state.binding!,
             questionsConfirmed: state.confirmed,
+            waiting: !_designValidated(state),
           ),
       ],
       p(classes: 'note', [
@@ -1916,7 +1926,14 @@ class _StageFourQuestionDevelopmentState
           'type': 'button',
           if (!canConfirm) ...{'disabled': 'true', 'title': confirmBlock},
         },
-        events: events(onClick: _notifier.confirmSelected),
+        events: events(onClick: () async {
+          await _notifier.confirmSelected();
+          if (!mounted) return;
+          // CP19: the confirmation (or its refusal) changed persisted state.
+          // Refresh the authoritative readiness so 'Questionnaire preparation
+          // completed' and the shared stepper cannot go stale.
+          await component.onStage4StateChanged?.call();
+        }),
         [Component.text('Confirm questions')],
       ),
       // Only a real blocker is named. An empty draft selection is a normal

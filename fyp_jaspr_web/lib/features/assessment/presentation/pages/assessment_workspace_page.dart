@@ -2963,6 +2963,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
                 _openStageWhenEnterable(record, 'business_requirements'),
             onContinue: () =>
                 _openStageWhenEnterable(record, 'assessment_report'),
+            onStage4StateChanged: () =>
+                _refreshWorkflowReadiness(record.assessmentId, afterWrite: true),
             // The rail's completion tick must be the same server verdict the
             // shared stepper renders, not a receipt from a generation campaign.
             workflowReadiness: _workflowReadiness,
