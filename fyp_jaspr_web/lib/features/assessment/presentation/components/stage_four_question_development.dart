@@ -278,9 +278,15 @@ class _StageFourQuestionDevelopmentState
           _adaptivePreparationPanel(state),
         ],
         // The questionnaire list is an owner review surface, not a fixture.
-        // It is shown only after the server confirms the current question pool
-        // and the owner has not dropped preparation for this binding.
-        if (!_preparationDropped && _designValidated(state))
+        // Visibility follows what the server actually persisted, not whether
+        // the latest generation pass completed: a partially unsuccessful pass
+        // must not hide the questions it did save, and closing or deferring
+        // recovery must not hide them either. Confirmation and Adaptive
+        // Routing readiness are separate concerns with their own gates below;
+        // neither one decides whether saved questions can be reviewed. Only
+        // the owner's explicit Drop defers this surface.
+        if (!_preparationDropped &&
+            (state.questionsRead || state.questions.isNotEmpty))
           _questionsPanel(state),
         // Adaptive Routing stays after the confirmed pool. It keeps its own
         // consent, review and adoption acts; a successful proposal never
@@ -526,6 +532,26 @@ class _StageFourQuestionDevelopmentState
               },
               events: events(onClick: _notifier.generate),
               [Component.text('Generate Adaptive Design')],
+            )
+          : null,
+      // A validated design is not the end of preparation: the notifier's
+      // generate() supports subsequent passes, and the backend owns the pass
+      // ceiling, consent, duplicate detection and per-revision budget. The
+      // control is labelled for what it does — adding candidates — and is
+      // distinct from recovery, which retries the missing scope only.
+      moreControl: view == AdaptivePreparationViewV2.validated &&
+              !_preparationDropped
+          ? button(
+              classes: 'primary full',
+              attributes: {
+                'type': 'button',
+                if (!readyToGenerate) ...{
+                  'disabled': 'true',
+                  'title': 'Select at least one research objective.',
+                },
+              },
+              events: events(onClick: _notifier.generate),
+              [Component.text('Generate more questions')],
             )
           : null,
       resumeControl: view == AdaptivePreparationViewV2.dropped
@@ -1531,17 +1557,24 @@ class _StageFourQuestionDevelopmentState
           onClick: _retryRecovery,
           variant: 'accent',
         ),
-        a(
-          href: '#s4d-generated-questions',
-          classes: 'btn btn--secondary s4d-recovery__review',
-          events: events(onClick: _closeRecoveryPopup),
-          [Component.text('Review generated questions')],
-        ),
-        ActionButton(
-          'Decide later',
-          onClick: _closeRecoveryPopup,
-          variant: 'ghost',
-        ),
+        // The review link is only offered when there is something to review:
+        // with zero saved questions the anchor target does not exist and the
+        // action would silently do nothing, which is exactly the dead-control
+        // pattern this dialog was corrected for. Availability follows the
+        // campaign's own persisted count — the same number the saved sentence
+        // above reports — or loaded candidates; with neither, the saved
+        // sentence already explains what happened instead.
+        if (report.persisted > 0 || state.questions.isNotEmpty)
+          a(
+            href: '#s4d-generated-questions',
+            classes: 'btn btn--secondary s4d-recovery__review',
+            events: events(onClick: _closeRecoveryPopup),
+            [Component.text('Review generated questions')],
+          ),
+        // "Decide later" removed (CP07): it duplicated the dialog's own close
+        // control and did nothing else. Closing always preserved saved
+        // questions and the unresolved-generation information, so no separate
+        // deferral act existed to keep.
       ],
     );
   }

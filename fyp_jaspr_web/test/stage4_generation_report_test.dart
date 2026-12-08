@@ -742,7 +742,10 @@ void main() {
     expect(find.textContaining('available for retry'), findsNothing);
     expect(find.text('Retry 2 missing questions'), findsOneComponent);
     expect(find.text('Review generated questions'), findsComponents);
-    expect(find.text('Decide later'), findsOneComponent);
+    // CP07: "Decide later" was removed — it duplicated the dialog's own
+    // close control. Closing (×) is the only deferral act, and it preserves
+    // saved questions and the unresolved-generation information.
+    expect(find.text('Decide later'), findsNothing);
     expect(find.text('Close recovery dialog'), findsComponents);
     expect(find.textContaining("You've requested"), findsNothing);
   });
@@ -778,16 +781,18 @@ void main() {
       ),
       findsOneComponent,
     );
+    // CP07: the ghost "Decide later" twin of the close control is gone.
+    expect(find.text('Decide later'), findsNothing);
     expect(
       find.ancestor(
-        of: find.text('Decide later'),
-        matching: withClass('btn--ghost'),
+        of: find.text('Close recovery dialog'),
+        matching: withClass('s4d-recovery__close'),
       ),
       findsOneComponent,
     );
   });
 
-  testComponents('decide later closes the popup and it can be reopened', (
+  testComponents('closing the popup preserves it and it can be reopened', (
     tester,
   ) async {
     await _mount(tester, _partialCampaign());
@@ -798,7 +803,7 @@ void main() {
 
     await tester.click(
       find.ancestor(
-        of: find.text('Decide later'),
+        of: find.text('Close recovery dialog'),
         matching: find.tag('button'),
       ),
     );

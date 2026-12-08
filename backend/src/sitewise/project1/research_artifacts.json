@@ -65,6 +65,13 @@
       "sha256": "5d3f3fb2e23b807b9a82435d14296ed2e0df4a2bf2e08146b070f442a9a16d30",
       "purpose": "active-integrity"
     },
+    "QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_ADAPTIVE_AWARE_2": {
+      "kind": "prompt-content",
+      "key": "QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_ADAPTIVE_AWARE_2",
+      "version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1-AA-2",
+      "sha256": "dafb391446a07dae2b993c466a9843bdca4218ccdd386be9c57008c016122978",
+      "purpose": "active-integrity"
+    },
     "QG_V7_DRAFT_02_CANDIDATE": {
       "kind": "prompt-content",
       "key": "QG_V7_DRAFT_02_CANDIDATE",
@@ -77,6 +84,22 @@
       "key": "ROUTING_DESIGN_POOL",
       "version": "AR-LT-PROMPT-4-POOL-2",
       "sha256": "7bd5fdf6e175416db6407e70fe1f5bda6101b8dff08853e051a94a53c6120faa",
+      "purpose": "active-integrity"
+    },
+    "AR_APPLICATION_FULL_POOL_AMENDMENT": {
+      "kind": "text-constant",
+      "module": "sitewise.services.adaptive_full_pool_ar",
+      "attribute": "FULL_POOL_AMENDMENT",
+      "version": "AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-1",
+      "sha256": "788671ebc3b7c4356ed7b57dc68d4230daec45154fe5fdf0aee7d482f0bd8630",
+      "purpose": "active-integrity"
+    },
+    "AR_APPLICATION_STRICT_DEPENDENCY_AMENDMENT": {
+      "kind": "text-constant",
+      "module": "sitewise.services.adaptive_full_pool_ar",
+      "attribute": "STRICT_DEPENDENCY_AMENDMENT",
+      "version": "AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-STRICTDEP-1",
+      "sha256": "8df69320307d456dc2fdd7bef87b54b99d8df1c4150f58a360b9d423c00f3fc0",
       "purpose": "active-integrity"
     }
   }

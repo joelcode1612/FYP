@@ -24,6 +24,7 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
     required this.statusLabel,
     this.quantityControl,
     this.generateControl,
+    this.moreControl,
     this.resumeControl,
     this.fixControl,
     this.dropControl,
@@ -36,6 +37,13 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
   final String statusLabel;
   final Component? quantityControl;
   final Component? generateControl;
+
+  /// Offered once a validated design exists: a subsequent generation pass
+  /// against the same revision. The backend still owns the pass ceiling,
+  /// consent, duplicate detection and per-revision budget; this control only
+  /// makes the supported action reachable. Distinct from recovery, which
+  /// retries the *missing* scope of the current campaign.
+  final Component? moreControl;
   final Component? resumeControl;
   final Component? fixControl;
   final Component? dropControl;
@@ -109,6 +117,8 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
           div(classes: 's4d-v2__success', [
             Component.text('Provisional design validated against the current question versions.'),
           ]),
+        if (view == AdaptivePreparationViewV2.validated && moreControl != null)
+          div(classes: 's4d-v2__actions', [moreControl!]),
       ],
     );
   }

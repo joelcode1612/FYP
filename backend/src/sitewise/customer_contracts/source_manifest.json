@@ -1,6 +1,6 @@
 {
-  "source_root": "C:\\Users\\HP\\OneDrive\\Desktop\\Project1\\New_Goal",
-  "target_backend": "C:\\Users\\HP\\OneDrive\\Desktop\\sport-marketplace\\FYP\\backend",
+  "source_root": "<original-author-machine>/Project1/New_Goal",
+  "target_backend": "<repository-root>/backend",
   "status": "CANDIDATE_ONLY",
   "files": {
     "reference/a2_router_lib.py": "3470f9609302f855131bbcd2801350d307bb5f0dc6a57f3081c0b562e6948531",

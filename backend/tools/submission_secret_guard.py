@@ -40,7 +40,19 @@ CONTENT_RULES = (
     ("SUPABASE_SERVICE_KEY", re.compile(r"sb_secret_[A-Za-z0-9_-]{20,}")),
     ("SCRAM_VERIFIER", re.compile(r"SCRAM-SHA-256\$")),
     ("PRIVATE_KEY_BLOCK", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
-    ("POSTGRES_DSN_WITH_PASSWORD", re.compile(r"postgres(?:ql)?://[^\s:/]+:[^\s@]+@")),
+    #: A ``{name}`` or ``%s`` segment is a template, not a credential. The
+    #: tooling builds DSNs from environment variables, so a literal match on
+    #: the template would report a finding where none exists and bury a real
+    #: one.
+    #:
+    #: The exclusion applies to the **password segment only**. An earlier form
+    #: also skipped a templated *user* segment, which meant
+    #: ``postgresql://{user}:hunter2@host`` — a templated user with a genuine
+    #: literal password — was silently treated as harmless. That is the exact
+    #: failure mode this rule must not have, so the user part is unconstrained
+    #: and only the password is allowed to be a placeholder.
+    ("POSTGRES_DSN_WITH_PASSWORD", re.compile(
+        r"postgres(?:ql)?://[^\s:/]*:(?!\{)(?!%s)[^\s@]+@")),
     ("TOKENHARBOR_KEY", re.compile(r"thk_[A-Za-z0-9]{20,}")),
 )
 

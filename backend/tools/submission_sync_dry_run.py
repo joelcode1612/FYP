@@ -18,6 +18,7 @@ import argparse
 import csv
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -34,10 +35,21 @@ INCLUDE_CLASSES = {
 }
 REBUILD_CLASSES = {"STALE_COMPILED_BUNDLE"}
 KEEP_CLASSES = {"SUBMISSION_SPECIFIC_REQUIRED", "INTENTIONAL_SUBMISSION_VARIANT"}
-# Owner-directed portability pin: the audited manifest classified this as
-# dev-only before the clean submission was known to lack it. It is required to
-# reproduce Flutter 3.44.6 and contains no secrets.
-FORCE_INCLUDE = {".fvmrc", ".nvmrc"}
+# Owner-directed portability pins. Each overrides an audited classification that
+# was made before the clean submission was known to need the file.
+FORCE_INCLUDE = {
+    # Required to reproduce Flutter 3.44.6; contains no secrets.
+    ".fvmrc",
+    # Node runtime pin; contains no secrets.
+    ".nvmrc",
+    # Required analysis/configuration resource, NOT development-only. Without
+    # it a clean clone loses the lint baseline AND reports two errors, because
+    # `lib/main.server.dart` imports a build-generated options file that the
+    # exclusion list is what suppresses. Found by analysing the candidate
+    # itself; the development tree masks the defect because the file is present.
+    "fyp_jaspr_web/analysis_options.yaml",
+    "fyp_mobile_app/analysis_options.yaml",
+}
 EXCLUDE_CLASSES = {
     "DEV_RUNTIME_EVIDENCE_OR_CACHE",
     "DEV_ONLY_EXCLUDED",
@@ -49,6 +61,65 @@ EXCLUDE_CLASSES = {
     "UNWANTED_BACKUP_ARTIFACT",
     "SENSITIVE_EXCLUDE",
 }
+
+#: Resolved REVIEW dispositions (CP-SUB02). Each entry is an evidence-based
+#: decision recorded in code so the plan is reproducible and auditable. Keys
+#: ending in ``/`` are prefixes.
+REVIEW_DECISIONS: dict[str, tuple[str, str]] = {
+    # 797 sibling paths under backend/reports/ are already EXCLUDE and the
+    # submission ships no reports at all; these are new, not different in kind.
+    # Scanned for credentials and personal data: none found, so exclusion is
+    # for relevance and coherence, not secrecy.
+    "backend/reports/final_verification_20261209/": (
+        "EXCLUDE",
+        "development-time DB verification evidence; submission ships no reports",
+    ),
+    # Imported only by backend/tests/project1/test_adaptive_prompt_registry.py,
+    # which is itself TEST_NOT_SHIPPED. Not reachable at runtime.
+    "backend/src/sitewise/project1/adaptive_aware_qg_experiment.py": (
+        "EXCLUDE",
+        "test-only dependency of a TEST_NOT_SHIPPED module; not application source",
+    ),
+    "backend/tools/submission_secret_guard.py": (
+        "EXCLUDE",
+        "development-only submission tooling; not required to install, run or assess",
+    ),
+    "backend/tools/submission_sync_dry_run.py": (
+        "EXCLUDE",
+        "development-only submission tooling; not required to install, run or assess",
+    ),
+    # Deliberate, documented exception to TEST_NOT_SHIPPED: this is the only
+    # executable proof that the SEC-05 correction rejects forged, modified,
+    # foreign and expired tokens, and that no token is issued when unsigned.
+    "backend/verification/test_address_confirmation_security.py": (
+        "ADD",
+        "required verification test proving the SEC-05 fail-closed contract",
+    ),
+    "backend/verification/test_prompt_integrity_coverage.py": (
+        "ADD",
+        "required verification test proving the F-01 adopted-prompt integrity coverage",
+    ),
+    "backend/verification/test_secret_guard_placeholder.py": (
+        "EXCLUDE",
+        "its subject (backend/tools/submission_secret_guard.py) is dev-only "
+        "tooling and is not shipped, so the test fails at import in a clean clone",
+    ),
+}
+
+#: Deletions the owner explicitly approved (CP-SUB02-A).
+APPROVED_DELETIONS = {
+    "fyp_jaspr_web/lib/features/assessment/presentation/components/research_objective_card.dart",
+}
+
+
+def review_decision(rel: str) -> tuple[str, str] | None:
+    """Resolve an explicit REVIEW disposition, exact path first then prefix."""
+    if rel in REVIEW_DECISIONS:
+        return REVIEW_DECISIONS[rel]
+    for key, value in REVIEW_DECISIONS.items():
+        if key.endswith("/") and rel.startswith(key):
+            return value
+    return None
 
 
 def git_paths(root: Path) -> list[str]:
@@ -98,7 +169,12 @@ def build_rows(dev: Path, submission: Path, manifest: dict[str, dict[str, str]])
     # worktree. Treat only physically present files as candidate sources, so a
     # dev-side deletion remains visible as a submission-only path.
     dev_present = {rel for rel in dev_paths if (dev / rel).is_file()}
-    sub_paths = set(git_paths(submission))
+    # The same applies on the submission side. After a deletion has been
+    # applied it is still tracked until committed, so hashing it would raise
+    # FileNotFoundError. Presence, not tracking, decides whether there is
+    # content to compare.
+    sub_tracked = set(git_paths(submission))
+    sub_present = {rel for rel in sub_tracked if (submission / rel).is_file()}
     rows: list[dict[str, str]] = []
 
     for rel in sorted(dev_present):
@@ -115,7 +191,7 @@ def build_rows(dev: Path, submission: Path, manifest: dict[str, dict[str, str]])
                 "reason": "secret/exclusion rule: " + ",".join(rules),
             })
             continue
-        if classification in EXCLUDE_CLASSES:
+        if classification in EXCLUDE_CLASSES and rel not in FORCE_INCLUDE:
             rows.append({
                 "path": rel,
                 "action": "EXCLUDE",
@@ -127,14 +203,16 @@ def build_rows(dev: Path, submission: Path, manifest: dict[str, dict[str, str]])
             continue
 
         dev_hash = normalized_hash(dev_file)
-        if rel in sub_paths:
+        if rel in sub_present:
             sub_hash = normalized_hash(submission / rel)
             if classification in KEEP_CLASSES:
                 action, reason = "KEEP_SUBMISSION_VARIANT", "submission-specific or intentional variant"
+            elif dev_hash == sub_hash:
+                # Equality wins over the REBUILD classification: a generated
+                # bundle that already matches its source needs no rebuild.
+                action, reason = "KEEP", "content identical"
             elif classification in REBUILD_CLASSES:
                 action, reason = "REBUILD", "compiled/generated output; rebuild from source"
-            elif dev_hash == sub_hash:
-                action, reason = "KEEP", "content identical"
             else:
                 action, reason = "UPDATE", "development content differs"
             rows.append({
@@ -146,7 +224,10 @@ def build_rows(dev: Path, submission: Path, manifest: dict[str, dict[str, str]])
                 "reason": reason,
             })
         else:
-            if classification in INCLUDE_CLASSES or rel in FORCE_INCLUDE:
+            decision = review_decision(rel)
+            if decision is not None:
+                action, reason = decision
+            elif classification in INCLUDE_CLASSES or rel in FORCE_INCLUDE:
                 action, reason = "ADD", "required source missing from submission"
             elif classification in KEEP_CLASSES:
                 action, reason = "ADD", "submission-specific path already classified"
@@ -161,13 +242,16 @@ def build_rows(dev: Path, submission: Path, manifest: dict[str, dict[str, str]])
                 "reason": reason,
             })
 
-    for rel in sorted(sub_paths - dev_present):
+    for rel in sorted(sub_present - dev_present):
         classification = manifest.get(rel, {}).get("classification", "")
         rules = path_guard_findings(rel)
         if rules:
             action, reason = "REMOVE_SECRET", "secret/exclusion rule: " + ",".join(rules)
         elif classification == "DEV_DELETION_PENDING_APPROVAL":
-            action, reason = "DELETE_PENDING_APPROVAL", "development deletion requires owner approval"
+            if rel in APPROVED_DELETIONS:
+                action, reason = "DELETE_APPROVED", "owner approved propagating the development deletion"
+            else:
+                action, reason = "DELETE_PENDING_APPROVAL", "development deletion requires owner approval"
         else:
             action, reason = "KEEP_SUBMISSION_ONLY", "submission-only required file"
         rows.append({
@@ -178,6 +262,19 @@ def build_rows(dev: Path, submission: Path, manifest: dict[str, dict[str, str]])
             "submission_sha256": normalized_hash(submission / rel),
             "reason": reason,
         })
+
+    # Tracked in the submission but physically absent, and absent from the
+    # development tree too: the deletion has already been applied. Reported so
+    # the plan is complete, never re-applied.
+    for rel in sorted(sub_tracked - sub_present - dev_present):
+        rows.append({
+            "path": rel,
+            "action": "DELETE_APPLIED",
+            "classification": manifest.get(rel, {}).get("classification", ""),
+            "dev_sha256": "",
+            "submission_sha256": "",
+            "reason": "deleted in both trees; awaiting commit",
+        })
     return rows
 
 
@@ -187,6 +284,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--submission", required=True)
     parser.add_argument("--manifest", default="deliverables/gstack/SUBMISSION_SOURCE_FILE_MANIFEST.csv")
     parser.add_argument("--out", default="deliverables/gstack/submission_dry_run_20261209")
+    parser.add_argument("--apply", action="store_true",
+                        help="copy approved additions/updates and apply the approved deletion; "
+                             "never commits or pushes")
     args = parser.parse_args(argv)
 
     dev = Path(args.dev).resolve()
@@ -264,8 +364,73 @@ def main(argv: list[str] | None = None) -> int:
     ]
     (out / "SUBMISSION_SYNC_DRY_RUN.md").write_text("\n".join(lines), encoding="utf-8")
 
+    if args.apply:
+        applied = apply_rows(dev, submission, rows, out)
+        summary["applied"] = applied
+        print(json.dumps(summary, indent=2, sort_keys=True))
+        return 0
+
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
+
+
+def apply_rows(dev: Path, submission: Path, rows: list[dict[str, str]], out: Path) -> dict:
+    """Copy approved additions/updates and apply the approved deletion.
+
+    Refuses rather than guesses. Nothing is committed, staged or pushed: the
+    resulting submission working tree is left for owner review.
+    """
+    unresolved = [r["path"] for r in rows if r["action"] == "REVIEW"]
+    if unresolved:
+        raise SystemExit(
+            "REFUSED: unresolved REVIEW paths remain: " + ", ".join(unresolved)
+        )
+    leaks = [r["path"] for r in rows
+             if r["action"] in {"ADD", "UPDATE", "REBUILD", "KEEP"}
+             and r["reason"].startswith("content rule:")]
+    if leaks:
+        raise SystemExit(
+            "REFUSED: includable rows carry content findings: " + ", ".join(leaks)
+        )
+
+    writes, deletes = [], []
+    for row in rows:
+        action, rel = row["action"], row["path"]
+        if action in {"ADD", "UPDATE", "REBUILD"}:
+            src = dev / rel
+            if not src.is_file():
+                raise SystemExit(f"REFUSED: source disappeared: {rel}")
+            # The content gate ran against the dev bytes; re-check the exact
+            # bytes about to be written so a race cannot slip a secret through.
+            if guard._content_findings(dev, rel):
+                raise SystemExit(f"REFUSED: content finding at write time: {rel}")
+            dst = submission / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            writes.append({
+                "op": action, "path": rel,
+                "dev_sha256": normalized_hash(src),
+                "written_sha256": normalized_hash(dst),
+            })
+        elif action == "DELETE_APPROVED":
+            target = submission / rel
+            if target.exists():
+                target.unlink()
+            deletes.append({"op": "DELETE", "path": rel})
+
+    applied = {"writes": len(writes), "deletes": len(deletes),
+               "files": writes + deletes}
+    (out / "SUBMISSION_APPLIED_CHANGES.json").write_text(
+        json.dumps(applied, indent=2, sort_keys=True), encoding="utf-8")
+    with (out / "SUBMISSION_APPLIED_CHANGES.csv").open(
+            "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(
+            f, fieldnames=["op", "path", "dev_sha256", "written_sha256"])
+        writer.writeheader()
+        writer.writerows(writes + [{"op": "DELETE", "path": d["path"],
+                                    "dev_sha256": "", "written_sha256": ""}
+                                   for d in deletes])
+    return {"writes": len(writes), "deletes": len(deletes)}
 
 
 if __name__ == "__main__":
