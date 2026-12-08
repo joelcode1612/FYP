@@ -116,7 +116,8 @@ _SOURCE_REF = re.compile(
     r'|GOVERNED:[A-Z0-9_-]+'
     r'|TEST-ONLY:[A-Z0-9_-]+)$')
 
-_OBJECTIVE_ID = re.compile(r'^(?:O0?[1-6]|proposal:[0-9a-f-]{36}|TEST-OBJ-[A-Z0-9-]+)$')
+_OBJECTIVE_ID = re.compile(
+    r'^(?:O0?[1-6]|AO0?[1-7]|proposal:[0-9a-f-]{36}|TEST-OBJ-[A-Z0-9-]+)$')
 
 _QUESTION_ID = re.compile(r'^(?:Q(?:0[1-9]|1[0-3])|v7:[0-9a-f-]{36}|TESTQ-[A-Z0-9-]+)$')
 
@@ -204,6 +205,10 @@ class DesignContext:
     #: Test-only stimulus identifiers that exist in this configuration, so a
     #: ``TEST-ONLY:<id>`` citation can be checked against something real.
     test_stimulus_ids: frozenset[str] = frozenset()
+    #: Server-owned governed Boolean facts. Empty in ordinary contexts; populated
+    #: only by the adaptive full-pool path from validated definitions. A value is
+    #: a FactSpec-shaped governed record and never originates in model output.
+    derived_facts: dict[str, dict] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
 
     # -- lookups -----------------------------------------------------------
@@ -238,6 +243,7 @@ class DesignContext:
             'constant_facts': sorted(self.constant_facts),
             'declaration_keys': sorted(self.declaration_keys),
             'test_stimulus_ids': sorted(self.test_stimulus_ids),
+            'derived_facts': {k: dict(v) for k, v in sorted(self.derived_facts.items())},
         })
 
     def as_dict(self) -> dict:
@@ -254,6 +260,7 @@ class DesignContext:
             'facts': {k: v.as_dict() for k, v in sorted(self.facts.items())},
             'governed_dependencies': [list(p) for p in sorted(self.governed_dependencies)],
             'constant_facts': sorted(self.constant_facts),
+            'derived_facts': {k: dict(v) for k, v in sorted(self.derived_facts.items())},
         }
 
 
@@ -428,7 +435,12 @@ class ConfirmedPoolRoutingResponse(RoutingDesignResponse):
 
 
 def confirmed_code_facts(context: DesignContext) -> dict:
-    """Only actual version-bound question-option facts the pool compiler accepts."""
+    """Facts the pool compiler accepts: exact option codes and governed derivations.
+
+    Derived facts are accepted only when an explicitly versioned context carries
+    them in both ``derived_facts`` and ``facts``. No ordinary production context
+    does; they never originate in model output.
+    """
     supported={}
     for q in context.questions:
         token='Q_'+q.question_id.replace('v7:','').replace('-','').upper()
@@ -436,6 +448,13 @@ def confirmed_code_facts(context: DesignContext) -> dict:
             fid=token+'_C'+str(index);spec=context.facts.get(fid)
             if (spec and spec.fact_id==fid and spec.kind=='BOOLEAN'
                     and spec.question_id==q.question_id):supported[fid]=spec
+    for fid,row in sorted((getattr(context,'derived_facts',None) or {}).items()):
+        spec=context.facts.get(fid)
+        if (row.get('authority')=='SERVER_OWNED_DERIVED_FACT'
+                and row.get('approval_ref')
+                and spec and spec.fact_id==fid and spec.kind=='BOOLEAN'
+                and spec.question_id==(row.get('question_id') or row.get('source_question_id'))):
+            supported[fid]=spec
     return supported
 
 

@@ -69,6 +69,19 @@ from sitewise.project1.routing_design_contract import (
 
 _BACKEND = Path(__file__).resolve().parents[3]
 
+ADAPTIVE_APPLICATION_PROMPT_KEY = 'ADAPTIVE_APPLICATION_POOL'
+
+
+def _adaptive_application(auth: dict) -> bool:
+    """Whether this authorization belongs to the maintained adaptive AR path."""
+    return bool(auth.get('adaptive_application'))
+
+
+def _pool_prompt_key(auth: dict) -> str:
+    return (ADAPTIVE_APPLICATION_PROMPT_KEY if _adaptive_application(auth)
+            else 'ROUTING_DESIGN_POOL')
+
+
 #: Where the owner's decision is recorded. One artifact for the round, with a
 #: per-call binding for every context it authorises.
 RD_AUTHORIZATION_PATH = _BACKEND / 'var' / 'llm_campaign' / 'routing_design_authorization.json'
@@ -138,7 +151,14 @@ def load_authorization(path: Path | str | None = None) -> dict:
     pool_mode=payload['purpose']==RD_POOL_PURPOSE
     if payload['purpose'] not in (RD_PURPOSE,RD_POOL_PURPOSE):
         raise WorkflowHeld('RD_AUTHORIZATION_PURPOSE_MISMATCH')
-    if payload['prompt_version'] != (POOL_PROMPT_VERSION if pool_mode else RD_PROMPT_VERSION):
+    if _adaptive_application(payload) and not pool_mode:
+        raise WorkflowHeld('RD_AUTHORIZATION_PURPOSE_MISMATCH')
+    registered = PROMPTS.get(_pool_prompt_key(payload)) if _adaptive_application(payload) else None
+    if _adaptive_application(payload) and registered is None:
+        raise WorkflowHeld('PROMPT_KEY_NOT_REGISTERED')
+    expected_version = (registered.version if registered is not None
+                        else POOL_PROMPT_VERSION if pool_mode else RD_PROMPT_VERSION)
+    if payload['prompt_version'] != expected_version:
         raise WorkflowHeld('RD_AUTHORIZATION_PROMPT_MISMATCH')
     if payload['model'] != MODEL or payload['endpoint'] != ENDPOINT:
         raise WorkflowHeld('RD_AUTHORIZATION_PROVIDER_MISMATCH')
@@ -289,7 +309,7 @@ class RoutingDesignDispatcher:
         verifier=verify_rd_pool_consent if pool_mode else verify_rd_consent
         verifier(auth['consent'], endpoint=ENDPOINT, model=MODEL,
                  owner_id=auth.get('consent_owner_id') or self.owner_id)
-        prompt = _registered_prompt('ROUTING_DESIGN_POOL' if pool_mode else 'ROUTING_DESIGN')
+        prompt = _registered_prompt(_pool_prompt_key(self.authorization) if pool_mode else 'ROUTING_DESIGN')
         if prompt.version != auth['prompt_version']:
             raise WorkflowHeld('RD_PROMPT_VERSION_MISMATCH')
         if prompt.fingerprint != auth['prompt_fingerprint']:
@@ -305,7 +325,8 @@ class RoutingDesignDispatcher:
         return {'prompt': prompt, 'disclosure': disclosure, 'binding': binding}
 
     def dispatch(self, call_id: str, *, context, prompt_body: dict,
-                 facts: dict | None = None) -> dict:
+                 facts: dict | None = None,
+                 prompt_body_matches=None) -> dict:
         """One attempt. Returns the evidence record; never raises on a bad answer.
 
         This is the only place in the repository that calls ``provider.complete``
@@ -321,7 +342,12 @@ class RoutingDesignDispatcher:
         pool_mode=self.authorization.get('purpose')==RD_POOL_PURPOSE
         if pool_mode!=any(q.origin=='CONFIRMED' for q in context.questions):
             raise WorkflowHeld('RD_DISCLOSURE_CONTEXT_CLASS_MISMATCH')
-        if prompt_body != build_prompt(context):
+        if prompt_body_matches is not None:
+            # Supplied only by the service composition root after it rebuilds
+            # the same packet from authoritative records; never caller-supplied.
+            if not prompt_body_matches(prompt_body):
+                raise WorkflowHeld('RD_DISPATCH_PROMPT_BODY_MISMATCH')
+        elif prompt_body != build_prompt(context):
             raise WorkflowHeld('RD_DISPATCH_PROMPT_BODY_MISMATCH')
         if packet.get('schema_version') != RD_SCHEMA_VERSION:
             raise WorkflowHeld('DISCLOSURE_SOURCE_CLASS_INVALID')

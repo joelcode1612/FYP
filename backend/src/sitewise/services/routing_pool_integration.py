@@ -8,6 +8,16 @@ from sitewise.project1.routing_design_prompt import build_prompt
 from sitewise.project1.chart_question_source import source_from_confirmed_question
 
 
+def _adaptive_application_enabled() -> bool:
+    """Whether the maintained adaptive full-pool AR path is active.
+
+    The same switch activates adaptive-aware QG, so a deployment cannot run a
+    half-adaptive workflow.
+    """
+    from sitewise.core.config import settings
+    return bool(getattr(settings, 'adaptive_qg_enabled', False))
+
+
 def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     binding=load_confirmed_context(engine,actor_id=actor_id,assessment_id=assessment_id)
     if expected_revision is not None and int(expected_revision)!=int(binding['revision']):
@@ -17,9 +27,20 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
             revision=binding['revision'],confirmation_id=binding['confirmation_id'])
     questions=pool['questions'];blocked=[]
     prompt=None;context=None;charts=[]
+    adaptive_packet=None
+    adaptive=_adaptive_application_enabled()
     if questions:
-        context=build_confirmed_pool_context(pool)
-        prompt=build_prompt(context)
+        if adaptive:
+            from sitewise.services.adaptive_full_pool_ar import (
+                build_application_context, build_application_full_pool_prompt,
+            )
+            context,_=build_application_context(pool)
+            adaptive_packet=build_application_full_pool_prompt(
+                pool, strict_dependencies=True)
+            prompt=adaptive_packet['prompt_body']
+        else:
+            context=build_confirmed_pool_context(pool)
+            prompt=build_prompt(context)
         for q in questions:
             source=source_from_confirmed_question(q)
             charts.append({'question_id':source.question_id,'question_version':source.question['version'],
@@ -39,7 +60,14 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     from sitewise.services.confirmed_question_pool import (
         CONFIRMED_POOL_QUANTITY_POLICY, MAX_CONFIRMED_QUESTIONS,
     )
-    registered=is_registered(POOL_PROMPT_KEY)
+    if adaptive:
+        from sitewise.project1.prompts import PROMPTS
+        registration_key='ADAPTIVE_APPLICATION_POOL'
+        registered=(registration_key in PROMPTS and bool(prompt)
+                    and PROMPTS[registration_key].version==prompt['prompt_version'])
+    else:
+        registration_key=POOL_PROMPT_KEY
+        registered=is_registered(POOL_PROMPT_KEY)
     if not registered: blocked.append('RD_CONFIRMED_POOL_PROMPT_NOT_REGISTERED_FOR_DISPATCH')
     if not questions: blocked.append('RD_CONFIRMED_POOL_EMPTY')
     blocked.append('RD_FRESH_EXECUTION_CONSENT_REQUIRED')
@@ -58,7 +86,16 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
             'enforced_before_adaptive_processing':True,
             'respondent_time_budget':False},
         'context':context.as_dict() if context else None,'prompt':prompt,
-        'prompt_registration':{'key':POOL_PROMPT_KEY,'version':POOL_PROMPT_VERSION,'registered':registered},
+        'prompt_registration':{
+            'key':registration_key,
+            'version':prompt['prompt_version'] if prompt else
+                      (POOL_PROMPT_VERSION if not adaptive else None),
+            'registered':registered},
+        'adaptive_application':adaptive,
+        'adaptive_prompt_sha256':adaptive_packet['prompt_sha256'] if adaptive_packet else None,
+        'adaptive_context_digest':(adaptive_packet['canonical_context_digest']
+                                   if adaptive_packet else None),
+        'derived_fact_count':len(adaptive_packet['derived_facts']) if adaptive_packet else 0,
         'dynamic_question_charts':charts,
         'measurement_linkages':segment_interest_linkage(questions),
         'excluded_question_count':len(pool.get('excluded',[]))+len(pool.get('v7_excluded',[])),
@@ -127,15 +164,21 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
     from sitewise.project1.contracts import digest
     result=prepare(engine,actor_id=actor_id,assessment_id=assessment_id,expected_revision=expected_revision)
     prompt=result['prompt'];terms=consent.rd_pool_disclosure(endpoint=provider.ENDPOINT,model=provider.MODEL)
+    context_digest=(prompt['context'].get('source_fingerprint')
+                    if prompt and isinstance(prompt.get('context'),dict) else None)
+    context_digest=context_digest or result.get('adaptive_context_digest')
     manifest={'owner_user_id':str(actor_id),'assessment_id':str(assessment_id),
         'assessment_revision':result['revision'],'confirmation_id':result['confirmation_id'],
-        'context_digest':prompt['context_digest'] if prompt else None,
+        'context_digest':context_digest,
         'prompt_version':prompt['prompt_version'] if prompt else None,
         'request_prompt_sha256':prompt['prompt_sha256'] if prompt else None,
+        'adaptive_application':bool(result.get('adaptive_application')),
         'packet_sha256':digest(prompt['context']) if prompt else None,
         'provider':terms['provider'],'endpoint':provider.ENDPOINT,'model':provider.MODEL,
         'maximum_calls':1,'maximum_input_bytes':settings.ar_max_input_bytes,
-        'maximum_output_tokens':8000,'timeout_seconds':90,'automatic_retries':False,
+        'maximum_output_tokens':(10000 if result.get('adaptive_application') else 8000),
+        'timeout_seconds':(120 if result.get('adaptive_application') else 90),
+        'automatic_retries':False,
         'entire_confirmed_pool':True,'question_count':result['confirmed_question_count'],
         'confirmed_pool_maximum':result['quantity_control']['maximum_confirmed_questions'],
         'disclosure':terms,'disclosure_digest':consent.consent_digest(terms),
@@ -146,7 +189,8 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
     if prompt:
         # Same serialization and structured response wrapper as TokenHarbor.
         payload={'model':provider.MODEL,'messages':prompt['messages'],'temperature':0,
-            'max_tokens':8000,'stream':False,'response_format':{'type':'json_schema',
+            'max_tokens':manifest['maximum_output_tokens'],'stream':False,
+            'response_format':{'type':'json_schema',
             'json_schema':{'name':'RoutingDesignResponse','strict':True,'schema':prompt['response_schema']}}}
         request_bytes=len(json.dumps(payload).encode())
         if request_bytes>settings.ar_max_input_bytes:blocked.append('PROVIDER_INPUT_TOO_LARGE')
@@ -192,10 +236,13 @@ def _grant_execution(engine, *, actor_id,assessment_id,expected_revision,manifes
         existing=cloud.load_authorization(path)
         if existing.get('manifest_sha256')!=manifest_sha256: raise WorkflowHeld('RD_POOL_CONSENT_IDEMPOTENCY_CONFLICT')
         return {'authorization_id':str(ident),'already_recorded':True}
-    prompt=PROMPTS['ROUTING_DESIGN_POOL'];now=datetime.now(timezone.utc)
+    prompt_key=('ADAPTIVE_APPLICATION_POOL' if m.get('adaptive_application')
+                else 'ROUTING_DESIGN_POOL')
+    prompt=PROMPTS[prompt_key];now=datetime.now(timezone.utc)
     block=consent.build_rd_pool_consent(granted=granted,endpoint=m['endpoint'],model=m['model'],
         owner_id=actor_id,disclosure_digest=m['disclosure_digest'])
     auth={'purpose':consent.RD_POOL_PURPOSE,'authorized_by':str(actor_id),'actor_id':str(actor_id),
+        'adaptive_application':bool(m.get('adaptive_application')),
         'consent_owner_id':str(actor_id),'operator_receipt':'Owner explicit confirmed-pool consent '+str(request_id),
         'issued_at':now.isoformat(),'expires_at':(now+timedelta(hours=1)).isoformat(),
         'max_attempts':1,'prompt_version':prompt.version,'prompt_fingerprint':prompt.fingerprint,
@@ -231,10 +278,23 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
     with m2_session_for(actor_id) as session:
         pool=confirmed_question_pool.build(session=session,actor_id=actor_id,assessment_id=assessment_id,
             revision=binding['revision'],confirmation_id=binding['confirmation_id'])
-    context=build_confirmed_pool_context(pool);prompt=build_prompt(context)
+    adaptive=_adaptive_application_enabled()
+    if bool(auth.get('adaptive_application')) != adaptive:
+        raise WorkflowHeld('RD_POOL_ADAPTIVE_MODE_MISMATCH')
+    adaptive_packet=None
+    if adaptive:
+        from sitewise.services.adaptive_full_pool_ar import (
+            build_application_context, build_application_full_pool_prompt,
+        )
+        context,_=build_application_context(pool)
+        adaptive_packet=build_application_full_pool_prompt(pool, strict_dependencies=True)
+        prompt=adaptive_packet['prompt_body']
+    else:
+        context=build_confirmed_pool_context(pool);prompt=build_prompt(context)
     dispatcher=cloud.RoutingDesignDispatcher(authorization=auth,owner_id=str(actor_id),authorization_path=path,
         evidence_path=path.with_suffix('.evidence.jsonl'))
-    record=dispatcher.dispatch(str(authorization_id),context=context,prompt_body=prompt)
+    record=dispatcher.dispatch(str(authorization_id),context=context,prompt_body=prompt,
+        prompt_body_matches=((lambda body: body==prompt) if adaptive else None))
     from sitewise.project1.routing_design_contract import validate_design_candidate
     from sitewise.project1.routing_design_engine import compile_confirmed_pool_design,transition_digest,TransitionRefused
     from dataclasses import asdict
@@ -254,7 +314,16 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
               for q in context.questions}
     result={**record,'assessment_id':str(assessment_id),'assessment_revision':binding['revision'],
         'business_context_id':binding['context_id'],'question_bindings':versions,
-        'policy_adopted':False,'fielding_authorized':False}
+        'policy_adopted':False,'fielding_authorized':False,
+        'adaptive_application':adaptive}
+    if adaptive_packet is not None:
+        from sitewise.services.adaptive_full_pool_ar import evaluate_application_full_pool_ar
+        result.update({
+            'application_prompt_version':adaptive_packet['prompt_version'],
+            'application_prompt_sha256':adaptive_packet['prompt_sha256'],
+            'derived_fact_count':len(adaptive_packet['derived_facts']),
+            'adaptive_evaluation':evaluate_application_full_pool_ar(adaptive_packet,record),
+        })
     import json
     path.with_suffix('.result.json').write_text(json.dumps(result,indent=2,default=str),encoding='utf-8')
     return result

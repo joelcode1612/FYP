@@ -163,7 +163,8 @@ def call_binding(source, provenance, authority, model, objective_id=None, *,
     metadata: they are what makes each pre-granted recovery slot distinct, so a
     dispatch can only consume the row that was granted for exactly that slot.
     """
-    prompt = PROMPTS[PROMPT_KEY]
+    from sitewise.services.legacy_qg_generation import active_prompt_key
+    prompt = PROMPTS[active_prompt_key()]
     call = {'assessment_id':source.binding.assessment_id,
             'confirmation_id':source.binding.confirmation_id,
             'revision':source.binding.revision, 'context_id':provenance['context_id'],
@@ -210,6 +211,8 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
     requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
         objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes)
     inherited_acknowledgement=False
+    prior=None
+    expected_unknown=[]
     if recovery_acknowledgement is None:
         from sitewise.services.qg_generation_status import read
         current=read(engine,actor_id=actor_id,assessment_id=assessment_id,
@@ -221,7 +224,7 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         from sitewise.services.qg_generation_status import read
         prior=read(engine,actor_id=actor_id,assessment_id=assessment_id,
             confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
-        expected=sorted(a['authorization_id'] for a in prior['attempts']
+        expected_unknown=sorted(a['authorization_id'] for a in prior['attempts']
             if a.get('reason') in ('E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN','E_PROVIDER_RESPONSE_DECODE_OUTCOME_UNKNOWN','PROVIDER_TIMEOUT'))
         ack=recovery_acknowledgement
         if (ack.get('decision')!='ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY'
@@ -231,10 +234,10 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
             or ack.get('context_id')!=str(_provenance['context_id'])
             or ack.get('revision')!=_provenance['revision']
             or not ack.get('authorization_ids')
-            or not set(ack.get('authorization_ids') or []).issubset(expected) or not expected
-            or ack.get('cumulative_dispatch_ceiling') not in (33,45) or quantity>11):
+            or not set(ack.get('authorization_ids') or []).issubset(expected_unknown)
+            or not expected_unknown):
             raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
-        remaining=max(0,ack['cumulative_dispatch_ceiling']-prior['dispatch_accounting']['reserved_dispatches'])
+        remaining=None
     else:
         remaining=None
     calls=[];request_details=[]
@@ -267,7 +270,20 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
                 calls.append(call_binding(source,p,authority,model,
                     round_index=round_index,purpose=info['purpose'],ordinal=ordinal))
             request_details.append(info)
-    if remaining is not None:
+    if recovery_acknowledgement is not None:
+        ceiling=recovery_acknowledgement.get('cumulative_dispatch_ceiling')
+        reserved=int(prior['dispatch_accounting']['reserved_dispatches'])
+        # Two legitimate scopes exist: a continuation of the same campaign names
+        # the full original envelope; a targeted follow-up names the prior
+        # cumulative history plus its new targeted envelope. Both are derived
+        # from this plan, never from a free number supplied by the caller.
+        same_campaign_envelope=len(calls)
+        targeted_envelope=reserved+len(calls)
+        if (not isinstance(ceiling,int) or isinstance(ceiling,bool)
+                or ceiling not in (same_campaign_envelope,targeted_envelope)
+                or quantity>len(request_details)):
+            raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+        remaining=max(0,ceiling-reserved)
         calls=sorted(calls,key=lambda call:call['round'])[:remaining]
     eligible=list(dict.fromkeys(info['objective_id'] for _,_,info in requests))
     concurrency=max(1,min(10,len(request_details)))

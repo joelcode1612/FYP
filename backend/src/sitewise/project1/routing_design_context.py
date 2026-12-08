@@ -290,8 +290,13 @@ __all__ = [
 ]
 
 
-def build_confirmed_pool_context(pool: dict) -> DesignContext:
-    """All and only current owner-confirmed questions; no fixture bank or slicing."""
+def build_confirmed_pool_context(pool: dict, derived_facts=()) -> DesignContext:
+    """All and only current owner-confirmed questions; no fixture bank or slicing.
+
+    ``derived_facts`` is an optional list of server-owned governed Boolean fact
+    definitions. It is never inferred from questions, answers or model output;
+    an empty list keeps every historical pool context unchanged.
+    """
     from sitewise.project1.contracts import digest
     from sitewise.project1.objective_identity import catalogue_identity,ADDITIONAL_IDS,additional_definitions,ObjectiveIdentityError
     from sitewise.services.confirmed_question_pool import enforce_maximum
@@ -317,22 +322,42 @@ def build_confirmed_pool_context(pool: dict) -> DesignContext:
         questions.append(DesignQuestion(qid,'CONFIRMED',body['response_format'],body['stem'],codes,
             (objective,),question_version=version,measurement_specification={
                 'rules':body['measurement_rules'],'question_purpose':body.get('question_purpose'),
-                'obligation':body['obligation'],
+                'obligation':body.get('obligation'),
                 'legacy_measurement':(body.get('legacy_candidate') or {}).get('fixed_measurement'),
-                'options':body['options'],'selection_limits':[body['min_selections'],body['max_selections']]}))
+                'options':body['options'],'selection_limits':[
+                    body.get('min_selections'),body.get('max_selections')]}))
         token='Q_'+qid.replace('v7:','').replace('-','').upper()
         facts[token+'_ANSWERED']=FactSpec(token+'_ANSWERED','BOOLEAN',qid,description='A valid accepted answer exists for this exact question version.')
         for index,code in enumerate(codes):
             fid=token+'_C'+str(index)
             facts[fid]=FactSpec(fid,'BOOLEAN',qid,description='Accepted answer contains code '+code)
-    return DesignContext('POOL:'+digest({'assessment_id':pool['assessment_id'],
+    context_digest='POOL:'+digest({'assessment_id':pool['assessment_id'],
         'confirmation_id':pool['confirmation_id'],'revision':pool['assessment_revision'],
-        'context':pool['context_packet_hash'],'questions':[q.as_dict() for q in questions]}),
+        'context':pool['context_packet_hash'],'questions':[q.as_dict() for q in questions]})
+    governed={}
+    if derived_facts:
+        from sitewise.project1.derived_applicability_facts import (
+            DerivedBooleanFact, context_spec, governed_record, validate_fact,
+        )
+        by_id={q.question_id:q for q in questions}
+        for raw in derived_facts:
+            fact=raw if isinstance(raw,DerivedBooleanFact) else DerivedBooleanFact(**raw)
+            source=by_id.get(fact.source_question_id)
+            if source is None:
+                raise WorkflowHeld('AR_DERIVED_FACT_SOURCE_QUESTION_UNKNOWN')
+            fact=validate_fact(fact,{'question_id':source.question_id,'codes':list(source.codes)})
+            record=governed_record(fact,pool_fingerprint=context_digest)
+            governed[fact.fact_id]=record
+            spec=context_spec(fact)
+            facts[fact.fact_id]=FactSpec(spec['fact_id'],spec['kind'],spec['question_id'],
+                tuple(spec['domain']),spec['description'])
+    return DesignContext(context_digest,
         ('O01','O02','O03','O04','O05','O06'),
         tuple(AdditionalObjective(oid,additional_definitions()[oid]['definition'],
             'OWNER_CONFIRMED_POOL_CATALOGUE_OBJECTIVE',additional_definitions()[oid]['definition'])
             for oid in sorted({oid for q in questions for oid in q.objective_ids if oid in ADDITIONAL_IDS})),
-        tuple(questions),facts,notes=['Entire confirmed pool; multiple questions per objective; no fixed fallback coverage.'])
+        tuple(questions),facts,derived_facts=governed,
+        notes=['Entire confirmed pool; multiple questions per objective; no fixed fallback coverage.'])
 
 
 def confirmed_answer_facts(context: DesignContext, answers: dict[str,list[str]]) -> dict:

@@ -353,8 +353,15 @@ class CustomerQuestionnaireService:
         authoritative. Nothing here creates an answer, receipt or approval.
         """
         from sitewise.project1.routing_design_engine import (ready_set_dependencies,ready_set_answer_context,
-            _ready_condition_state,RecordedTransitionAnswer,execute_release_transitions,TransitionRefused)
-        questions={q.question_id:q for q in design.questions};parents=ready_set_dependencies(design)
+            _ready_condition_state,RecordedTransitionAnswer,execute_release_transitions,TransitionRefused,
+            DERIVED_INTERNAL_PREFIX,derived_fact_state,internal_fact_ids)
+        internal=internal_fact_ids(design)
+        fact_records={DERIVED_INTERNAL_PREFIX+str(r['fact_id']):r for r in design.derived_facts}
+        # Internal facts stay in the interpreter DAG, never in the respondent
+        # manifest, progress, answer targets or question count.
+        questions={q.question_id:q for q in design.questions if q.question_id not in internal}
+        design_questions={q.question_id:q for q in design.questions}
+        parents=ready_set_dependencies(design)
         base={r['question_id']:r for r in rows if r['question_id'] in questions}
         rules={r.question_id:r for r in design.ready_set_policy.question_rules}
         for rule in rules.values():
@@ -362,23 +369,32 @@ class CustomerQuestionnaireService:
                 if (manifest.get('stimuli',{}).get(kind) or {}).get('version')!=version:
                     raise TransitionRefused('AR_EGD_STIMULUS_BINDING_INVALID')
         contexts={q:ready_set_answer_context(design,manifest,q,latest) for q in questions}
-        accepted={};resolved={};skipped=set();pending=set(questions);done=set()
+        accepted={};resolved={};skipped=set();pending=set(questions);done=set();internal_done=set()
         while pending:
-            ready=sorted(q for q in pending if parents[q]<=done)
+            ready=sorted(q for q in pending if parents[q]-internal<=done)
             if not ready:raise TransitionRefused('AR_CIRCULAR_DEPENDENCY')
             for qid in ready:
-                applicable=_ready_condition_state(questions[qid].applicability,accepted,questions,skipped)
+                applicable=_ready_condition_state(design_questions[qid].applicability,accepted,design_questions,skipped)
                 if applicable is False:skipped.add(qid)
                 prior=latest.get(qid)
                 if (prior and base[qid]['verdict']=='SHOWN' and applicable is True
-                    and parents[qid]<=set(accepted)|skipped and prior['context_digest']==contexts[qid]):
+                    and parents[qid]-internal<=set(accepted)|skipped
+                    and parents[qid]&internal<=internal_done
+                    and prior['context_digest']==contexts[qid]):
                     value=prior['value_json'];codes=tuple(value if isinstance(value,list) else [value]) if value is not None else ()
                     accepted[qid]=RecordedTransitionAnswer(qid,codes,str(prior['id']));resolved[qid]=prior
                 pending.remove(qid);done.add(qid)
+            for node_id,record in fact_records.items():
+                source=accepted.get(record['source_question_id'])
+                if source is not None and derived_fact_state(record,source.codes)!='UNRESOLVED':
+                    internal_done.add(node_id)
         execution=execute_release_transitions(design,grant=grant,release=release,
             answers=tuple(accepted[q] for q in sorted(accepted)),
             blocked_questions=tuple(sorted(q for q in questions if base[q]['verdict']!='SHOWN')))
-        next_id=execution['next_question_id'];out=[]
+        next_id=execution['next_question_id']
+        if next_id in internal:
+            raise TransitionRefused('AR_INTERNAL_FACT_EXPOSED')
+        out=[]
         effective={q:v for q,v in effective.items() if q not in questions}
         for row in rows:
             qid=row['question_id']
@@ -461,6 +477,11 @@ class CustomerQuestionnaireService:
             self._active(s,revision,manifest_hash,release)
             view=self._view(unit,s,release,m,p,g)
             current=next((r for r in view['routing'] if r['slot_id']==slot_id),None)
+            bundle=(p.get('confirmed_pool_transitions') or {}) if isinstance(p,dict) else {}
+            internal_ids={('DERIVED:'+str(r['fact_id'])) for r in
+                          ((bundle.get('design') or {}).get('derived_facts') or [])}
+            if current and current.get('question_id') in internal_ids:
+                raise CqRefused('CQ_INTERNAL_FACT_NOT_ANSWERABLE',422)
             display=unit.display(display_id)
             if (not display or display['session_id']!=sid or display['slot_id']!=slot_id
                     or display['revision']!=revision or current is None or current['verdict']!='SHOWN'

@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sitewise.project1.contracts import WorkflowHeld
 from sitewise.services.qg_v7_generation import _bind
 
-IMPLEMENTATION = 'QG-RECONCILIATION-UNKNOWN-OUTCOME/5'
+IMPLEMENTATION = 'QG-RECONCILIATION-UNKNOWN-OUTCOME/6'
 
 
 def runtime_implementation():
@@ -14,7 +14,7 @@ def runtime_implementation():
     return {'generation_status': IMPLEMENTATION,
             'active_generator': generate.__module__ + '.' + generate.__name__,
             'maximum_recovery_rounds': MAX_RECOVERY_ROUNDS,
-            'supported_cumulative_scope_ceilings':[33,45],
+            'cumulative_scope_ceiling_policy':'EXECUTABLE_REQUESTS_TIMES_ONE_PLUS_MAX_RECOVERY_ROUNDS',
             'unknown_outcome_guard_loaded': 'unknown' in read.__code__.co_varnames
                 and 'classify' in read.__code__.co_names,
             'budget_reservations_loaded': callable(getattr(Budget, 'reserve', None))

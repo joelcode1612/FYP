@@ -152,6 +152,13 @@ class Settings(BaseSettings):
     m2_pool_recycle_seconds: int = 1800
     # CQ engineering adapter is separate from scientific/fielding authorization.
     cq_runtime_enabled: bool = False
+    # Owner-approved 2026-12-08: the maintained QG/AR path uses the verified
+    # adaptive-aware prompt, planner and strict full-pool AR prompt. The switch
+    # covers both stages so a deployment cannot run half-adaptive generation.
+    # It changes prompt provenance only; it grants no adoption or fielding
+    # authority. A genuine dispatch still needs fresh exact-bound consent and a
+    # schema that can store the 69-character adaptive prompt version.
+    adaptive_qg_enabled: bool = True
     # No fallback to property/analytics or superuser connections for reporting.
     ee01_database_url: SecretStr = SecretStr('')
     # The database name ``ee01_database_url`` must resolve to, checked against the

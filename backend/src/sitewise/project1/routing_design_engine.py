@@ -386,6 +386,14 @@ class TransitionDesign:
 EGD_TRANSITION_VERSION = 'ar-transition-egd/1'
 EGD_EXECUTION_MODE = 'EGD_CS_READY_SET/1'
 
+#: Internal governed facts are nodes in the execution DAG, never respondent
+#: questions. The prefix makes accidental presentation fail closed.
+DERIVED_INTERNAL_PREFIX = 'DERIVED:'
+DERIVED_FACT_VERSION = 'AR-DERIVED-BOOLEAN-FACT/1'
+DERIVED_TRUE_STATE = 'TRUE'
+DERIVED_FALSE_STATE = 'FALSE'
+DERIVED_UNRESOLVED_STATE = 'UNRESOLVED'
+
 # CP-01: `scope` on an authority is the authorization class ('PRODUCTION' for a
 # release authority, 'INTERNAL_TEST_ONLY' for the test harness). The execution
 # scope that a respondent actually ran under is a separate, re-derived fact and
@@ -453,7 +461,34 @@ class ReadySetPolicy:
 class ReadySetTransitionDesign(TransitionDesign):
     execution_mode: str = EGD_EXECUTION_MODE
     ready_set_policy: ReadySetPolicy | None = None
+    #: Server-owned governed Boolean facts. Every entry is a versioned record
+    #: bound to a source question and the confirmed-pool fingerprint. Entries
+    #: are evaluated internally; a fact id can never be a respondent answer.
+    derived_facts: tuple[dict, ...] = ()
     version: str = EGD_TRANSITION_VERSION
+
+
+def internal_fact_ids(design) -> frozenset[str]:
+    """The non-respondent node ids of a compiled ready-set design."""
+    if not isinstance(design, ReadySetTransitionDesign):
+        return frozenset()
+    return frozenset(DERIVED_INTERNAL_PREFIX + str(r['fact_id'])
+                     for r in design.derived_facts)
+
+
+def derived_fact_state(record: dict, source_codes) -> str:
+    """Three-valued projection of an accepted source answer; no coercion."""
+    codes = tuple(dict.fromkeys(str(code) for code in (source_codes or ())))
+    resolution = tuple(dict.fromkeys(str(c) for c in record['resolution_codes']))
+    true_codes = tuple(dict.fromkeys(str(c) for c in record['true_codes']))
+    substantive = [code for code in codes if code in resolution]
+    if not substantive:
+        return DERIVED_UNRESOLVED_STATE
+    if any(code in true_codes for code in substantive):
+        return DERIVED_TRUE_STATE
+    if all(code in set(resolution) - set(true_codes) for code in substantive):
+        return DERIVED_FALSE_STATE
+    return DERIVED_UNRESOLVED_STATE
 
 
 @dataclass(frozen=True)
@@ -502,9 +537,14 @@ class TransitionReleaseAuthority:
 
 
 def transition_digest(value) -> str:
+    payload = asdict(value) if hasattr(value, '__dataclass_fields__') else value
+    # Historical adopted designs predate governed derived facts. An empty new
+    # field must not change their digest or invalidate a release.
+    if (isinstance(payload, dict) and payload.get('version') == EGD_TRANSITION_VERSION
+            and not payload.get('derived_facts')):
+        payload = {k: v for k, v in payload.items() if k != 'derived_facts'}
     return hashlib.sha256(json.dumps(
-        asdict(value) if hasattr(value, '__dataclass_fields__') else value,
-        sort_keys=True, separators=(',', ':'), ensure_ascii=False,
+        payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False,
     ).encode('utf-8')).hexdigest()
 
 
@@ -633,10 +673,50 @@ def validate_transition_design(design: TransitionDesign) -> None:
     edges=dependencies
     for q in questions: walk(q)
     edges=transition_edges
-    if isinstance(design,ReadySetTransitionDesign):
+    if isinstance(design,ReadySetTransitionDesign) and design.ready_set_policy is not None:
         try:_validate_ready_set_policy(design)
         except (TypeError,AttributeError):
             raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED') from None
+        _validate_derived_facts(design)
+
+
+def _validate_derived_facts(design) -> None:
+    """Governed facts are internal, versioned and source-bound, or refused."""
+    records = design.derived_facts
+    if not isinstance(records, tuple):
+        raise TransitionRefused('AR_DERIVED_FACT_RECORD_INVALID')
+    if not records:
+        return
+    questions={q.question_id:q for q in design.questions}
+    rules={r.question_id:r for r in design.ready_set_policy.question_rules}
+    seen=set()
+    for record in records:
+        if (not isinstance(record,dict) or any(not isinstance(record.get(k),str) or not record.get(k)
+            for k in ('fact_id','source_question_id','approval_ref','definition_digest','pool_fingerprint'))
+            or record.get('version')!=DERIVED_FACT_VERSION
+            or record.get('authority')!='SERVER_OWNED_DERIVED_FACT'):
+            raise TransitionRefused('AR_DERIVED_FACT_RECORD_INVALID')
+        fact_id=record['fact_id']
+        if fact_id in seen or ':' in fact_id:
+            raise TransitionRefused('AR_DERIVED_FACT_ID_INVALID')
+        seen.add(fact_id)
+        node_id=DERIVED_INTERNAL_PREFIX+fact_id
+        node,rule=questions.get(node_id),rules.get(node_id)
+        if node is None or rule is None or node.required is not False:
+            raise TransitionRefused('AR_DERIVED_FACT_NODE_INVALID')
+        if (node.codes!=(DERIVED_TRUE_STATE,DERIVED_FALSE_STATE)
+                or node.resolution_codes!=(DERIVED_TRUE_STATE,DERIVED_FALSE_STATE)
+                or node.applicability
+                or rule.item_obligation!='EVIDENCE_ONLY'):
+            raise TransitionRefused('AR_DERIVED_FACT_NODE_INVALID')
+        source=questions.get(record['source_question_id'])
+        if source is None or source.question_id==node_id:
+            raise TransitionRefused('AR_DERIVED_FACT_SOURCE_UNKNOWN')
+        true_codes=set(record.get('true_codes') or ())
+        resolution=set(record.get('resolution_codes') or ())
+        if (not true_codes or not resolution or not true_codes<=resolution
+                or true_codes==resolution or not resolution<=set(source.resolution_codes)):
+            raise TransitionRefused('AR_DERIVED_FACT_CODEBOOK_INVALID')
 
 
 def evidence_catalogue_digest(policy: ReadySetPolicy) -> str:
@@ -757,6 +837,8 @@ def ready_set_answer_context(design,manifest,question_id,latest):
     """Dependency event identity prevents A→B→A resurrection; unrelated events
     deliberately do not participate. This is a new-mode context contract only.
     """
+    if question_id in internal_fact_ids(design):
+        raise TransitionRefused('AR_INTERNAL_FACT_NOT_A_RESPONDENT_QUESTION')
     dependencies=ready_set_dependencies(design);closure=set();pending=list(dependencies[question_id])
     while pending:
         source=pending.pop()
@@ -773,7 +855,24 @@ def ready_set_answer_context(design,manifest,question_id,latest):
 def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questions=()):
     """Versioned ready-set branch of the existing TransitionDesign interpreter."""
     p=design.ready_set_policy;questions={q.question_id:q for q in design.questions}
-    rules={r.question_id:r for r in p.question_rules};recorded={a.question_id:a for a in answers}
+    internal=internal_fact_ids(design)
+    if any(a.question_id in internal for a in answers) or any(q in internal for q in blocked_questions):
+        raise TransitionRefused('AR_INTERNAL_FACT_ANSWER_FORBIDDEN')
+    recorded={a.question_id:a for a in answers}
+    derived_states={};derived_answers=[]
+    for record in design.derived_facts:
+        fact_id=str(record['fact_id']);node_id=DERIVED_INTERNAL_PREFIX+fact_id
+        source=recorded.get(record['source_question_id'])
+        state=derived_fact_state(record,source.codes if source else ())
+        derived_states[node_id]=state
+        if state in (DERIVED_TRUE_STATE,DERIVED_FALSE_STATE):
+            event_id=transition_digest({'internal_fact':fact_id,'state':state,
+                'definition_digest':record['definition_digest'],'pool_fingerprint':record['pool_fingerprint'],
+                'source_event':source.event_id if source else None})
+            derived_answers.append(RecordedTransitionAnswer(node_id,(state,),event_id))
+    recorded.update({a.question_id:a for a in derived_answers})
+    answers=tuple(answers)+tuple(derived_answers)
+    rules={r.question_id:r for r in p.question_rules}
     parents=ready_set_dependencies(design);skipped=set();applicability={}
     # Propagate definite inapplicability, never interpreting a missing answer as NO.
     for _ in range(len(questions)+1):
@@ -827,7 +926,8 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
         refusal_alternatives={m.requirement_id for m in p.mappings if m.requirement_id in mapped
             and m.question_id!=qid and m.question_id in recorded and (not recorded[m.question_id].codes
                 or any(c not in m.substantive_codes for c in recorded[m.question_id].codes))}
-        if qid in recorded:state='ATTEMPT_RESOLVED'
+        if derived_states.get(qid)==DERIVED_UNRESOLVED_STATE:state='APPLICABILITY_UNRESOLVED'
+        elif qid in recorded:state='ATTEMPT_RESOLVED'
         elif qid in skipped:state='INAPPLICABLE'
         elif rules[qid].availability=='UNAVAILABLE':state='UNAVAILABLE'
         elif qid in blocked_questions:state='TEMPORARILY_BLOCKED'
@@ -845,6 +945,8 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
         **({'reason':rules[q].unavailable_reason} if state=='UNAVAILABLE' else {})}
         for q,state in eligibility.items()]
     def result(status,next_id=None,reason=None,policy_id=None):
+        if next_id in internal:
+            raise TransitionRefused('AR_INTERNAL_FACT_EXPOSED')
         body={'version':design.version,'execution_mode':design.execution_mode,'design_digest':fingerprint,
             'configuration_id':design.configuration_id,'revision':design.revision,
             'authority_receipt':authority.receipt,'scope':getattr(authority,'execution_scope',authority.scope),
@@ -854,6 +956,7 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
                 (status=='EVIDENCE_INSUFFICIENT' and p.allow_incomplete_submission),
             'ready_set':ready,'ranking':[{'question_id':q,'rank':list(ranking(q))} for q in ready],
             'eligibility':eligibility,'evidence':evidence,'unresolved_mandatory':sorted(mandatory),
+            'derived_fact_states':dict(sorted(derived_states.items())),
             'catalogue_digest':p.catalogue_digest,'selection_policy_id':p.selection_policy_id,
             'stopping_policy_id':p.stopping_policy_id,'trace':trace}
         return {**body,'execution_digest':transition_digest(transition_digest_input(body,authority))}
@@ -948,6 +1051,8 @@ def validate_terminal_policies(design,policies):
 
 
 def _execute_transitions(design, *, authority,configuration_id,revision,answers=(),blocked_questions=()):
+    if isinstance(design,ReadySetTransitionDesign) and design.ready_set_policy is None:
+        raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED')
     validate_transition_design(design)
     fingerprint = transition_digest(design)
     authorized_type=((isinstance(authority,TransitionTestAuthority) and authority.scope=='INTERNAL_TEST_ONLY')
@@ -1057,7 +1162,10 @@ def transition_design_from_dict(body):
         if body.get('version')==EGD_TRANSITION_VERSION:
             if body.get('execution_mode')!=EGD_EXECUTION_MODE:raise ValueError('mode')
             cls=ReadySetTransitionDesign
-            extras={'execution_mode':body['execution_mode'],'ready_set_policy':ready_set_policy_from_dict(body['ready_set_policy'])}
+            raw_policy=body.get('ready_set_policy')
+            extras={'execution_mode':body['execution_mode'],
+                'ready_set_policy':(ready_set_policy_from_dict(raw_policy) if raw_policy is not None else None),
+                'derived_facts':tuple(body.get('derived_facts') or ())}
         elif 'execution_mode' in body or 'ready_set_policy' in body:
             raise ValueError('unsupported mode')
         if set(body)-set(cls.__dataclass_fields__):raise ValueError('unknown design field')
@@ -1088,12 +1196,32 @@ def ready_set_policy_from_dict(body):
         raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED') from None
 
 
+def _governed_derived_record(context,fact_id,questions) -> dict:
+    """Read a governed fact from the server context; never from model output."""
+    row=(getattr(context,'derived_facts',None) or {}).get(fact_id)
+    if (not isinstance(row,dict) or row.get('authority')!='SERVER_OWNED_DERIVED_FACT'
+            or row.get('version')!=DERIVED_FACT_VERSION
+            or any(not isinstance(row.get(k),str) or not row.get(k)
+                   for k in ('fact_id','source_question_id','approval_ref',
+                             'definition_digest','pool_fingerprint'))
+            or row.get('fact_id')!=fact_id):
+        raise TransitionRefused('AR_DERIVED_FACT_CONTEXT_REQUIRED')
+    source=questions.get(row['source_question_id'])
+    if source is None:
+        raise TransitionRefused('AR_DERIVED_FACT_SOURCE_UNKNOWN')
+    true_codes=set(row.get('true_codes') or ());resolution=set(row.get('resolution_codes') or ())
+    if (not true_codes or not resolution or not true_codes<=resolution
+            or true_codes==resolution or not resolution<=set(source.codes)):
+        raise TransitionRefused('AR_DERIVED_FACT_CODEBOOK_INVALID')
+    return dict(row)
+
+
 def compile_confirmed_pool_design(context,candidates,*,revision,ready_set_policy=None,terminal_policies=()):
     """Compile admitted classifications to the existing DAG; grants no adoption."""
     questions={q.question_id:q for q in context.questions}
     if not questions or any(q.origin!='CONFIRMED' for q in questions.values()):
         raise TransitionRefused('AR_CONFIRMED_POOL_REQUIRED')
-    dispositions={};conditions={}
+    dispositions={};conditions={};derived_records={}
     for candidate in candidates:
         targets=list(candidate.related_questions) if candidate.decision=='ABSTAIN_NEEDS_REVIEW' else [e.question_id for e in candidate.routing_effects]
         if len(targets)!=1 or targets[0] not in questions or targets[0] in dispositions:
@@ -1110,42 +1238,70 @@ def compile_confirmed_pool_design(context,candidates,*,revision,ready_set_policy
                 raise TransitionRefused('AR_CONDITION_NOT_COMPILABLE')
             for c in candidate.cause_conditions:
                 spec=context.facts.get(c.fact)
-                if not spec or c.operator!='IS_TRUE' or '_C' not in c.fact:
+                if not spec or c.operator!='IS_TRUE':
                     raise TransitionRefused('AR_CONDITION_NOT_COMPILABLE')
-                parent=spec.question_id
-                try: index=int(c.fact.rsplit('_C',1)[1]);code=questions[parent].codes[index]
-                except (ValueError,KeyError,IndexError): raise TransitionRefused('AR_CONDITION_NOT_COMPILABLE') from None
-                resolved.append(AnswerCondition(parent,'CONTAINS',code))
+                if '_C' in c.fact:
+                    parent=spec.question_id
+                    try: index=int(c.fact.rsplit('_C',1)[1]);code=questions[parent].codes[index]
+                    except (ValueError,KeyError,IndexError): raise TransitionRefused('AR_CONDITION_NOT_COMPILABLE') from None
+                    resolved.append(AnswerCondition(parent,'CONTAINS',code))
+                else:
+                    row=_governed_derived_record(context,c.fact,questions)
+                    derived_records[c.fact]=row
+                    resolved.append(AnswerCondition(DERIVED_INTERNAL_PREFIX+c.fact,'EQ',DERIVED_TRUE_STATE))
             for parent in {c.question_id for c in resolved}:
+                if parent not in questions:  # governed internal fact node
+                    continue
                 parent_codes={c.code for c in resolved if c.question_id==parent}
                 if questions[parent].response_format!='MULTIPLE_CHOICE' and len(parent_codes)>1:
                     raise TransitionRefused('AR_CONTRADICTORY_CONDITIONS')
         dispositions[target]=candidate.candidate_id;conditions[target]=tuple(resolved)
     if set(dispositions)!=set(questions): raise TransitionRefused('AR_POOL_DISPOSITIONS_INCOMPLETE')
-    ordered=[];pending=sorted(questions) if ready_set_policy is not None else list(questions)
+    internal_ids={DERIVED_INTERNAL_PREFIX+fid for fid in derived_records}
+    for node_id in internal_ids:
+        conditions.setdefault(node_id,())
+    ordered=[];pending=sorted(set(questions)|internal_ids) if ready_set_policy is not None or internal_ids else list(questions)
     while pending:
         ready=[qid for qid in pending if all(c.question_id in ordered for c in conditions[qid])]
         if not ready: raise TransitionRefused('AR_CIRCULAR_DEPENDENCY')
         for qid in ready: ordered.append(qid);pending.remove(qid)
     terminal='POOL_COMPLETE'
-    nodes=tuple(TransitionQuestion(qid,questions[qid].codes,
-        (questions[qid].measurement_specification or {}).get('obligation')!='OPTIONAL',
-        conditions[qid],questions[qid].codes) for qid in ordered)
+    nodes=[]
+    for qid in ordered:
+        if qid in internal_ids:
+            nodes.append(TransitionQuestion(qid,(DERIVED_TRUE_STATE,DERIVED_FALSE_STATE),False,
+                conditions[qid],(DERIVED_TRUE_STATE,DERIVED_FALSE_STATE)))
+        else:
+            nodes.append(TransitionQuestion(qid,questions[qid].codes,
+                (questions[qid].measurement_specification or {}).get('obligation')!='OPTIONAL',
+                conditions[qid],questions[qid].codes))
     edges=tuple(QuestionTransition(qid,ordered[i+1] if i+1<len(ordered) else terminal) for i,qid in enumerate(ordered))
-    design=TransitionDesign(context.configuration_id,revision,ordered[0],nodes,edges,
+    design=TransitionDesign(context.configuration_id,revision,ordered[0],tuple(nodes),edges,
         (TransitionTerminal(terminal,'NORMAL_COMPLETE','All applicable confirmed-pool questions resolved.'),))
+    if derived_records:
+        design=ReadySetTransitionDesign(context.configuration_id,revision,ordered[0],tuple(nodes),edges,
+            design.terminals,execution_mode=EGD_EXECUTION_MODE,
+            derived_facts=tuple(derived_records[k] for k in sorted(derived_records)))
     if ready_set_policy is not None:
         design=bind_ready_set_policy(design,context,ready_set_policy,terminal_policies)
-    validate_transition_design(design)
+    if not derived_records or ready_set_policy is not None:
+        validate_transition_design(design)
     return design
 
 
 def bind_ready_set_policy(design,context,policy,terminal_policies=()):
     """Compile a reviewed policy onto the same confirmed graph, not a new engine."""
     if not isinstance(policy,ReadySetPolicy):raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED')
-    if {q.question_id for q in design.questions}!={q.question_id for q in context.questions}:
-        raise TransitionRefused('AR_RELEASE_QUESTION_SET_MISMATCH')
     from dataclasses import replace
+    derived_records=tuple(getattr(design,'derived_facts',()) or ())
+    internal_ids={DERIVED_INTERNAL_PREFIX+str(r['fact_id']) for r in derived_records}
+    expected={q.question_id for q in context.questions}|internal_ids
+    if {q.question_id for q in design.questions}!=expected:
+        raise TransitionRefused('AR_RELEASE_QUESTION_SET_MISMATCH')
+    derived_edges=tuple((r['source_question_id'],DERIVED_INTERNAL_PREFIX+str(r['fact_id']))
+        for r in derived_records)
+    policy=replace(policy,hard_dependencies=tuple(dict.fromkeys(
+        tuple(policy.hard_dependencies)+derived_edges)))
     canonical_codes={}
     for question in context.questions:
         rules=(question.measurement_specification or {}).get('rules') or {}
@@ -1154,11 +1310,14 @@ def bind_ready_set_policy(design,context,policy,terminal_policies=()):
             or set(substantive)&set(non) or set(substantive)|set(non)!=set(question.codes)):
             raise TransitionRefused('AR_EGD_MEASUREMENT_BINDING_REQUIRED')
         canonical_codes[question.question_id]=tuple(c for c in question.codes if c in substantive)
+    for node_id in internal_ids:
+        canonical_codes[node_id]=(DERIVED_TRUE_STATE,DERIVED_FALSE_STATE)
     nodes=tuple(replace(q,resolution_codes=canonical_codes[q.question_id]) for q in design.questions)
     extra=tuple(TransitionTerminal('POLICY_'+str(i),p.kind,'Explicitly adopted terminal policy',p.policy_id)
         for i,p in enumerate(terminal_policies))
     bound=ReadySetTransitionDesign(context.configuration_id,design.revision,design.start,nodes,design.transitions,
-        tuple(t for t in design.terminals if t.kind=='NORMAL_COMPLETE')+extra,ready_set_policy=policy)
+        tuple(t for t in design.terminals if t.kind=='NORMAL_COMPLETE')+extra,
+        ready_set_policy=policy,derived_facts=derived_records)
     validate_transition_design(bound)
     validate_terminal_policies(bound,terminal_policies)
     if any(e.conditions for e in design.transitions):

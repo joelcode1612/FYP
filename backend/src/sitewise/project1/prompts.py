@@ -1355,6 +1355,32 @@ PROMPTS['QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1'] = Prompt(
     PROMPTS['QG_FIXED_OPTION_COMPACT_RELIABILITY_1'].instruction + ' ' +
     P05_COMPATIBLE_QUALITY_AMENDMENT)
 
+# Verified adaptive-aware candidate. Registered so the maintained application
+# has one authoritative prompt object; activation is controlled by the shared
+# adaptive_qg_enabled switch. Do not edit the amendment without a new
+# fingerprint, fresh consent binding and a new bounded verification.
+ADAPTIVE_AWARE_AMENDMENT = (
+    'ADAPTIVE-AWARE MEASUREMENT CONTEXT: A server-owned questionnaire_measurement_plan '
+    'may be supplied. Treat it as measurement planning metadata only, never as approval, '
+    'fielding authority or a routing rule. Each row declares its measurement role, '
+    'target population, qualification requirements, evidence tier and applicability '
+    'prerequisites. Any listed derived_facts are server-owned Boolean projections of an '
+    'unchanged answer scale; they are not new answers and do not belong in the question. '
+    'When individual_request.measurement_intent_id is CONDITIONAL_FOLLOW_UP, keep the '
+    'stem directly answerable by the declared narrower population and state that '
+    'population and prerequisite in the existing measurement rules and limitations. '
+    'When it is PRIMARY, preserve all-eligible coverage and use stable option codes. '
+    'Do not make independent objectives depend on this item, do not turn a negative '
+    'preference into disqualification, and do not treat refusal, cannot judge or missing '
+    'evidence as a negative answer. Do not emit routing, terminal, adoption or derived-fact '
+    'fields; return the same CompactFixedOptionCandidate schema.'
+)
+PROMPTS['QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_ADAPTIVE_AWARE_2'] = Prompt(
+    'QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2-RELIABILITY-1-P05-QUALITY-1-AA-2',
+    PROMPTS['QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1'].role,
+    PROMPTS['QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1'].instruction + ' ' +
+    ADAPTIVE_AWARE_AMENDMENT)
+
 # Owner-authorized whole confirmed pool variant; execution still requires exact consent.
 # Historical prompt remains addressable; new consent uses the new fingerprint.
 PROMPTS['ROUTING_DESIGN_POOL_V1'] = Prompt(
@@ -1363,3 +1389,15 @@ PROMPTS['ROUTING_DESIGN_POOL_V1'] = Prompt(
 PROMPTS['ROUTING_DESIGN_POOL'] = Prompt(
     _routing_design.POOL_PROMPT_VERSION, _routing_design.POOL_ROLE,
     _routing_design.pool_instruction())
+
+# Maintained adaptive full-pool AR registration. The dispatcher binds this
+# fingerprint only when adaptive_qg_enabled is active and the owner grants a
+# fresh confirmed-pool consent. Registration alone grants no adoption, fielding
+# authority or publication permission.
+from sitewise.services.adaptive_full_pool_ar import (  # noqa: E402
+    FULL_POOL_AMENDMENT, STRICT_DEPENDENCY_AMENDMENT, STRICT_PROMPT_VERSION,
+)
+PROMPTS['ADAPTIVE_APPLICATION_POOL'] = Prompt(
+    STRICT_PROMPT_VERSION, _routing_design.POOL_ROLE,
+    _routing_design.pool_instruction(_routing_design.POOL_PROMPT_VERSION)
+    + FULL_POOL_AMENDMENT + STRICT_DEPENDENCY_AMENDMENT)

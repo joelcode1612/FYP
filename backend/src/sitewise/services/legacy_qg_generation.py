@@ -23,12 +23,32 @@ from sitewise.core import config
 # adoption verification. B is the immediate rollback; A remains the historical
 # rollback. A new fingerprint means every execution slot must be freshly bound.
 PROMPT_KEY='QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_1'
+ADAPTIVE_PROMPT_KEY='QG_FIXED_OPTION_COMPACT_RELIABILITY_P05_ADAPTIVE_AWARE_2'
 ROLLBACK_PROMPT_KEY='QG_FIXED_OPTION_COMPACT_RELIABILITY_1'
 HISTORICAL_ROLLBACK_PROMPT_KEY='QG_FIXED_OPTION_COMPACT'
 SERVICE_VERSION='LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5'
+ADAPTIVE_SERVICE_VERSION='LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS-ADAPTIVE/1'
 MAX_CONCURRENCY=10
 from threading import BoundedSemaphore
 _PROVIDER_SLOTS=BoundedSemaphore(MAX_CONCURRENCY)
+
+
+def adaptive_enabled() -> bool:
+    """Whether the verified adaptive-aware prompt/planner is active.
+
+    This is the single shared switch for QG and AR. A change alters generation
+    provenance and fingerprint, so every execution slot requires fresh consent.
+    """
+    return bool(getattr(config.settings, 'adaptive_qg_enabled', False))
+
+
+def active_prompt_key() -> str:
+    return ADAPTIVE_PROMPT_KEY if adaptive_enabled() else PROMPT_KEY
+
+
+def active_service_version() -> str:
+    return ADAPTIVE_SERVICE_VERSION if adaptive_enabled() else SERVICE_VERSION
+
 
 @dataclass(frozen=True)
 class AdditionalObjectiveDefinition:
@@ -119,7 +139,7 @@ def build_input(engine, *, actor_id, assessment_id, objective_ids, requested_cou
         'confirmed_numbers':sorted(set(facts.confirmed_numbers)|set(_numbers(factual_text))),
         'confirmed_currency':sorted(set(facts.confirmed_currency)|set(_currency(factual_text))),
         'source_refs':list(dict.fromkeys(facts.source_refs+[f.source_ref for f in projection]))[:64]})
-    payload=build_qg_input(facts,policy_version=SERVICE_VERSION)
+    payload=build_qg_input(facts,policy_version=active_service_version())
     # The historical Section A coverage projection is not an authorized pool.
     from sitewise.project1 import research_coverage
     payload.pop(research_coverage.COVERAGE_FIELD,None)
@@ -172,7 +192,7 @@ def build_input(engine, *, actor_id, assessment_id, objective_ids, requested_cou
         # decision this builder already revalidated, instead of falling back to
         # the BDJ admission lookup.
         'restored_decisions':carried,
-        'input_version':SERVICE_VERSION}
+        'input_version':active_service_version()}
 
 
 
@@ -249,7 +269,7 @@ def scope_request_input(source, objective_id, purpose):
     values='\n'.join(f['value'] for f in projected)
     source.payload={
       'contract_version':full['contract_version'],'schema_version':full['schema_version'],
-      'policy_version':SERVICE_VERSION,
+      'policy_version':active_service_version(),
       'confirmed_facts':{'objective_id':objective_id,'objective_text':source.facts.objective_text,
           'context_hash':source.binding.bcb_fingerprint,'facts':projected,
           'confirmed_numbers':sorted(_numbers(values)),'confirmed_currency':sorted(_currency(values))},
@@ -502,7 +522,18 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     model=model or provider.MODEL
     if model not in ALLOWED_MODELS: raise WorkflowHeld('LEGACY_QG_MODEL_NOT_AUTHORIZED')
     if not config.tokenharbor_available(): raise WorkflowHeld('PROVIDER_NOT_CONFIGURED')
-    prompt=PROMPTS[PROMPT_KEY]
+    adaptive=adaptive_enabled()
+    prompt=PROMPTS[active_prompt_key()]
+    plan_provenance=[]
+    if adaptive:
+        # One server-owned plan per consented dispatch, injected before the
+        # execution manifest is issued so the exact plan is covered by consent
+        # and by the prompt fingerprint. Nothing here approves a routing rule.
+        from sitewise.services.adaptive_generation_context import inject_application_plan
+        for source,p,info in requests:
+            provenance=inject_application_plan(source,info)
+            plan_provenance.append({'request_number':info.get('request_number'),
+                'objective_id':info.get('objective_id'),'purpose':info.get('purpose'),**provenance})
     max_rounds=MAX_RECOVERY_ROUNDS if recovery_rounds is None else max(0,min(int(recovery_rounds),MAX_RECOVERY_ROUNDS))
     limits=permissions.execution_limits(output_token_limit)
     # One slot per planned request per authorized round. The budget is expressed
@@ -562,6 +593,9 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             'input_bytes':len(json.dumps(payload).encode()),'model':model,'authorization_id':auth['authorization_id'],
             'validation_seconds':None,'persistence_seconds':None,'persisted_question_ids':[],
             'run_id':None,'validation_result':'NOT_RUN','cloud_attempted':False}
+        if adaptive:
+            record['measurement_plan']=next((v for v in plan_provenance
+                if v.get('request_number')==info.get('request_number')),None)
         directory=root/str(info['slot']);directory.mkdir()
         save(directory/'request.json',{'messages':messages,'input':source.payload,'payload':payload})
         save(directory/'started.json',record)
@@ -640,7 +674,7 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             persistence_start=perf_counter()
             try:
                 receipt={'context_id':str(context_id),'context_packet_hash':p['bcb_fingerprint'],
-                    'prompt_version':prompt.version,'prompt_sha256':prompt.fingerprint,'input_adapter':SERVICE_VERSION,'restored_decision_id':auth.get('restored_decision_id'),
+                    'prompt_version':prompt.version,'prompt_sha256':prompt.fingerprint,'input_adapter':active_service_version(),'restored_decision_id':auth.get('restored_decision_id'),
                     'measurement_intent_id':info.get('measurement_intent_id'),
                     'validation':digest({'candidate':raw,'validation_result':record['validation_result']}),
                     'generation_contract':'P1-QG-FIXED-OPTION-1.0','validator':'validate_fixed_candidate',
@@ -817,7 +851,7 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         'total_seconds':round(perf_counter()-campaign_start,3),
         'dispatches':sum(r.get('dispatched',0) for r in rounds if 'accounting' in r),
         'budget':budget.snapshot()}
-    summary={'contract_version':'P1-QG-FIXED-OPTION-1.0','service_version':SERVICE_VERSION,'campaign_id':campaign_id,
+    summary={'contract_version':'P1-QG-FIXED-OPTION-1.0','service_version':active_service_version(),'campaign_id':campaign_id,
         'run_id':next((r['run_id'] for r in all_results if r.get('run_id')),None),
         'objective_ids':objective_ids,'requested_count':quantity,
         'generated_count':len(all_questions),'shortfall':max(0,quantity-len(all_questions)),

@@ -172,6 +172,8 @@ def _context_payload(context: DesignContext) -> dict:
                 if q.question_version else {})}
             for q in context.questions],
         'facts': {k: v.as_dict() for k, v in sorted(context.facts.items())},
+        'derived_facts': [
+            dict(v) for _, v in sorted((context.derived_facts or {}).items())],
         # The exact citations this packet can verify. Listing them removes the
         # guessing that produced ``GOVERNED:Q11`` in round 3: a fact id that
         # looks plausible and names nothing. The backend refuses anything else,
