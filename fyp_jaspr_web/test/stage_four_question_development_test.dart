@@ -1663,7 +1663,8 @@ void main() {
 
       expect(find.text('Refresh saved questions'), findsNothing);
       expect(find.text('Adaptive Questionnaire'), findsOneComponent);
-      expect(find.text('Validated'), findsOneComponent);
+      // The approved dashboard adds a status chip beside the section label.
+      expect(find.text('Validated'), findsNComponents(2));
       // CP11/CP04: a validated design can still be extended, so the quantity
       // entry stays available for the next pass (bounded by the same 1–20
       // ceiling the backend enforces) beside the generate-more control.
@@ -1673,7 +1674,8 @@ void main() {
       expect(find.text('Questions'), findsOneComponent);
       expect(find.text('Selected'), findsOneComponent);
       expect(find.text('Review required'), findsOneComponent);
-      expect(find.text('Confirm questions'), findsOneComponent);
+      // Dashboard primary anchor + the section confirm button.
+      expect(find.text('Confirm questions'), findsNComponents(2));
       expect(find.text('BCB cp-bcb'), findsNothing);
     },
   );

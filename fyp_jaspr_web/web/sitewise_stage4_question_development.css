@@ -827,3 +827,56 @@
   border-color: #d99292; color: #b91c1c;
 }
 .s4d-v2__activity { margin: 10px 0; }
+
+/* Approved Stage 4 preparation dashboard (2026-12-09): header, honest metric
+   strip, single primary callout and the three expandable review sections. */
+.s4d-dash { margin: 4px 0 14px; }
+.s4d-dash__head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.s4d-dash__head h2 { margin: 0; font-size: 18px; }
+.s4d-dash__head .muted { margin: 4px 0 0; font-size: 13px; }
+.s4d-dash__chip {
+  font-size: 12px; padding: 4px 12px; border-radius: 999px;
+  border: 0.5px solid var(--border); background: var(--muted);
+  white-space: nowrap;
+}
+.s4d-dash__chip--success { background: var(--status-success-surface); color: var(--status-success); border-color: transparent; }
+.s4d-dash__chip--warning { background: var(--status-warning-surface); color: var(--status-warning); border-color: transparent; }
+.s4d-dash__chip--danger { background: var(--status-danger-surface); color: var(--status-danger); border-color: transparent; }
+.s4d-dash__chip--info { background: var(--status-info-surface); color: var(--status-info); border-color: transparent; }
+.s4d-dash__metrics {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px; margin-bottom: 8px;
+}
+.s4d-dash__metric {
+  background: var(--muted); border-radius: var(--border-radius-md);
+  padding: 0.7rem 1rem;
+}
+.s4d-dash__metric span { display: block; font-size: 13px; color: var(--muted-foreground); }
+.s4d-dash__metric strong { display: block; font-size: 24px; font-weight: 500; margin-top: 2px; }
+.s4d-dash__primary {
+  border: 0.5px solid var(--border); border-left: 3px solid var(--status-info);
+  border-radius: var(--border-radius-md); background: var(--card);
+  padding: 0.75rem 1rem; margin: 8px 0 4px;
+}
+.s4d-dash__primary p { margin: 0 0 8px; font-size: 13px; }
+.s4d-dash__primary .primary, .s4d-dash__primary .btn.primary {
+  display: inline-block; width: auto; min-width: 180px;
+}
+.s4d-dash__section {
+  border: 0.5px solid var(--border); border-radius: var(--border-radius-lg);
+  background: var(--card); padding: 0.75rem 1rem; margin: 12px 0;
+}
+.s4d-dash__section > summary {
+  cursor: pointer; font-size: 14px; font-weight: 500;
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+}
+.s4d-dash__summary-state { font-size: 12px; color: var(--muted-foreground); font-weight: 400; }
+.s4d-dash__section[open] > summary { margin-bottom: 10px; }
+@media (max-width: 640px) {
+  .s4d-dash__head { flex-direction: column; align-items: stretch; }
+  .s4d-dash__metric strong { font-size: 20px; }
+  .s4d-dash__primary .primary, .s4d-dash__primary .btn.primary { width: 100%; }
+}

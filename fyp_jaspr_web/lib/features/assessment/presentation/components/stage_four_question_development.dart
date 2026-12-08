@@ -261,11 +261,12 @@ class _StageFourQuestionDevelopmentState
           classes: 's4d-loading',
         )
       else ...[
-        // Section 1 of Stage 4: question generation and owner review. The
-        // quantity input, generation, persisted-candidate review and pool
-        // confirmation all live here; Adaptive Design and the EGD-CS policy
-        // are the two sections that follow, with their own gates.
-        h2([Component.text('Section 1 — Question generation and review')]),
+        // Approved preparation dashboard (2026-12-09): one header with the
+        // authoritative counts and the single context-sensitive primary
+        // action, then the three expandable review sections. The dashboard
+        // reorganises presentation only — every control inside the sections
+        // keeps its existing notifier call and backend gate.
+        _stage4Dashboard(state),
         // A targeted re-read keeps the verified content in place and says so
         // here. It must not be confused with the initial skeleton above.
         // A generation or confirmation pass owns the progress message. A
@@ -291,28 +292,61 @@ class _StageFourQuestionDevelopmentState
         ],
         // The questionnaire list is an owner review surface, not a fixture.
         // Visibility follows what the server actually persisted, not whether
-        // the latest generation pass completed: a partially unsuccessful pass
-        // must not hide the questions it did save, and closing or deferring
-        // recovery must not hide them either. Confirmation and Adaptive
-        // Routing readiness are separate concerns with their own gates below;
-        // neither one decides whether saved questions can be reviewed. Only
-        // the owner's explicit Drop defers this surface.
+        // the latest generation pass completed. Only the owner's explicit
+        // Drop defers this surface. It is the first expandable dashboard
+        // section, open by default because review is the owner's main work.
         if (!_preparationDropped &&
             (state.questionsRead || state.questions.isNotEmpty))
-          _questionsPanel(state),
-        // CP16: Sections 2 and 3 mount whenever the assessment has a routing
-        // binding, even while generation or confirmation is incomplete. Panel
-        // visibility is separate from action eligibility: the routing panel
-        // renders its own waiting and blocked states, and every execution
-        // control inside it stays disabled until its backend prerequisite is
-        // genuinely satisfied. Hiding the sections entirely made the owner
-        // guess at prerequisites the interface never named.
-        if (!_preparationDropped && state.binding != null)
-          Stage4AdaptiveRoutingPanel(
-            args: state.binding!,
-            questionsConfirmed: state.confirmed,
-            waiting: !_designValidated(state),
+          details(
+            attributes: const {'open': 'true'},
+            classes: 's4d-dash__section',
+            [
+              summary([
+                Component.text('1 · Generated questions'),
+                span(classes: 's4d-dash__summary-state', [
+                  Component.text(_questionsSectionState(state)),
+                ]),
+              ]),
+              _questionsPanel(state),
+            ],
           ),
+        // CP16: Sections 2 and 3 mount whenever the assessment has a routing
+        // binding, even while generation or confirmation is incomplete. They
+        // are collapsed dashboard sections whose summary names the waiting
+        // status; every execution control inside stays disabled by its own
+        // backend gate until its prerequisite is genuinely satisfied.
+        if (!_preparationDropped && state.binding != null) ...[
+          details(classes: 's4d-dash__section', [
+            summary([
+              Component.text('2 · Adaptive design'),
+              span(classes: 's4d-dash__summary-state', [
+                Component.text(_adaptiveSectionState(state)),
+              ]),
+            ]),
+            Stage4AdaptiveRoutingPanel(
+              key: const ValueKey('s4d-ar-design'),
+              args: state.binding!,
+              questionsConfirmed: state.confirmed,
+              waiting: !_designValidated(state),
+              routingSection: Stage4RoutingSection.design,
+            ),
+          ]),
+          details(classes: 's4d-dash__section', [
+            summary([
+              Component.text('3 · EGD-CS execution policy'),
+              span(classes: 's4d-dash__summary-state', [
+                Component.text(_policySectionState(state)),
+              ]),
+            ]),
+            Stage4AdaptiveRoutingPanel(
+              key: const ValueKey('s4d-ar-policy'),
+              args: state.binding!,
+              questionsConfirmed: state.confirmed,
+              waiting: !_designValidated(state),
+              routingSection: Stage4RoutingSection.policy,
+            ),
+          ]),
+        ],
       ],
       p(classes: 'note', [
         Component.text(
@@ -520,6 +554,207 @@ class _StageFourQuestionDevelopmentState
     setState(() => _preparationDropped = false);
   }
 
+  /// Approved preparation dashboard (2026-12-09): heading, authoritative
+  /// counts and the single context-sensitive primary action. Every metric
+  /// comes from the campaign or batch the server reported; when neither
+  /// exists the counts say unavailable instead of fabricating zeros. The
+  /// action names the one operation the assessment needs next — it never
+  /// duplicates a second primary control inside a section.
+  Component _stage4Dashboard(Stage4DevelopmentState state) {
+    final counts = _generationCounts(state);
+    final initialized = state.recovery != null || state.batch != null;
+    final view = _preparationView(state);
+    return div(classes: 's4d-dash', [
+      div(classes: 's4d-dash__head', [
+        div([
+          h2([Component.text('Question development')]),
+          p(classes: 'muted', [
+            Component.text(
+              'Generate questions, review and confirm them, then complete the '
+              'adaptive design and its execution policy.',
+            ),
+          ]),
+        ]),
+        _dashStatusChip(view),
+      ]),
+      div(classes: 's4d-dash__metrics', [
+        _dashMetric('Requested', initialized ? '${counts.requested}' : '—'),
+        _dashMetric('Saved', initialized ? '${counts.generated}' : '—'),
+        _dashMetric('Unresolved', initialized ? '${counts.remaining}' : '—'),
+      ]),
+      if (!initialized)
+        p(classes: 'muted', [
+          Component.text(
+            'Generation did not initialize, so the server holds no campaign '
+            'counts for this attempt. These values are unavailable rather '
+            'than zero.',
+          ),
+        ]),
+      ...?_stage4PrimaryAction(state),
+    ]);
+  }
+
+  Component _dashStatusChip(AdaptivePreparationViewV2 view) {
+    final (label, tone) = switch (view) {
+      AdaptivePreparationViewV2.failed => ('Action needed', 'warning'),
+      AdaptivePreparationViewV2.busy => ('Preparing', 'info'),
+      AdaptivePreparationViewV2.validated => ('Validated', 'success'),
+      AdaptivePreparationViewV2.dropped => ('Incomplete', 'warning'),
+      AdaptivePreparationViewV2.unavailable => ('Unavailable', 'danger'),
+      AdaptivePreparationViewV2.idle => ('Not started', 'neutral'),
+    };
+    return span(classes: 's4d-dash__chip s4d-dash__chip--$tone', [
+      Component.text(label),
+    ]);
+  }
+
+  Component _dashMetric(String label, String value) =>
+      div(classes: 's4d-dash__metric', [
+        span([Component.text(label)]),
+        strong([Component.text(value)]),
+      ]);
+
+  /// The single primary action for the current required operation. Ordering
+  /// follows the execution sequence; each branch returns at most one control.
+  List<Component> _stage4PrimaryAction(Stage4DevelopmentState state) {
+    if (state.generating || state.consentBusy) return const [];
+    if (state.consentRequired != null) {
+      // The consent overlay is the active interaction; the dashboard adds
+      // nothing on top of a mandatory modal disclosure.
+      return const [];
+    }
+    final report = state.recovery;
+    if (report != null && report.remaining > 0) {
+      return [
+        div(classes: 's4d-dash__primary', [
+          p([
+            Component.text(
+              'Question generation incomplete. ${report.persisted} of '
+              '${report.requested} questions saved; ${report.remaining} '
+              'remain unresolved. Retrying targets only the eligible missing '
+              'scope.',
+            ),
+          ]),
+          button(
+            classes: 'primary',
+            attributes: const {'type': 'button'},
+            events: events(onClick: _openRecoveryPopup),
+            [
+              Component.text(
+                'Retry ${report.remaining} missing question'
+                '${report.remaining == 1 ? '' : 's'}',
+              ),
+            ],
+          ),
+        ]),
+      ];
+    }
+    if (state.generationFailed) {
+      return [
+        div(classes: 's4d-dash__primary', [
+          p([
+            Component.text(
+              state.generationMessage ??
+                  'Question generation incomplete. The generation request did '
+                  'not initialize; nothing was dispatched or spent.',
+            ),
+          ]),
+          button(
+            classes: 'primary',
+            attributes: const {'type': 'button'},
+            events: events(onClick: _openRecoveryPopup),
+            [Component.text('Retry generation')],
+          ),
+        ]),
+      ];
+    }
+    final selected = state.selectedQuestions;
+    if (!_designValidated(state)) {
+      if (state.questionsRead && state.questions.isNotEmpty) {
+        return [
+          div(classes: 's4d-dash__primary', [
+            p([
+              Component.text(
+                selected.isEmpty
+                    ? 'Review the saved questions, record decisions and '
+                        'intended responses, then confirm your selection.'
+                    : 'Finish reviewing your selection and confirm it to '
+                        'continue.',
+              ),
+            ]),
+            a(
+              href: '#s4d-generated-questions',
+              classes: 'primary btn',
+              [Component.text('Review generated questions')],
+            ),
+          ]),
+        ];
+      }
+      return const [];
+    }
+    if (!state.confirmed) {
+      return [
+        div(classes: 's4d-dash__primary', [
+          p([
+            Component.text(
+              'The validated design is ready for confirmation. Confirming '
+              'records your selection; it does not authorize fielding.',
+            ),
+          ]),
+          a(
+            href: '#s4d-generated-questions',
+            classes: 'primary btn',
+            [Component.text('Confirm questions')],
+          ),
+        ]),
+      ];
+    }
+    if (component.onContinue != null) {
+      return [
+        div(classes: 's4d-dash__primary', [
+          p([
+            Component.text(
+              'Preparation is complete. Continue to the Stage 5 readiness '
+              'check when you are ready.',
+            ),
+          ]),
+          button(
+            classes: 'primary',
+            attributes: const {'type': 'button'},
+            events: events(onClick: component.onContinue),
+            [Component.text('Continue to Stage 5')],
+          ),
+        ]),
+      ];
+    }
+    return const [];
+  }
+
+  String _questionsSectionState(Stage4DevelopmentState state) {
+    final selected = state.selectedQuestions.length;
+    if (state.confirmed) return '${state.questions.length} saved · selection confirmed';
+    if (state.questions.isEmpty) return 'no questions saved yet';
+    return '${state.questions.length} saved · $selected selected';
+  }
+
+  String _adaptiveSectionState(Stage4DevelopmentState state) {
+    if (!_designValidated(state)) {
+      return state.confirmed
+          ? 'waiting: whole-pool dispositions'
+          : 'waiting: confirm a question selection';
+    }
+    if (state.confirmed) return 'confirmed pool read';
+    return 'ready for the confirmed-pool read';
+  }
+
+  String _policySectionState(Stage4DevelopmentState state) {
+    if (!_designValidated(state)) {
+      return 'waiting: whole-pool dispositions';
+    }
+    return 'waiting: adaptive design review';
+  }
+
+
   Component _adaptivePreparationPanel(Stage4DevelopmentState state) {
     final view = _preparationView(state);
     final counts = _generationCounts(state);
@@ -578,14 +813,11 @@ class _StageFourQuestionDevelopmentState
               [Component.text('Resume Preparation')],
             )
           : null,
-      fixControl: view == AdaptivePreparationViewV2.failed
-          ? button(
-              classes: 'primary',
-              attributes: const {'type': 'button'},
-              events: events(onClick: _openRecoveryPopup),
-              [Component.text('Fix')],
-            )
-          : null,
+      // The dashboard header carries the single primary action (retry /
+      // initialization retry). Fix is intentionally not duplicated here: the
+      // approved design gives the dashboard the one primary control and this
+      // card keeps only the Drop deferral.
+      fixControl: null,
       dropControl: view == AdaptivePreparationViewV2.failed
           ? button(
               classes: 'danger',

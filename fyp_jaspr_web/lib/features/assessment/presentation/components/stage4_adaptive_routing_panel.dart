@@ -18,12 +18,17 @@ import 'package:sitewise_jaspr_web/features/assessment/application/stage4_develo
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
+/// Which half of the routing panel a dashboard section renders. The provider
+/// state is shared; only the presentation split differs.
+enum Stage4RoutingSection { design, policy }
+
 class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   const Stage4AdaptiveRoutingPanel({
     super.key,
     required this.args,
     required this.questionsConfirmed,
     this.waiting = false,
+    required this.routingSection,
   });
 
   final Stage4DevelopmentArgs args;
@@ -39,6 +44,9 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   /// sections stay visible and state their exact waiting prerequisites; every
   /// execution action inside remains disabled by its own backend gate.
   final bool waiting;
+
+  /// Which dashboard section this mount renders.
+  final Stage4RoutingSection routingSection;
 
   @override
   Component build(BuildContext context) {
@@ -58,12 +66,27 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       // generation and review) lives above in the development surface.
       div(classes: 's4d-ar__head', [
         div([
-          p(classes: 'muted', [Component.text('Section 2 — Adaptive design generation and review')]),
-          h3([Component.text('Adaptive Routing design')]),
           p(classes: 'muted', [
             Component.text(
-              'Prepare the confirmed question pool, review the exact execution '
-              'disclosure, then review and adopt each routing disposition separately.',
+              routingSection == Stage4RoutingSection.design
+                  ? 'Section 2 — Adaptive design generation and review'
+                  : 'Section 3 — EGD-CS execution policy',
+            ),
+          ]),
+          h3([
+            Component.text(
+              routingSection == Stage4RoutingSection.design
+                  ? 'Adaptive Routing design'
+                  : 'Execution policy and Stage 5 readiness',
+            ),
+          ]),
+          p(classes: 'muted', [
+            Component.text(
+              section == Stage4RoutingSection.design
+                  ? 'Prepare the confirmed question pool, review the exact execution '
+                      'disclosure, then review and adopt each routing disposition separately.'
+                  : 'Review the adaptive pattern evidence, prepare and adopt the '
+                      'exact EGD-CS execution policy, then check Stage 5 readiness.',
             ),
           ]),
         ]),
@@ -131,11 +154,19 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
         ),
       if (state.busy != null)
         loadingState(state.busy!, mode: LoadingMode.inline, classes: 's4d-loading'),
-      _preparation(state, notifier, questionsConfirmed),
-      _execution(state, notifier),
-      _review(state, notifier),
-      _egdPolicy(state, notifier),
-      _contract(state),
+      // Dashboard sections: the same provider state feeds both mounts, so the
+      // split is presentation-only. The design section carries the preparation,
+      // consent and review acts; the policy section carries the pattern
+      // statuses, the EGD-CS policy acts and the Stage 5 contract read.
+      if (routingSection == Stage4RoutingSection.design) ...[
+        _preparation(state, notifier, questionsConfirmed),
+        _execution(state, notifier),
+        _review(state, notifier),
+      ],
+      if (section == Stage4RoutingSection.policy) ...[
+        _egdPolicy(state, notifier),
+        _contract(state),
+      ],
     ]);
   }
 
@@ -455,12 +486,22 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   ///   (screen-out, early completion) exist here only when an adopted
   ///   execution policy names them. Nothing is inferred from question wording
   ///   and no pattern is presented as required.
+  /// Approved pattern presentation (2026-12-09 review). Two rules govern it:
+  ///
+  /// 1. **Prepared is never adopted.** A terminal kind present in the prepared
+  ///    manifest is shown as "Prepared — not adopted" until the authoritative
+  ///    adoption verdict (`ready_set_policy_adopted`, from the execution
+  ///    contract) names it adopted.
+  /// 2. **Branching and skip are not inferred.** The design cards carry no
+  ///    transition-kind data, so P02 and P03 report "Not evaluated" instead of
+  ///    a fabricated count derived from applied-card totals. The authoritative
+  ///    pattern contract is owned by the functional verification track; when
+  ///    it exposes transition kinds, these two rows adopt it.
   Component _patternStatus(
     Stage4AdaptiveRoutingState state,
     Map<String, dynamic>? prepared,
   ) {
     final designs = state.designs;
-    final conditional = designs.where((d) => d.applied && !d.testOnly).length;
     final notApplied = designs.where((d) => !d.applied).length;
     final unresolved = state.blockers.length;
     final terminals = (prepared?['terminal_policies'] as List?) ?? const [];
@@ -468,9 +509,13 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       for (final row in terminals)
         if (row is Map) (row['kind'] ?? '').toString(),
     };
-    String terminalStatus(String kind, String label) {
-      if (kinds.contains(kind)) return 'Adopted for this questionnaire';
-      if (state.policyAdopted) return 'Not part of the adopted policy';
+    String terminalStatus(String kind) {
+      if (state.policyAdopted) {
+        return kinds.contains(kind)
+            ? 'Adopted for this questionnaire'
+            : 'Not part of the adopted policy';
+      }
+      if (kinds.contains(kind)) return 'Prepared — not adopted';
       if (state.wholePoolReady) {
         return 'Validated pool ready — not adopted';
       }
@@ -495,26 +540,22 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
         ),
       ]),
       div(classes: 's4d-ar__facts', [
-        row('P01 — Screen-out', terminalStatus('SCREEN_OUT', 'P01'),
-            'Terminal kind SCREEN_OUT in the adopted execution policy.'),
+        row('P01 — Screen-out', terminalStatus('SCREEN_OUT'),
+            'Terminal kind SCREEN_OUT in the prepared or adopted execution policy.'),
         row(
           'P02 — Conditional branching',
-          conditional > 0
-              ? 'Applied: $conditional validated rule${conditional == 1 ? '' : 's'}'
-              : (designs.isEmpty
-                  ? 'No design recorded'
-                  : 'No applied conditional rules'),
-          'From the applied routing dispositions rendered as design cards.',
+          'Not evaluated',
+          'Authoritative transition-kind data is not exposed yet; the validated '
+          'dispositions are the design cards in the adaptive design section.',
         ),
         row(
           'P03 — Skip logic',
-          conditional > 0
-              ? 'Covered by the applied conditional rules'
-              : 'Not present in this design yet',
-          'Skip transitions are part of the same validated rule set.',
+          'Not evaluated',
+          'Authoritative transition-kind data is not exposed yet; the validated '
+          'dispositions are the design cards in the adaptive design section.',
         ),
-        row('P04 — Early completion', terminalStatus('EARLY_COMPLETE', 'P04'),
-            'Terminal kind EARLY_COMPLETE in the adopted execution policy.'),
+        row('P04 — Early completion', terminalStatus('EARLY_COMPLETE'),
+            'Terminal kind EARLY_COMPLETE in the prepared or adopted execution policy.'),
         row(
           'P05 — Normal completion',
           state.wholePoolReady

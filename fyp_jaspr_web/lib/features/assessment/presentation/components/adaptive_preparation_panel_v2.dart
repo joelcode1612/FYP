@@ -82,7 +82,11 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
           ]),
         if (view == AdaptivePreparationViewV2.failed)
           div(classes: 's4d-v2__notice s4d-v2__notice--error', [
-            strong([Component.text('Adaptive Design unsuccessful')]),
+            // Honest naming (approved 2026-12-09): this card is the question
+            // generation card. "Adaptive Design unsuccessful" mislabeled a QG
+            // shortfall as a routing failure; the adaptive design sections
+            // report their own state in their dashboard summaries.
+            strong([Component.text('Question generation incomplete')]),
             ?failureDetails,
           ]),
         if (view == AdaptivePreparationViewV2.validated &&

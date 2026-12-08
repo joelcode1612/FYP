@@ -644,7 +644,8 @@ void main() {
   ) async {
     await _mount(tester, _completeCampaign());
     expect(find.text('Adaptive Questionnaire'), findsOneComponent);
-    expect(find.text('Not started'), findsOneComponent);
+    // The approved dashboard adds a status chip beside the section label.
+    expect(find.text('Not started'), findsNComponents(2));
     expect(find.text('Number of questions'), findsOneComponent);
     expect(find.text('Generate questions'), findsOneComponent);
     expect(find.text('Question Generation'), findsNothing);
@@ -657,11 +658,12 @@ void main() {
     await _mount(tester, _partialCampaign());
     expect(find.text('Adaptive Questionnaire'), findsOneComponent);
     expect(find.text('Action required'), findsComponents);
-    expect(find.text('Fix'), findsOneComponent);
+    // The dashboard primary retry replaces the in-panel Fix control.
     expect(find.text('Drop'), findsOneComponent);
+    expect(find.textContaining('Retry 2 missing questions'), findsComponents);
     expect(find.text('Requested'), findsComponents);
     expect(find.text('Saved'), findsComponents);
-    expect(find.text('Unresolved'), findsOneComponent);
+    expect(find.text('Unresolved'), findsNComponents(2));
     expect(find.text('Initial generation'), findsNothing);
     expect(find.text('Automatic recovery — Round 1'), findsNothing);
     expect(find.text('Automatic recovery — Round 2'), findsNothing);
@@ -702,8 +704,9 @@ void main() {
   ) async {
     await _mount(tester, _partialCampaign());
     expect(find.text('Action required'), findsComponents);
-    expect(find.text('Fix'), findsOneComponent);
+    // The dashboard primary retry replaces the in-panel Fix control.
     expect(find.text('Drop'), findsOneComponent);
+    expect(find.textContaining('Retry 2 missing questions'), findsComponents);
     expect(
       find.textContaining(
         'You requested 5 questions. After automatic recovery, 3 questions '
@@ -740,7 +743,7 @@ void main() {
     // partial-retry scope note is correctly absent. The 10/2/8/3 fixture below
     // covers the partial-scope wording.
     expect(find.textContaining('available for retry'), findsNothing);
-    expect(find.text('Retry 2 missing questions'), findsOneComponent);
+    expect(find.text('Retry 2 missing questions'), findsNComponents(2));
     expect(find.text('Review generated questions'), findsComponents);
     // CP07: "Decide later" was removed — it duplicated the dialog's own
     // close control. Closing (×) is the only deferral act, and it preserves
@@ -810,14 +813,15 @@ void main() {
     await tester.pump();
     expect(find.text('Complete your question generation'), findsNothing);
     expect(find.text('Action required'), findsComponents);
-    expect(find.text('Fix'), findsOneComponent);
+    // The dashboard primary retry replaces the in-panel Fix control.
     expect(find.text('Drop'), findsOneComponent);
+    expect(find.textContaining('Retry 2 missing questions'), findsComponents);
 
     await tester.click(
       find.ancestor(
-        of: find.text('Fix'),
+        of: find.text('Retry 2 missing questions'),
         matching: find.tag('button'),
-      ),
+      ).first,
     );
     await tester.pump();
     expect(
@@ -833,7 +837,7 @@ void main() {
     expect(find.text('Why these questions are missing'), findsNothing);
     expect(find.text('Measurement already exists'), findsNothing);
     expect(find.text('QG_REFERENCE_PERIOD_REQUIRED'), findsNothing);
-    expect(find.text('Unresolved'), findsOneComponent);
+    expect(find.text('Unresolved'), findsNComponents(2));
   });
 
   testComponents('a complete campaign offers only the entry state', (
@@ -855,8 +859,9 @@ void main() {
       findsNothing,
     );
     expect(find.text('Action required'), findsComponents);
-    expect(find.text('Fix'), findsOneComponent);
+    // The dashboard primary retry replaces the in-panel Fix control.
     expect(find.text('Drop'), findsOneComponent);
+    expect(find.textContaining('Retry 2 missing questions'), findsComponents);
   });
 
   testComponents('a campaign granted no recovery still requires an owner act', (
@@ -869,16 +874,18 @@ void main() {
     await _mount(tester, payload);
     expect(find.text('No automatic recovery was authorized'), findsNothing);
     expect(find.text('Action required'), findsComponents);
-    expect(find.text('Fix'), findsOneComponent);
+    // The dashboard primary retry replaces the in-panel Fix control.
     expect(find.text('Drop'), findsOneComponent);
+    expect(find.textContaining('Retry 2 missing questions'), findsComponents);
   });
 
   testComponents('a blocked shortfall opens no popup', (tester) async {
     await _mount(tester, _blockedCampaign());
     expect(find.text('Complete your question generation'), findsNothing);
     expect(find.text('Action required'), findsComponents);
-    expect(find.text('Fix'), findsOneComponent);
+    // The dashboard primary retry replaces the in-panel Fix control.
     expect(find.text('Drop'), findsOneComponent);
+    expect(find.textContaining('Retry 2 missing questions'), findsComponents);
   });
 
   testComponents('authoritative Stage 4 completion drives the rail tick', (
