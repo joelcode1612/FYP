@@ -298,7 +298,6 @@ class _CustomerQuestionnaireStep5State
   /// The server's report gate. Kept separate from [_collection]: a readable
   /// target with an unmet report gate is an expected state, not an error.
   ReportEligibilitySnapshot? _reportEligibility;
-  String? _reportEligibilityNote;
   bool _reportEligibilityLoading = true;
 
   /// Adaptive routing for this assessment. Independent of the composition, like
@@ -407,7 +406,6 @@ class _CustomerQuestionnaireStep5State
       _collectionLoading = true;
       _collectionBusy = false;
       _reportEligibility = null;
-      _reportEligibilityNote = null;
       _reportEligibilityLoading = true;
       _candidateEdited = false;
       _candidateDraft = '100';
@@ -1124,6 +1122,16 @@ class _CustomerQuestionnaireStep5State
             if (published)
               div(classes: 'cqr-pad', [
                 p([Component.text(_publishCaption(document))]),
+                if (_items.isNotEmpty)
+                  button(
+                    classes: 'cq-secondary cqr-preview',
+                    attributes: const {'type': 'button'},
+                    events: events(onClick: _openPreview),
+                    [
+                      Icon('visibility', size: 'sm'),
+                      Component.text('View Published Questionnaire'),
+                    ],
+                  ),
               ])
             else if (_publishAvailable)
               div(classes: 'cqr-gate__act', [
@@ -1328,7 +1336,6 @@ class _CustomerQuestionnaireStep5State
         div(classes: 'cqr-pad cqr-target__error', [
           p([Component.text(_collectionNote ?? 'Collection state is unavailable.')]),
           div(classes: 'cqr-target__actions', [
-            _reportControl(enabled: false),
             button(
               classes: 'cq-secondary',
               attributes: const {'type': 'button'},
@@ -1343,7 +1350,6 @@ class _CustomerQuestionnaireStep5State
     final parsed = _clampCandidate(_candidateDraft);
     final locked = collection.isEnded || _collectionBusy;
     final canSave = !locked && parsed != null && parsed != saved;
-    final available = _reportEligibility?.available == true;
     final percent = collection.progressPercent?.clamp(0, 100) ?? 0;
     return section(classes: 'cqr-card cqr-target', [
       h3([Component.text('Respondent Target')]),
@@ -1379,10 +1385,14 @@ class _CustomerQuestionnaireStep5State
       div(classes: 'cqr-collection__metrics', [
         _collectionMetric('Required', saved),
         _collectionMetric(
-          'Valid completed',
+          'Completed',
           collection.eligibleSubmittedRespondents,
         ),
         _collectionMetric('Remaining', collection.remainingRespondents),
+      ]),
+      div(classes: 'cqr-collection__progress-head', [
+        span([Component.text('Collection progress')]),
+        span([Component.text('$percent%')]),
       ]),
       div(
         classes: 'cqr-collection__progress',
@@ -1401,63 +1411,37 @@ class _CustomerQuestionnaireStep5State
           ),
         ],
       ),
+      p(classes: 'cqr-target__note', [
+        Component.text(_collectionStatusLine(collection, saved, percent)),
+      ]),
       if (_targetValidation != null || _collectionNote != null)
         p(classes: 'cqr-target__note', [
           Component.text(_targetValidation ?? _collectionNote ?? ''),
         ]),
-      if (!available)
+      // Report access is owned by the Assessment List. Keep the eligibility
+      // verdict authoritative there; here only acknowledge when it is ready so
+      // the owner knows where to go, without duplicating the action or gate.
+      if (_reportEligibility?.available == true)
         p(classes: 'cqr-target__note', [
-          Component.text(_reportGateMessage()),
+          Component.text('Report is available from the Assessment List.'),
         ]),
-      _reportControl(enabled: available),
     ]);
   }
 
-  Component _reportControl({required bool enabled}) {
-    const label = 'View Assessment Report';
-    if (enabled) {
-      final href =
-          '/entrepreneur/assessment-report'
-          '?assessment=${Uri.encodeComponent(component.assessmentId)}';
-      return AppLink(
-        to: href,
-        classes: 'cq-publish cqr-target__report',
-        children: const [Component.text(label)],
-      );
+  /// One concise, server-derived collection status line. No gate or report
+  /// navigation is presented here; the Assessment List owns the report action.
+  String _collectionStatusLine(
+    CollectionSnapshot collection,
+    int? required,
+    num percent,
+  ) {
+    if (required == null) return 'Set a respondent target to begin tracking.';
+    final completed = collection.eligibleSubmittedRespondents ?? 0;
+    if (completed >= required) {
+      return 'Target reached — $completed of $required completed ($percent%). '
+          'Collection remains open.';
     }
-    return button(
-      classes: 'cq-publish cqr-target__report',
-      attributes: const {'type': 'button', 'disabled': ''},
-      events: events(onClick: null),
-      const [Component.text(label)],
-    );
-  }
-
-  /// Human-readable reason for the disabled report action. Technical codes stay
-  /// out of the default owner view; the API still carries them verbatim.
-  String _reportGateMessage() {
-    if (_reportEligibilityLoading) return 'Checking report eligibility…';
-    if (_reportEligibilityNote != null) {
-      return 'Report eligibility is unavailable. Retry to check again.';
-    }
-    final eligible = _reportEligibility;
-    if (eligible == null) return 'Report eligibility is unavailable.';
-    return switch (eligible.blockingReason) {
-      'COLLECTION_TARGET_NOT_SET' =>
-        'Save a respondent target before opening the report.',
-      'COLLECTION_TARGET_NOT_REACHED' =>
-        'The required number of valid completed respondents has not been reached.',
-      'DEVELOPER_PREVIEW_EVIDENCE_NOT_REPORTABLE' =>
-        'This evidence is not reportable.',
-      'MEASUREMENT_NOT_COMPUTED' =>
-        'Report measurements are not available yet.',
-      'SCIENTIFIC_AUTHORITY_UNVERIFIED' =>
-        'The scientific evidence has not been accepted.',
-      'REPORT_CONTEXT_UNAVAILABLE' =>
-        'The report context is not available.',
-      null => 'The report is not available yet.',
-      final String code => 'The report is not available yet. ($code)',
-    };
+    return 'Collecting responses — $completed of $required completed ($percent%).';
   }
 
   Component _collectionMetric(String label, int? value) => div(
@@ -2301,21 +2285,13 @@ class _CustomerQuestionnaireStep5State
           request != _loadRequest ||
           ticket != _reportEligibilityTicket)
         return;
-      setState(() {
-        _reportEligibility = result.ok ? result.value : null;
-        _reportEligibilityNote = result.ok
-            ? null
-            : result.failure?.message ?? 'Report eligibility could not be read.';
-      });
-    } on Object catch (error) {
+      setState(() => _reportEligibility = result.ok ? result.value : null);
+    } on Object {
       if (!mounted ||
           request != _loadRequest ||
           ticket != _reportEligibilityTicket)
         return;
-      setState(() {
-        _reportEligibility = null;
-        _reportEligibilityNote = 'Report eligibility could not be read: $error';
-      });
+      setState(() => _reportEligibility = null);
     } finally {
       if (mounted &&
           request == _loadRequest &&

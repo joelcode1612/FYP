@@ -2239,6 +2239,11 @@
 .cq5 .cqr-target .cqr-collection__progress {
   margin: 0 18px 12px;
 }
+.cq5 .cqr-collection__progress-head {
+  display: flex; justify-content: space-between; gap: 12px;
+  margin: 0 18px 6px; font-size: 12px; font-weight: 600;
+  color: var(--asw-muted,#475569);
+}
 .cq5 .cqr-target__note {
   margin: 0 18px 10px;
   color: var(--asw-muted,#64748b);
@@ -2253,16 +2258,4 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-.cq5 .cqr-target__report {
-  display: block;
-  width: calc(100% - 36px);
-  margin: 0 18px;
-  text-align: center;
-  text-decoration: none;
-}
-.cq5 .cqr-target__report[disabled],
-.cq5 .cqr-target__report.is-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }

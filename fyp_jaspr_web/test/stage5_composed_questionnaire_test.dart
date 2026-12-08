@@ -431,7 +431,7 @@ void main() {
   );
 
   testComponents(
-    'the report action is enabled only by the backend eligibility verdict',
+    'published Stage 5 shows target progress and no report action',
     (tester) async {
       const collectionState = {
         'lifecycle_state': 'OPEN',
@@ -459,18 +459,22 @@ void main() {
         reportEligibility: const _ReportEligibility(available: true),
       );
 
+      expect(find.text('Successfully published'), findsOneComponent);
+      expect(find.text('View Published Questionnaire'), findsOneComponent);
       expect(find.text('Respondent Target'), findsOneComponent);
       expect(find.text('Required'), findsOneComponent);
-      expect(find.text('Valid completed'), findsOneComponent);
+      expect(find.text('Completed'), findsOneComponent);
       expect(find.text('Remaining'), findsOneComponent);
-      expect(find.text('View Assessment Report'), findsOneComponent);
+      expect(find.textContaining('Target reached'), findsOneComponent);
+      expect(find.text('View Assessment Report'), findsNothing);
+      expect(find.textContaining('Collection remains open'), findsOneComponent);
       expect(find.text('Open'), findsNothing);
       expect(find.text('Ended'), findsNothing);
     },
   );
 
   testComponents(
-    'a collection read failure keeps the report action disabled with retry',
+    'a collection read failure keeps retry without a report action',
     (tester) async {
       final published = _FakePublicationPort(
         previewResult: ApiResult<PublicationReport>.success(
@@ -494,10 +498,7 @@ void main() {
       );
 
       expect(find.text('Retry'), findsOneComponent);
-      expect(find.text('View Assessment Report'), findsOneComponent);
-      final report = withClass('cqr-target__report').evaluate().single
-          as DomElement;
-      expect(report.component.attributes?['disabled'], isNotNull);
+      expect(find.text('View Assessment Report'), findsNothing);
     },
   );
 
@@ -1049,11 +1050,11 @@ void main() {
       await tester.pump();
     }
 
-    // The target starts unset and the report action is closed by the backend
-    // gate. The target itself has nothing to say about publication readiness.
+    // The target starts unset. Stage 5 manages the target only; report access
+    // belongs to the Assessment List and no report action is rendered here.
     expect(find.text('Respondent Target'), findsOneComponent);
     expect(find.text('Required respondents'), findsOneComponent);
-    expect(find.text('View Assessment Report'), findsOneComponent);
+    expect(find.text('View Assessment Report'), findsNothing);
 
     await tester.click(
       find
