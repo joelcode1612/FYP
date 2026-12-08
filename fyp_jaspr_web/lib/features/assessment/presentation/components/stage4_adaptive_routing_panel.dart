@@ -46,8 +46,13 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       classes: 'panel s4d-ar',
       attributes: const {'id': 'stage4-adaptive-routing'},
       [
+      // CP11: this panel is Section 2 of Stage 4 — Adaptive Design generation
+      // and review over the confirmed pool — followed by the EGD-CS execution
+      // policy as Section 3 inside the same panel. Section 1 (question
+      // generation and review) lives above in the development surface.
       div(classes: 's4d-ar__head', [
         div([
+          p(classes: 'muted', [Component.text('Section 2 — Adaptive design generation and review')]),
           h3([Component.text('Adaptive Routing design')]),
           p(classes: 'muted', [
             Component.text(
@@ -414,6 +419,95 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     ]);
   }
 
+  /// CP11/CP12: the five adaptive patterns, stated from backend evidence only.
+  ///
+  /// Two different facts are kept apart on purpose:
+  /// - **Supported capability** — the routing engine accepts this pattern kind
+  ///   for any questionnaire (SCREEN_OUT / EARLY_COMPLETE / NORMAL_COMPLETE
+  ///   terminals, conditional transitions). That is a property of the runtime,
+  ///   not of this assessment.
+  /// - **This questionnaire's evidence** — applied conditional dispositions
+  ///   come from the design cards the backend rendered; terminal patterns
+  ///   (screen-out, early completion) exist here only when an adopted
+  ///   execution policy names them. Nothing is inferred from question wording
+  ///   and no pattern is presented as required.
+  Component _patternStatus(
+    Stage4AdaptiveRoutingState state,
+    Map<String, dynamic>? prepared,
+  ) {
+    final designs = state.designs;
+    final conditional = designs.where((d) => d.applied && !d.testOnly).length;
+    final notApplied = designs.where((d) => !d.applied).length;
+    final unresolved = state.blockers.length;
+    final terminals = (prepared?['terminal_policies'] as List?) ?? const [];
+    final kinds = {
+      for (final row in terminals)
+        if (row is Map) (row['kind'] ?? '').toString(),
+    };
+    String terminalStatus(String kind, String label) {
+      if (kinds.contains(kind)) return 'Adopted for this questionnaire';
+      if (state.policyAdopted) return 'Not part of the adopted policy';
+      if (state.wholePoolReady) {
+        return 'Validated pool ready — not adopted';
+      }
+      return 'Not present in this design yet';
+    }
+
+    Component row(String label, String status, String detail) => div(
+      classes: 's4d-ar__fact',
+      attributes: {'title': detail},
+      [
+        span([Component.text(label)]),
+        strong([Component.text(status)]),
+      ],
+    );
+    return div(classes: 's4d-ar__stage', [
+      h4([Component.text('Adaptive patterns (P01–P05)')]),
+      p(classes: 'muted', [
+        Component.text(
+          'Supported capability is the engine feature; the per-questionnaire '
+          'column shows only what backend evidence records for this '
+          'assessment. No pattern is mandatory.',
+        ),
+      ]),
+      div(classes: 's4d-ar__facts', [
+        row('P01 — Screen-out', terminalStatus('SCREEN_OUT', 'P01'),
+            'Terminal kind SCREEN_OUT in the adopted execution policy.'),
+        row(
+          'P02 — Conditional branching',
+          conditional > 0
+              ? 'Applied: $conditional validated rule${conditional == 1 ? '' : 's'}'
+              : (designs.isEmpty
+                  ? 'No design recorded'
+                  : 'No applied conditional rules'),
+          'From the applied routing dispositions rendered as design cards.',
+        ),
+        row(
+          'P03 — Skip logic',
+          conditional > 0
+              ? 'Covered by the applied conditional rules'
+              : 'Not present in this design yet',
+          'Skip transitions are part of the same validated rule set.',
+        ),
+        row('P04 — Early completion', terminalStatus('EARLY_COMPLETE', 'P04'),
+            'Terminal kind EARLY_COMPLETE in the adopted execution policy.'),
+        row(
+          'P05 — Normal completion',
+          state.wholePoolReady
+              ? 'Supported; stopping policy of the confirmed pool'
+              : 'Supported capability; pool not fully dispositioned yet',
+          'NORMAL_COMPLETE is the confirmed pool stopping policy.',
+        ),
+        if (notApplied > 0)
+          row('Not applied designs', '$notApplied',
+              'Each card states the backend reason it is not applied.'),
+        if (unresolved > 0)
+          row('Unresolved requirements', '$unresolved',
+              'Server-reported blockers on the contract or policy.'),
+      ]),
+    ]);
+  }
+
   Component _egdPolicy(
     Stage4AdaptiveRoutingState state,
     Stage4AdaptiveRoutingNotifier notifier,
@@ -422,7 +516,14 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     final prepared = state.preparedPolicy;
     final policy = (draft?['policy'] as Map?) ?? const {};
     return div(classes: 's4d-ar__stage', [
-      h4([Component.text('4. Review EGD-CS execution policy')]),
+      // CP11: Section 3. The five-pattern status below is derived only from
+      // backend evidence already mounted on this panel: the routing design
+      // cards (conditional rules, applied or refused with reason) and the
+      // adopted execution policy's terminal kinds. A pattern the backend has
+      // no record of is reported as not present in this design — never as
+      // required, and never inferred from question wording.
+      h4([Component.text('Section 3 — EGD-CS execution policy')]),
+      _patternStatus(state, prepared),
       p(classes: 'muted', [
         Component.text(
           'This scientific review is separate from routing adoption. It is shown '

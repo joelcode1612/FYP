@@ -1422,7 +1422,7 @@ void main() {
 
     // The Generate control is present and enabled for a two-objective
     // selection; the request it sends is verified in the next test.
-    expect(find.text('Generate Adaptive Design'), findsOneComponent);
+    expect(find.text('Generate questions'), findsOneComponent);
     expect(find.textContaining('2 / 3 selected'), findsOneComponent);
   });
 
@@ -1523,7 +1523,7 @@ void main() {
 
       await tester.click(
         find.ancestor(
-          of: find.text('Generate Adaptive Design'),
+          of: find.text('Generate questions'),
           matching: find.tag('button'),
         ),
       );
@@ -1664,8 +1664,11 @@ void main() {
       expect(find.text('Refresh saved questions'), findsNothing);
       expect(find.text('Adaptive Questionnaire'), findsOneComponent);
       expect(find.text('Validated'), findsOneComponent);
-      // V2 retires the quantity entry once the current prepared pool is shown.
-      expect(find.text('Number of questions'), findsNothing);
+      // CP11/CP04: a validated design can still be extended, so the quantity
+      // entry stays available for the next pass (bounded by the same 1–20
+      // ceiling the backend enforces) beside the generate-more control.
+      expect(find.text('Number of questions'), findsOneComponent);
+      expect(find.text('Generate more questions'), findsOneComponent);
       expect(find.text('Maximum 15 questions per questionnaire.'), findsNothing);
       expect(find.text('Questions'), findsOneComponent);
       expect(find.text('Selected'), findsOneComponent);

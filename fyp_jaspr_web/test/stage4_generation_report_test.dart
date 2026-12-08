@@ -646,7 +646,7 @@ void main() {
     expect(find.text('Adaptive Questionnaire'), findsOneComponent);
     expect(find.text('Not started'), findsOneComponent);
     expect(find.text('Number of questions'), findsOneComponent);
-    expect(find.text('Generate Adaptive Design'), findsOneComponent);
+    expect(find.text('Generate questions'), findsOneComponent);
     expect(find.text('Question Generation'), findsNothing);
     expect(find.text('Initial generation'), findsNothing);
   });
@@ -711,7 +711,7 @@ void main() {
       ),
       findsOneComponent,
     );
-    expect(find.text('Generate Adaptive Design'), findsNothing);
+    expect(find.text('Generate questions'), findsNothing);
     expect(find.text('Resolve generation shortfall'), findsNothing);
   });
 
@@ -842,7 +842,7 @@ void main() {
     await _mount(tester, _completeCampaign());
     expect(find.text('Why these questions are missing'), findsNothing);
     expect(find.text('questions still missing'), findsNothing);
-    expect(find.text('Generate Adaptive Design'), findsOneComponent);
+    expect(find.text('Generate questions'), findsOneComponent);
     expect(find.text('Automatic recovery — Round 1'), findsNothing);
   });
 

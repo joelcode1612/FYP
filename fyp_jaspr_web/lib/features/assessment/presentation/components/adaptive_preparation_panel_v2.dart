@@ -117,8 +117,14 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
           div(classes: 's4d-v2__success', [
             Component.text('Provisional design validated against the current question versions.'),
           ]),
+        // A validated design can still be extended: the quantity input stays
+        // adjustable for the next pass, bounded by the same 1–20 request
+        // ceiling the backend enforces.
         if (view == AdaptivePreparationViewV2.validated && moreControl != null)
-          div(classes: 's4d-v2__actions', [moreControl!]),
+          div(classes: 's4d-v2__actions s4d-v2__actions--split', [
+            ?quantityControl,
+            moreControl!,
+          ]),
       ],
     );
   }

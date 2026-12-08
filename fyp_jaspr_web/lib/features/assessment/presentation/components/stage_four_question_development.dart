@@ -254,6 +254,11 @@ class _StageFourQuestionDevelopmentState
           classes: 's4d-loading',
         )
       else ...[
+        // Section 1 of Stage 4: question generation and owner review. The
+        // quantity input, generation, persisted-candidate review and pool
+        // confirmation all live here; Adaptive Design and the EGD-CS policy
+        // are the two sections that follow, with their own gates.
+        h2([Component.text('Section 1 — Question generation and review')]),
         // A targeted re-read keeps the verified content in place and says so
         // here. It must not be confused with the initial skeleton above.
         // A generation or confirmation pass owns the progress message. A
@@ -517,7 +522,8 @@ class _StageFourQuestionDevelopmentState
       view: view,
       statusLabel: _preparationStatusLabel(view),
       quantityControl: (view == AdaptivePreparationViewV2.idle ||
-              view == AdaptivePreparationViewV2.dropped)
+              view == AdaptivePreparationViewV2.dropped ||
+              view == AdaptivePreparationViewV2.validated)
           ? _quantityControlV2(state)
           : null,
       generateControl: view == AdaptivePreparationViewV2.idle
@@ -531,7 +537,7 @@ class _StageFourQuestionDevelopmentState
                 },
               },
               events: events(onClick: _notifier.generate),
-              [Component.text('Generate Adaptive Design')],
+              [Component.text('Generate questions')],
             )
           : null,
       // A validated design is not the end of preparation: the notifier's
