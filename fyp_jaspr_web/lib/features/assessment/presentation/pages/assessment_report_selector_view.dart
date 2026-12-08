@@ -6,9 +6,20 @@ import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/stage5_collection_api.dart'
+    show
+        ReportEligibilitySnapshot,
+        Stage5CollectionCodes,
+        Stage5ReportEligibilityApi;
 import 'package:sitewise_jaspr_web/features/recommendations/application/full_analysis_format.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
 import 'assessment_report_selector_page.dart';
+import 'report_action.dart'
+    show
+        ReportAction,
+        ReportActionFacts,
+        deriveReportAction,
+        reportActionFactsFromEligibilityPayload;
 
 /// The gate that now opens at `/entrepreneur/cafe-report`.
 ///
@@ -22,7 +33,19 @@ import 'assessment_report_selector_page.dart';
 ///
 /// The list is read from `GET /api/v1/assessments/me` on every visit — the same
 /// endpoint the assessment-history page uses — so nothing here is seeded from
-/// demonstration data.
+/// demonstration data. Report actions are then read one-by-one from the
+/// authoritative `GET .../collection/report-eligibility` endpoint; this view
+/// never admits evidence, grants authorization or starts a paid generation.
+final class _ReportSelectorLoad {
+  const _ReportSelectorLoad({
+    required this.history,
+    required this.actions,
+  });
+
+  final ApiResult<AssessmentHistory> history;
+  final Map<String, ReportActionFacts> actions;
+}
+
 @client
 class AssessmentReportSelectorView extends StatefulComponent {
   const AssessmentReportSelectorView({super.key});
@@ -35,6 +58,8 @@ class AssessmentReportSelectorView extends StatefulComponent {
 class _AssessmentReportSelectorViewState
     extends State<AssessmentReportSelectorView> {
   static const _api = AssessmentApi();
+  static const _eligibilityApi = Stage5ReportEligibilityApi();
+
   void _assessmentChanged() {
     if (mounted) _reload();
   }
@@ -51,9 +76,45 @@ class _AssessmentReportSelectorViewState
     super.dispose();
   }
 
-  late Future<ApiResult<AssessmentHistory>> _future = _api.history();
+  late Future<_ReportSelectorLoad> _future = _load();
 
-  void _reload() => setState(() => _future = _api.history());
+  void _reload() => setState(() => _future = _load());
+
+  Future<_ReportSelectorLoad> _load() async {
+    final history = await _api.history();
+    final records = history.value?.items ?? const <AssessmentRecord>[];
+    final actions = <String, ReportActionFacts>{};
+    // Sequential and read-only: the eligibility endpoint is authoritative and
+    // this page must not fan out paid or state-changing requests.
+    for (final record in records) {
+      final result = await _eligibilityApi.read(
+        assessmentId: record.assessmentId,
+      );
+      actions[record.assessmentId] = _reportActionFacts(result);
+    }
+    return _ReportSelectorLoad(history: history, actions: actions);
+  }
+
+  /// Translates one authoritative read into state-machine facts.
+  ///
+  /// A missing campaign means there is nothing published to act on. Any other
+  /// failure leaves the page able to re-read status but never to claim an
+  /// eligibility decision of its own.
+  ReportActionFacts _reportActionFacts(
+    ApiResult<ReportEligibilitySnapshot> result,
+  ) {
+    final value = result.value;
+    if (result.ok && value != null) {
+      return reportActionFactsFromEligibilityPayload(value.raw);
+    }
+    if (result.failure?.code == Stage5CollectionCodes.campaignNotFound) {
+      return const ReportActionFacts(published: false);
+    }
+    return const ReportActionFacts(
+      published: true,
+      eligibilityUnavailable: true,
+    );
+  }
 
   @override
   Component build(BuildContext context) {
@@ -65,7 +126,7 @@ class _AssessmentReportSelectorViewState
       // shell must not print a second copy above it.
       showPageHead: false,
       showBreadcrumbs: false,
-      child: FutureBuilder<ApiResult<AssessmentHistory>>(
+      child: FutureBuilder<_ReportSelectorLoad>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -75,7 +136,8 @@ class _AssessmentReportSelectorViewState
             );
           }
 
-          final result = snapshot.data;
+          final load = snapshot.data;
+          final result = load?.history;
           if (result == null || !result.ok) {
             return EmptyState(
               title: 'The assessment list did not load',
@@ -86,7 +148,10 @@ class _AssessmentReportSelectorViewState
             );
           }
 
-          final items = selectorItemsFrom(result.value!.items);
+          final items = selectorItemsFrom(
+            result.value!.items,
+            reportActions: load!.actions,
+          );
           if (items.isEmpty) {
             // Same honest empty state as the report directory: no assessment
             // is invented here, but the reader gets a real next step instead
@@ -115,6 +180,17 @@ class _AssessmentReportSelectorViewState
               );
               if (href != null) context.push(href);
             },
+            // Set Respondent Target navigates to the saved Stage 5 control;
+            // it does not write a target from this list.
+            onSetTarget: (assessmentId) {
+              final href = respondentTargetHref(
+                result.value!.items,
+                assessmentId,
+              );
+              if (href != null) context.push(href);
+            },
+            // Check Status / Retry Status only repeat the authoritative GET.
+            onCheckStatus: (_) => _reload(),
             // A rental row opens that listing's detail page — the only
             // per-rental screen this app has. `View all rental details` has no
             // aggregate route, so it stays disabled rather than inventing one.
@@ -150,6 +226,21 @@ String? assessmentReportHref(
       '?assessment=${Uri.encodeQueryComponent(matches.single.assessmentId)}';
 }
 
+/// Opens Stage 5 of the owning assessment's workspace, where the respondent
+/// target is saved through its own governed endpoint.
+///
+/// The selector only navigates. It never writes a target and never infers one.
+String? respondentTargetHref(
+  List<AssessmentRecord> records,
+  String assessmentId,
+) {
+  final matches = records.where((r) => r.assessmentId == assessmentId).toList();
+  if (matches.length != 1 || matches.single.propertyId.isEmpty) return null;
+  return '/entrepreneur/assessments'
+      '?id=${Uri.encodeQueryComponent(matches.single.propertyId)}'
+      '&stage=assessment_report';
+}
+
 /// Projects the API's assessment records onto the selector's read model.
 ///
 /// Every value comes from the record the server returned:
@@ -162,12 +253,27 @@ String? assessmentReportHref(
 ///   * report access is taken from the server's `report_access` facts — the
 ///     snapshot, page-accessibility and release flags are read separately, so
 ///     "a frozen report exists" and "the report can be opened" cannot be
-///     confused — and never guessed from the client.
-List<AssessmentListItem> selectorItemsFrom(List<AssessmentRecord> records) => [
-  for (final record in records) _selectorItem(record),
+///     confused — and never guessed from the client;
+///   * the context-sensitive [ReportActionFacts] are passed in unchanged from
+///     the report-eligibility endpoint. When absent, the page keeps the legacy
+///     read-model behaviour instead of inventing a new gate.
+List<AssessmentListItem> selectorItemsFrom(
+  List<AssessmentRecord> records, {
+  Map<String, ReportActionFacts> reportActions = const {},
+}) => [
+  for (final record in records)
+    _selectorItem(
+      record,
+      reportAction: reportActions[record.assessmentId] == null
+          ? null
+          : deriveReportAction(reportActions[record.assessmentId]!),
+    ),
 ];
 
-AssessmentListItem _selectorItem(AssessmentRecord record) {
+AssessmentListItem _selectorItem(
+  AssessmentRecord record, {
+  ReportAction? reportAction,
+}) {
   final property = record.property;
   final updated = record.updatedAt;
   final created = record.createdAt;
@@ -207,6 +313,7 @@ AssessmentListItem _selectorItem(AssessmentRecord record) {
     responseCount: record.responseCount,
     externalSourceCount: record.externalSourceCount,
     reportAccess: _reportAccess(record),
+    reportAction: reportAction,
     selectedRentals: property == null
         ? const []
         : [

@@ -3,6 +3,7 @@ import 'package:jaspr/jaspr.dart';
 
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart'
     show Icon;
+import 'report_action.dart';
 
 /// UI-facing read model; construct it from your authenticated repository/API.
 /// This page never invents assessment records, rental status or admission.
@@ -58,6 +59,12 @@ class AssessmentListItem {
   final int? responseCount;
   final int? externalSourceCount;
   final ReportAccess reportAccess;
+
+  /// The context-sensitive action derived from authoritative backend facts.
+  /// When absent, the page falls back to the legacy [reportAccess] behaviour so
+  /// existing hosts and tests keep working. The host supplies it only from the
+  /// report-eligibility service; the page never derives eligibility locally.
+  final ReportAction? reportAction;
   final List<RentalSelectionSummary> selectedRentals;
 
   const AssessmentListItem({
@@ -77,6 +84,7 @@ class AssessmentListItem {
     required this.responseCount,
     required this.externalSourceCount,
     required this.reportAccess,
+    this.reportAction,
     this.selectedRentals = const [],
   });
 }
@@ -114,6 +122,16 @@ class AssessmentReportSelectorPage extends StatefulComponent {
   final void Function(String assessmentId)? onViewReport;
   final void Function(String assessmentId)? onViewRentals;
   final void Function(String assessmentId, String rentalId)? onViewRental;
+
+  /// Navigates to the Stage 5 respondent-target control on the owning
+  /// assessment. Supplied only when the authoritative report action is
+  /// `setTarget`; the page never decides eligibility itself.
+  final void Function(String assessmentId)? onSetTarget;
+
+  /// Re-reads the existing backend report status. It must have no side effect
+  /// beyond refreshing authoritative state — no admission, authorization or
+  /// paid generation.
+  final void Function(String assessmentId)? onCheckStatus;
   // No create callback: this page selects an existing assessment's report.
 
   const AssessmentReportSelectorPage({
@@ -121,6 +139,8 @@ class AssessmentReportSelectorPage extends StatefulComponent {
     this.onViewReport,
     this.onViewRentals,
     this.onViewRental,
+    this.onSetTarget,
+    this.onCheckStatus,
     super.key,
   });
 
@@ -207,6 +227,35 @@ class _AssessmentReportSelectorState
     ReportAccess.admitted => 'ready',
     ReportAccess.draftPreview => 'preview',
     ReportAccess.unavailable => 'none',
+  };
+
+  /// Backward-compatible presentation for hosts that do not yet supply the
+  /// authoritative report action. Kept so existing selector callers and tests
+  /// cannot silently gain a new permission.
+  ReportActionView _legacyActionView(ReportAccess access) => switch (access) {
+    ReportAccess.admitted => const ReportActionView('View Report', true),
+    ReportAccess.draftPreview => const ReportActionView('Preview Report', true),
+    ReportAccess.unavailable => const ReportActionView('Report unavailable', false),
+  };
+
+  /// Wires an authoritative action to the only operations this page is allowed
+  /// to perform: open a report, navigate to the saved Stage 5 target control,
+  /// or re-read status. Preparation is intentionally absent.
+  VoidCallback? _reportActionCallback(
+    AssessmentListItem a,
+    ReportAction action,
+  ) => switch (action) {
+    ReportAction.viewReport => component.onViewReport == null
+        ? null
+        : () => component.onViewReport!(a.id),
+    ReportAction.setTarget => component.onSetTarget == null
+        ? null
+        : () => component.onSetTarget!(a.id),
+    ReportAction.checkStatus || ReportAction.retryStatus =>
+      component.onCheckStatus == null
+          ? null
+          : () => component.onCheckStatus!(a.id),
+    _ => null,
   };
 
   Component _button(
@@ -357,24 +406,32 @@ class _AssessmentReportSelectorState
         ], classes: 'sra-muted'),
       ], classes: 'sra-card sra-details sra-details--empty');
     }
-    final reportAction =
-        a.reportAccess == ReportAccess.unavailable ||
-            component.onViewReport == null
-        ? null
-        : () => component.onViewReport!(a.id);
-    final reportLabel = a.reportAccess == ReportAccess.admitted
-        ? 'View Report'
-        : a.reportAccess == ReportAccess.draftPreview
-        ? 'Preview Report'
-        : 'Report unavailable';
+    final authoritativeAction = a.reportAction;
+    final actionView = authoritativeAction == null
+        ? _legacyActionView(a.reportAccess)
+        : reportActionView(authoritativeAction);
+    final actionCallback = authoritativeAction == null
+        ? (a.reportAccess == ReportAccess.unavailable ||
+                  component.onViewReport == null
+              ? null
+              : () => component.onViewReport!(a.id))
+        : _reportActionCallback(a, authoritativeAction);
+    final note = authoritativeAction == null
+        ? (a.reportAccess == ReportAccess.admitted
+            ? null
+            : a.reportAccess == ReportAccess.draftPreview
+            ? 'Report preview only. Claim admission and PDF release are '
+                'separately governed.'
+            : 'No report viewing permission is available for this assessment.')
+        : reportActionNote(authoritativeAction);
 
     return section([
       div([
         h2([Component.text('Assessment Details')]),
         _button(
-          reportLabel,
-          reportAction,
-          primary: a.reportAccess != ReportAccess.unavailable,
+          actionView.label,
+          actionView.enabled ? actionCallback : null,
+          primary: actionView.enabled,
         ),
       ], classes: 'sra-panel-header'),
       div([
@@ -435,17 +492,10 @@ class _AssessmentReportSelectorState
         else
           for (final rental in a.selectedRentals) _rentalRow(a, rental),
       ], classes: 'sra-inner'),
-      if (a.reportAccess != ReportAccess.admitted)
+      if (note != null)
         p([
-          Icon(
-            a.reportAccess == ReportAccess.draftPreview ? 'info' : 'lock',
-            size: 'sm',
-          ),
-          Component.text(
-            a.reportAccess == ReportAccess.draftPreview
-                ? 'Report preview only. Claim admission and PDF release are separately governed.'
-                : 'No report viewing permission is available for this assessment.',
-          ),
+          Icon('lock', size: 'sm'),
+          Component.text(note),
         ], classes: 'sra-report-note'),
     ], classes: 'sra-card sra-details');
   }
