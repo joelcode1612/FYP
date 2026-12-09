@@ -227,6 +227,75 @@ void main() {
       expect(find.text('Adopted'), findsNothing);
     });
 
+    testComponents('a conditional follow-up names the option, not a fact token',
+        (tester) async {
+      final design = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:conditional-1',
+        'kind': 'ADDITIONAL',
+        'applied': true,
+        'title': 'Withhold the price question when the offer is rejected',
+        'questions': ['v7:dep'],
+        'rule': 'Show the price question only when the offer is accepted.',
+        'contribution': 'Keeps the acceptability measure conditional.',
+        'limitation': 'Uncovered when the offer is rejected.',
+        'test_only': false,
+        'not_applied_reason': '',
+        'provenance': {
+          'candidate_status': 'ADOPTED',
+          'conditions': [
+            {
+              'fact': 'Q06_ANSWER',
+              'kind': 'ANSWER_OPTION',
+              'question_id': 'v7:src',
+              'option_index': 2,
+              'code': 'C2',
+            },
+          ],
+          'routing_effects': [
+            {'question_id': 'v7:dep', 'effect': 'WITHHOLD'},
+          ],
+        },
+        'question_details': [
+          {
+            'question_id': 'v7:src',
+            'wording': 'How would you describe the price?',
+            'options': [
+              {'code': 'C1', 'label': 'Good value'},
+              {'code': 'C2', 'label': 'Too expensive'},
+            ],
+          },
+          {
+            'question_id': 'v7:dep',
+            'wording': 'Would you order it at RM 18.90?',
+            'options': [
+              {'code': 'C1', 'label': 'Yes'},
+            ],
+          },
+        ],
+      });
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      // The option label and the source question's wording, not `C2` or
+      // `Q06_ANSWER`. The wording appears twice on purpose: once as its own
+      // "Question wording" row and once inside the trigger sentence.
+      expect(find.textContaining('Too expensive'), findsOneComponent);
+      expect(find.textContaining('How would you describe the price?'),
+          findsNComponents(2));
+      expect(find.textContaining('Withheld when'), findsOneComponent);
+      expect(find.textContaining('Q06_ANSWER'), findsNothing);
+      expect(find.text('Conditional follow-up'), findsOneComponent);
+    });
+
+    testComponents('a card with no resolved condition claims none',
+        (tester) async {
+      final design = _designsOf('populated').firstWhere(
+        (d) => d.provenance['conditions'] is! List,
+      );
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.text('Conditional follow-up'), findsNothing);
+    });
+
     testComponents('the fixed core and the fixtures are their own categories',
         (tester) async {
       tester.pumpComponent(AdaptiveDesignCards(designs: _designsOf('populated')));

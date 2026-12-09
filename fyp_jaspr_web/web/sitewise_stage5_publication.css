@@ -313,6 +313,88 @@
   margin-bottom: 16px;
 }
 
+/* Readable explanations of the server's refusal codes (A11).
+ *
+ * The code was previously visible only inside "Technical details", as raw
+ * JSON. Each blocker is now stated in the owner's terms — what is incomplete,
+ * what it affects, what to do next — above the technical disclosure, which
+ * stays available but is no longer the only account of the refusal. */
+.cq5 .cqr-blockers {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+
+.cq5 .cqr-blocker {
+  border: 1px solid var(--cq-line);
+  border-left: 3px solid var(--cq-blue);
+  border-radius: 8px;
+  background: #fff;
+  padding: 11px 13px;
+  min-width: 0;
+}
+
+.cq5 .cqr-blocker__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.cq5 .cqr-blocker__head strong {
+  font-size: 13px;
+  color: var(--cq-ink);
+}
+
+.cq5 .cqr-blocker__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: var(--cq-muted);
+  overflow-wrap: anywhere;
+}
+
+.cq5 .cqr-blocker__flag {
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  border-left: 3px solid #d9a441;
+  border-radius: 0 6px 6px 0;
+  background: #fdf8ee;
+  color: #7a5310;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cq5 .cqr-blocker__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 150px) minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 4px 0;
+  align-items: start;
+}
+
+.cq5 .cqr-blocker__k {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cq-muted);
+}
+
+.cq5 .cqr-blocker__v {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--cq-ink);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .cq5 .cqr-blocker__row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+}
+
 .cq5 .cqr-diagnostics {
   max-width: 100%;
   margin: 10px 0;

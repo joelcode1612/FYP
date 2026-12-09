@@ -35,6 +35,8 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/routing_disposition_readiness.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
@@ -117,6 +119,14 @@ class _StageFourQuestionDevelopmentState
   /// resumes preparation for the same binding.
   bool _preparationDropped = false;
 
+  /// Whether the owner has asked to look at the routing review queue.
+  ///
+  /// The single primary action opens Section 2 in place instead of navigating:
+  /// the section is a `<details>` directly below the dashboard, so expanding it
+  /// is the whole of "take me to the unresolved questions" and needs no anchor
+  /// or scripted scroll.
+  bool _designSectionOpen = false;
+
   Stage4DevelopmentNotifier get _notifier =>
       context.read(stage4DevelopmentProvider.notifier);
 
@@ -190,6 +200,11 @@ class _StageFourQuestionDevelopmentState
   @override
   Component build(BuildContext context) {
     final state = context.watch(stage4DevelopmentProvider);
+    // The routing notifier is read here, not only inside the panel, because the
+    // dashboard's readiness strip and its single primary action both depend on
+    // the confirmed-pool policy. Its `build()` returns the initial state and
+    // loads nothing, so watching it adds no request.
+    final routing = context.watch(stage4AdaptiveRoutingProvider);
     _scheduleRecoveryPopup(state);
     // The property header and the five-stage timeline are NOT rendered here.
     //
@@ -203,7 +218,10 @@ class _StageFourQuestionDevelopmentState
     // Removing them here rather than hiding them in CSS is deliberate: a second
     // stepper is a second set of navigation targets and a second progress claim,
     // and suppressing it visually would leave both in the accessibility tree.
-    final layout = div(classes: 'layout', [_mainPanel(state), _rail(state)]);
+    final layout = div(classes: 'layout', [
+      _mainPanel(state, routing),
+      _rail(state),
+    ]);
     if (!_recoveryPopupOpen) return div(classes: 's4d', [layout]);
     return div(classes: 's4d', [layout, _recoveryDialog(state)]);
   }
@@ -231,6 +249,16 @@ class _StageFourQuestionDevelopmentState
     setState(() => _recoveryPopupOpen = true);
   }
 
+  /// Expands Section 2 so the routing review queue is in view.
+  ///
+  /// This is the whole of "take me to the unresolved questions": the section is
+  /// the next thing under the dashboard, so opening it needs no anchor and no
+  /// scripted scroll.
+  void _openDesignSection() {
+    if (!mounted || _designSectionOpen) return;
+    setState(() => _designSectionOpen = true);
+  }
+
   void _closeRecoveryPopup() {
     if (!mounted || !_recoveryPopupOpen) return;
     setState(() => _recoveryPopupOpen = false);
@@ -243,7 +271,10 @@ class _StageFourQuestionDevelopmentState
 
   // -- left column -----------------------------------------------------------
 
-  Component _mainPanel(Stage4DevelopmentState state) {
+  Component _mainPanel(
+    Stage4DevelopmentState state,
+    Stage4AdaptiveRoutingState routing,
+  ) {
     return section(classes: 'panel', [
       h2([Component.text(stageHeading('ai_explanation'))]),
       p(classes: 'muted', [
@@ -266,7 +297,7 @@ class _StageFourQuestionDevelopmentState
         // action, then the three expandable review sections. The dashboard
         // reorganises presentation only — every control inside the sections
         // keeps its existing notifier call and backend gate.
-        _stage4Dashboard(state),
+        _stage4Dashboard(state, routing),
         // A targeted re-read keeps the verified content in place and says so
         // here. It must not be confused with the initial skeleton above.
         // A generation or confirmation pass owns the progress message. A
@@ -316,7 +347,13 @@ class _StageFourQuestionDevelopmentState
         // status; every execution control inside stays disabled by its own
         // backend gate until its prerequisite is genuinely satisfied.
         if (!_preparationDropped && state.binding != null) ...[
-          details(classes: 's4d-dash__section', [
+          details(
+            attributes: {
+              'id': 's4d-adaptive-design',
+              if (_designSectionOpen) 'open': 'true',
+            },
+            classes: 's4d-dash__section',
+            [
             summary([
               Component.text('2 · Adaptive design'),
               span(classes: 's4d-dash__summary-state', [
@@ -560,10 +597,14 @@ class _StageFourQuestionDevelopmentState
   /// exists the counts say unavailable instead of fabricating zeros. The
   /// action names the one operation the assessment needs next — it never
   /// duplicates a second primary control inside a section.
-  Component _stage4Dashboard(Stage4DevelopmentState state) {
+  Component _stage4Dashboard(
+    Stage4DevelopmentState state,
+    Stage4AdaptiveRoutingState routing,
+  ) {
     final counts = _generationCounts(state);
     final initialized = state.recovery != null || state.batch != null;
     final view = _preparationView(state);
+    final readiness = _readiness(routing);
     return div(classes: 's4d-dash', [
       div(classes: 's4d-dash__head', [
         div([
@@ -590,7 +631,94 @@ class _StageFourQuestionDevelopmentState
             'than zero.',
           ),
         ]),
-      ...?_stage4PrimaryAction(state),
+      // Readiness is a property of the confirmed pool, so it is shown only once
+      // a pool exists. Before that the section would be reporting on a pool the
+      // backend has not built.
+      if (_designValidated(state)) _readinessStrip(readiness),
+      ..._stage4PrimaryAction(state, readiness),
+    ]);
+  }
+
+  /// Derives the routing-disposition readiness the dashboard and the primary
+  /// action both read.
+  ///
+  /// The confirmed count comes from the confirmed-pool input, and the blockers
+  /// from the `assemble()` response — never from the design-card list, which
+  /// cannot re-check a rule's binding, its revision or an independent
+  /// confirmation event.
+  RoutingDispositionReadiness _readiness(Stage4AdaptiveRoutingState routing) {
+    final raw = routing.poolInput?['confirmed_question_count'];
+    return deriveRoutingDispositionReadiness(
+      poolPolicy: routing.poolPolicy,
+      candidates: routing.candidates,
+      confirmed: raw is int ? raw : 0,
+      loading: routing.loading,
+      busy: routing.busy != null,
+      readError: routing.sourceErrors['policy'],
+    );
+  }
+
+  /// The readiness strip: authoritative counts, the gaps behind them, and the
+  /// sentence that names the situation. The action is deliberately absent — the
+  /// dashboard has one primary control and this strip feeds it.
+  Component _readinessStrip(RoutingDispositionReadiness readiness) {
+    final tone = switch (readiness.stage) {
+      RoutingDispositionStage.resolved => 'success',
+      RoutingDispositionStage.processing => 'info',
+      RoutingDispositionStage.readFailed => 'danger',
+      RoutingDispositionStage.notStarted => 'neutral',
+      _ => 'warning',
+    };
+    return div(classes: 's4d-dash__readiness', [
+      div(classes: 's4d-dash__readiness-head', [
+        h3([Component.text('Routing disposition readiness')]),
+        span(classes: 's4d-dash__chip s4d-dash__chip--$tone', [
+          Component.text(readiness.headline),
+        ]),
+      ]),
+      div(classes: 's4d-dash__metrics', [
+        _dashMetric(
+          'Confirmed',
+          readiness.stage == RoutingDispositionStage.readFailed
+              ? '—'
+              : '${readiness.confirmed}',
+        ),
+        _dashMetric(
+          'Resolved dispositions',
+          readiness.stage == RoutingDispositionStage.readFailed
+              ? '—'
+              : '${readiness.resolved}',
+        ),
+        _dashMetric(
+          'Unresolved routing dispositions',
+          readiness.stage == RoutingDispositionStage.readFailed
+              ? '—'
+              : '${readiness.unresolved}',
+          flag: readiness.unresolved > 0,
+        ),
+        _dashMetric(
+          'Outdated',
+          readiness.stage == RoutingDispositionStage.readFailed
+              ? '—'
+              : '${readiness.outdated}',
+        ),
+      ]),
+      // Only the gaps that are actually present. A zero row would read as a
+      // finding, and the six gap kinds are not all distinguishable from one
+      // backend response.
+      if (readiness.breakdown.isNotEmpty)
+        ul(classes: 's4d-dash__gaps', [
+          for (final row in readiness.breakdown)
+            li([
+              span(classes: 's4d-dash__gap-label', [
+                Component.text(row.label),
+              ]),
+              strong([Component.text('${row.count}')]),
+            ]),
+        ]),
+      p(classes: 's4d-dash__readiness-note', [
+        Component.text(readiness.detail),
+      ]),
     ]);
   }
 
@@ -608,15 +736,18 @@ class _StageFourQuestionDevelopmentState
     ]);
   }
 
-  Component _dashMetric(String label, String value) =>
-      div(classes: 's4d-dash__metric', [
+  Component _dashMetric(String label, String value, {bool flag = false}) =>
+      div(classes: 's4d-dash__metric${flag ? ' is-flag' : ''}', [
         span([Component.text(label)]),
         strong([Component.text(value)]),
       ]);
 
   /// The single primary action for the current required operation. Ordering
   /// follows the execution sequence; each branch returns at most one control.
-  List<Component> _stage4PrimaryAction(Stage4DevelopmentState state) {
+  List<Component> _stage4PrimaryAction(
+    Stage4DevelopmentState state,
+    RoutingDispositionReadiness readiness,
+  ) {
     if (state.generating || state.consentBusy) return const [];
     if (state.consentRequired != null) {
       // The consent overlay is the active interaction; the dashboard adds
@@ -705,6 +836,23 @@ class _StageFourQuestionDevelopmentState
             href: '#s4d-generated-questions',
             classes: 'primary btn',
             [Component.text('Confirm questions')],
+          ),
+        ]),
+      ];
+    }
+    // A confirmed pool whose routing dispositions are unresolved is the actual
+    // next operation, so it takes the primary slot ahead of continuation.
+    // The action only opens the review queue — nothing is adopted here, and no
+    // proposal is resolved by pressing it.
+    if (readiness.needsOwnerAction) {
+      return [
+        div(classes: 's4d-dash__primary', [
+          p([Component.text(readiness.detail)]),
+          button(
+            classes: 'primary',
+            attributes: const {'type': 'button'},
+            events: events(onClick: _openDesignSection),
+            [Component.text(readiness.actionLabel!)],
           ),
         ]),
       ];

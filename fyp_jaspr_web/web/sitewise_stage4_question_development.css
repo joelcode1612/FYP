@@ -881,6 +881,38 @@
 }
 .s4d-dash__summary-state { font-size: 12px; color: #475569; font-weight: 400; }
 .s4d-dash__section[open] > summary { margin-bottom: 10px; }
+
+/* Routing disposition readiness (A10). The strip reports the confirmed pool's
+   disposition state from the backend's `assemble()` response, which is the same
+   function publication uses. It carries no action of its own: the dashboard has
+   one primary control and this strip feeds it. */
+.s4d-dash__readiness {
+  margin: 14px 0 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.s4d-dash__readiness-head {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.s4d-dash__readiness-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.s4d-dash__readiness .s4d-dash__metric strong { font-size: 20px; }
+.s4d-dash__metric.is-flag {
+  border-color: #f0d9a8; background: #fdf8ee;
+}
+.s4d-dash__metric.is-flag strong { color: #92610a; }
+.s4d-dash__gaps {
+  list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 0;
+}
+.s4d-dash__gaps li {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; padding: 4px 2px; font-size: 12px;
+  border-bottom: 1px solid #eef2f7;
+}
+.s4d-dash__gaps li:last-child { border-bottom: 0; }
+.s4d-dash__gap-label { color: #475569; }
+.s4d-dash__gaps strong { font-size: 12px; color: #182438; }
+.s4d-dash__readiness-note { margin: 8px 0 0; font-size: 13px; }
 @media (max-width: 640px) {
   .s4d-dash__head { flex-direction: column; align-items: stretch; }
   .s4d-dash__metric strong { font-size: 20px; }

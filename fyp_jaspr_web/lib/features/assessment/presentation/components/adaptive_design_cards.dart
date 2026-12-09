@@ -197,6 +197,14 @@ class AdaptiveDesignCards extends StatelessComponent {
           'Independent — no conditional clauses required.',
         ),
       _row('Adaptive rule', design.rule),
+      // A09: the conditional follow-up, stated in readable terms. The backend
+      // resolves each stored condition to the exact answer-option code the
+      // runtime compares; the option's own label and the source question's
+      // wording come from `question_details`, so a reader sees "«Too
+      // expensive» of How would you describe the price?" rather than a fact
+      // token or a row id.
+      if (_conditionalSummary(design).isNotEmpty)
+        _row('Conditional follow-up', _conditionalSummary(design)),
       _row('Research contribution', design.contribution),
       _row('Research limitation', design.limitation),
       if (design.provenance['transition_design'] is Map) ...[
@@ -281,6 +289,106 @@ class AdaptiveDesignCards extends StatelessComponent {
         return 'is-off';
     }
     return design.applied ? 'is-on' : 'is-off';
+  }
+
+  // -- conditional follow-up ----------------------------------------------
+
+  List<Map<String, dynamic>> _conditions(AdaptiveDesign design) {
+    final raw = design.provenance['conditions'];
+    if (raw is! List) return const [];
+    return [
+      for (final entry in raw)
+        if (entry is Map) entry.cast<String, dynamic>(),
+    ];
+  }
+
+  /// `ADMIT` or `WITHHOLD`, as the stored rule records it.
+  String _effectOf(AdaptiveDesign design) {
+    final effects = design.provenance['routing_effects'];
+    if (effects is List) {
+      for (final row in effects) {
+        if (row is Map && row['effect'] is String) return '${row['effect']}';
+      }
+    }
+    return '';
+  }
+
+  /// One sentence naming the source question, the triggering answer option and
+  /// whether the dependent question is asked or withheld.
+  ///
+  /// Returns an empty string when the record carries no resolved condition, so
+  /// a card with no conditional clause says nothing rather than claiming one.
+  String _conditionalSummary(AdaptiveDesign design) {
+    final conditions = _conditions(design);
+    if (conditions.isEmpty) return '';
+    final parts = <String>[];
+    for (final condition in conditions) {
+      final kind = '${condition['kind'] ?? ''}';
+      final sourceId = '${condition['question_id'] ?? ''}';
+      if (kind == 'ANSWER_OPTION' && sourceId.isNotEmpty) {
+        final option = _optionLabel(
+          sourceId,
+          condition['code'] is String ? condition['code'] as String : null,
+          condition['option_index'] is int
+              ? condition['option_index'] as int
+              : null,
+        );
+        parts.add('«$option» of ${_questionLabel(sourceId)}');
+      } else if (kind == 'ANSWER_OPTION_UNRESOLVED') {
+        // The backend could not resolve this fact to an option. Saying so is
+        // the honest report; naming a guess would be a second source of truth.
+        parts.add(
+          'an answer option this record does not resolve '
+          '(${condition['fact']})',
+        );
+      } else if ('${condition['fact'] ?? ''}'.isNotEmpty) {
+        parts.add('${condition['fact']}');
+      }
+    }
+    if (parts.isEmpty) return '';
+    final withheld = _effectOf(design) == 'WITHHOLD';
+    final target = design.questions.isEmpty
+        ? 'this question'
+        : _questionLabel(design.questions.first);
+    return withheld
+        ? 'Withheld when ${parts.join(' and ')} — $target is not asked.'
+        : 'Asked when ${parts.join(' and ')} — $target is shown.';
+  }
+
+  /// The wording of [questionId] when any card carries it, else the id.
+  ///
+  /// The `/designs` payload sends no pool position, so a "Q01" style number
+  /// cannot be derived without inventing an ordering. The wording is the
+  /// readable form the server does provide; the id remains the fallback so a
+  /// card is never blank.
+  String _questionLabel(String questionId) {
+    for (final design in designs) {
+      for (final q in design.questionDetails) {
+        if ('${q['question_id']}' != questionId) continue;
+        final wording = '${q['wording'] ?? ''}'.trim();
+        if (wording.isNotEmpty) return wording;
+      }
+    }
+    return questionId;
+  }
+
+  /// The label of the answer option [code] on [questionId], else the code.
+  String _optionLabel(String questionId, String? code, int? index) {
+    for (final design in designs) {
+      for (final q in design.questionDetails) {
+        if ('${q['question_id']}' != questionId) continue;
+        final options = q['options'];
+        if (options is! List) continue;
+        for (final option in options) {
+          if (option is! Map) continue;
+          if (code == null || '${option['code']}' != code) continue;
+          final label = '${option['label'] ?? option['text'] ?? ''}'.trim();
+          if (label.isNotEmpty) return label;
+        }
+      }
+    }
+    if (code != null && code.isNotEmpty) return 'option $code';
+    return 'option ${index ?? '?'}';
   }
 
   // -- field rendering ----------------------------------------------------

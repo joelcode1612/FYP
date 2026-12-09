@@ -10,6 +10,7 @@ import 'package:jaspr/jaspr.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/readiness_blocker_copy.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_collection_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_questionnaire.dart';
@@ -1159,6 +1160,8 @@ class _CustomerQuestionnaireStep5State
           ],
           if (!pending) _readinessDetails(document),
           if (!pending) _respondentTargetSection(published),
+          if (!pending && _hasPublicationDiagnostics)
+            _publicationBlockerExplanations(),
           if (!pending && _hasPublicationDiagnostics) _publishDetails(),
         ]),
       ],
@@ -1823,6 +1826,81 @@ class _CustomerQuestionnaireStep5State
         ],
       });
 
+  /// A readable explanation for every blocker the server returned.
+  ///
+  /// The server already names each blocker, and for routing it names the
+  /// questions affected and the sentence that clears each one. This renders
+  /// that in the owner's terms — what is incomplete, what it affects, what to
+  /// do next — and decides nothing: whether a blocker exists is the server's
+  /// answer, never a second frontend rule.
+  ///
+  /// A code with no entry is shown verbatim and marked unexplained. Inventing
+  /// a cause for an unknown refusal would be worse than admitting the gap.
+  Component _publicationBlockerExplanations() {
+    final blockers =
+        _publication?.publicationBlockers ?? const <PublicationBlocker>[];
+    final rows = <Component>[];
+    if (blockers.isEmpty) {
+      final code = _publishCode;
+      if (code == null) return div(const []);
+      rows.add(_blockerCard(explainReadinessBlocker(code)));
+    } else {
+      for (final blocker in blockers) {
+        final items = [
+          for (final item in blocker.items)
+            if ((item.questionId ?? '').isNotEmpty) item.questionId!,
+        ];
+        rows.add(
+          _blockerCard(
+            explainReadinessBlocker(blocker.code, questionIds: items),
+            questionIds: items,
+          ),
+        );
+      }
+    }
+    return div(classes: 'cqr-blockers', rows);
+  }
+
+  /// One blocker, stated in the owner's terms.
+  ///
+  /// The server's own sentence is deliberately not repeated here: the publish
+  /// card already shows it, and a second copy would read as two findings.
+  Component _blockerCard(
+    ReadinessBlockerCopy copy, {
+    List<String> questionIds = const [],
+  }) => div(classes: 'cqr-blocker', [
+    div(classes: 'cqr-blocker__head', [
+      strong([Component.text(copy.title)]),
+      span(classes: 'cqr-blocker__code', [Component.text(copy.code)]),
+    ]),
+    if (!copy.explained)
+      p(classes: 'cqr-blocker__flag', [
+        Component.text(
+          'This build has no explanation recorded for this code. It is shown '
+          'exactly as the server returned it.',
+        ),
+      ]),
+    div(classes: 'cqr-blocker__row', [
+      span(classes: 'cqr-blocker__k', [Component.text('What is incomplete')]),
+      span(classes: 'cqr-blocker__v', [Component.text(copy.incomplete)]),
+    ]),
+    div(classes: 'cqr-blocker__row', [
+      span(classes: 'cqr-blocker__k', [Component.text('What it affects')]),
+      span(classes: 'cqr-blocker__v', [Component.text(copy.affects)]),
+    ]),
+    div(classes: 'cqr-blocker__row', [
+      span(classes: 'cqr-blocker__k', [Component.text('What to do next')]),
+      span(classes: 'cqr-blocker__v', [Component.text(copy.nextStep)]),
+    ]),
+    if (questionIds.isNotEmpty)
+      div(classes: 'cqr-blocker__row', [
+        span(classes: 'cqr-blocker__k', [Component.text('Questions')]),
+        span(classes: 'cqr-blocker__v', [
+          Component.text(questionIds.join(', ')),
+        ]),
+      ]),
+  ]);
+
   Component _publishDetails() => details(classes: 'cqr-ready cqr-ready--code', [
     summary(classes: 'cqr-ready__summary', [
       Component.text('Technical details'),
@@ -1917,21 +1995,29 @@ class _CustomerQuestionnaireStep5State
     return 'Publishing finalizes this version. It does not enable customer collection.${_documentCompletionNote(document)}';
   }
 
-  String _publishCaptionForCode(String code) => switch (publicationBlockFor(
-    status: _publishStatus,
-    code: code,
-  )) {
-    PublicationBlock.unauthenticated =>
-      'Sign in again, then check publication status.',
-    PublicationBlock.ownership =>
-      'This account cannot access the selected assessment.',
-    PublicationBlock.stalePreview =>
-      'The questionnaire changed. Check publication status to review the current version.',
-    PublicationBlock.document =>
-      'Resolve the questionnaire requirements, then check publication status again.',
-    _ =>
-      'The publication service is unavailable. Your questionnaire is still available to review. Try checking again later.',
-  };
+  String _publishCaptionForCode(String code) {
+    // This refusal names a routing decision, not a document defect. Saying
+    // "resolve the questionnaire requirements" sends the owner to the wrong
+    // stage, which is what made the refusal unactionable.
+    if (code == Stage5PublicationCodes.wholePoolRoutingRequired) {
+      return 'Every confirmed question needs exactly one current routing '
+          'decision. Open Stage 4, review each routing candidate and adopt it, '
+          'or confirm that the question is independent. Then check publication '
+          'status again.';
+    }
+    return switch (publicationBlockFor(status: _publishStatus, code: code)) {
+      PublicationBlock.unauthenticated =>
+        'Sign in again, then check publication status.',
+      PublicationBlock.ownership =>
+        'This account cannot access the selected assessment.',
+      PublicationBlock.stalePreview =>
+        'The questionnaire changed. Check publication status to review the current version.',
+      PublicationBlock.document =>
+        'Resolve the questionnaire requirements, then check publication status again.',
+      _ =>
+        'The publication service is unavailable. Your questionnaire is still available to review. Try checking again later.',
+    };
+  }
 
   /// Fielding is a separate axis from publication, and the report answers it.
   ///
