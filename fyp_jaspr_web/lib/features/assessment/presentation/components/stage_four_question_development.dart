@@ -112,13 +112,6 @@ class _StageFourQuestionDevelopmentState
   String? _handledRecoveryOutcome;
   bool _recoveryPopupOpen = false;
 
-  /// Local presentation acknowledgement of the owner's Drop decision.
-  ///
-  /// It never deletes a saved question or changes a server record. It only
-  /// keeps the questionnaire list and continuation closed until the owner
-  /// resumes preparation for the same binding.
-  bool _preparationDropped = false;
-
   Stage4DevelopmentNotifier get _notifier =>
       context.read(stage4DevelopmentProvider.notifier);
 
@@ -145,7 +138,6 @@ class _StageFourQuestionDevelopmentState
       attachChangeSyncTo(component.marketplaceAssessmentId);
       _handledRecoveryOutcome = null;
       _recoveryPopupOpen = false;
-      _preparationDropped = false;
       Future.microtask(() => _notifier.bind(component.marketplaceAssessmentId));
     }
   }
@@ -328,11 +320,10 @@ class _StageFourQuestionDevelopmentState
         ],
         // The questionnaire list is an owner review surface, not a fixture.
         // Visibility follows what the server actually persisted, not whether
-        // the latest generation pass completed. Only the owner's explicit
-        // Drop defers this surface. It is the first expandable dashboard
-        // section, open by default because review is the owner's main work.
-        if (!_preparationDropped &&
-            (state.questionsRead || state.questions.isNotEmpty))
+        // the latest generation pass completed. It is the first expandable
+        // dashboard section, open by default because review is the owner's
+        // main work.
+        if (state.questionsRead || state.questions.isNotEmpty)
           details(
             attributes: const {'open': 'true'},
             classes: 's4d-dash__section',
@@ -355,7 +346,7 @@ class _StageFourQuestionDevelopmentState
         // are collapsed dashboard sections whose summary names the waiting
         // status; every execution control inside stays disabled by its own
         // backend gate until its prerequisite is genuinely satisfied.
-        if (!_preparationDropped && state.binding != null) ...[
+        if (state.binding != null) ...[
           _routingSectionDetails(
             state: state,
             indicator: adaptiveIndicator,
@@ -530,32 +521,32 @@ class _StageFourQuestionDevelopmentState
   /// the Continue control and Stage 5 remain gated by the server's own
   /// readiness verdict.
   bool _designValidated(Stage4DevelopmentState state) {
-    final recovery = state.recovery;
+    final remaining =
+        state.generationScope?.outstanding ?? state.recovery?.remaining ?? 0;
     return state.questionsRead &&
         state.questions.isNotEmpty &&
         !state.generationFailed &&
-        (recovery?.remaining ?? 0) == 0;
+        remaining == 0;
   }
 
   AdaptivePreparationViewV2 _preparationView(Stage4DevelopmentState state) {
     if (state.loading) return AdaptivePreparationViewV2.busy;
-    if (state.generating ||
-        state.consentBusy ||
-        state.consentRequired != null) {
-      return AdaptivePreparationViewV2.busy;
-    }
-    if (_preparationDropped) return AdaptivePreparationViewV2.dropped;
-    final recovery = state.recovery;
-    if (state.generationFailed || (recovery?.remaining ?? 0) > 0) {
-      return AdaptivePreparationViewV2.failed;
-    }
-    if (_designValidated(state)) {
-      return AdaptivePreparationViewV2.validated;
-    }
-    if (state.error != null || state.questionsError != null) {
-      return AdaptivePreparationViewV2.unavailable;
-    }
-    return AdaptivePreparationViewV2.idle;
+    return switch (state.executionState) {
+      Stage4ExecutionState.preparing ||
+      Stage4ExecutionState.awaitingConsent ||
+      Stage4ExecutionState.processing ||
+      Stage4ExecutionState.validating ||
+      Stage4ExecutionState.saving => AdaptivePreparationViewV2.busy,
+      Stage4ExecutionState.failed ||
+      Stage4ExecutionState.actionRequired => AdaptivePreparationViewV2.failed,
+      Stage4ExecutionState.completed => AdaptivePreparationViewV2.validated,
+      Stage4ExecutionState.unavailable ||
+      Stage4ExecutionState.unknown => AdaptivePreparationViewV2.unavailable,
+      Stage4ExecutionState.notStarted => state.error != null ||
+              state.questionsError != null
+          ? AdaptivePreparationViewV2.unavailable
+          : AdaptivePreparationViewV2.idle,
+    };
   }
 
   String _preparationStatusLabel(AdaptivePreparationViewV2 view) =>
@@ -563,20 +554,9 @@ class _StageFourQuestionDevelopmentState
         AdaptivePreparationViewV2.idle => 'Not started',
         AdaptivePreparationViewV2.busy => 'Preparing',
         AdaptivePreparationViewV2.failed => 'Action required',
-        AdaptivePreparationViewV2.dropped => 'Incomplete',
         AdaptivePreparationViewV2.validated => 'Validated',
         AdaptivePreparationViewV2.unavailable => 'Unavailable',
       };
-
-  void _dropPreparation() {
-    if (!mounted) return;
-    setState(() => _preparationDropped = true);
-  }
-
-  void _resumePreparation() {
-    if (!mounted) return;
-    setState(() => _preparationDropped = false);
-  }
 
   /// Approved preparation dashboard (2026-12-09): heading, authoritative
   /// counts and the single context-sensitive primary action. Every metric
@@ -598,7 +578,7 @@ class _StageFourQuestionDevelopmentState
       // a level-3 heading and carries no second subtitle.
       div(classes: 'row s4d-dash__head', [
         h3([Component.text('Question development')]),
-        _dashStatusChip(view),
+        _dashStatusChip(view, state.executionState),
       ]),
       div(classes: 'metrics three s4d-dash__metrics', [
         _dashMetric('Requested', initialized ? '${counts.requested}' : '—'),
@@ -744,16 +724,38 @@ class _StageFourQuestionDevelopmentState
     ]);
   }
 
-  Component _dashStatusChip(AdaptivePreparationViewV2 view) {
+  Component _dashStatusChip(
+    AdaptivePreparationViewV2 view,
+    Stage4ExecutionState state,
+  ) {
     final (label, tone) = switch (view) {
       AdaptivePreparationViewV2.failed => ('Action needed', 'is-warn'),
       AdaptivePreparationViewV2.busy => ('Preparing', 'is-muted'),
       AdaptivePreparationViewV2.validated => ('Validated', 'is-done'),
-      AdaptivePreparationViewV2.dropped => ('Incomplete', 'is-warn'),
       AdaptivePreparationViewV2.unavailable => ('Unavailable', 'is-fail'),
       AdaptivePreparationViewV2.idle => ('Not started', 'is-muted'),
     };
-    return span(classes: 'status-chip $tone', [Component.text(label)]);
+    // The approved visible chip keeps its five labels; the precise state is
+    // carried on the element so assistive technology and debugging can tell
+    // "awaiting consent" from "validating" without changing the layout.
+    final precise = switch (state) {
+      Stage4ExecutionState.notStarted => 'Not started',
+      Stage4ExecutionState.preparing => 'Preparing',
+      Stage4ExecutionState.awaitingConsent => 'Awaiting authorization',
+      Stage4ExecutionState.processing => 'Processing',
+      Stage4ExecutionState.validating => 'Validating',
+      Stage4ExecutionState.saving => 'Saving',
+      Stage4ExecutionState.completed => 'Validated',
+      Stage4ExecutionState.actionRequired => 'Action required',
+      Stage4ExecutionState.failed => 'Failed',
+      Stage4ExecutionState.unavailable => 'Unavailable',
+      Stage4ExecutionState.unknown => 'Unknown status',
+    };
+    return span(
+      classes: 'status-chip $tone',
+      attributes: {'title': precise, 'aria-label': precise},
+      [Component.text(label)],
+    );
   }
 
   Component _dashMetric(String label, String value, {bool flag = false}) =>
@@ -772,27 +774,32 @@ class _StageFourQuestionDevelopmentState
       return const [];
     }
     final report = state.recovery;
-    if (report != null && report.remaining > 0) {
+    final scope = state.generationScope;
+    final remaining =
+        scope?.outstanding ?? report?.remaining ?? 0;
+    final eligible = scope?.eligible ?? _recoveryEligibleQuantity(state);
+    if (remaining > 0) {
+      final retryLabel = scope != null
+          ? 'Retry $eligible eligible missing question'
+              '${eligible == 1 ? '' : 's'}'
+          : 'Retry $remaining missing question'
+              '${remaining == 1 ? '' : 's'}';
       return [
         div(classes: 's4d-dash__primary', [
           p([
             Component.text(
-              'Question generation incomplete. ${report.persisted} of '
-              '${report.requested} questions saved; ${report.remaining} '
-              'remain unresolved. Retrying targets only the eligible missing '
-              'scope.',
+              'Question generation incomplete. '
+              '${scope?.persistedUnique ?? report?.persisted ?? 0} of '
+              '${scope?.originalRequested ?? report?.requested ?? 0} '
+              'questions saved; $remaining remain unresolved. Retrying targets '
+              'only the eligible missing scope.',
             ),
           ]),
           button(
             classes: 'primary',
             attributes: const {'type': 'button'},
             events: events(onClick: _openRecoveryPopup),
-            [
-              Component.text(
-                'Retry ${report.remaining} missing question'
-                '${report.remaining == 1 ? '' : 's'}',
-              ),
-            ],
+            [Component.text(retryLabel)],
           ),
         ]),
       ];
@@ -895,7 +902,6 @@ class _StageFourQuestionDevelopmentState
       view: view,
       statusLabel: _preparationStatusLabel(view),
       quantityControl: (view == AdaptivePreparationViewV2.idle ||
-              view == AdaptivePreparationViewV2.dropped ||
               view == AdaptivePreparationViewV2.validated)
           ? _quantityControlV2(state)
           : null,
@@ -918,8 +924,7 @@ class _StageFourQuestionDevelopmentState
       // ceiling, consent, duplicate detection and per-revision budget. The
       // control is labelled for what it does — adding candidates — and is
       // distinct from recovery, which retries the missing scope only.
-      moreControl: view == AdaptivePreparationViewV2.validated &&
-              !_preparationDropped
+      moreControl: view == AdaptivePreparationViewV2.validated
           ? button(
               classes: 'primary full',
               attributes: {
@@ -933,27 +938,9 @@ class _StageFourQuestionDevelopmentState
               [Component.text('Generate more questions')],
             )
           : null,
-      resumeControl: view == AdaptivePreparationViewV2.dropped
-          ? button(
-              classes: 'primary full',
-              attributes: const {'type': 'button'},
-              events: events(onClick: _resumePreparation),
-              [Component.text('Resume Preparation')],
-            )
-          : null,
       // The dashboard header carries the single primary action (retry /
-      // initialization retry). Fix is intentionally not duplicated here: the
-      // approved design gives the dashboard the one primary control and this
-      // card keeps only the Drop deferral.
+      // initialization retry). No in-card duplicate is drawn.
       fixControl: null,
-      dropControl: view == AdaptivePreparationViewV2.failed
-          ? button(
-              classes: 'danger',
-              attributes: const {'type': 'button'},
-              events: events(onClick: _dropPreparation),
-              [Component.text('Drop')],
-            )
-          : null,
       activity: (view == AdaptivePreparationViewV2.busy ||
               view == AdaptivePreparationViewV2.unavailable)
           ? _preparationActivity(state)
@@ -1324,24 +1311,19 @@ class _StageFourQuestionDevelopmentState
 
   ({int requested, int generated, int remaining, int? percent})
   _generationCounts(Stage4DevelopmentState state) {
-    final report = state.recovery;
-    final batch = state.batch;
-    final previous = state.priorRecovery;
-    // A separately accounted manual retry is shown as its own scope. Keeping
-    // the original campaign as the headline prevents a 3-question retry from
-    // being misread as "3 of 3 overall" when the original scope was 10.
-    final separateRetryScope = previous != null &&
-        report != null &&
-        report.requested < previous.requested &&
-        state.priorCampaignId != batch?.campaignId;
-    if (separateRetryScope) {
+    // The cumulative scope is the only account that does not reset when a
+    // manual retry creates a new campaign. Never add a retry to the original
+    // here: both numbers already live in the backend's single scope.
+    final scope = state.generationScope;
+    if (scope != null) {
       return (
-        requested: previous.requested,
-        generated: previous.persisted,
-        remaining: previous.remaining,
-        percent: previous.percent,
+        requested: scope.originalRequested,
+        generated: scope.persistedUnique,
+        remaining: scope.outstanding,
+        percent: scope.percent,
       );
     }
+    final report = state.recovery;
     if (report != null) {
       return (
         requested: report.requested,
@@ -1350,6 +1332,7 @@ class _StageFourQuestionDevelopmentState
         percent: report.percent,
       );
     }
+    final batch = state.batch;
     final requested = batch?.questionsRequested ?? 0;
     final generated = batch?.questionsReturned ?? 0;
     final accountingPercent = batch?.accounting['execution_percent'];
@@ -1552,7 +1535,8 @@ class _StageFourQuestionDevelopmentState
       return (label: label, status: 'Not started', tone: 'neutral', active: false);
     }
     final current = state.recovery;
-    if (current == null) {
+    final scope = state.generationScope;
+    if (current == null && scope == null) {
       return (
         label: label,
         status: 'No result recorded',
@@ -1560,7 +1544,8 @@ class _StageFourQuestionDevelopmentState
         active: false,
       );
     }
-    if (current.remaining > 0) {
+    final outstanding = scope?.outstanding ?? current?.remaining ?? 0;
+    if (outstanding > 0) {
       return (
         label: label,
         status: 'Action required',
@@ -1568,7 +1553,8 @@ class _StageFourQuestionDevelopmentState
         active: false,
       );
     }
-    if (current.persisted <= previous.persisted) {
+    final saved = scope?.persistedUnique ?? current?.persisted ?? 0;
+    if (saved <= previous.persisted) {
       return (
         label: label,
         status: 'No questions saved',
@@ -1616,13 +1602,13 @@ class _StageFourQuestionDevelopmentState
     ({int requested, int generated, int remaining, int? percent}) counts,
   ) {
     final report = state.recovery!;
-    final eligible = _recoveryEligibleQuantity(report);
+    final eligible = _recoveryEligibleQuantity(state);
     final canRetry = eligible > 0 && _canStartRecovery(state);
     final savedSentence = counts.generated == 0
         ? 'No generated questions are saved.'
         : 'Your ${counts.generated} generated '
             'question${counts.generated == 1 ? ' is' : 's are'} saved.';
-    final blocked = canRetry ? '' : _recoveryBlockReason(report);
+    final blocked = canRetry ? '' : _recoveryBlockReason(state);
     return div(
       classes: 's4d-gen__notice',
       attributes: const {'role': 'status'},
@@ -1688,7 +1674,7 @@ class _StageFourQuestionDevelopmentState
     }
     final report = state.recovery;
     if (report != null && report.remaining > 0) {
-      if (_canStartRecovery(state) && _recoveryEligibleQuantity(report) > 0) {
+      if (_canStartRecovery(state) && _recoveryEligibleQuantity(state) > 0) {
         return button(
           classes: 'primary full',
           attributes: const {'type': 'button'},
@@ -1717,11 +1703,16 @@ class _StageFourQuestionDevelopmentState
     );
   }
 
-  /// Objective ids the server marked recoverable in the latest rounds.
+  /// How many outstanding measurement slots the server allows for a retry.
   ///
-  /// The `recoverable` verdict is already the backend's decision, so this is
-  /// only a read of that field — not a new eligibility rule.
-  List<String> _recoveryObjectiveIds(QgRecoveryReport report) {
+  /// A slot is objective + purpose + ordinal. The cumulative scope is the
+  /// authority; the campaign-verdict calculation is only a fallback for older
+  /// servers that do not emit that scope.
+  int _recoveryEligibleQuantity(Stage4DevelopmentState state) {
+    final scope = state.generationScope;
+    if (scope != null) return scope.eligible;
+    final report = state.recovery;
+    if (report == null) return 0;
     final ids = <String>[];
     for (final round in report.rounds.reversed) {
       for (final verdict in round.verdicts) {
@@ -1731,12 +1722,9 @@ class _StageFourQuestionDevelopmentState
         }
       }
     }
-    return ids;
-  }
-
-  int _recoveryEligibleQuantity(QgRecoveryReport report) {
-    final ids = _recoveryObjectiveIds(report);
-    return ids.isEmpty ? 0 : (report.remaining < ids.length ? report.remaining : ids.length);
+    return ids.isEmpty
+        ? 0
+        : (report.remaining < ids.length ? report.remaining : ids.length);
   }
 
   bool _canStartRecovery(Stage4DevelopmentState state) =>
@@ -1744,8 +1732,34 @@ class _StageFourQuestionDevelopmentState
       !state.consentBusy &&
       state.consentRequired == null;
 
-  String _recoveryBlockReason(QgRecoveryReport report) {
-    if (report.remaining <= 0 || _recoveryEligibleQuantity(report) > 0) return '';
+  String _recoveryBlockReason(Stage4DevelopmentState state) {
+    final outstanding = state.generationScope?.outstanding ??
+        state.recovery?.remaining ??
+        0;
+    if (outstanding <= 0 || _recoveryEligibleQuantity(state) > 0) return '';
+    final scope = state.generationScope;
+    if (scope != null) {
+      final parts = <String>[
+        if (scope.unknown > 0) '${scope.unknown} need reconciliation',
+        if (scope.terminal > 0) '${scope.terminal} are terminal',
+        if (scope.blocked - scope.terminal > 0)
+          '${scope.blocked - scope.terminal} are otherwise blocked',
+      ];
+      final slotReasons = <String>{
+        for (final slot in scope.outstandingSlots)
+          if ((slot.reason ?? slot.label ?? '').trim().isNotEmpty)
+            '${slot.key}: ${(slot.reason ?? slot.label)!.trim()}',
+      };
+      if (slotReasons.isNotEmpty) parts.add(slotReasons.join('; '));
+      return parts.isEmpty
+          ? 'The server reports $outstanding unresolved slots but no eligible '
+              'scope for another request.'
+          : 'The remaining slots cannot be retried: ${parts.join('; ')}.';
+    }
+    final report = state.recovery;
+    if (report == null) {
+      return 'The server reported no eligible remaining scope.';
+    }
     final reasons = <String>{};
     for (final round in report.rounds.reversed) {
       for (final verdict in round.verdicts) {
@@ -1762,8 +1776,8 @@ class _StageFourQuestionDevelopmentState
       }
     }
     if (reasons.isEmpty) {
-      return 'The server reports ${report.remaining} remaining '
-          'question${report.remaining == 1 ? '' : 's'} but no eligible scope '
+      return 'The server reports $outstanding remaining '
+          'question${outstanding == 1 ? '' : 's'} but no eligible scope '
           'for another request.';
     }
     return 'The remaining questions cannot be retried under the current '
@@ -1791,7 +1805,7 @@ class _StageFourQuestionDevelopmentState
   bool _shouldAutoOpenRecovery(Stage4DevelopmentState state) {
     final report = state.recovery;
     if (report == null || report.remaining <= 0) return false;
-    if (_recoveryEligibleQuantity(report) <= 0) return false;
+    if (_recoveryEligibleQuantity(state) <= 0) return false;
     return _canStartRecovery(state);
   }
 
@@ -1861,16 +1875,19 @@ class _StageFourQuestionDevelopmentState
         ]),
       );
     }
-    final eligible = _recoveryEligibleQuantity(report);
-    final generated = report.persisted;
-    final ineligible = report.remaining - eligible;
+    final eligible = _recoveryEligibleQuantity(state);
+    final counts = _generationCounts(state);
+    final generated = counts.generated;
+    final outstanding = counts.remaining;
+    final requested = counts.requested;
+    final ineligible = outstanding - eligible;
     final savedSentence = generated == 0
         ? 'No generated questions are saved. Retrying will only target the '
             'remaining eligible questions.'
         : 'Your $generated saved question${generated == 1 ? '' : 's'} will be '
             'preserved. Retrying will only target the remaining eligible '
             'question${eligible == 1 ? '' : 's'}.';
-    final partialScope = eligible < report.remaining
+    final partialScope = eligible < outstanding
         ? div(classes: 's4d-recovery__scope', [
             p([
               Component.text(
@@ -1913,23 +1930,30 @@ class _StageFourQuestionDevelopmentState
         ]),
         p(classes: 's4d-recovery__description', [
           Component.text(
-            'You requested ${report.requested} questions. After automatic '
-            'recovery, $generated questions have been successfully generated '
-            'and saved.',
+            state.generationScope != null
+                ? 'You requested $requested questions. Across every campaign so '
+                    'far, $generated questions have been successfully generated '
+                    'and saved.'
+                : 'You requested $requested questions. After automatic '
+                    'recovery, $generated questions have been successfully '
+                    'generated and saved.',
           ),
         ]),
         div(classes: 's4d-recovery__metrics', [
-          _generationMetric('Requested', '${report.requested}'),
+          _generationMetric('Requested', '$requested'),
           _generationMetric('Generated', '$generated'),
-          _generationMetric('Missing', '${report.remaining}'),
+          _generationMetric('Missing', '$outstanding'),
         ]),
         p(classes: 's4d-recovery__support', [Component.text(savedSentence)]),
         ?partialScope,
       ]),
       actions: [
         ActionButton(
-          'Retry $eligible missing '
-          'question${eligible == 1 ? '' : 's'}',
+          state.generationScope != null
+              ? 'Retry $eligible eligible missing '
+                  'question${eligible == 1 ? '' : 's'}'
+              : 'Retry $eligible missing '
+                  'question${eligible == 1 ? '' : 's'}',
           onClick: _retryRecovery,
           variant: 'accent',
         ),
@@ -3144,13 +3168,10 @@ class _StageFourQuestionDevelopmentState
           if (!state.confirmed ||
               state.selectedQuestionIds.isEmpty ||
               !preparationComplete ||
-              _preparationDropped ||
               component.onContinue == null) ...{
             'disabled': 'true',
             'title': state.selectedQuestionIds.isEmpty
                 ? 'Tick the questions to use, then confirm them.'
-                : _preparationDropped
-                ? 'Resume preparation before continuing.'
                 : !preparationComplete
                 ? 'The server has not completed Stage 4 preparation yet.'
                 : 'The confirmed-question-pool readback does not yet hold '

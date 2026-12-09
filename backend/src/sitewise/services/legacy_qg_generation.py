@@ -553,7 +553,7 @@ class _TransactionEngine:
         return bound()
 
 
-def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,objective_ids,quantity,model=None,consent_id=None,question_counts=None,request_purposes=None,output_token_limit=4000,recovery_rounds=None,artifacts_root=None,feedback=None):
+def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,objective_ids,quantity,model=None,consent_id=None,question_counts=None,request_purposes=None,output_token_limit=4000,recovery_rounds=None,artifacts_root=None,feedback=None,recovery_of_campaign_id=None):
     """Execute separately consented individual requests with bounded concurrency.
 
     A shortfall is recovered automatically, for a bounded number of rounds. The
@@ -584,6 +584,12 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
                                   objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes,feedback=feedback)
     if not requests: raise WorkflowHeld('LEGACY_QG_NO_EXECUTABLE_REQUESTS')
+    if recovery_of_campaign_id:
+        # A retry may only spend the eligible slots the server derived. The
+        # preview, consent grant and this dispatch all validate the same plan.
+        from sitewise.services.qg_generation_scope import assert_plan_matches_scope
+        assert_plan_matches_scope(previous.get('generation_scope'),
+            [info for _,_,info in requests], recovery_of_campaign_id)
     # The owner's selected default, not the EE-01 explanation constant: that one
     # is sealed into stored explanation identities and must not move.
     # Consent and dispatch must resolve the same default; see
@@ -617,6 +623,23 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     # ``artifacts_root`` exists so offline verification can run the whole loop,
     # recovery included, without writing into the deployment's evidence tree.
     base=Path(artifacts_root) if artifacts_root else Path(__file__).resolve().parents[3]/'var'/'legacy_qg_individual'
+    # A manual retry names the campaign whose outstanding scope it completes.
+    # The server verifies that the parent belongs to the same owner binding;
+    # all cumulative counts are then derived from artifacts and committed rows,
+    # never from a client-side sum. An additional generation request omits this
+    # field and opens its own scope.
+    scope_id=campaign_id
+    recovery_parent=str(recovery_of_campaign_id) if recovery_of_campaign_id else None
+    if recovery_parent:
+        parent=base/str(assessment_id)/recovery_parent
+        parent_summary=json.loads((parent/'summary.json').read_text(encoding='utf-8')) if (parent/'summary.json').exists() else None
+        parent_plan=json.loads((parent/'plan.json').read_text(encoding='utf-8')) if (parent/'plan.json').exists() else None
+        parent_confirmation=str((parent_plan or {}).get('confirmation_id') or (parent_summary or {}).get('confirmation_id') or '')
+        parent_context=str((parent_plan or {}).get('context_id') or (parent_summary or {}).get('context_id') or '')
+        if not parent_summary and not parent_plan:raise WorkflowHeld('QG_RECOVERY_SCOPE_CAMPAIGN_NOT_FOUND')
+        if parent_confirmation and parent_confirmation!=str(confirmation_id):raise WorkflowHeld('QG_RECOVERY_SCOPE_BINDING_MISMATCH')
+        if parent_context and parent_context!=str(context_id):raise WorkflowHeld('QG_RECOVERY_SCOPE_BINDING_MISMATCH')
+        scope_id=str((parent_summary or {}).get('scope_id') or recovery_parent)
     root=base/str(assessment_id)/campaign_id
     root.mkdir(parents=True,exist_ok=False)
     def save(path,value):
@@ -797,6 +820,7 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         campaign_plan.extend(plan_rows)
         save(root/'plan.json',{'campaign_id':campaign_id,'assessment_id':str(assessment_id),
             'confirmation_id':str(confirmation_id),'context_id':str(context_id),
+            'scope_id':scope_id,'recovery_of_campaign_id':recovery_parent,
             'requested_count':quantity,'maximum_recovery_rounds':max_rounds,'held':held,
             'requests':campaign_plan,
             'rounds':[{'round':r.get('round'),'label':r.get('label')} for r in rounds]})
@@ -939,6 +963,7 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         'dispatches':sum(r.get('dispatched',0) for r in rounds if 'accounting' in r),
         'budget':budget.snapshot()}
     summary={'contract_version':'P1-QG-FIXED-OPTION-1.0','service_version':active_service_version(),'campaign_id':campaign_id,
+        'scope_id':scope_id,'recovery_of_campaign_id':recovery_parent,
         'run_id':next((r['run_id'] for r in all_results if r.get('run_id')),None),
         'objective_ids':objective_ids,'requested_count':quantity,
         'generated_count':len(all_questions),'shortfall':max(0,quantity-len(all_questions)),

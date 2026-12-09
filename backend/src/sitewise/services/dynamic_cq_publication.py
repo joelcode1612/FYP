@@ -111,8 +111,34 @@ class DynamicPublicationService:
         manifest,policy,binding,notice=source
         blockers=[];fielding_blockers=[]
         from sitewise.project1.consent_notice import require_approved
-        try:require_approved(notice)
-        except CqRefused as exc:fielding_blockers.append({'code':exc.code,'message':str(exc),'blockers':[]})
+        # Once a campaign exists, the authoritative answer is the production
+        # authority read -- owner-configured notice plus the FIELDING event --
+        # not the contract-derived notice, whose retention disclosure is
+        # structurally NOT_APPROVED (SD-11) even after the owner has configured
+        # terms and authorised fielding. Reporting the structural answer after
+        # that point told the owner "not authorised" while respondents could
+        # already answer. Before publication there is no campaign, so the
+        # structural check is the only answer available.
+        fielding_authorized=False
+        campaign_id=(campaign or {}).get('id') if isinstance(campaign,dict) else None
+        if campaign_id:
+            try:
+                from sitewise.services import cq_distribution
+                status=cq_distribution.read_distribution(
+                    assessment_id=binding['assessment_id'],campaign_id=campaign_id,
+                    owner_user_id=actor)
+                fielding_authorized=status.get('fielding')=='AUTHORIZE'
+                if not fielding_authorized:
+                    code=('CQ_PRIVACY_POLICY_NOT_CONFIGURED'
+                          if status.get('privacy_policy')=='OUTSTANDING'
+                          else 'CQ_FIELDING_AUTHORIZATION_REQUIRED')
+                    fielding_blockers.append({'code':code,'message':code,'blockers':[]})
+            except Exception:  # noqa: BLE001 - degrade to the structural answer
+                try:require_approved(notice)
+                except CqRefused as exc:fielding_blockers.append({'code':exc.code,'message':str(exc),'blockers':[]})
+        else:
+            try:require_approved(notice)
+            except CqRefused as exc:fielding_blockers.append({'code':exc.code,'message':str(exc),'blockers':[]})
         # Publication freezes the instrument; respondent collection has separate controls.
         #
         # ``publication_eligible`` is the seven-requirement verdict and nothing
@@ -143,7 +169,7 @@ class DynamicPublicationService:
             } if verdict else None),
             'publication_verification':verdict.get('verification'),
             'source_class':'SYNTHETIC_FIXTURE' if manifest.get('synthetic_test') else 'ADOPTED',
-            'fielding_authorized':False,'report_admission_granted':False,
+            'fielding_authorized':fielding_authorized,'report_admission_granted':False,
             'fielding_blockers':fielding_blockers,
             # A preview of an unpublished manifest has no committed assignments;
             # a written release must report the count the transaction committed.
@@ -270,7 +296,18 @@ class DynamicPublicationService:
             campaign=self.legacy._bind_campaign(unit,aid,actor,rows['release']['id'])
             unit.commit()
         state='ALREADY_PUBLISHED' if existing else 'PUBLISHED'
-        return self._report(source,actor,state,campaign,
+        report=self._report(source,actor,state,campaign,
                             assignments=committed_assignments,
                             already_published=existing is not None,
                             requirements=verdict)
+        # CP08H/CP08: distribution is a separate concern from the frozen
+        # instrument. A failure here must not un-publish a release that was
+        # already committed, so it is reported, never raised -- the owner can
+        # retry from the Retry Distribution action.
+        try:
+            from sitewise.services import cq_distribution
+            report['distribution']=cq_distribution.run_post_publication(
+                assessment_id=aid,campaign=campaign,owner_user_id=actor)
+        except Exception as exc:  # noqa: BLE001 - distribution degrades, publish stands
+            report['distribution']={'status':'FAILED','code':type(exc).__name__}
+        return report

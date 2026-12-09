@@ -265,6 +265,36 @@ def publication_publish(assessment_id:UUID,user:Owner,service:Publication,respon
     return result
 
 
+@router.get('/assessments/{assessment_id}/campaigns/{campaign_id}/distribution')
+def distribution_read(assessment_id:UUID,campaign_id:UUID,user:Owner,response:Response):
+    """CP08: publication, distribution and respondent counts from records."""
+    from sitewise.services import cq_distribution
+    return call(response,lambda:cq_distribution.read_distribution(
+        assessment_id=assessment_id,campaign_id=campaign_id,owner_user_id=user.user_id))
+
+
+@router.post('/assessments/{assessment_id}/campaigns/{campaign_id}/distribution/retry')
+def distribution_retry(assessment_id:UUID,campaign_id:UUID,user:Owner,response:Response):
+    """CP08 Retry Distribution: idempotent re-run of inheritance + distribution.
+
+    Reuses the same transaction boundary and principal as the publish path, so a
+    retry can only add missing participant rows -- never a duplicate, never a
+    second FIELDING event.
+    """
+    from sitewise.services import cq_distribution
+    def run():
+        from sitewise.repositories.cq_repository import PostgresCqStore,get_cq_engine
+        store=PostgresCqStore(get_cq_engine())
+        with store.open(user.user_id) as unit:
+            campaign=unit.campaign(campaign_id)
+        if (campaign is None or str(campaign['assessment_id'])!=str(assessment_id)
+                or str(campaign['owner_user_id'])!=str(user.user_id)):
+            raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
+        return cq_distribution.run_post_publication(
+            assessment_id=assessment_id,campaign=campaign,owner_user_id=user.user_id,store=store)
+    return call(response,run)
+
+
 class PublicationTargetRequest(BaseModel):
     """The respondent target, configured before the campaign exists.
 

@@ -736,8 +736,19 @@ class PublicationService:
                 templates=adapter.governed_templates())
             campaign = self._bind_campaign(unit, aid, actor, published['release']['id'])
             unit.commit()
-            return self._report(unit, prepared, aid, actor, state=published['state'],
-                                published=published, campaign=campaign)
+            report = self._report(unit, prepared, aid, actor, state=published['state'],
+                                  published=published, campaign=campaign)
+            # CP08H/CP08: inherit the privacy policy, authorise fielding when it is
+            # already established, and distribute to eligible customers. Reported,
+            # never raised, so a distribution failure cannot un-publish a release
+            # that is already committed.
+            try:
+                from sitewise.services import cq_distribution
+                report['distribution'] = cq_distribution.run_post_publication(
+                    assessment_id=aid, campaign=campaign, owner_user_id=actor)
+            except Exception as exc:  # noqa: BLE001 - distribution degrades, publish stands
+                report['distribution'] = {'status': 'FAILED', 'code': type(exc).__name__}
+            return report
 
     # -- helpers ----------------------------------------------------------
 

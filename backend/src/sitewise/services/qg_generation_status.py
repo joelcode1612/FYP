@@ -128,6 +128,15 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
             'attempts':[{k:str(v) if k in ('authorization_id','run_id','issued_at','consumed_at') and v is not None else v
                          for k,v in r.items()} for r in rows],
             'automatic_retry_allowed':False}
+        # One cumulative, backend-owned scope across the initial campaign,
+        # automatic recovery rounds and manual recovery campaigns. This is the
+        # authority for the dashboard's requested/saved/outstanding counts and
+        # for the retry scope; the per-campaign report above remains the receipt
+        # for the currently tracked execution.
+        from sitewise.services.qg_generation_scope import read as read_scope
+        scope=read_scope(c,actor_id=actor_id,assessment_id=assessment_id,
+            confirmation_id=confirmation_id,context_id=context_id,rows=all_rows)
+        if scope:result['generation_scope']=scope
         campaign=_campaign(c,assessment_id,actor_id,confirmation_id,context_id,rows)
         if campaign:
             result.update(campaign)

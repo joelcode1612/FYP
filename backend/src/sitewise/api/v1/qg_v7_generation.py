@@ -38,6 +38,10 @@ class GenerateRequest(BaseModel):
     consent_id: UUID | None = None
     question_counts: dict[str,int] | None = None
     request_purposes: dict[str,list[str]] | None = None
+    #: A manual retry completes the eligible slots of an earlier campaign. The
+    #: server validates the supplied slot plan against that cumulative scope;
+    #: this is a binding, not a client-side claim about what is missing.
+    recovery_of_campaign_id: UUID | None = None
     output_token_limit: Literal[4000,8000] = 4000
 
 
@@ -60,6 +64,7 @@ class ExecutionPreviewRequest(BaseModel):
     model: str | None = None
     question_counts: dict[str, int] | None = None
     request_purposes: dict[str,list[str]] | None = None
+    recovery_of_campaign_id: UUID | None = None
     output_token_limit: Literal[4000,8000] = 4000
 
 
@@ -112,7 +117,11 @@ def generate(assessment_id: UUID, payload: GenerateRequest, user: Owner,
             confirmation_id=payload.confirmation_id,
             context_id=payload.context_id,
             objective_ids=payload.objective_ids,
-            quantity=payload.quantity, model=payload.model, consent_id=payload.consent_id, question_counts=payload.question_counts,request_purposes=payload.request_purposes,output_token_limit=payload.output_token_limit)
+            quantity=payload.quantity, model=payload.model, consent_id=payload.consent_id,
+            question_counts=payload.question_counts,
+            request_purposes=payload.request_purposes,
+            recovery_of_campaign_id=payload.recovery_of_campaign_id,
+            output_token_limit=payload.output_token_limit)
     except WorkflowHeld as exc:
         raise _refused(exc) from None
 

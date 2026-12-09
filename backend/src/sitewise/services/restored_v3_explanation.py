@@ -274,6 +274,17 @@ def _value(value: Any) -> str:
     return str(value) if value is not None else 'Unknown'
 
 
+def _finite_number(value: Any) -> bool:
+    """True only for real, finite numbers; booleans are not measurements."""
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(float(value)))
+
+
+def _distance_m(value: Any) -> str:
+    """Render a metre measurement, or an explicit unknown — never 'Unknown m'."""
+    return _num(value) + ' m' if _finite_number(value) else 'Unknown'
+
+
 def peer_stats(inputs: dict[str, Any]) -> dict[str, Any]:
     """Exact reference percentile() over the *confirmed* authorized peer list."""
     prop = inputs.get('property') or {}
@@ -401,19 +412,35 @@ def _plain_finding(finding: dict[str, Any], inputs: dict[str, Any],
         }
     if fid == 'BP05':
         walk = prop.get('nearest_transit_walk_m')
-        distance = _num(walk) + 'm'
         a5 = answers.get('A5')
-        if a5 == 'Public transport':
-            why = (f'You expect customers to use public transport. The nearest public transport stop is about '
-                   f'{distance} away on foot, beyond the suggested 500m comparison distance. Some customers may '
-                   'find this inconvenient. ' +
-                   ('' if physical else 'You still need to choose how customers will buy in person. ') +
-                   'Distance alone does not prove that customers will find the location difficult to reach.')
+        if _finite_number(walk):
+            distance = _num(walk) + 'm'
+            if a5 == 'Public transport':
+                why = (f'You expect customers to use public transport. The nearest public transport stop is about '
+                       f'{distance} away on foot, beyond the suggested 500m comparison distance. Some customers may '
+                       'find this inconvenient. ' +
+                       ('' if physical else 'You still need to choose how customers will buy in person. ') +
+                       'Distance alone does not prove that customers will find the location difficult to reach.')
+            else:
+                travel = f'You indicated customers are likely to arrive {str(a5).lower()}.' if a5 else 'You have not said how customers will travel.'
+                why = (f'The recorded walking distance to public transport is about {distance}, beyond the suggested '
+                       f'500m comparison distance. {travel} The distance is context only: it does not prove the '
+                       'location is difficult to reach, and it is not evidence of how customers travel.')
         else:
-            travel = f'You indicated customers are likely to arrive {str(a5).lower()}.' if a5 else 'You have not said how customers will travel.'
-            why = (f'The recorded walking distance to public transport is about {distance}, beyond the suggested '
-                   f'500m comparison distance. {travel} The distance is context only: it does not prove the '
-                   'location is difficult to reach, and it is not evidence of how customers travel.')
+            # A missing or invalid geographical measurement is never rendered
+            # as a distance and never compared against the 500m threshold.
+            if a5 == 'Public transport':
+                why = ('You expect customers to use public transport. A verified walking distance to the nearest '
+                       'public transport stop is not available for this property, so no comparison with the '
+                       'suggested 500m comparison distance is made. Some customers may still find access '
+                       'inconvenient. ' +
+                       ('' if physical else 'You still need to choose how customers will buy in person. ') +
+                       'Distance alone does not prove that customers will find the location difficult to reach.')
+            else:
+                travel = f'You indicated customers are likely to arrive {str(a5).lower()}.' if a5 else 'You have not said how customers will travel.'
+                why = (f'A verified walking distance to public transport is not available for this property. '
+                       f'{travel} The distance is context only: its absence does not prove the location is '
+                       'difficult to reach, and it is not evidence of how customers travel.')
         return {
             'title': 'Would customers find it difficult to reach your business?',
             'why_paragraphs': [why],
@@ -421,6 +448,9 @@ def _plain_finding(finding: dict[str, Any], inputs: dict[str, Any],
             'proposed_method': 'Survey potential customers who use public transport to reach this area.',
         }
     if fid == 'BP07':
+        # `walk` belongs to this branch: it is the transit-walk property value,
+        # not a variable carried over from the BP05 branch above.
+        walk = prop.get('nearest_transit_walk_m')
         occasion_detail = details.get('occasionDetail') or details.get('occasion') or 'their usual daily trips'
         if occasion_detail == 'On their way to or from campus':
             trip = 'on their way to or from campus'
@@ -428,7 +458,7 @@ def _plain_finding(finding: dict[str, Any], inputs: dict[str, Any],
             trip = 'during their usual trips, such as travelling to or from work'
         else:
             trip = 'during their usual daily trips'
-        if isinstance(walk, (int, float)) and math.isfinite(float(walk)):
+        if _finite_number(walk):
             context = (f'The nearest public transport stop is about {_num(walk)}m away on foot, but this does not '
                        'tell us whether your customers pass this location.')
         else:
@@ -473,14 +503,14 @@ def _evidence(finding: dict[str, Any], inputs: dict[str, Any]) -> tuple[list[dic
         if answers.get('D1'):
             business.append(('D1 — primary feature', answers['D1']))
     elif fid == 'BP05':
-        location = [('Stage 1 — transit walk', _num(prop.get('nearest_transit_walk_m')) + ' m'),
+        location = [('Stage 1 — transit walk', _distance_m(prop.get('nearest_transit_walk_m'))),
                     ('Exploratory screen', '500 m')]
         business = [('F3 — intended customers', answers.get('F3')),
                     ('A5 — expected travel mode', answers.get('A5') or 'Not asked'),
                     ('F2 — service formats', details.get('services') or 'Not specified')]
     elif fid == 'BP07':
         location = [('Stage 1 — selected location', prop.get('address') or 'Unknown'),
-                    ('Stage 1 — transit walk (context only)', _num(prop.get('nearest_transit_walk_m')) + ' m')]
+                    ('Stage 1 — transit walk (context only)', _distance_m(prop.get('nearest_transit_walk_m')))]
         business = [('F3 — intended customers', answers.get('F3')),
                     ('Purchasing occasion source', details.get('occasionSource') or 'F2 supporting details'),
                     ('Intended occasion', details.get('occasionDetail') or details.get('occasion') or 'Unknown'),

@@ -12,7 +12,6 @@ enum AdaptivePreparationViewV2 {
   idle,
   busy,
   failed,
-  dropped,
   validated,
   unavailable,
 }
@@ -25,9 +24,7 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
     this.quantityControl,
     this.generateControl,
     this.moreControl,
-    this.resumeControl,
     this.fixControl,
-    this.dropControl,
     this.activity,
     this.failureDetails,
     this.validatedSummary,
@@ -44,9 +41,7 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
   /// makes the supported action reachable. Distinct from recovery, which
   /// retries the *missing* scope of the current campaign.
   final Component? moreControl;
-  final Component? resumeControl;
   final Component? fixControl;
-  final Component? dropControl;
   final Component? activity;
   final Component? failureDetails;
   final Component? validatedSummary;
@@ -55,15 +50,13 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
     AdaptivePreparationViewV2.idle => 'idle',
     AdaptivePreparationViewV2.busy => 'busy',
     AdaptivePreparationViewV2.failed => 'failed',
-    AdaptivePreparationViewV2.dropped => 'dropped',
     AdaptivePreparationViewV2.validated => 'validated',
     AdaptivePreparationViewV2.unavailable => 'unavailable',
   };
 
   @override
   Component build(BuildContext context) {
-    final isEntry = view == AdaptivePreparationViewV2.idle ||
-        view == AdaptivePreparationViewV2.dropped;
+    final isEntry = view == AdaptivePreparationViewV2.idle;
     final isBusy = view == AdaptivePreparationViewV2.busy ||
         view == AdaptivePreparationViewV2.unavailable;
 
@@ -75,11 +68,6 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
           h3([Component.text('Adaptive Questionnaire')]),
           span(classes: 's4d-v2__status', [Component.text(statusLabel)]),
         ]),
-        if (view == AdaptivePreparationViewV2.dropped)
-          div(classes: 's4d-v2__notice s4d-v2__notice--warn', [
-            strong([Component.text('Preparation incomplete')]),
-            p([Component.text('Saved work is preserved. Publication is unavailable.')]),
-          ]),
         if (view == AdaptivePreparationViewV2.failed)
           div(classes: 's4d-v2__notice s4d-v2__notice--error', [
             // Honest naming (approved 2026-12-09): this card is the question
@@ -98,10 +86,7 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
             Component.text('Maximum 15 questions per questionnaire.'),
           ]),
           div(classes: 's4d-v2__actions', [
-            if (view == AdaptivePreparationViewV2.idle && generateControl != null)
-              generateControl!,
-            if (view == AdaptivePreparationViewV2.dropped && resumeControl != null)
-              resumeControl!,
+            if (generateControl != null) generateControl!,
           ]),
         ],
         if (isBusy) ...[
@@ -115,7 +100,6 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
         if (view == AdaptivePreparationViewV2.failed)
           div(classes: 's4d-v2__actions s4d-v2__actions--split', [
             ?fixControl,
-            ?dropControl,
           ]),
         if (view == AdaptivePreparationViewV2.validated)
           div(classes: 's4d-v2__success', [

@@ -303,6 +303,9 @@ abstract interface class QgGenerationPort {
     required List<String> objectiveIds,
     required int quantity,
     String? model,
+    String? recoveryOfCampaignId,
+    Map<String, int>? questionCounts,
+    Map<String, List<String>>? requestPurposes,
   });
 
   /// The exact, read-only disclosure for the requests a pass would make.
@@ -315,6 +318,9 @@ abstract interface class QgGenerationPort {
     required List<String> objectiveIds,
     required int quantity,
     String? model,
+    String? recoveryOfCampaignId,
+    Map<String, int>? questionCounts,
+    Map<String, List<String>>? requestPurposes,
   }) async => const ApiResult<Map<String, dynamic>>.error(
     AssessmentFailure(
       code: 'QG_CONSENT_PREVIEW_UNAVAILABLE',
@@ -333,6 +339,9 @@ abstract interface class QgGenerationPort {
     required String manifestSha256,
     required String requestId,
     String? model,
+    String? recoveryOfCampaignId,
+    Map<String, int>? questionCounts,
+    Map<String, List<String>>? requestPurposes,
   }) async => const ApiResult<Map<String, dynamic>>.error(
     AssessmentFailure(
       code: 'QG_CONSENT_GRANT_UNAVAILABLE',
@@ -677,6 +686,181 @@ final class QgRecoveryReport {
   }
 }
 
+/// One outstanding measurement slot, identified by objective, purpose and
+/// ordinal. The ordinal is part of the identity: ten missing questions for one
+/// objective are ten slots, not one objective.
+final class QgGenerationSlot {
+  const QgGenerationSlot({
+    required this.objectiveId,
+    required this.purpose,
+    required this.ordinal,
+    this.disposition,
+    this.category,
+    this.label,
+    this.reason,
+    this.campaignId,
+    this.measurementIntentId,
+    this.measurementIntent,
+    this.measurementRole,
+    this.applicability,
+    this.applicabilityPrerequisites = const [],
+    this.evidenceTier,
+  });
+
+  final String objectiveId;
+  final String purpose;
+  final int ordinal;
+  final String? disposition;
+  final String? category;
+  final String? label;
+  final String? reason;
+  final String? campaignId;
+  final String? measurementIntentId;
+  final String? measurementIntent;
+  final String? measurementRole;
+  final String? applicability;
+  final List<String> applicabilityPrerequisites;
+  final String? evidenceTier;
+
+  String get key => '$objectiveId|$purpose|$ordinal';
+
+  static QgGenerationSlot fromJson(Map<String, dynamic> json) =>
+      QgGenerationSlot(
+        objectiveId: '${json['objective_id'] ?? ''}',
+        purpose: '${json['purpose'] ?? ''}',
+        ordinal: (json['ordinal'] as num?)?.toInt() ?? 0,
+        disposition: json['disposition'] as String?,
+        category: json['category'] as String?,
+        label: json['label'] as String?,
+        reason: json['reason'] as String?,
+        campaignId: json['campaign_id'] as String?,
+        measurementIntentId: json['measurement_intent_id'] as String?,
+        measurementIntent: json['measurement_intent'] as String?,
+        measurementRole: json['measurement_role'] as String?,
+        applicability: json['applicability'] as String?,
+        applicabilityPrerequisites: [
+          for (final value in (json['applicability_prerequisites'] as List? ??
+              const []))
+            '$value',
+        ],
+        evidenceTier: json['evidence_tier'] as String?,
+      );
+}
+
+/// The backend-owned cumulative account across the initial campaign, automatic
+/// recovery rounds and manual retry campaigns.
+///
+/// This is deliberately the only source for the dashboard's requested/saved/
+/// unresolved counts once it is present. A retry is a new campaign, so a report
+/// that only describes that campaign must never look like the whole request.
+final class QgGenerationScope {
+  const QgGenerationScope({
+    required this.scopeId,
+    required this.activeCampaignId,
+    required this.initialCampaignId,
+    required this.campaignIds,
+    required this.originalRequested,
+    required this.persistedUnique,
+    required this.outstanding,
+    required this.eligible,
+    required this.blocked,
+    required this.unknown,
+    required this.terminal,
+    this.unattributed = 0,
+    this.percent,
+    this.eligibleSlots = const [],
+    this.outstandingSlots = const [],
+    this.campaignKind,
+    this.manualRecoveryCampaigns = 0,
+    this.outcome,
+  });
+
+  final String scopeId;
+  final String activeCampaignId;
+  final String initialCampaignId;
+  final List<String> campaignIds;
+  final int originalRequested;
+  final int persistedUnique;
+  final int outstanding;
+  final int eligible;
+  final int blocked;
+  final int unknown;
+  final int terminal;
+  final int unattributed;
+  final int? percent;
+  final List<QgGenerationSlot> eligibleSlots;
+  final List<QgGenerationSlot> outstandingSlots;
+  final String? campaignKind;
+  final int manualRecoveryCampaigns;
+  final String? outcome;
+
+  bool get isComplete => outstanding == 0;
+
+  /// Exact retry plan derived from the server's eligible slots.
+  ///
+  /// The order is stable because the server sorted the slots. Preview, consent
+  /// and dispatch all receive this same plan, so the descriptor granted is the
+  /// descriptor spent.
+  ({
+    List<String> objectiveIds,
+    Map<String, int> questionCounts,
+    Map<String, List<String>> requestPurposes,
+  }) get retryPlan {
+    final counts = <String, int>{};
+    final purposes = <String, List<String>>{};
+    final objectiveIds = <String>[];
+    for (final slot in eligibleSlots) {
+      if (slot.objectiveId.isEmpty) continue;
+      if (!objectiveIds.contains(slot.objectiveId)) {
+        objectiveIds.add(slot.objectiveId);
+      }
+      counts[slot.objectiveId] = (counts[slot.objectiveId] ?? 0) + 1;
+      (purposes[slot.objectiveId] ??= <String>[]).add(slot.purpose);
+    }
+    return (
+      objectiveIds: objectiveIds,
+      questionCounts: counts,
+      requestPurposes: purposes,
+    );
+  }
+
+  static QgGenerationScope? fromJson(Map<String, dynamic>? json) {
+    if (json == null) return null;
+    return QgGenerationScope(
+      scopeId: '${json['scope_id'] ?? ''}',
+      activeCampaignId: '${json['active_campaign_id'] ?? ''}',
+      initialCampaignId: '${json['initial_campaign_id'] ?? ''}',
+      campaignIds: [
+        for (final id in (json['campaign_ids'] as List? ?? const [])) '$id',
+      ],
+      originalRequested:
+          (json['original_requested'] as num?)?.toInt() ?? 0,
+      persistedUnique: (json['persisted_unique'] as num?)?.toInt() ?? 0,
+      outstanding: (json['outstanding'] as num?)?.toInt() ?? 0,
+      eligible: (json['eligible'] as num?)?.toInt() ?? 0,
+      blocked: (json['blocked'] as num?)?.toInt() ?? 0,
+      unknown: (json['unknown'] as num?)?.toInt() ?? 0,
+      terminal: (json['terminal'] as num?)?.toInt() ?? 0,
+      unattributed: (json['unattributed'] as num?)?.toInt() ?? 0,
+      percent: (json['percent'] as num?)?.toInt(),
+      eligibleSlots: [
+        for (final slot in (json['eligible_slots'] as List? ?? const []))
+          if (slot is Map<String, dynamic>)
+            QgGenerationSlot.fromJson(slot),
+      ],
+      outstandingSlots: [
+        for (final slot in (json['outstanding_slots'] as List? ?? const []))
+          if (slot is Map<String, dynamic>)
+            QgGenerationSlot.fromJson(slot),
+      ],
+      campaignKind: json['campaign_kind'] as String?,
+      manualRecoveryCampaigns:
+          (json['manual_recovery_campaigns'] as num?)?.toInt() ?? 0,
+      outcome: json['outcome'] as String?,
+    );
+  }
+}
+
 final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
   @override
   Future<ApiResult<Map<String, dynamic>>> generationStatus({
@@ -850,6 +1034,9 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     required List<String> objectiveIds,
     required int quantity,
     String? model,
+    String? recoveryOfCampaignId,
+    Map<String, int>? questionCounts,
+    Map<String, List<String>>? requestPurposes,
   }) async {
     final body = <String, dynamic>{
       'confirmation_id': confirmationId,
@@ -858,6 +1045,11 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
       'quantity': quantity,
     };
     if (model != null) body['model'] = model;
+    if (recoveryOfCampaignId != null) {
+      body['recovery_of_campaign_id'] = recoveryOfCampaignId;
+    }
+    if (questionCounts != null) body['question_counts'] = questionCounts;
+    if (requestPurposes != null) body['request_purposes'] = requestPurposes;
     final response = await WebAuth.requestDetailed(
       '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/generate',
       method: 'POST',
@@ -891,12 +1083,20 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     required List<String> objectiveIds,
     required int quantity,
     String? model,
+    String? recoveryOfCampaignId,
+    Map<String, int>? questionCounts,
+    Map<String, List<String>>? requestPurposes,
   }) async {
     final body = <String, dynamic>{
       'objective_ids': objectiveIds,
       'quantity': quantity,
     };
     if (model != null) body['model'] = model;
+    if (recoveryOfCampaignId != null) {
+      body['recovery_of_campaign_id'] = recoveryOfCampaignId;
+    }
+    if (questionCounts != null) body['question_counts'] = questionCounts;
+    if (requestPurposes != null) body['request_purposes'] = requestPurposes;
     final response = await WebAuth.requestDetailed(
       '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/execution-preview',
       method: 'POST',
@@ -932,6 +1132,9 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     required String manifestSha256,
     required String requestId,
     String? model,
+    String? recoveryOfCampaignId,
+    Map<String, int>? questionCounts,
+    Map<String, List<String>>? requestPurposes,
   }) async {
     final body = <String, dynamic>{
       'objective_ids': objectiveIds,
@@ -941,6 +1144,11 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
       'request_id': requestId,
     };
     if (model != null) body['model'] = model;
+    if (recoveryOfCampaignId != null) {
+      body['recovery_of_campaign_id'] = recoveryOfCampaignId;
+    }
+    if (questionCounts != null) body['question_counts'] = questionCounts;
+    if (requestPurposes != null) body['request_purposes'] = requestPurposes;
     final response = await WebAuth.requestDetailed(
       '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/execution-consent',
       method: 'POST',

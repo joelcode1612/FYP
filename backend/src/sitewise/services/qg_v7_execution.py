@@ -211,7 +211,7 @@ def call_binding(source, provenance, authority, model, objective_id=None, *,
     return call
 
 
-def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model=None, question_counts=None, request_purposes=None, output_token_limit=4000, recovery_acknowledgement=None):
+def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model=None, question_counts=None, request_purposes=None, output_token_limit=4000, recovery_acknowledgement=None, recovery_of_campaign_id=None):
     """Read-only manifest. Missing stimulus holds only its own objective."""
     from sitewise.services.qg_v7_generation import _authority, ALLOWED_MODELS
     model = model or default_qg_model()
@@ -238,17 +238,15 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
     inherited_acknowledgement=False
     prior=None
     expected_unknown=[]
+    from sitewise.services.qg_generation_status import read as status_read
+    current=status_read(engine,actor_id=actor_id,assessment_id=assessment_id,
+        confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
+    if current['unresolved']:raise WorkflowHeld('QG_EXECUTION_UNRESOLVED_CHECK_STATUS')
     if recovery_acknowledgement is None:
-        from sitewise.services.qg_generation_status import read
-        current=read(engine,actor_id=actor_id,assessment_id=assessment_id,
-            confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
-        if current['unresolved']:raise WorkflowHeld('QG_EXECUTION_UNRESOLVED_CHECK_STATUS')
         recovery_acknowledgement=current.get('active_recovery_acknowledgement')
         inherited_acknowledgement=recovery_acknowledgement is not None
     if recovery_acknowledgement is not None:
-        from sitewise.services.qg_generation_status import read
-        prior=read(engine,actor_id=actor_id,assessment_id=assessment_id,
-            confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
+        prior=current
         expected_unknown=sorted(a['authorization_id'] for a in prior['attempts']
             if a.get('reason') in ('E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN','E_PROVIDER_RESPONSE_DECODE_OUTCOME_UNKNOWN','PROVIDER_TIMEOUT'))
         ack=recovery_acknowledgement
@@ -295,6 +293,12 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
                 calls.append(call_binding(source,p,authority,model,
                     round_index=round_index,purpose=info['purpose'],ordinal=ordinal))
             request_details.append(info)
+    if recovery_of_campaign_id:
+        # Validate the executable slots, not merely the requested objectives:
+        # a slot the current declaration holds cannot be granted here.
+        from sitewise.services.qg_generation_scope import assert_plan_matches_scope
+        assert_plan_matches_scope(current.get('generation_scope'),
+            request_details, recovery_of_campaign_id)
     if recovery_acknowledgement is not None:
         ceiling=recovery_acknowledgement.get('cumulative_dispatch_ceiling')
         reserved=int(prior['dispatch_accounting']['reserved_dispatches'])
@@ -384,12 +388,12 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
 
 
 def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
-          manifest_sha256, granted, request_id, question_counts=None, request_purposes=None, output_token_limit=4000, recovery_acknowledgement=None):
+          manifest_sha256, granted, request_id, question_counts=None, request_purposes=None, output_token_limit=4000, recovery_acknowledgement=None, recovery_of_campaign_id=None):
     """Persist only an explicit consent to the exact current manifest."""
     if granted is not True:
         return {'granted':False,'consent_ids':[]}
     preview = prepare(engine,actor_id=actor_id,assessment_id=assessment_id,
-                      objective_ids=objective_ids,quantity=quantity,model=model,question_counts=question_counts,request_purposes=request_purposes,output_token_limit=output_token_limit,recovery_acknowledgement=recovery_acknowledgement)
+                      objective_ids=objective_ids,quantity=quantity,model=model,question_counts=question_counts,request_purposes=request_purposes,output_token_limit=output_token_limit,recovery_acknowledgement=recovery_acknowledgement,recovery_of_campaign_id=recovery_of_campaign_id)
     recovery_acknowledgement=preview['manifest'].get('recovery_acknowledgement')
     if preview['manifest_sha256'] != manifest_sha256:
         raise WorkflowHeld('QG_V7_CONSENT_MANIFEST_CHANGED')

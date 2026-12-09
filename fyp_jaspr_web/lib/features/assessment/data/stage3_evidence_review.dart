@@ -162,14 +162,24 @@ Future<Stage3EvidenceReview> loadStage3EvidenceReview(
       final response = await WebAuth.requestDetailed(
         '/api/v1/m2/assessments/$m2Id/restored-v3-review',
       );
-      final reviewed =
-          response['ok'] == true && response['body'] is Map<String, dynamic>
-          ? response['body'] as Map<String, dynamic>
-          : <String, dynamic>{
-              'status': 'UNAVAILABLE',
-              'code': 'V3_REVIEW_UNAVAILABLE',
-              'history_available': false,
-            };
+      // A failed read is a backend/transport execution failure, not a missing
+      // confirmation. The real outcome is carried as data so the view can
+      // show an accurate state and offer a retry; no business status or
+      // validation code is invented for a response that never arrived.
+      final Map<String, dynamic> reviewed;
+      if (response['ok'] == true && response['body'] is Map<String, dynamic>) {
+        reviewed = response['body'] as Map<String, dynamic>;
+      } else {
+        reviewed = <String, dynamic>{
+          'status': 'UNAVAILABLE',
+          'code': 'V3_REVIEW_UNAVAILABLE',
+          'assessment_id': m2Id,
+          'history_available': false,
+          'failure_kind': 'BACKEND_ERROR',
+          'http_status': response['status'],
+          'failure_message': response['message'],
+        };
+      }
       final finalLink = await AppLocator.m2.linkForMarketplace(assessmentId);
       if (finalLink?['m2_assessment_id'] != m2Id)
         throw StateError(

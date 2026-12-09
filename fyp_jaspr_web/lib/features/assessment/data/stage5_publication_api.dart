@@ -392,6 +392,26 @@ class Stage5FieldingApi {
     body: {'email': email},
   );
 
+  /// CP08: publication, distribution and respondent counts, from committed
+  /// records rather than client-side totals.
+  Future<ApiResult<Map<String, dynamic>>> readDistribution(
+    String assessmentId,
+    String campaignId,
+  ) => _sendTo(
+    '/api/v1/cq/assessments/$assessmentId/campaigns/$campaignId/distribution',
+  );
+
+  /// CP08: Retry Distribution. Idempotent on the server -- a retry adds only
+  /// the participants that are still missing and never writes a second FIELDING
+  /// event.
+  Future<ApiResult<Map<String, dynamic>>> retryDistribution(
+    String assessmentId,
+    String campaignId,
+  ) => _sendTo(
+    '/api/v1/cq/assessments/$assessmentId/campaigns/$campaignId/distribution/retry',
+    body: const <String, dynamic>{},
+  );
+
   Future<ApiResult<Map<String, dynamic>>> _sendTo(
     String path, {
     Map<String, dynamic>? body,

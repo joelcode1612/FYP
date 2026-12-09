@@ -293,6 +293,20 @@ class CqUnit:
         return dict(result) if result else self.campaign_for_release(rid)
     def add_participant(self,cid,respondent):
         self.session.execute(insert(db.participants).values(campaign_id=cid,respondent_user_id=respondent).on_conflict_do_nothing())
+    def add_participants(self,cid,respondents):
+        """Idempotent bulk distribution. Returns how many rows were offered.
+
+        ``ON CONFLICT DO NOTHING`` on the (campaign_id, respondent_user_id)
+        primary key makes a retried distribution a no-op for rows that already
+        exist, so a duplicate publish or an owner Retry cannot create a second
+        participant assignment. The count returned is the number of candidates
+        offered, not the number newly inserted; callers derive the inserted
+        delta from the participant count before and after.
+        """
+        rows=[{'campaign_id':cid,'respondent_user_id':r} for r in respondents]
+        if not rows:return 0
+        self.session.execute(insert(db.participants).values(rows).on_conflict_do_nothing())
+        return len(rows)
     def participant(self,cid,actor):
         return self.one(db.participants,[db.participants.c.campaign_id==cid,db.participants.c.respondent_user_id==actor])
     def invitations(self,actor):

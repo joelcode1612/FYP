@@ -4,6 +4,7 @@ No instrument registration, property facts, confirmations or BCBs are written he
 The input comes exclusively from a verified persisted V3 context and confirmation.
 """
 import json
+import logging
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,6 +14,8 @@ from sitewise.services.business_context_v1 import source_hash
 from sitewise.services.persisted_business_context_service import PersistedBusinessContextService
 from sitewise.services import restored_v3_explanation as explanations
 from sitewise.repositories.m2_context_bindings import bind_restricted_principal
+
+logger = logging.getLogger('sitewise.restored_v3_review')
 
 SOURCE_SHA='06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81'
 VERSION='M2V3-RESTORED-'+SOURCE_SHA[:12]
@@ -62,6 +65,26 @@ def decision_state(card, old, *, confirmation_id, context_packet_hash, associati
 class ReviewRefused(Exception):
     def __init__(self, code, status=409): self.code,self.status=code,status
 
+def _attach_explanations(review, *, confirmation_id, context_packet_hash):
+    """Attach the presentation layer without ever hiding authoritative data.
+
+    Explanations are additive presentation over the already-authoritative
+    review. If explanation generation hits an unexpected defect, the review —
+    findings, objectives, decisions, routing — is still returned, with the
+    explanation fields emptied and ``explanation_status='UNAVAILABLE'``. No
+    substitute diagnosis, recommendation or finding text is generated, and the
+    exception is logged with its full traceback.
+    """
+    try:
+        return explanations.attach(review, confirmation_id=confirmation_id,
+                                   context_packet_hash=context_packet_hash)
+    except Exception:
+        logger.exception('Restored V3 explanation generation failed; '
+                         'returning the authoritative review without explanations')
+        return {**review, 'explanations': {}, 'presentation': {},
+                'explanation_status': 'UNAVAILABLE'}
+
+
 def evaluate_reference(inputs):
     node=shutil.which('node')
     if not node: raise ReviewRefused('V3_RULE_RUNTIME_UNAVAILABLE',503)
@@ -100,7 +123,7 @@ class RestoredV3Review:
         # Presentation fields are additive. They are attached after the
         # authoritative cards are hashed, so justification_sha256 and every
         # existing decision field remain byte-for-byte unchanged.
-        base=explanations.attach(base,confirmation_id=None,context_packet_hash=None)
+        base=_attach_explanations(base,confirmation_id=None,context_packet_hash=None)
         if assessment['code']!='M2V3_RESTORED' or assessment['version_tag']!=VERSION or assessment['approval_state']!='AUTHORIZED':
             return {**base,'status':'HELD','code':'RESTORED_V3_INSTRUMENT_REQUIRED'}
         if assessment['revision']!=assessment['confirmed_revision']:
@@ -147,7 +170,7 @@ class RestoredV3Review:
         ready={**base,**result,'status':'READY','confirmation_id':str(confirmation['id']),
             'context_packet_hash':context['packet_hash'],'context_id':str(context['context_id']),
             'confirmed_bcb':packet,'objective_catalogue_version':CATALOGUE_VERSION}
-        return explanations.attach(ready,confirmation_id=str(confirmation['id']),
+        return _attach_explanations(ready,confirmation_id=str(confirmation['id']),
             context_packet_hash=context['packet_hash'])
 
     def read(self,assessment_id,actor_id):

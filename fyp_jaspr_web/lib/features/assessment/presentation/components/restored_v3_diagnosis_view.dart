@@ -63,6 +63,44 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
       data = component.initial;
       busy = null;
       error = null;
+      _retrying = false;
+    }
+  }
+
+  /// Set while a retry of an unavailable review is in flight, so the retry
+  /// control cannot double-fire.
+  bool _retrying = false;
+
+  /// Re-reads an unavailable review from the same GET route. Only the server's
+  /// authoritative body is accepted; a repeated failure keeps the unavailable
+  /// state with an accurate message instead of inventing review data.
+  Future<void> _retryReview() async {
+    if (_retrying) return;
+    final assessmentId = '${data['assessment_id'] ?? ''}';
+    if (assessmentId.isEmpty) return;
+    _retrying = true;
+    if (mounted) setState(() => error = null);
+    try {
+      final loaded = await _request(
+        '/api/v1/m2/assessments/$assessmentId/restored-v3-review',
+      );
+      final body = loaded['ok'] == true && loaded['body'] is Map<String, dynamic>
+          ? loaded['body'] as Map<String, dynamic>
+          : null;
+      if (body != null && '${body['assessment_id']}' == assessmentId) {
+        if (mounted) setState(() => data = body);
+        component.onReviewReconciled?.call();
+        return;
+      }
+      if (mounted) {
+        setState(() =>
+            error = 'The review is still unavailable. Please try again later.');
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = '$e');
+    } finally {
+      _retrying = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -517,6 +555,12 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
         : permanent.length + suggestedCount;
     final usedFindingIds = <String>{};
     final ready = data['status'] == 'READY';
+    // An unavailable review is a backend/transport execution failure. It is
+    // distinct from a held review (missing confirmation / business context)
+    // and must never be presented as a confirmation requirement.
+    final unavailable =
+        data['status'] == 'UNAVAILABLE' ||
+        data['failure_kind'] == 'BACKEND_ERROR';
     // Summary counts describe distinct additional objectives, never permanent
     // findings or historical receipts. Show decision totals only for an
     // unambiguous one-to-one objective/review mapping with current semantics.
@@ -566,7 +610,29 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
       div(classes: 's3e-main', [
         if (error != null)
           p(attributes: {'role': 'alert'}, [Component.text(error!)]),
-        if (!ready)
+        if (unavailable)
+          section(classes: 's3e-card', [
+            span(classes: 's3e-tag', [Component.text('Review unavailable')]),
+            h3([Component.text('The Restored V3 review could not be read')]),
+            p([
+              Component.text(
+                'The Restored V3 review could not be retrieved because of a temporary server or network failure. Your confirmation, business context and saved decisions are unchanged, and no diagnosis or decision has been substituted. The permanent research objectives below remain available.',
+              ),
+            ]),
+            if (data['failure_message'] is String &&
+                (data['failure_message'] as String).isNotEmpty)
+              p([Component.text(data['failure_message'] as String)]),
+            line('Status', data['code']),
+            button(
+              classes: 'btn btn--primary',
+              disabled: _retrying,
+              onClick: () => _retryReview(),
+              [
+                Component.text(_retrying ? 'Retrying…' : 'Try again'),
+              ],
+            ),
+          ]),
+        else if (!ready)
           section(classes: 's3e-card', [
             span(classes: 's3e-tag', [Component.text('Review held')]),
             h3([Component.text('Restored V3 confirmation required')]),
@@ -579,7 +645,7 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
             ]),
             line('Status', data['code']),
           ]),
-        if (ready) ...[
+        if (ready)
           div(classes: 'rv3-metrics', [
             div(classes: 'rv3-metric', [
               small([Component.text('Permanent objectives')]),
@@ -594,54 +660,61 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
               strong([Component.text('$totalCount')]),
             ]),
           ]),
-          section(classes: 'rv3-result-summary', [
-            h3([Component.text('1. Permanent Research Objectives')]),
+        section(classes: 'rv3-result-summary', [
+          h3([Component.text('1. Permanent Research Objectives')]),
+          p(classes: 'rv3-muted', [
+            Component.text(
+              'These six objectives are retained for every assessment. Some may need more details before they can be measured.',
+            ),
+          ]),
+          if (!ready)
             p(classes: 'rv3-muted', [
               Component.text(
-                'These six objectives are retained for every assessment. Some may need more details before they can be measured.',
+                'Detailed explanations for these objectives are not available while the Restored V3 review is ${unavailable ? 'temporarily unavailable' : 'held'}. The six objectives are fixed and unchanged, and no substitute diagnosis is shown.',
               ),
             ]),
-            for (final o in permanent) ...[
-              () {
-                final id = _value(o['id']);
-                final detail = permanentPresentation[id] ?? const {};
-                final relatedId = _value(detail['related_finding_id'], '');
-                final related = byId[relatedId];
-                if (related != null) {
-                  usedFindingIds.add(relatedId);
-                  return _findingCard(related);
-                }
-                final plain = _value(detail['plain'], o['definition']);
-                final needs = _value(
-                  detail['needs'],
-                  'measurement requirements not supplied',
-                );
-                final isReady = detail['ready'] == true;
-                return article(
-                  classes: 'rv3-finding-card rv3-permanent-card',
-                  attributes: {'data-objective': id},
-                  [
-                    span(classes: 'rv3-tag', [
-                      Component.text('Permanent research objective'),
-                    ]),
-                    h3([
-                      Component.text(
-                        '$id — ${_value(o['name'], 'Unnamed objective')}',
-                      ),
-                    ]),
-                    p([Component.text(plain)]),
-                    p(classes: 'rv3-muted', [
-                      Component.text(
-                        isReady
-                            ? 'Ready for survey review.'
-                            : 'More details needed — $needs',
-                      ),
-                    ]),
-                  ],
-                );
-              }(),
-            ],
-          ]),
+          for (final o in permanent) ...[
+            () {
+              final id = _value(o['id']);
+              final detail = permanentPresentation[id] ?? const {};
+              final relatedId = _value(detail['related_finding_id'], '');
+              final related = ready ? byId[relatedId] : null;
+              if (related != null) {
+                usedFindingIds.add(relatedId);
+                return _findingCard(related);
+              }
+              final plain = _value(detail['plain'], o['definition']);
+              final needs = _value(
+                detail['needs'] ?? o['needs'],
+                'measurement requirements not supplied',
+              );
+              final isReady = detail['ready'] == true;
+              return article(
+                classes: 'rv3-finding-card rv3-permanent-card',
+                attributes: {'data-objective': id},
+                [
+                  span(classes: 'rv3-tag', [
+                    Component.text('Permanent research objective'),
+                  ]),
+                  h3([
+                    Component.text(
+                      '$id — ${_value(o['name'], 'Unnamed objective')}',
+                    ),
+                  ]),
+                  p([Component.text(plain)]),
+                  p(classes: 'rv3-muted', [
+                    Component.text(
+                      isReady
+                          ? 'Ready for survey review.'
+                          : 'More details needed — $needs',
+                    ),
+                  ]),
+                ],
+              );
+            }(),
+          ],
+        ]),
+        if (ready) ...[
           section(classes: 'rv3-result-summary', [
             h3([Component.text('2. Suggested Additional Research Objectives')]),
             p(classes: 'rv3-muted', [
@@ -697,7 +770,14 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
       aside(classes: 's3e-rail', [
         section(classes: 's3e-card', [
           h3([Component.text('Review summary')]),
-          line('Business context', ready ? 'Current and confirmed' : 'Held'),
+          line(
+            'Business context',
+            ready
+                ? 'Current and confirmed'
+                : unavailable
+                ? 'Unavailable'
+                : 'Held',
+          ),
           line('Permanent objectives', permanentCount),
           line('Additional objectives', suggestedCount),
           line('Total objectives', totalCount),

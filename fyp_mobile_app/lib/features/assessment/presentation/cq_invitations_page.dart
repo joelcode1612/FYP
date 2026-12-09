@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
@@ -19,14 +21,22 @@ class CqInvitationsPage extends ConsumerStatefulWidget {
   ConsumerState<CqInvitationsPage> createState() => _CqInvitationsPageState();
 }
 
-class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
+class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
+    with WidgetsBindingObserver {
   /// Fixed fallbacks. They never incorporate server, transport or decoder text.
   static const _genericLoadError =
       'We could not load your questionnaires. Pull down to try again.';
   static const _genericOpenError =
       'That questionnaire could not be opened. Pull down to try again.';
 
+  /// CP08: how often a visible list re-reads the server. Short enough that a
+  /// questionnaire published while the screen is open appears without the
+  /// respondent acting, long enough not to poll aggressively. No WebSocket.
+  static const _autoRefreshInterval = Duration(seconds: 30);
+
   bool busy = true;
+  bool _refreshing = false;
+  Timer? _autoRefresh;
   String? message;
   List<CqInvitation> invitations = [];
   List<Map<String, dynamic>> developerRuns = [];
@@ -34,14 +44,35 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future.microtask(_load);
+    // CP08: automatically pick up newly distributed questionnaires while the
+    // list is on screen, so publication does not require a manual pull.
+    _autoRefresh = Timer.periodic(_autoRefreshInterval, (_) {
+      if (mounted && !_refreshing) _load(silent: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefresh?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Returning to the app re-reads immediately instead of waiting for the
+    // next tick, which is when a respondent is most likely to look.
+    if (state == AppLifecycleState.resumed && mounted) _load(silent: true);
   }
 
   /// Re-read invitations. [silent] is used by pull-to-refresh: the gesture
   /// already shows progress, so blanking the list first would make the page
   /// flash empty and jump under the user's finger.
   Future<void> _load({bool silent = false}) async {
-    if (!mounted) return;
+    if (!mounted || _refreshing) return;
+    _refreshing = true;
     setState(() {
       if (!silent) {
         busy = true;
@@ -100,6 +131,7 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
         setState(() => message = _genericLoadError);
       }
     } finally {
+      _refreshing = false;
       if (mounted) setState(() => busy = false);
     }
     // Separate optional capability. An ordinary account has no granted runs;
