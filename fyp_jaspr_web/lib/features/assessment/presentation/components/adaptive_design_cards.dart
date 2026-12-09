@@ -16,12 +16,27 @@ import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.d
 /// applied verdict is the backend's. A card that assembled its own sentences
 /// would be a second source of truth about the design.
 ///
-/// **The frozen core and the additional designs are shown as what they are.** A
-/// fixed-core card describes routing that is already in force and is not
-/// editable from this page. An additional card is labelled with its own status,
-/// and the three cases that must never be read as "applied" are labelled
-/// explicitly: a TEST ONLY fixture, a design that is no longer current, and a
-/// design that is merely proposed.
+/// **Five categories, because the five are different kinds of record.** A design
+/// the owner adopted for this assessment, an independent question whose
+/// applicability was confirmed, the frozen routing core that is in force for
+/// every assessment, a stored record that is not in force, and a fixture that
+/// exercises the engine are not interchangeable. Showing them as one flat list
+/// invited a reader to count a fixture and a frozen rule as "designs generated
+/// for me". The fixed core and the fixtures therefore collapse by default, and
+/// the two groups that ask something of the owner come first.
+///
+/// **Statuses come from authoritative fields, never from a generic flag.**
+/// "Rejected", "Superseded" and "Awaiting adoption" are lifecycle facts the
+/// routing-design API records on the candidate (`REJECTED` / `SUPERSEDED` /
+/// `UNDER_REVIEW`); they are read from `provenance['candidate_status']` and are
+/// never inferred from `applied == false`. A record that is merely not applied
+/// is reported as "Proposed", which is what it is.
+///
+/// A "Validated" status is deliberately **not** shown. The only candidate field
+/// that could carry it is `provenance.transition_design.validation`, which is
+/// pretest evidence rather than a validation verdict about this assessment, and
+/// treating it as one would assert a scientific result the record does not
+/// state. The value is still displayed verbatim in the "Validation" row.
 ///
 /// **What is absent on purpose.** No routing graph, no coverage matrix, no
 /// decision table, no raw model output, no gate token, no receipt. Those are the
@@ -46,27 +61,121 @@ class AdaptiveDesignCards extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     if (note != null) {
-      return div(classes: 'cq-blocked', [
-        strong([Component.text('Adaptive design could not be read')]),
-        p([Component.text(note!)]),
-      ]);
+      return _blocked('Adaptive design could not be read', note!);
     }
     if (designs.isEmpty) {
-      return div(classes: 'cq-blocked', [
-        strong([Component.text('No adaptive design is recorded')]),
-        p([
-          Component.text(
-            'The questionnaire follows the governed fixed core and no additional '
+      return _blocked(
+        'No adaptive design is recorded',
+        'The questionnaire follows the governed fixed core and no additional '
             'design has been recorded for this assessment. Nothing is '
             'illustrated here.',
-          ),
-        ]),
+      );
+    }
+    return div([for (final group in _groups()) _group(group)]);
+  }
+
+  Component _blocked(String title, String body) => div(classes: 'cq-blocked', [
+    strong([Component.text(title)]),
+    p([Component.text(body)]),
+  ]);
+
+  // -- categories ---------------------------------------------------------
+
+  /// Partitions the designs into the five review categories.
+  ///
+  /// A fixture is claimed first so that a `test_only` record can never be
+  /// counted as an adopted design, and the fixed core second so that the frozen
+  /// baseline is never counted as a cloud-generated design. An empty category
+  /// is omitted rather than rendered with a zero: a heading with no records
+  /// under it reads as a missing section.
+  List<_DesignGroup> _groups() {
+    final independent = <AdaptiveDesign>[];
+    final inForce = <AdaptiveDesign>[];
+    final fixedCore = <AdaptiveDesign>[];
+    final notInForce = <AdaptiveDesign>[];
+    final testOnly = <AdaptiveDesign>[];
+
+    for (final design in designs) {
+      if (design.testOnly) {
+        testOnly.add(design);
+      } else if (design.isFixedCore) {
+        fixedCore.add(design);
+      } else if (design.independent) {
+        (design.applied ? independent : notInForce).add(design);
+      } else if (design.applied) {
+        inForce.add(design);
+      } else {
+        notInForce.add(design);
+      }
+    }
+
+    return [
+      if (independent.isNotEmpty)
+        _DesignGroup(
+          title: 'Confirmed independent questions',
+          note: 'Independence is confirmed by the owner. These carry no '
+              'conditional clauses and are never counted as adaptive rules.',
+          designs: independent,
+        ),
+      if (inForce.isNotEmpty)
+        _DesignGroup(
+          title: 'Generated designs in force',
+          note: 'Designs adopted for this assessment. Each rule below governs '
+              'the questionnaire as it is fielded.',
+          designs: inForce,
+        ),
+      if (fixedCore.isNotEmpty)
+        _DesignGroup(
+          title: 'Governed fixed core',
+          note: 'Routing already in force for every assessment. These records '
+              'are not cloud-generated designs and are not editable here.',
+          designs: fixedCore,
+          collapsed: true,
+        ),
+      if (notInForce.isNotEmpty)
+        _DesignGroup(
+          title: 'Recorded but not in force',
+          note: 'A stored proposal, a rejected record or a superseded design. '
+              'Nothing in this group affects the questionnaire as fielded.',
+          designs: notInForce,
+        ),
+      if (testOnly.isNotEmpty)
+        _DesignGroup(
+          title: 'Test-only designs',
+          note: 'Fixtures that exercise the routing engine. Never a scientific '
+              'adoption, and never applied to respondents.',
+          designs: testOnly,
+          collapsed: true,
+        ),
+    ];
+  }
+
+  Component _group(_DesignGroup group) {
+    // `span`, not `p`: the same heading markup is placed inside `<summary>`,
+    // which accepts phrasing content only.
+    final heading = [
+      span(classes: 'cqr-group__title', [Component.text(group.title)]),
+      span(classes: 'cqr-group__count', [
+        Component.text('${group.designs.length}'),
+      ]),
+    ];
+    final body = [
+      p(classes: 'cqr-group__note', [Component.text(group.note)]),
+      div(classes: 'cqr-designs', [for (final d in group.designs) _card(d)]),
+    ];
+    if (group.collapsed) {
+      return details(classes: 'cqr-group cqr-group--collapsible', [
+        summary(heading),
+        ...body,
       ]);
     }
-    return div(classes: 'cqr-designs', [
-      for (final design in designs) _card(design),
+    return div(classes: 'cqr-group', [
+      div(classes: 'cqr-group__head', heading),
+      ...body,
     ]);
   }
+
+  // -- one card -----------------------------------------------------------
 
   Component _card(AdaptiveDesign design) => article(
     classes: 'cqr-design',
@@ -74,8 +183,8 @@ class AdaptiveDesignCards extends StatelessComponent {
     [
       div(classes: 'cqr-design__head', [
         h4(classes: 'cqr-design__title', [Component.text(design.title)]),
-        span(classes: 'cqr-design__state ${_stateClass(design)}', [
-          Component.text(_stateLabel(design)),
+        span(classes: 'cqr-design__state ${_statusClass(design)}', [
+          Component.text(_statusLabel(design)),
         ]),
       ]),
       _row('Related research objectives', _objectives(design)),
@@ -128,6 +237,54 @@ class AdaptiveDesignCards extends StatelessComponent {
         ]),
       ]);
 
+  // -- status -------------------------------------------------------------
+
+  /// The lifecycle status the routing-design API recorded for this candidate,
+  /// or an empty string for a record that has none (the fixed core).
+  String _candidateStatus(AdaptiveDesign design) =>
+      '${design.provenance['candidate_status'] ?? ''}';
+
+  /// The status label on the card.
+  ///
+  /// Order matters. A fixture and the frozen core are named by what they *are*
+  /// before any lifecycle field is consulted, because neither is a candidate.
+  /// For everything else a rejection or a supersession is reported only when the
+  /// candidate record says so — `applied == false` on its own means the design
+  /// is not in force, which is reported as "Proposed" and nothing stronger.
+  String _statusLabel(AdaptiveDesign design) {
+    if (design.testOnly) return 'Test only';
+    if (design.isFixedCore) return 'In force';
+    switch (_candidateStatus(design)) {
+      case 'REJECTED':
+        return 'Rejected';
+      case 'SUPERSEDED':
+        return 'Superseded';
+      // The owner has opened the record for review; adoption is the next act.
+      case 'UNDER_REVIEW':
+        return 'Awaiting adoption';
+    }
+    if (design.independent) {
+      return design.applied ? 'Independence confirmed' : 'Proposed';
+    }
+    return design.applied ? 'Adopted' : 'Proposed';
+  }
+
+  /// The chip tone. Kept separate from the label so that a change in wording
+  /// never silently changes what the colour asserts.
+  String _statusClass(AdaptiveDesign design) {
+    if (design.testOnly) return 'is-test';
+    if (design.isFixedCore) return 'is-on';
+    switch (_candidateStatus(design)) {
+      case 'REJECTED':
+        return 'is-rejected';
+      case 'SUPERSEDED':
+        return 'is-off';
+    }
+    return design.applied ? 'is-on' : 'is-off';
+  }
+
+  // -- field rendering ----------------------------------------------------
+
   String _objectives(AdaptiveDesign design) {
     if (design.objectives.isEmpty) {
       // Not an omission. The repository records no verified question-to-objective
@@ -147,23 +304,6 @@ class AdaptiveDesignCards extends StatelessComponent {
   String _questions(AdaptiveDesign design) =>
       design.questions.isEmpty ? 'Not recorded' : design.questions.join(', ');
 
-  String _stateLabel(AdaptiveDesign design) {
-    if (design.independent)
-      return design.applied ? 'Independence confirmed' : 'Awaiting adoption';
-    if (design.testOnly) return 'Test only';
-    if (design.isFixedCore) return 'In force';
-    if (design.applied) return 'Applied';
-    return design.notAppliedReason.startsWith('Proposed')
-        ? 'Proposed'
-        : 'Not applied';
-  }
-
-  String _stateClass(AdaptiveDesign design) {
-    if (design.testOnly) return 'is-test';
-    if (design.applied) return 'is-on';
-    return 'is-off';
-  }
-
   String _graph(AdaptiveDesign design) {
     final graph =
         (design.provenance['transition_design'] as Map?)?['design'] as Map?;
@@ -172,10 +312,25 @@ class AdaptiveDesignCards extends StatelessComponent {
       for (final d in designs)
         for (final q in d.questionDetails) q['question_id']: q['wording'],
     };
-    return 'Start → ' +
-        ((graph['questions'] as List?) ?? [])
-            .map((q) => names[q['question_id']] ?? q['question_id'])
-            .join(' → ') +
-        ' → Complete. No answer-based skips.';
+    final path = ((graph['questions'] as List?) ?? [])
+        .map((q) => names[q['question_id']] ?? q['question_id'])
+        .join(' → ');
+    return 'Start → $path → Complete. No answer-based skips.';
   }
+}
+
+/// One review category: a heading, an explanation of what the category is, the
+/// designs in it, and whether it starts collapsed.
+class _DesignGroup {
+  const _DesignGroup({
+    required this.title,
+    required this.note,
+    required this.designs,
+    this.collapsed = false,
+  });
+
+  final String title;
+  final String note;
+  final List<AdaptiveDesign> designs;
+  final bool collapsed;
 }

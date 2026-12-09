@@ -145,7 +145,97 @@ void main() {
       ]) {
         expect(find.text(label), findsOneComponent, reason: 'missing $label');
       }
-      expect(find.text('Applied'), findsOneComponent);
+      expect(find.text('Adopted'), findsOneComponent);
+    });
+
+    testComponents('an independent question is confirmed, not "adopted"',
+        (tester) async {
+      final design = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:independent-1',
+        'kind': 'INDEPENDENT_QUESTION',
+        'applied': true,
+        'title': 'Independent question',
+        'questions': ['Q12'],
+        'rule': 'Ask independently; no answer-based condition or skip.',
+        'contribution': 'Keeps the comparison unbiased.',
+        'limitation': 'Sampling eligibility remains separate.',
+        'test_only': false,
+        'not_applied_reason': '',
+        'provenance': {'candidate_status': 'ADOPTED'},
+      });
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.text('Independence confirmed'), findsOneComponent);
+      expect(find.text('Adopted'), findsNothing);
+      expect(find.text('Confirmed independent questions'), findsOneComponent);
+    });
+
+    testComponents('rejection and supersession are read, never inferred',
+        (tester) async {
+      AdaptiveDesign proposed(String id, String status) =>
+          AdaptiveDesign.fromJson({
+            'design_id': 'candidate:$id',
+            'kind': 'ADDITIONAL',
+            'applied': false,
+            'title': 'Design $id',
+            'questions': ['Q06'],
+            'rule': 'Show Q06 when Q05 is admitted.',
+            'contribution': 'Keeps the gate explicit.',
+            'limitation': 'Uncovered when the gate fails.',
+            'test_only': false,
+            'not_applied_reason': 'Proposed, not adopted',
+            'provenance': {'candidate_status': status},
+          });
+
+      tester.pumpComponent(
+        AdaptiveDesignCards(
+          designs: [
+            proposed('a', 'REJECTED'),
+            proposed('b', 'SUPERSEDED'),
+            proposed('c', 'CANDIDATE'),
+          ],
+        ),
+      );
+
+      // The two lifecycle facts are reported from the candidate record.
+      expect(find.text('Rejected'), findsOneComponent);
+      expect(find.text('Superseded'), findsOneComponent);
+      // A plain unadopted candidate is "Proposed" — `applied == false` alone is
+      // not evidence of a rejection or a supersession.
+      expect(find.text('Proposed'), findsOneComponent);
+      expect(find.text('Recorded but not in force'), findsOneComponent);
+    });
+
+    testComponents('an opened review says awaiting adoption, not adopted',
+        (tester) async {
+      final design = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:review-1',
+        'kind': 'ADDITIONAL',
+        'applied': false,
+        'title': 'Design under review',
+        'questions': ['Q08'],
+        'rule': 'Show Q08 when Q06 is admitted.',
+        'contribution': 'Adds the post-trial measure.',
+        'limitation': 'Uncovered when the gate fails.',
+        'test_only': false,
+        'not_applied_reason': 'Proposed, not adopted',
+        'provenance': {'candidate_status': 'UNDER_REVIEW'},
+      });
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.text('Awaiting adoption'), findsOneComponent);
+      expect(find.text('Adopted'), findsNothing);
+    });
+
+    testComponents('the fixed core and the fixtures are their own categories',
+        (tester) async {
+      tester.pumpComponent(AdaptiveDesignCards(designs: _designsOf('populated')));
+
+      expect(find.text('Governed fixed core'), findsOneComponent);
+      expect(find.text('Test-only designs'), findsOneComponent);
+      // Collapsed by default: these two categories are the only <details>
+      // elements, and neither is passed an `open` attribute.
+      expect(find.tag('details'), findsNComponents(2));
     });
 
     testComponents('a TEST ONLY design says so and is not called applied',

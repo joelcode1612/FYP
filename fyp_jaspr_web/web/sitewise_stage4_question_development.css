@@ -837,28 +837,34 @@
 }
 .s4d-dash__head h2 { margin: 0; font-size: 18px; }
 .s4d-dash__head .muted { margin: 4px 0 0; font-size: 13px; }
+/* Every token below is one that `web/styles.css` actually declares, and the
+   three `*-wash` pairs are overridden by `.app-shell` for dark mode. The
+   previous draft named `--status-*`, `--card`, `--muted-foreground` and
+   `--border-radius-*`, none of which exist anywhere in the project: a `var()`
+   that resolves to nothing makes the declaration invalid at computed-value
+   time, so those rules were silently falling back to the initial value. */
 .s4d-dash__chip {
   font-size: 12px; padding: 4px 12px; border-radius: 999px;
-  border: 0.5px solid var(--border); background: var(--muted);
-  white-space: nowrap;
+  border: 1px solid var(--border); background: var(--alt-surface);
+  color: #475569; white-space: nowrap;
 }
-.s4d-dash__chip--success { background: var(--status-success-surface); color: var(--status-success); border-color: transparent; }
-.s4d-dash__chip--warning { background: var(--status-warning-surface); color: var(--status-warning); border-color: transparent; }
-.s4d-dash__chip--danger { background: var(--status-danger-surface); color: var(--status-danger); border-color: transparent; }
-.s4d-dash__chip--info { background: var(--status-info-surface); color: var(--status-info); border-color: transparent; }
+.s4d-dash__chip--success { background: var(--success-wash); color: #0f766e; border-color: transparent; }
+.s4d-dash__chip--warning { background: var(--warning-wash); color: #92610a; border-color: transparent; }
+.s4d-dash__chip--danger { background: var(--danger-wash); color: #b42318; border-color: transparent; }
+.s4d-dash__chip--info { background: #eaf1ff; color: #084bd4; border-color: transparent; }
 .s4d-dash__metrics {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 12px; margin-bottom: 8px;
 }
 .s4d-dash__metric {
-  background: var(--muted); border-radius: var(--border-radius-md);
-  padding: 0.7rem 1rem;
+  background: var(--alt-surface); border: 1px solid var(--border);
+  border-radius: 9px; padding: 0.7rem 1rem;
 }
-.s4d-dash__metric span { display: block; font-size: 13px; color: var(--muted-foreground); }
+.s4d-dash__metric span { display: block; font-size: 13px; color: #475569; }
 .s4d-dash__metric strong { display: block; font-size: 24px; font-weight: 500; margin-top: 2px; }
 .s4d-dash__primary {
-  border: 0.5px solid var(--border); border-left: 3px solid var(--status-info);
-  border-radius: var(--border-radius-md); background: var(--card);
+  border: 1px solid var(--border); border-left: 3px solid #084bd4;
+  border-radius: 9px; background: #fff;
   padding: 0.75rem 1rem; margin: 8px 0 4px;
 }
 .s4d-dash__primary p { margin: 0 0 8px; font-size: 13px; }
@@ -866,17 +872,274 @@
   display: inline-block; width: auto; min-width: 180px;
 }
 .s4d-dash__section {
-  border: 0.5px solid var(--border); border-radius: var(--border-radius-lg);
-  background: var(--card); padding: 0.75rem 1rem; margin: 12px 0;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: #fff; padding: 0.75rem 1rem; margin: 12px 0;
 }
 .s4d-dash__section > summary {
   cursor: pointer; font-size: 14px; font-weight: 500;
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
 }
-.s4d-dash__summary-state { font-size: 12px; color: var(--muted-foreground); font-weight: 400; }
+.s4d-dash__summary-state { font-size: 12px; color: #475569; font-weight: 400; }
 .s4d-dash__section[open] > summary { margin-bottom: 10px; }
 @media (max-width: 640px) {
   .s4d-dash__head { flex-direction: column; align-items: stretch; }
   .s4d-dash__metric strong { font-size: 20px; }
   .s4d-dash__primary .primary, .s4d-dash__primary .btn.primary { width: 100%; }
+}
+
+/* =====================================================================
+ * Adaptive Design cards and their five review categories (A07 / A08 / A09).
+ *
+ * `AdaptiveDesignCards` emits `cqr-designs` / `cqr-design*` / `cq-blocked`.
+ * No stylesheet declared a single one of those selectors, so every card fell
+ * through to user-agent defaults: no boundary, no padding, and the label
+ * (`span.cqr-design__k`) and value (`span.cqr-design__v`) flowed together as
+ * one inline run — `Related research objectivesO02 — …`. `cq-blocked` was
+ * styled only under `.cq5` in `sitewise_cq_step5.css`, so Stage 4's read and
+ * empty states were unstyled too.
+ *
+ * Colours are this sheet's own palette (#182438 ink, #475569 muted,
+ * var(--line) rule, #084bd4 state, #14734e ok) rather than the global
+ * `--card` / `--muted-foreground` / `--status-*` names, because those names
+ * are not declared anywhere in the project.
+ * ===================================================================== */
+
+/* -- the read / empty / refusal block ----------------------------------- */
+
+.s4d .cq-blocked {
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  background: #f8fafc;
+  padding: 12px 14px;
+  margin: 10px 0;
+}
+
+.s4d .cq-blocked strong {
+  display: block;
+  font-size: 13px;
+  color: #182438;
+  margin-bottom: 4px;
+}
+
+.s4d .cq-blocked p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+/* -- category groups ---------------------------------------------------- */
+
+.s4d .cqr-group {
+  margin: 14px 0 0;
+}
+
+.s4d .cqr-group__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 4px;
+}
+
+.s4d .cqr-group__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #182438;
+  margin: 0;
+}
+
+.s4d .cqr-group__count {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  background: #eef2f7;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.s4d .cqr-group__note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+  margin: 0 0 8px;
+}
+
+/* A fixed-core group is routing already in force and a test-only group is a
+   fixture; neither is a design the owner is being asked to review, so both
+   collapse by default and the assessment-specific designs stay on top. */
+.s4d .cqr-group--collapsible {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f8fafc;
+  padding: 9px 12px;
+}
+
+.s4d .cqr-group--collapsible > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #182438;
+}
+
+.s4d .cqr-group--collapsible > summary::marker {
+  color: #475569;
+}
+
+.s4d .cqr-group--collapsible[open] > summary {
+  margin-bottom: 8px;
+}
+
+.s4d .cqr-group--collapsible .cqr-group__note {
+  margin: 6px 0 8px;
+}
+
+/* -- the cards ---------------------------------------------------------- */
+
+.s4d .cqr-designs {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.s4d .cqr-design {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.s4d .cqr-design__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding-bottom: 9px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.s4d .cqr-design__title {
+  margin: 0;
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #182438;
+  overflow-wrap: anywhere;
+}
+
+.s4d .cqr-design__state {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.s4d .cqr-design__state.is-on {
+  background: #e7f6ee;
+  color: #14734e;
+  border-color: #bfe3d0;
+}
+
+.s4d .cqr-design__state.is-off {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #d7dee8;
+}
+
+.s4d .cqr-design__state.is-rejected {
+  background: #fdeceb;
+  color: #b42318;
+  border-color: #f3c9c5;
+}
+
+.s4d .cqr-design__state.is-test {
+  background: #fdf4e3;
+  color: #92610a;
+  border-color: #f0d9a8;
+}
+
+/* Label column / value column. `minmax(0, 1fr)` on the value track is what
+   lets a long rule or limitation wrap inside the card instead of forcing the
+   card — and the page — into horizontal overflow. */
+.s4d .cqr-design__row {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
+  gap: 3px 14px;
+  padding: 7px 0;
+  border-top: 1px solid #eef2f7;
+  align-items: start;
+}
+
+.s4d .cqr-design__row:first-of-type {
+  border-top: 0;
+}
+
+.s4d .cqr-design__k {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.s4d .cqr-design__v {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #182438;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.s4d .cqr-design__flag {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border-left: 3px solid #d9a441;
+  border-radius: 0 6px 6px 0;
+  background: #fdf8ee;
+  color: #7a5310;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.s4d .cqr-design > button {
+  margin-top: 11px;
+  min-height: 40px;
+}
+
+/* -- narrow / mobile ---------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .s4d .cqr-design__row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+
+  .s4d .cqr-design__head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* `flex: 1 1 240px` above is a *width* basis in the row layout. Once the
+     head becomes a column that same basis applies to height, which would open
+     a 240px gap under every title. Reset it to content size. */
+  .s4d .cqr-design__title {
+    flex: 0 0 auto;
+  }
+
+  .s4d .cqr-design__state {
+    align-self: flex-start;
+  }
 }
