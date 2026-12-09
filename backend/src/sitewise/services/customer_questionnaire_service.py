@@ -299,7 +299,15 @@ class CustomerQuestionnaireService:
             execute_release_transitions,RecordedTransitionAnswer,TransitionRefused)
         try:
             design=transition_design_from_dict(bundle['design'])
-            identities={q.question_id for q in design.questions}
+            # A ready-set design carries server-owned derived nodes beside the
+            # respondent questions. They are computed from a primary answer and are
+            # never assigned, shown or answered, so they can never have an
+            # assignment row. Comparing the full node set with the release
+            # assignments refused every adaptive questionnaire at the respondent
+            # boundary (AR_RELEASE_QUESTION_SET_MISMATCH on session start). The
+            # respondent-facing nodes must still match the assignments exactly.
+            from sitewise.project1.routing_design_engine import internal_fact_ids
+            identities={q.question_id for q in design.questions}-set(internal_fact_ids(design))
             base={r['question_id']:r for r in rows if r['question_id'] in identities}
             if set(base)!=identities: raise TransitionRefused('AR_RELEASE_QUESTION_SET_MISMATCH')
             if not any(r['verdict']=='SHOWN' for r in base.values()):
@@ -370,24 +378,57 @@ class CustomerQuestionnaireService:
                     raise TransitionRefused('AR_EGD_STIMULUS_BINDING_INVALID')
         contexts={q:ready_set_answer_context(design,manifest,q,latest) for q in questions}
         accepted={};resolved={};skipped=set();pending=set(questions);done=set();internal_done=set()
+
+        def _derived_view():
+            """`accepted` plus the derived facts it already determines.
+
+            Applicability of a conditional follow-up is expressed against an
+            internal node, and the interpreter materialises that node from its
+            source answer. Replaying without materialising it meant
+            `applicable` was never True for a derived-gated follow-up, so its
+            answer was never accepted, so the interpreter kept naming it as the
+            next question: the respondent was shown the same question for ever.
+            The node is only read here; `accepted` stays respondent-only because
+            an internal answer may not be supplied to the interpreter.
+            """
+            view=dict(accepted)
+            for node_id,record in fact_records.items():
+                source=accepted.get(record['source_question_id'])
+                if source is not None:
+                    state=derived_fact_state(record,source.codes)
+                    if state!='UNRESOLVED':
+                        view[node_id]=RecordedTransitionAnswer(node_id,(state,),'derived:'+node_id)
+            return view
+
         while pending:
-            ready=sorted(q for q in pending if parents[q]-internal<=done)
-            if not ready:raise TransitionRefused('AR_CIRCULAR_DEPENDENCY')
-            for qid in ready:
-                applicable=_ready_condition_state(design_questions[qid].applicability,accepted,design_questions,skipped)
+            progressed=False
+            for qid in sorted(pending):
+                if parents[qid]-internal-done:
+                    continue
+                view=_derived_view()
+                # A follow-up whose internal gate is not decided yet waits for the
+                # round that decides it, rather than being dropped as unanswered.
+                if any(parent not in view for parent in parents[qid]&internal):
+                    continue
+                applicable=_ready_condition_state(design_questions[qid].applicability,view,
+                                                 design_questions,skipped)
                 if applicable is False:skipped.add(qid)
                 prior=latest.get(qid)
                 if (prior and base[qid]['verdict']=='SHOWN' and applicable is True
                     and parents[qid]-internal<=set(accepted)|skipped
-                    and parents[qid]&internal<=internal_done
                     and prior['context_digest']==contexts[qid]):
                     value=prior['value_json'];codes=tuple(value if isinstance(value,list) else [value]) if value is not None else ()
                     accepted[qid]=RecordedTransitionAnswer(qid,codes,str(prior['id']));resolved[qid]=prior
-                pending.remove(qid);done.add(qid)
+                pending.discard(qid);done.add(qid);progressed=True
             for node_id,record in fact_records.items():
                 source=accepted.get(record['source_question_id'])
                 if source is not None and derived_fact_state(record,source.codes)!='UNRESOLVED':
                     internal_done.add(node_id)
+            if not progressed:
+                # Every remaining question depends on a gate that cannot be
+                # decided from the answers recorded so far. The interpreter
+                # reports that state itself; replay does not invent one.
+                break
         execution=execute_release_transitions(design,grant=grant,release=release,
             answers=tuple(accepted[q] for q in sorted(accepted)),
             blocked_questions=tuple(sorted(q for q in questions if base[q]['verdict']!='SHOWN')))
