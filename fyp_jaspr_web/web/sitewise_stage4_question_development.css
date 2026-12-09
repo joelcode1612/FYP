@@ -1259,22 +1259,28 @@
 .s4d .s4d-ar__metric strong { font-size: 18px; color: #0b3d91; }
 
 /* Objective grouping. One section per research objective, in objective order,
-   with the objective as the heading instead of the source pool. */
-.s4d .qobjective { margin-top: 18px; }
-.s4d .qobjective:first-of-type { margin-top: 8px; }
+   with the objective as the heading instead of the source pool.
+   Reference `.objective`: the rule is the separator, the heading is navy and
+   the count sits beside it as muted inline text. */
+.s4d .qobjective { margin-top: 0; border-top: 1px solid var(--sw-border, #dbe2ea); padding: 12px 0 5px; }
+.s4d .qobjective:first-of-type { border-top: 0; padding-top: 4px; }
 .s4d .qobjective-title {
-  font-size: 14px; margin: 0 0 2px; padding-bottom: 6px;
-  border-bottom: 1px solid var(--line); color: #182438;
+  font-size: 14px; margin: 0 0 8px; padding-bottom: 0;
+  border-bottom: 0; color: var(--sw-navy, #153b65); font-weight: 650;
 }
-.s4d .qobjective > .hint { margin: 0 0 10px; font-size: 12px; }
+.s4d .qobjective-title .muted {
+  font-size: 12px; font-weight: 400; color: var(--sw-muted, #475569);
+}
 
 /* Provenance moved out of the card head into its own disclosure, so the page
-   can be organised by objective without losing the generation record. */
+   can be organised by objective without losing the generation record. The
+   disclosure is the card's single `.technical` block, so the separator comes
+   from that rule rather than a second dashed border here. */
 .s4d .question .qprovenance {
-  margin: 8px 0 0; border-top: 1px dashed var(--line); padding-top: 8px;
+  margin: 8px 0 0; border-top: 1px solid var(--sw-border, #dbe2ea); padding-top: 7px;
 }
 .s4d .question .qprovenance > summary {
-  font-size: 12px; color: var(--muted); cursor: pointer;
+  font-size: 12px; color: var(--sw-navy, #153b65); font-weight: 600; cursor: pointer;
 }
 .s4d .qprov-grid {
   display: grid; grid-template-columns: auto minmax(0, 1fr);
@@ -1299,12 +1305,16 @@
    they cannot touch another surface. Values are the reference's own; the
    variables it defines map onto the tokens this stylesheet already has.
    --------------------------------------------------------------------------- */
-.s4d .s4d-ar {
+.s4d {
+  /* The reference's own palette, declared on the Stage 4 root so both the
+     section bodies and the Adaptive Routing panel can use it. `.s4d` is the
+     stage's single container, so nothing outside Stage 4 inherits these. */
   --sw-blue: #084bd4;
   --sw-navy: #153b65;
   --sw-soft: #f8fafc;
   --sw-border: #dbe2ea;
   --sw-muted: #475569;
+  --sw-text: #182438;
 }
 
 .s4d .s4d-ar .flow-block { display: grid; gap: 12px; min-width: 0; }
@@ -1404,13 +1414,70 @@
 .s4d .s4d-ar .status-chip.is-warn { background: #fffbeb; border-color: #f3dfad; }
 .s4d .s4d-ar .status-chip.is-fail { background: #fff5f5; border-color: #fecaca; }
 
+/* Reference `.panel > h2` and its description. Stage 4's panel heading is the
+   stage name, so it takes the reference's 21px/650 rather than the 24px the
+   shared rule declared. */
+.s4d .panel h2 {
+  font-size: 21px; font-weight: 650; line-height: 1.3; margin: 0 0 5px;
+}
+.s4d .panel > h2 + p,
+.s4d .panel > h3 + p { margin-top: 7px; }
+
 /* Section 1 cards and the right-hand checklist use the reference's own
    shapes. Existing Stage 4 classes remain on the same elements, so these are
    additive visual rules rather than a replacement of the stage's behaviour. */
+/* Reference `.row` and `.status-chip` inside a section body. `.s4d-ar` has its
+   own scoped copies; Section 1 is not inside `.s4d-ar`, so it needs the same
+   two shapes under its own container. */
+.s4d .s4d-dash__section .row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.s4d .s4d-dash__section .row > * { min-width: 0; }
+.s4d .s4d-dash__section .row h3 {
+  margin: 0; font-size: 16px; font-weight: 650; line-height: 1.35;
+}
+.s4d .s4d-dash__section .row.meta { font-size: 12px; color: var(--sw-muted); }
+.s4d .s4d-dash__section .row.meta strong { font-weight: 600; color: var(--sw-text); }
+.s4d .s4d-dash__section .status-chip {
+  display: inline-flex; gap: 5px; align-items: center;
+  font-size: 12px; font-weight: 600; background: var(--sw-soft);
+  border: 1px solid var(--sw-border); border-radius: 7px;
+  padding: 4px 8px; line-height: 1.3; color: var(--sw-muted);
+}
+.s4d .s4d-dash__section .status-chip.is-done {
+  background: #edf3ff; border-color: #dbe7ff; color: var(--sw-blue);
+}
+.s4d .s4d-dash__section .status-chip.is-warn {
+  background: #fffbeb; border-color: #f3dfad; color: #92610a;
+}
+.s4d .s4d-dash__section .status-chip.is-fail {
+  background: #fff5f5; border-color: #fecaca; color: #b91c1c;
+}
+.s4d .s4d-dash__section .hint {
+  font-size: 12px; line-height: 1.6; color: var(--sw-muted);
+}
 .s4d .question.question-card {
   border: 1px solid var(--sw-border); border-radius: 8px;
   padding: 10px 12px; margin: 7px 0; background: var(--sw-soft);
 }
+/* Reference `.question-card .row`: label first, verdict chip right, both
+   top-aligned so a long stem never centres against the chip. */
+.s4d .question-card .qtop {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 6px;
+}
+.s4d .question-card .qtop .qnumber { flex: 1; min-width: 0; }
+.s4d .question-card .question-label {
+  font-size: 13px; font-weight: 600; line-height: 1.45;
+  margin: 0 0 5px; color: var(--sw-text, #182438);
+}
+.s4d .question-card .qmeta { margin: 6px 0; font-size: 12px; gap: 4px 10px; }
+.s4d .question-card .qmeta > span {
+  border: 0; background: transparent; padding: 0; color: var(--sw-muted);
+}
+.s4d .question-card .qfooter { margin-top: 8px; padding-top: 8px; }
+.s4d .question-card .technical { margin-top: 8px; padding-top: 7px; }
 .s4d .question-card .qreview-status.status-chip {
   font-size: 12px; font-weight: 600;
   background: var(--sw-soft); border: 1px solid var(--sw-border);
@@ -1442,6 +1509,85 @@
 }
 .s4d .checkitem .checklist-label { flex: 1; }
 .s4d .checkitem .check-state { font-size: 11px; color: var(--sw-muted); }
+
+/* The rail is a checklist and one continuation control, as the reference draws
+   it. `.workflow-checklist` was a spaced grid; the reference separates rows with
+   a rule instead, so the grid gap is released here and only here. */
+.s4d .workflow-checklist.checklist {
+  display: block; gap: 0; margin-top: 12px;
+}
+.s4d .panel.sticky > h3 {
+  margin: 0; font-size: 16px; font-weight: 650; line-height: 1.35;
+}
+.s4d .panel.sticky > .hint { margin: 6px 0 0; font-size: 12px; line-height: 1.6; }
+.s4d .panel.sticky > .nav-note { margin: 9px 0 0; }
+.s4d .panel.sticky > button.full { margin-top: 16px; }
+.s4d .panel.sticky > .technical-details { margin: 14px 0 0; }
+
+/* ---------------------------------------------------------------------------
+   Approved Stage 4 reference — the dashboard itself.
+
+   The dashboard is the panel's own summary, so it sits outside `.s4d-ar`. These
+   rules translate the reference's `.row`, `.metrics.three`, `.metrics.four`,
+   `.metric` and `.readiness` for this container only. The existing
+   `s4d-dash__*` classes stay on the same elements, so every rule written
+   against them still applies; these declarations win because they come later
+   and are more specific.
+   --------------------------------------------------------------------------- */
+.s4d .s4d-dash .row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.s4d .s4d-dash .row > * { min-width: 0; }
+.s4d .s4d-dash > .row h3 {
+  margin: 0; font-size: 16px; font-weight: 650; line-height: 1.35;
+}
+.s4d .s4d-dash > .row .status-chip {
+  display: inline-flex; gap: 5px; align-items: center;
+  font-size: 12px; font-weight: 600; background: #f8fafc;
+  border: 1px solid #dbe2ea; border-radius: 7px;
+  padding: 4px 8px; line-height: 1.3; color: #475569; white-space: nowrap;
+}
+.s4d .s4d-dash > .row .status-chip.is-done {
+  background: #edf3ff; border-color: #dbe7ff; color: #084bd4;
+}
+.s4d .s4d-dash > .row .status-chip.is-warn {
+  background: #fffbeb; border-color: #f3dfad; color: #92610a;
+}
+.s4d .s4d-dash > .row .status-chip.is-fail {
+  background: #fff5f5; border-color: #fecaca; color: #b91c1c;
+}
+.s4d .s4d-dash .metrics {
+  display: grid; gap: 9px; margin: 12px 0;
+}
+.s4d .s4d-dash .metrics.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.s4d .s4d-dash .metrics.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.s4d .s4d-dash .metric {
+  border: 1px solid #dbe2ea; background: #f8fafc;
+  border-radius: 8px; padding: 11px 12px; min-width: 0;
+}
+.s4d .s4d-dash .metric span {
+  display: block; color: #475569; font-size: 12px;
+}
+.s4d .s4d-dash .metric strong {
+  display: block; font-weight: 600; font-size: 23px; line-height: 1.5;
+  margin: 0; font-variant-numeric: tabular-nums;
+}
+.s4d .s4d-dash .metric.is-flag { border-color: #efddb5; background: #fffbeb; }
+.s4d .s4d-dash .metric.is-flag strong { color: #92610a; }
+.s4d .s4d-dash .readiness {
+  border-top: 1px solid #dbe2ea; padding-top: 14px; margin-top: 14px;
+}
+.s4d .s4d-dash .readiness h3 { margin: 0; font-size: 14px; font-weight: 650; }
+.s4d .s4d-dash .readiness .metric strong { font-size: 20px; }
+.s4d .s4d-dash .readiness .hint { margin: 8px 0 0; font-size: 12px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .s4d .s4d-dash .metrics.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s4d .s4d-dash .metrics.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .s4d .s4d-dash .metric { padding: 8px; }
+  .s4d .s4d-dash .metric strong { font-size: 20px; }
+  .s4d .s4d-dash .metric span { font-size: 11px; }
+}
 
 /* Recorded design cards adopt the reference's rule-card shape. Scoped to the
    Stage 4 routing panel because `cqr-design` is a shared component elsewhere. */
@@ -1484,3 +1630,18 @@
 .asw-page--stage4 .page-head__description {
   color: #475569; font-size: 14px; line-height: 1.5;
 }
+
+/* Stage 4 only: the approved compact five-step journey. The governed stepper
+   component and every navigation rule are untouched; only its Stage 4 wrapper
+   reduces the card to the reference's rail. */
+.asw-stage4-journey .sw-assessment-journey { padding: 0; border: 0; background: transparent; }
+.asw-stage4-journey .sw-assessment-journey__eyebrow,
+.asw-stage4-journey .sw-assessment-journey__heading,
+.asw-stage4-journey .sw-assessment-journey__hint,
+.asw-stage4-journey .sw-assessment-journey__sub,
+.asw-stage4-journey .sw-assessment-journey__progress,
+.asw-stage4-journey .sw-assessment-journey__percentage,
+.asw-stage4-journey .sw-assessment-journey__footer { display: none; }
+.asw-stage4-journey .sw-assessment-journey__steps { gap: 0; }
+.asw-stage4-journey .sw-assessment-journey__circle { width: 30px; height: 30px; }
+.asw-stage4-journey .sw-assessment-journey__step-title { font-size: 12px; }

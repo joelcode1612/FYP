@@ -155,6 +155,20 @@ def envelope_limits(*, initial_calls, output_token_limit=4000):
             'spending_limit_enforced': True}
 
 
+def default_qg_model() -> str:
+    """The one model default used by both consent disclosure and dispatch.
+
+    ``prepare`` mints the slot descriptors and ``generate`` matches them before
+    issuing an authorization. If the two resolve different defaults, every
+    granted slot is unmatchable and the campaign aborts with
+    ``QG_V7_EXECUTION_CONSENT_REQUIRED`` before any provider call. The configured
+    model is authoritative; ``provider.MODEL`` remains only as the sealed
+    fallback for deployments that have not selected one.
+    """
+    from sitewise.core import config
+    return config.settings.qg_model or provider.MODEL
+
+
 def call_binding(source, provenance, authority, model, objective_id=None, *,
                  round_index=0, purpose=None, ordinal=0):
     """The descriptor one granted slot authorizes.
@@ -200,7 +214,7 @@ def call_binding(source, provenance, authority, model, objective_id=None, *,
 def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model=None, question_counts=None, request_purposes=None, output_token_limit=4000, recovery_acknowledgement=None):
     """Read-only manifest. Missing stimulus holds only its own objective."""
     from sitewise.services.qg_v7_generation import _authority, ALLOWED_MODELS
-    model = model or provider.MODEL
+    model = model or default_qg_model()
     if model not in ALLOWED_MODELS or not 1 <= quantity <= 20:
         raise WorkflowHeld('QG_V7_INVALID_EXECUTION_REQUEST')
     # Permanent objectives come from the registry; an approved additional

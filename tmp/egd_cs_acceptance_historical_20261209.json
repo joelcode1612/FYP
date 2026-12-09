@@ -1,0 +1,4140 @@
+{
+  "identities": {
+    "marketplace_assessment": "a9e56f9f-e13a-4878-bb8b-e69b8a8cf4ff",
+    "m2_assessment": "da774d86-2e75-41a5-8ab2-39bb96a7cd12",
+    "owner": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "revision": 14,
+    "historical_release": "88632cdc-bae0-5b2c-8b9a-fe08720cd073",
+    "adopted_policy_event": "6223c7fc-9942-4848-9de1-5bbb98ebb1be",
+    "prepared_policy_event": "ee476f09-f443-4dd7-a4fb-29e0b78715cc",
+    "catalogue_adoption_event": "a2c98354-f754-4486-9ec1-26ef80739ec0",
+    "source": "immutable historical release + adoption ledger (not current pool)"
+  },
+  "release_readback": {
+    "release_id": "88632cdc-bae0-5b2c-8b9a-fe08720cd073",
+    "source_class": "ADOPTED",
+    "manifest_hash_stored": "e605745ccf2a4b7c34662f85d972d26dfaf1bab5c4c9822990a8d61432f1c8a0",
+    "manifest_hash_recomputed": "e605745ccf2a4b7c34662f85d972d26dfaf1bab5c4c9822990a8d61432f1c8a0",
+    "manifest_hash_match": true,
+    "policy_hash_stored": "f8c305b14899c9d2862671746d5cb43688bb3a17fcb86f40df84f9a109619e8d",
+    "policy_hash_recomputed": "f8c305b14899c9d2862671746d5cb43688bb3a17fcb86f40df84f9a109619e8d",
+    "policy_hash_match": true,
+    "manifest_question_count": 10,
+    "assignment_count": 10,
+    "session_count": 1,
+    "assignments": [
+      {
+        "slot_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "question_version": "a4279484c0fb968bd0b9fbda9599fbca46413290b548ecbdb1b28634f003f24b",
+        "content_hash": "ea0b3df7b037122cca335a43a8a4a4042dc9284407ac367a7ff30fab2ac7351d"
+      },
+      {
+        "slot_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "question_version": "512176119ce66d4ab1fef86b5d8a707a811f465347bc38c402f13759f9b5c2a8",
+        "content_hash": "a77f642238342dfd15dc916115bd2860bbc92af20011f421c990ed166fb7a162"
+      },
+      {
+        "slot_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "question_version": "4e1f23a162e3b959aaef836e50ce9d4f8acca5f537c95e9d9a4ef3d823f81fdd",
+        "content_hash": "198cd6ef01119e1c4d7144c48b64f4c55f3716dcd858da57ab7c4e7c2cf03e42"
+      },
+      {
+        "slot_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "question_version": "330f2c0c339a5a390547279a7539aa9d1829d1a350e23fda639f90da5cb83e7b",
+        "content_hash": "0e4585a85b19a260f048a6b06032f0ddbb11efff01cd6f544df0032a5566d709"
+      },
+      {
+        "slot_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "question_version": "8dbc51bf6b49dd2fbc34ec56f0da8df03a40054b5c87ed7073060c4a6e62920a",
+        "content_hash": "e97f8e1decc60fd8d01809d13eead14553b6b979c8ee702dfe8b89fefac10fd3"
+      },
+      {
+        "slot_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "question_version": "e563d507021ff90f8c6e6348366ab56e3dfbe01d22996225556181cb3f79cce2",
+        "content_hash": "d0d7ddf39e48760d331b2bc56697bca8b931d596f6ad00b9dcd4034c06fe1c30"
+      },
+      {
+        "slot_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "question_version": "8baaa888c6051a0f19e44a54eb1996bea6e8616861376ef4f2666b3f7a757638",
+        "content_hash": "3e0b03eb10d496d5d9a5ea81c7c4190be7a6b0b941a8966742d3000778755f84"
+      },
+      {
+        "slot_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "question_version": "b58bbe11805f00fa7341e0ae53004c33873ef2149274980f61b35cc15f09e5bb",
+        "content_hash": "0d6212667605ea26fc88de884e0b904601eb457f1067fa760756e1e65c5f7b24"
+      },
+      {
+        "slot_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "question_version": "20b9e312ec35c2067094632e3cc8af59a2b0716ce39786d694c9f66b6609cf74",
+        "content_hash": "fb37bab40186c87ce05e8e7349f6fe4a2b537e6f17527f709f902e1f0d95528a"
+      },
+      {
+        "slot_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+        "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+        "question_version": "9911073987ae2d3ae4fbb64013d964436e9c65725c46f529c68b3b34254eef57",
+        "content_hash": "2b04d14eb9f56059e35b4666dffb8a6458db570b3204ca715e8eeb900a35f0ad"
+      }
+    ],
+    "question_versions": [
+      {
+        "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "version": "330f2c0c339a5a390547279a7539aa9d1829d1a350e23fda639f90da5cb83e7b",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "version": "4e1f23a162e3b959aaef836e50ce9d4f8acca5f537c95e9d9a4ef3d823f81fdd",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "version": "512176119ce66d4ab1fef86b5d8a707a811f465347bc38c402f13759f9b5c2a8",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+        "version": "9911073987ae2d3ae4fbb64013d964436e9c65725c46f529c68b3b34254eef57",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "version": "20b9e312ec35c2067094632e3cc8af59a2b0716ce39786d694c9f66b6609cf74",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "version": "a4279484c0fb968bd0b9fbda9599fbca46413290b548ecbdb1b28634f003f24b",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "version": "b58bbe11805f00fa7341e0ae53004c33873ef2149274980f61b35cc15f09e5bb",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "version": "8baaa888c6051a0f19e44a54eb1996bea6e8616861376ef4f2666b3f7a757638",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "version": "e563d507021ff90f8c6e6348366ab56e3dfbe01d22996225556181cb3f79cce2",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "version": "8dbc51bf6b49dd2fbc34ec56f0da8df03a40054b5c87ed7073060c4a6e62920a",
+        "objective_ids": null
+      }
+    ]
+  },
+  "ledger_events": {
+    "adopted": {
+      "id": "6223c7fc-9942-4848-9de1-5bbb98ebb1be",
+      "receipt": "ARL-11 owner instruction: approve the exact EGD-CS evidence catalogue 5971ab9d for revision 14 and adopt its prepared policy. No fielding or publication authority.",
+      "detail": {
+        "policy": {
+          "version": "egd-cs-policy/1",
+          "mappings": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O05",
+              "substantive_codes": [
+                "NOT_AT_ALL_IMPORTANT",
+                "SLIGHTLY_IMPORTANT",
+                "MODERATELY_IMPORTANT",
+                "VERY_IMPORTANT",
+                "EXTREMELY_IMPORTANT"
+              ]
+            },
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O06",
+              "substantive_codes": [
+                "VI",
+                "SI",
+                "NINU",
+                "SU",
+                "NI"
+              ]
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O04",
+              "substantive_codes": [
+                "DINE_IN",
+                "TAKEAWAY",
+                "EITHER_EQUALLY"
+              ]
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O02",
+              "substantive_codes": [
+                "OTHER_BEVERAGES",
+                "COFFEE_TEA",
+                "BREAD_PASTRIES",
+                "CAKES_DESSERTS",
+                "NO_PREF",
+                "NOT_SURE"
+              ]
+            },
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O02",
+              "substantive_codes": [
+                "OTHER_BEVERAGES",
+                "COFFEE_TEA",
+                "BREAD_PASTRIES",
+                "CAKES_DESSERTS",
+                "NO_PREFERENCE"
+              ]
+            },
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O04",
+              "substantive_codes": [
+                "DINE_IN",
+                "TAKEAWAY",
+                "EQUAL_PREFERENCE",
+                "NEITHER"
+              ]
+            },
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O01",
+              "substantive_codes": [
+                "FAMILY_MEAL",
+                "SOCIAL_MEETUP",
+                "QUICK_SOLO",
+                "TAKE_HOME",
+                "SHARED_ORDER",
+                "NONE_OF_THESE"
+              ]
+            },
+            {
+              "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O05",
+              "substantive_codes": [
+                "NOT_AT_ALL_IMPORTANT",
+                "SLIGHTLY_IMPORTANT",
+                "MODERATELY_IMPORTANT",
+                "VERY_IMPORTANT",
+                "EXTREMELY_IMPORTANT"
+              ]
+            },
+            {
+              "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O05",
+              "substantive_codes": [
+                "NOT_AT_ALL_IMPORTANT",
+                "SLIGHTLY_IMPORTANT",
+                "MODERATELY_IMPORTANT",
+                "VERY_IMPORTANT",
+                "EXTREMELY_IMPORTANT"
+              ]
+            },
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_O03",
+              "substantive_codes": [
+                "ITEM_PRICE",
+                "MEAL_TOTAL",
+                "PER_PERSON_FAMILY",
+                "EXTRA_CHARGES",
+                "SET_MEAL_PRICE",
+                "NONE"
+              ]
+            },
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+              "substantive_codes": [
+                "TRUE",
+                "FALSE"
+              ]
+            },
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+              "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+              "substantive_codes": [
+                "TRUE",
+                "FALSE"
+              ]
+            }
+          ],
+          "catalogue_id": "CONFIRMED-POOL-EVIDENCE-CATALOGUE",
+          "requirements": [
+            {
+              "construct": "Hypothetical situation in which the proposed fast-food concept would be most useful to the respondent, including a meaningful none option.",
+              "mandatory": true,
+              "population": "All eligible respondents in the confirmed study population.",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_O01",
+              "unavailable_reason": ""
+            },
+            {
+              "construct": "Stated single most-preferred product category among the four confirmed planned categories, including no preference, uncertainty and refusal.",
+              "mandatory": true,
+              "population": "All eligible respondents in the confirmed study population (target customers: families).",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_O02",
+              "unavailable_reason": ""
+            },
+            {
+              "construct": "Stated price information a respondent would need before judging the value of a meal at a hypothetical fast-food outlet; not an exact-offer acceptance judgment.",
+              "mandatory": true,
+              "population": "All eligible respondents in the confirmed Setia Alam study population; family-segment membership is unverified at item level and applied only at analysis.",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_O03",
+              "unavailable_reason": ""
+            },
+            {
+              "construct": "Stated preference between the confirmed service formats (dine-in, takeaway) for a family social visit to the described caf\u00e9.",
+              "mandatory": true,
+              "population": "All eligible respondents in the confirmed study population (families in the selected Setia Alam study area).",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_O04",
+              "unavailable_reason": ""
+            },
+            {
+              "construct": "Stated importance of quick collection, the confirmed convenience feature, to eligible respondents considering the proposed fast-food outlet.",
+              "mandatory": true,
+              "population": "Eligible adult respondents in the confirmed study area, including the confirmed family target segment.",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_O05",
+              "unavailable_reason": ""
+            },
+            {
+              "construct": "Self-reported household interest in the described fast-food concept for a family social outing, intended for later comparison across respondent segments.",
+              "mandatory": true,
+              "population": "All eligible respondents in the confirmed study population; family-segment membership is unverified at item level and applied only at analysis.",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_O06",
+              "unavailable_reason": ""
+            },
+            {
+              "construct": "Server-owned routing fact DERIVED_APPLICATION_6CEC4F230642 derived from v7:10becdb2-bbee-5035-a1f8-113da5499dcd; observed either way.",
+              "mandatory": false,
+              "population": "Respondents who answer the question this fact is derived from.",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+              "unavailable_reason": ""
+            },
+            {
+              "construct": "Server-owned routing fact DERIVED_APPLICATION_F9591B0F1A43 derived from v7:10becdb2-bbee-5035-a1f8-113da5499dcd; observed either way.",
+              "mandatory": false,
+              "population": "Respondents who answer the question this fact is derived from.",
+              "applicability": [],
+              "evidence_role": "RESEARCH",
+              "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+              "unavailable_reason": ""
+            }
+          ],
+          "priority_mode": "DISABLED",
+          "question_rules": [
+            {
+              "priority": null,
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "availability": "AVAILABLE",
+              "item_obligation": "ASK_WHEN_APPLICABLE",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "availability": "AVAILABLE",
+              "item_obligation": "EVIDENCE_ONLY",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            },
+            {
+              "priority": null,
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "availability": "AVAILABLE",
+              "item_obligation": "EVIDENCE_ONLY",
+              "stimulus_versions": [],
+              "unavailable_reason": ""
+            }
+          ],
+          "group_policy_id": "",
+          "burden_policy_id": "",
+          "catalogue_digest": "5971ab9d5fbef72a9b2938ae12b45689ce666c047005d930d95d4871423284bf",
+          "catalogue_version": "1",
+          "hard_dependencies": [
+            [
+              "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "DERIVED:DERIVED_APPLICATION_6CEC4F230642"
+            ],
+            [
+              "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "DERIVED:DERIVED_APPLICATION_F9591B0F1A43"
+            ]
+          ],
+          "stopping_policy_id": "ALL_APPLICABLE_RESOLVED/1",
+          "selection_policy_id": "CONFIRMED_POOL_ORDER/1",
+          "catalogue_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+          "equivalence_approval_refs": [
+            [
+              "EV_O02",
+              "Owner confirmed each listed question measures the same requirement."
+            ],
+            [
+              "EV_O04",
+              "Owner confirmed each listed question measures the same requirement."
+            ],
+            [
+              "EV_O05",
+              "Owner confirmed each listed question measures the same requirement."
+            ]
+          ],
+          "allow_incomplete_submission": false,
+          "allow_supplementary_omission": false,
+          "evidence_completion_policy_id": "",
+          "alternative_attempt_policy_refs": []
+        },
+        "revision": 14,
+        "event_kind": "EGD_EXECUTION_POLICY_ADOPTED",
+        "assessment_id": "da774d86-2e75-41a5-8ab2-39bb96a7cd12",
+        "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "context_digest": "c33d1bcb951a16ceeed67367181a07ff2338eac8aa7e5b1db55e3df0e8967cc7",
+        "manifest_sha256": "1bb874b40a620d5fdb87292da63a0a5161491986e7407e8ef209bd2c44441c0a",
+        "contract_version": "egd-adopted-execution-policy/1",
+        "question_versions": {
+          "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "a4279484c0fb968bd0b9fbda9599fbca46413290b548ecbdb1b28634f003f24b",
+          "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "512176119ce66d4ab1fef86b5d8a707a811f465347bc38c402f13759f9b5c2a8",
+          "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "4e1f23a162e3b959aaef836e50ce9d4f8acca5f537c95e9d9a4ef3d823f81fdd",
+          "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "330f2c0c339a5a390547279a7539aa9d1829d1a350e23fda639f90da5cb83e7b",
+          "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "8dbc51bf6b49dd2fbc34ec56f0da8df03a40054b5c87ed7073060c4a6e62920a",
+          "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "e563d507021ff90f8c6e6348366ab56e3dfbe01d22996225556181cb3f79cce2",
+          "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "8baaa888c6051a0f19e44a54eb1996bea6e8616861376ef4f2666b3f7a757638",
+          "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "b58bbe11805f00fa7341e0ae53004c33873ef2149274980f61b35cc15f09e5bb",
+          "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "20b9e312ec35c2067094632e3cc8af59a2b0716ce39786d694c9f66b6609cf74",
+          "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "9911073987ae2d3ae4fbb64013d964436e9c65725c46f529c68b3b34254eef57"
+        },
+        "terminal_policies": [],
+        "routing_adoption_ids": [
+          "ff452c1f-fba4-481a-aa66-bf45b0d08915",
+          "c56d0ba2-6302-4349-a97b-8120a0646143",
+          "dd4a74f8-e282-466c-b2ba-5a7cb1ea647b",
+          "fa849a1e-6855-496b-8bd7-55604a9f84fe",
+          "f4aa2711-165e-4bb0-8dc2-ab9763623716",
+          "f49e76c8-ac7c-45d8-8239-43fbc46fd1bb",
+          "e9b441eb-83df-4f55-92cd-7c5429535791",
+          "c1314e95-4a3b-44b5-84e3-e60c6e8466e8",
+          "1e6770f0-a991-4665-9fe0-185119d58247",
+          "ff16d2e3-9816-4f59-8de4-12ce5451a608"
+        ],
+        "compiled_design_digest": "a4b2606efd928d1bdb276c7a5f9547dba7266abc50a449a705aa3048bc0f8066",
+        "evidence_catalogue_adoption_ids": [
+          "a2c98354-f754-4486-9ec1-26ef80739ec0"
+        ]
+      },
+      "actor": "user:f56fa3fa-6dde-4176-92e5-d8a460aafd01"
+    },
+    "prepared": {
+      "id": "ee476f09-f443-4dd7-a4fb-29e0b78715cc",
+      "receipt": "Acceptance run ARL-11: prepare the deterministic EGD-CS policy derived from the current adopted routing dispositions. No publication authority.",
+      "detail": {
+        "manifest": {
+          "policy": {
+            "version": "egd-cs-policy/1",
+            "mappings": [
+              {
+                "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O05",
+                "substantive_codes": [
+                  "NOT_AT_ALL_IMPORTANT",
+                  "SLIGHTLY_IMPORTANT",
+                  "MODERATELY_IMPORTANT",
+                  "VERY_IMPORTANT",
+                  "EXTREMELY_IMPORTANT"
+                ]
+              },
+              {
+                "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O06",
+                "substantive_codes": [
+                  "VI",
+                  "SI",
+                  "NINU",
+                  "SU",
+                  "NI"
+                ]
+              },
+              {
+                "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O04",
+                "substantive_codes": [
+                  "DINE_IN",
+                  "TAKEAWAY",
+                  "EITHER_EQUALLY"
+                ]
+              },
+              {
+                "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O02",
+                "substantive_codes": [
+                  "OTHER_BEVERAGES",
+                  "COFFEE_TEA",
+                  "BREAD_PASTRIES",
+                  "CAKES_DESSERTS",
+                  "NO_PREF",
+                  "NOT_SURE"
+                ]
+              },
+              {
+                "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O02",
+                "substantive_codes": [
+                  "OTHER_BEVERAGES",
+                  "COFFEE_TEA",
+                  "BREAD_PASTRIES",
+                  "CAKES_DESSERTS",
+                  "NO_PREFERENCE"
+                ]
+              },
+              {
+                "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O04",
+                "substantive_codes": [
+                  "DINE_IN",
+                  "TAKEAWAY",
+                  "EQUAL_PREFERENCE",
+                  "NEITHER"
+                ]
+              },
+              {
+                "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O01",
+                "substantive_codes": [
+                  "FAMILY_MEAL",
+                  "SOCIAL_MEETUP",
+                  "QUICK_SOLO",
+                  "TAKE_HOME",
+                  "SHARED_ORDER",
+                  "NONE_OF_THESE"
+                ]
+              },
+              {
+                "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O05",
+                "substantive_codes": [
+                  "NOT_AT_ALL_IMPORTANT",
+                  "SLIGHTLY_IMPORTANT",
+                  "MODERATELY_IMPORTANT",
+                  "VERY_IMPORTANT",
+                  "EXTREMELY_IMPORTANT"
+                ]
+              },
+              {
+                "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O05",
+                "substantive_codes": [
+                  "NOT_AT_ALL_IMPORTANT",
+                  "SLIGHTLY_IMPORTANT",
+                  "MODERATELY_IMPORTANT",
+                  "VERY_IMPORTANT",
+                  "EXTREMELY_IMPORTANT"
+                ]
+              },
+              {
+                "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_O03",
+                "substantive_codes": [
+                  "ITEM_PRICE",
+                  "MEAL_TOTAL",
+                  "PER_PERSON_FAMILY",
+                  "EXTRA_CHARGES",
+                  "SET_MEAL_PRICE",
+                  "NONE"
+                ]
+              },
+              {
+                "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+                "substantive_codes": [
+                  "TRUE",
+                  "FALSE"
+                ]
+              },
+              {
+                "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+                "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+                "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+                "substantive_codes": [
+                  "TRUE",
+                  "FALSE"
+                ]
+              }
+            ],
+            "catalogue_id": "CONFIRMED-POOL-EVIDENCE-CATALOGUE",
+            "requirements": [
+              {
+                "construct": "Hypothetical situation in which the proposed fast-food concept would be most useful to the respondent, including a meaningful none option.",
+                "mandatory": true,
+                "population": "All eligible respondents in the confirmed study population.",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_O01",
+                "unavailable_reason": ""
+              },
+              {
+                "construct": "Stated single most-preferred product category among the four confirmed planned categories, including no preference, uncertainty and refusal.",
+                "mandatory": true,
+                "population": "All eligible respondents in the confirmed study population (target customers: families).",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_O02",
+                "unavailable_reason": ""
+              },
+              {
+                "construct": "Stated price information a respondent would need before judging the value of a meal at a hypothetical fast-food outlet; not an exact-offer acceptance judgment.",
+                "mandatory": true,
+                "population": "All eligible respondents in the confirmed Setia Alam study population; family-segment membership is unverified at item level and applied only at analysis.",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_O03",
+                "unavailable_reason": ""
+              },
+              {
+                "construct": "Stated preference between the confirmed service formats (dine-in, takeaway) for a family social visit to the described caf\u00e9.",
+                "mandatory": true,
+                "population": "All eligible respondents in the confirmed study population (families in the selected Setia Alam study area).",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_O04",
+                "unavailable_reason": ""
+              },
+              {
+                "construct": "Stated importance of quick collection, the confirmed convenience feature, to eligible respondents considering the proposed fast-food outlet.",
+                "mandatory": true,
+                "population": "Eligible adult respondents in the confirmed study area, including the confirmed family target segment.",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_O05",
+                "unavailable_reason": ""
+              },
+              {
+                "construct": "Self-reported household interest in the described fast-food concept for a family social outing, intended for later comparison across respondent segments.",
+                "mandatory": true,
+                "population": "All eligible respondents in the confirmed study population; family-segment membership is unverified at item level and applied only at analysis.",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_O06",
+                "unavailable_reason": ""
+              },
+              {
+                "construct": "Server-owned routing fact DERIVED_APPLICATION_6CEC4F230642 derived from v7:10becdb2-bbee-5035-a1f8-113da5499dcd; observed either way.",
+                "mandatory": false,
+                "population": "Respondents who answer the question this fact is derived from.",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+                "unavailable_reason": ""
+              },
+              {
+                "construct": "Server-owned routing fact DERIVED_APPLICATION_F9591B0F1A43 derived from v7:10becdb2-bbee-5035-a1f8-113da5499dcd; observed either way.",
+                "mandatory": false,
+                "population": "Respondents who answer the question this fact is derived from.",
+                "applicability": [],
+                "evidence_role": "RESEARCH",
+                "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+                "unavailable_reason": ""
+              }
+            ],
+            "priority_mode": "DISABLED",
+            "question_rules": [
+              {
+                "priority": null,
+                "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+                "availability": "AVAILABLE",
+                "item_obligation": "ASK_WHEN_APPLICABLE",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+                "availability": "AVAILABLE",
+                "item_obligation": "EVIDENCE_ONLY",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              },
+              {
+                "priority": null,
+                "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+                "availability": "AVAILABLE",
+                "item_obligation": "EVIDENCE_ONLY",
+                "stimulus_versions": [],
+                "unavailable_reason": ""
+              }
+            ],
+            "group_policy_id": "",
+            "burden_policy_id": "",
+            "catalogue_digest": "5971ab9d5fbef72a9b2938ae12b45689ce666c047005d930d95d4871423284bf",
+            "catalogue_version": "1",
+            "hard_dependencies": [
+              [
+                "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+                "DERIVED:DERIVED_APPLICATION_6CEC4F230642"
+              ],
+              [
+                "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+                "DERIVED:DERIVED_APPLICATION_F9591B0F1A43"
+              ]
+            ],
+            "stopping_policy_id": "ALL_APPLICABLE_RESOLVED/1",
+            "selection_policy_id": "CONFIRMED_POOL_ORDER/1",
+            "catalogue_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+            "equivalence_approval_refs": [
+              [
+                "EV_O02",
+                "Owner confirmed each listed question measures the same requirement."
+              ],
+              [
+                "EV_O04",
+                "Owner confirmed each listed question measures the same requirement."
+              ],
+              [
+                "EV_O05",
+                "Owner confirmed each listed question measures the same requirement."
+              ]
+            ],
+            "allow_incomplete_submission": false,
+            "allow_supplementary_omission": false,
+            "evidence_completion_policy_id": "",
+            "alternative_attempt_policy_refs": []
+          },
+          "revision": 14,
+          "assessment_id": "da774d86-2e75-41a5-8ab2-39bb96a7cd12",
+          "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+          "context_digest": "c33d1bcb951a16ceeed67367181a07ff2338eac8aa7e5b1db55e3df0e8967cc7",
+          "contract_version": "egd-adopted-execution-policy/1",
+          "question_versions": {
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "a4279484c0fb968bd0b9fbda9599fbca46413290b548ecbdb1b28634f003f24b",
+            "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "512176119ce66d4ab1fef86b5d8a707a811f465347bc38c402f13759f9b5c2a8",
+            "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "4e1f23a162e3b959aaef836e50ce9d4f8acca5f537c95e9d9a4ef3d823f81fdd",
+            "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "330f2c0c339a5a390547279a7539aa9d1829d1a350e23fda639f90da5cb83e7b",
+            "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "8dbc51bf6b49dd2fbc34ec56f0da8df03a40054b5c87ed7073060c4a6e62920a",
+            "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "e563d507021ff90f8c6e6348366ab56e3dfbe01d22996225556181cb3f79cce2",
+            "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "8baaa888c6051a0f19e44a54eb1996bea6e8616861376ef4f2666b3f7a757638",
+            "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "b58bbe11805f00fa7341e0ae53004c33873ef2149274980f61b35cc15f09e5bb",
+            "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "20b9e312ec35c2067094632e3cc8af59a2b0716ce39786d694c9f66b6609cf74",
+            "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "9911073987ae2d3ae4fbb64013d964436e9c65725c46f529c68b3b34254eef57"
+          },
+          "terminal_policies": [],
+          "routing_adoption_ids": [
+            "ff452c1f-fba4-481a-aa66-bf45b0d08915",
+            "c56d0ba2-6302-4349-a97b-8120a0646143",
+            "dd4a74f8-e282-466c-b2ba-5a7cb1ea647b",
+            "fa849a1e-6855-496b-8bd7-55604a9f84fe",
+            "f4aa2711-165e-4bb0-8dc2-ab9763623716",
+            "f49e76c8-ac7c-45d8-8239-43fbc46fd1bb",
+            "e9b441eb-83df-4f55-92cd-7c5429535791",
+            "c1314e95-4a3b-44b5-84e3-e60c6e8466e8",
+            "1e6770f0-a991-4665-9fe0-185119d58247",
+            "ff16d2e3-9816-4f59-8de4-12ce5451a608"
+          ],
+          "compiled_design_digest": "a4b2606efd928d1bdb276c7a5f9547dba7266abc50a449a705aa3048bc0f8066"
+        },
+        "event_kind": "EGD_EXECUTION_POLICY_PREPARED",
+        "context_digest": "c33d1bcb951a16ceeed67367181a07ff2338eac8aa7e5b1db55e3df0e8967cc7",
+        "manifest_sha256": "1bb874b40a620d5fdb87292da63a0a5161491986e7407e8ef209bd2c44441c0a",
+        "scientific_approval_granted": false
+      },
+      "actor": "user:f56fa3fa-6dde-4176-92e5-d8a460aafd01"
+    },
+    "catalogue": {
+      "id": "a2c98354-f754-4486-9ec1-26ef80739ec0",
+      "receipt": "ARL-11 owner instruction: approve the exact EGD-CS evidence catalogue 5971ab9d for revision 14 and adopt its prepared policy. No fielding or publication authority.",
+      "detail": {
+        "event_kind": "EVIDENCE_CATALOGUE_ADOPTED",
+        "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+        "approval_scope": "OWNER_EXPLICIT_SCIENTIFIC_MAPPING_REVIEW",
+        "context_digest": "c33d1bcb951a16ceeed67367181a07ff2338eac8aa7e5b1db55e3df0e8967cc7",
+        "catalogue_digest": "5971ab9d5fbef72a9b2938ae12b45689ce666c047005d930d95d4871423284bf",
+        "review_manifest_sha256": "1bb874b40a620d5fdb87292da63a0a5161491986e7407e8ef209bd2c44441c0a",
+        "production_fielding_authorized": false
+      },
+      "actor": "user:f56fa3fa-6dde-4176-92e5-d8a460aafd01"
+    }
+  },
+  "live_contract_notice": {
+    "read_error": "HTTPException: 409: {'code': 'AR_EGD_ADOPTED_POLICY_BINDING_INVALID'}",
+    "meaning": "live contract reflects the current eleven-question pool; not used for historical acceptance"
+  },
+  "instrument": {
+    "source": "release policy_json.confirmed_pool_transitions",
+    "design_digest_stored": "a4b2606efd928d1bdb276c7a5f9547dba7266abc50a449a705aa3048bc0f8066",
+    "design_digest_recomputed": "a4b2606efd928d1bdb276c7a5f9547dba7266abc50a449a705aa3048bc0f8066",
+    "design_digest_match": true,
+    "execution_mode": "EGD_CS_READY_SET/1",
+    "configuration_id": "POOL:a4a05fc0ee314ae27523552023f0f065f94f2f173ea97c95c8bac34936429eac",
+    "revision": 14,
+    "respondent_question_count": 10,
+    "internal_fact_count": 2,
+    "independent_count": 8,
+    "conditional_followup_count": 2,
+    "independent_questions": [
+      "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+      "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+      "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+      "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+      "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+      "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+      "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+      "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+    ],
+    "conditional_followups": [
+      "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+      "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+    ],
+    "derived_facts": [
+      {
+        "fact_id": "DERIVED_APPLICATION_6CEC4F230642",
+        "internal_node_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+        "definition_digest": "210714fef1bed9a651f3344905b9a243cc9a77b1874bb9b0fd03085ee5c88a3d",
+        "source_question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "true_codes": [
+          "TAKEAWAY",
+          "EQUAL_PREFERENCE"
+        ],
+        "resolution_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EQUAL_PREFERENCE",
+          "NEITHER"
+        ]
+      },
+      {
+        "fact_id": "DERIVED_APPLICATION_F9591B0F1A43",
+        "internal_node_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+        "definition_digest": "bc83437d8010bf425fae550ca2483cafdb8c0ff69e03224539f028da535091f4",
+        "source_question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "true_codes": [
+          "DINE_IN",
+          "EQUAL_PREFERENCE"
+        ],
+        "resolution_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EQUAL_PREFERENCE",
+          "NEITHER"
+        ]
+      }
+    ],
+    "branch_parent_map": {
+      "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": [
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+      ]
+    },
+    "branch_parents": [
+      "v7:10becdb2-bbee-5035-a1f8-113da5499dcd"
+    ],
+    "question_versions": [
+      {
+        "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "version": "330f2c0c339a5a390547279a7539aa9d1829d1a350e23fda639f90da5cb83e7b",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "version": "4e1f23a162e3b959aaef836e50ce9d4f8acca5f537c95e9d9a4ef3d823f81fdd",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "version": "512176119ce66d4ab1fef86b5d8a707a811f465347bc38c402f13759f9b5c2a8",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+        "version": "9911073987ae2d3ae4fbb64013d964436e9c65725c46f529c68b3b34254eef57",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "version": "20b9e312ec35c2067094632e3cc8af59a2b0716ce39786d694c9f66b6609cf74",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "version": "a4279484c0fb968bd0b9fbda9599fbca46413290b548ecbdb1b28634f003f24b",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "version": "b58bbe11805f00fa7341e0ae53004c33873ef2149274980f61b35cc15f09e5bb",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "version": "8baaa888c6051a0f19e44a54eb1996bea6e8616861376ef4f2666b3f7a757638",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "version": "e563d507021ff90f8c6e6348366ab56e3dfbe01d22996225556181cb3f79cce2",
+        "objective_ids": null
+      },
+      {
+        "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "version": "8dbc51bf6b49dd2fbc34ec56f0da8df03a40054b5c87ed7073060c4a6e62920a",
+        "objective_ids": null
+      }
+    ],
+    "question_rules": [
+      {
+        "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EQUAL_PREFERENCE",
+          "NEITHER",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EITHER_EQUALLY",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "VI",
+          "SI",
+          "NINU",
+          "SU",
+          "NI",
+          "CJ",
+          "PNA"
+        ]
+      },
+      {
+        "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "ITEM_PRICE",
+          "MEAL_TOTAL",
+          "PER_PERSON_FAMILY",
+          "EXTRA_CHARGES",
+          "SET_MEAL_PRICE",
+          "NONE",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "FAMILY_MEAL",
+          "SOCIAL_MEETUP",
+          "QUICK_SOLO",
+          "TAKE_HOME",
+          "SHARED_ORDER",
+          "NONE_OF_THESE",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "OTHER_BEVERAGES",
+          "COFFEE_TEA",
+          "BREAD_PASTRIES",
+          "CAKES_DESSERTS",
+          "NO_PREFERENCE",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [],
+        "codes": [
+          "OTHER_BEVERAGES",
+          "COFFEE_TEA",
+          "BREAD_PASTRIES",
+          "CAKES_DESSERTS",
+          "NO_PREF",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [
+          {
+            "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+            "operator": "EQ",
+            "code": "TRUE"
+          }
+        ],
+        "codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      },
+      {
+        "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "obligation": "ASK_WHEN_APPLICABLE",
+        "availability": "AVAILABLE",
+        "priority": null,
+        "applicability": [
+          {
+            "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+            "operator": "EQ",
+            "code": "TRUE"
+          }
+        ],
+        "codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ]
+      }
+    ]
+  },
+  "execution_policy": {
+    "policy_version": "egd-cs-policy/1",
+    "selection_policy_id": "CONFIRMED_POOL_ORDER/1",
+    "stopping_policy_id": "ALL_APPLICABLE_RESOLVED/1",
+    "catalogue_digest": "5971ab9d5fbef72a9b2938ae12b45689ce666c047005d930d95d4871423284bf",
+    "catalogue_version": "1",
+    "catalogue_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+    "allow_incomplete_submission": false,
+    "allow_supplementary_omission": false,
+    "evidence_completion_policy_id": "",
+    "hard_dependencies": [
+      [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642"
+      ],
+      [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43"
+      ]
+    ],
+    "requirement_count": 8,
+    "mandatory_requirement_count": 6,
+    "requirements": [
+      {
+        "requirement_id": "EV_O01",
+        "mandatory": true,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      },
+      {
+        "requirement_id": "EV_O02",
+        "mandatory": true,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      },
+      {
+        "requirement_id": "EV_O03",
+        "mandatory": true,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      },
+      {
+        "requirement_id": "EV_O04",
+        "mandatory": true,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      },
+      {
+        "requirement_id": "EV_O05",
+        "mandatory": true,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      },
+      {
+        "requirement_id": "EV_O06",
+        "mandatory": true,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      },
+      {
+        "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+        "mandatory": false,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      },
+      {
+        "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+        "mandatory": false,
+        "evidence_role": "RESEARCH",
+        "applicability": []
+      }
+    ],
+    "mapping_count": 12,
+    "mappings": [
+      {
+        "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "requirement_id": "EV_O05",
+        "substantive_codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT"
+        ]
+      },
+      {
+        "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "requirement_id": "EV_O06",
+        "substantive_codes": [
+          "VI",
+          "SI",
+          "NINU",
+          "SU",
+          "NI"
+        ]
+      },
+      {
+        "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "requirement_id": "EV_O04",
+        "substantive_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EITHER_EQUALLY"
+        ]
+      },
+      {
+        "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+        "requirement_id": "EV_O02",
+        "substantive_codes": [
+          "OTHER_BEVERAGES",
+          "COFFEE_TEA",
+          "BREAD_PASTRIES",
+          "CAKES_DESSERTS",
+          "NO_PREF",
+          "NOT_SURE"
+        ]
+      },
+      {
+        "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "requirement_id": "EV_O02",
+        "substantive_codes": [
+          "OTHER_BEVERAGES",
+          "COFFEE_TEA",
+          "BREAD_PASTRIES",
+          "CAKES_DESSERTS",
+          "NO_PREFERENCE"
+        ]
+      },
+      {
+        "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "requirement_id": "EV_O04",
+        "substantive_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EQUAL_PREFERENCE",
+          "NEITHER"
+        ]
+      },
+      {
+        "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "requirement_id": "EV_O01",
+        "substantive_codes": [
+          "FAMILY_MEAL",
+          "SOCIAL_MEETUP",
+          "QUICK_SOLO",
+          "TAKE_HOME",
+          "SHARED_ORDER",
+          "NONE_OF_THESE"
+        ]
+      },
+      {
+        "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "requirement_id": "EV_O05",
+        "substantive_codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT"
+        ]
+      },
+      {
+        "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "requirement_id": "EV_O05",
+        "substantive_codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT"
+        ]
+      },
+      {
+        "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "requirement_id": "EV_O03",
+        "substantive_codes": [
+          "ITEM_PRICE",
+          "MEAL_TOTAL",
+          "PER_PERSON_FAMILY",
+          "EXTRA_CHARGES",
+          "SET_MEAL_PRICE",
+          "NONE"
+        ]
+      },
+      {
+        "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+        "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+        "substantive_codes": [
+          "TRUE",
+          "FALSE"
+        ]
+      },
+      {
+        "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+        "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+        "substantive_codes": [
+          "TRUE",
+          "FALSE"
+        ]
+      }
+    ],
+    "adopted_manifest_sha256": "1bb874b40a620d5fdb87292da63a0a5161491986e7407e8ef209bd2c44441c0a",
+    "adopted_manifest_matches_report": true,
+    "adopted_question_version_count": 10,
+    "adopted_routing_binding_count": 10,
+    "adopted_catalogue_binding_count": 1,
+    "terminal_rows": [],
+    "compiled_terminal_kinds": [
+      "NORMAL_COMPLETE"
+    ],
+    "design_terminal_kinds": [
+      "NORMAL_COMPLETE"
+    ],
+    "bundle_adoption_ids": [
+      "ff452c1f-fba4-481a-aa66-bf45b0d08915",
+      "c56d0ba2-6302-4349-a97b-8120a0646143",
+      "dd4a74f8-e282-466c-b2ba-5a7cb1ea647b",
+      "fa849a1e-6855-496b-8bd7-55604a9f84fe",
+      "f4aa2711-165e-4bb0-8dc2-ab9763623716",
+      "f49e76c8-ac7c-45d8-8239-43fbc46fd1bb",
+      "e9b441eb-83df-4f55-92cd-7c5429535791",
+      "c1314e95-4a3b-44b5-84e3-e60c6e8466e8",
+      "1e6770f0-a991-4665-9fe0-185119d58247",
+      "ff16d2e3-9816-4f59-8de4-12ce5451a608"
+    ],
+    "bundle_catalogue_adoption_ids": [
+      "a2c98354-f754-4486-9ec1-26ef80739ec0"
+    ]
+  },
+  "journeys": [
+    {
+      "label": "J1_DINE_IN",
+      "forced_code": "DINE_IN",
+      "presentation_order": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "selected_answers": [
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "codes": [
+            "DINE_IN"
+          ],
+          "event_id": "J1_DINE_IN-evt-0"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "codes": [
+            "VI"
+          ],
+          "event_id": "J1_DINE_IN-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J1_DINE_IN-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "codes": [
+            "ITEM_PRICE"
+          ],
+          "event_id": "J1_DINE_IN-evt-3"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "codes": [
+            "FAMILY_MEAL"
+          ],
+          "event_id": "J1_DINE_IN-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J1_DINE_IN-evt-5"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "codes": [
+            "DINE_IN"
+          ],
+          "event_id": "J1_DINE_IN-evt-6"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J1_DINE_IN-evt-7"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J1_DINE_IN-evt-8"
+        }
+      ],
+      "applicable_questions": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "non_applicable_questions": [
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b"
+      ],
+      "withheld_unresolved_applicability": [],
+      "derived_fact_states": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "FALSE",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "TRUE"
+      },
+      "evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "5571343a76f04e55a16ec88645a774d10e2c136bca66e000d3a3cc1655ef902c",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "d1676381f0482d95a0bd92dca9c64fa9dbca3756df62f4b33e193a19465cd896",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J1_DINE_IN-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J1_DINE_IN-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J1_DINE_IN-evt-8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J1_DINE_IN-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J1_DINE_IN-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J1_DINE_IN-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J1_DINE_IN-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+              "event_id": "J1_DINE_IN-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J1_DINE_IN-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "mandatory_evidence": [
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J1_DINE_IN-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J1_DINE_IN-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J1_DINE_IN-evt-8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J1_DINE_IN-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J1_DINE_IN-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J1_DINE_IN-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J1_DINE_IN-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+              "event_id": "J1_DINE_IN-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J1_DINE_IN-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "optional_evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "5571343a76f04e55a16ec88645a774d10e2c136bca66e000d3a3cc1655ef902c",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "d1676381f0482d95a0bd92dca9c64fa9dbca3756df62f4b33e193a19465cd896",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "outstanding_items": [],
+      "remaining_ready_set": [],
+      "terminal": {
+        "status": "NORMAL_COMPLETE",
+        "can_submit": true,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null
+      },
+      "eligibility": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "ATTEMPT_RESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "ATTEMPT_RESOLVED",
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "ATTEMPT_RESOLVED",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "ATTEMPT_RESOLVED",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "ATTEMPT_RESOLVED",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "ATTEMPT_RESOLVED",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "ATTEMPT_RESOLVED",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "INAPPLICABLE",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "ATTEMPT_RESOLVED",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "ATTEMPT_RESOLVED",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "ATTEMPT_RESOLVED",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "ATTEMPT_RESOLVED"
+      },
+      "trace": [
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "5571343a76f04e55a16ec88645a774d10e2c136bca66e000d3a3cc1655ef902c"
+        },
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "d1676381f0482d95a0bd92dca9c64fa9dbca3756df62f4b33e193a19465cd896"
+        },
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-6"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-3"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-7"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-5"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J1_DINE_IN-evt-8"
+        }
+      ],
+      "repeated_question_detected": false,
+      "dead_end_detected": false
+    },
+    {
+      "label": "J2_TAKEAWAY",
+      "forced_code": "TAKEAWAY",
+      "presentation_order": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "selected_answers": [
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "codes": [
+            "TAKEAWAY"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-0"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "codes": [
+            "VI"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "codes": [
+            "ITEM_PRICE"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-3"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "codes": [
+            "FAMILY_MEAL"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-5"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "codes": [
+            "DINE_IN"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-6"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-7"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J2_TAKEAWAY-evt-8"
+        }
+      ],
+      "applicable_questions": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "non_applicable_questions": [
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+      ],
+      "withheld_unresolved_applicability": [],
+      "derived_fact_states": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "TRUE",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "FALSE"
+      },
+      "evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "747d54635a3a1468af615fe35b0c2aa275ee4e0bb8c725fd8132260ede1fbcb2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "9db05d2112e321345a0710ba5061cf8d267e978bf16fb490578dbcadc65b6142",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J2_TAKEAWAY-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J2_TAKEAWAY-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J2_TAKEAWAY-evt-8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J2_TAKEAWAY-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J2_TAKEAWAY-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J2_TAKEAWAY-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J2_TAKEAWAY-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+              "event_id": "J2_TAKEAWAY-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J2_TAKEAWAY-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "mandatory_evidence": [
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J2_TAKEAWAY-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J2_TAKEAWAY-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J2_TAKEAWAY-evt-8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J2_TAKEAWAY-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J2_TAKEAWAY-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J2_TAKEAWAY-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J2_TAKEAWAY-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+              "event_id": "J2_TAKEAWAY-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J2_TAKEAWAY-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "optional_evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "747d54635a3a1468af615fe35b0c2aa275ee4e0bb8c725fd8132260ede1fbcb2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "9db05d2112e321345a0710ba5061cf8d267e978bf16fb490578dbcadc65b6142",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "outstanding_items": [],
+      "remaining_ready_set": [],
+      "terminal": {
+        "status": "NORMAL_COMPLETE",
+        "can_submit": true,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null
+      },
+      "eligibility": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "ATTEMPT_RESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "ATTEMPT_RESOLVED",
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "ATTEMPT_RESOLVED",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "ATTEMPT_RESOLVED",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "ATTEMPT_RESOLVED",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "ATTEMPT_RESOLVED",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "ATTEMPT_RESOLVED",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "ATTEMPT_RESOLVED",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "INAPPLICABLE",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "ATTEMPT_RESOLVED",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "ATTEMPT_RESOLVED",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "ATTEMPT_RESOLVED"
+      },
+      "trace": [
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "747d54635a3a1468af615fe35b0c2aa275ee4e0bb8c725fd8132260ede1fbcb2"
+        },
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "9db05d2112e321345a0710ba5061cf8d267e978bf16fb490578dbcadc65b6142"
+        },
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-6"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-3"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-7"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-5"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J2_TAKEAWAY-evt-8"
+        }
+      ],
+      "repeated_question_detected": false,
+      "dead_end_detected": false
+    },
+    {
+      "label": "J3_EQUAL_PREFERENCE",
+      "forced_code": "EQUAL_PREFERENCE",
+      "presentation_order": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "selected_answers": [
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "codes": [
+            "EQUAL_PREFERENCE"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-0"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "codes": [
+            "VI"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "codes": [
+            "ITEM_PRICE"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-3"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "codes": [
+            "FAMILY_MEAL"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-5"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "codes": [
+            "DINE_IN"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-6"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-7"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-8"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J3_EQUAL_PREFERENCE-evt-9"
+        }
+      ],
+      "applicable_questions": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "non_applicable_questions": [],
+      "withheld_unresolved_applicability": [],
+      "derived_fact_states": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "TRUE",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "TRUE"
+      },
+      "evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "02ed9da3411bffb09b7779243ee19b43d885d9007b172ff50aa72399fcdf44ce",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "c707e9c39a57af0229644026ef3d9853908016c89095ae1bb4e5cd5ca29d01e8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-9",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "mandatory_evidence": [
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-9",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J3_EQUAL_PREFERENCE-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "optional_evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "02ed9da3411bffb09b7779243ee19b43d885d9007b172ff50aa72399fcdf44ce",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "c707e9c39a57af0229644026ef3d9853908016c89095ae1bb4e5cd5ca29d01e8",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "outstanding_items": [],
+      "remaining_ready_set": [],
+      "terminal": {
+        "status": "NORMAL_COMPLETE",
+        "can_submit": true,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null
+      },
+      "eligibility": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "ATTEMPT_RESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "ATTEMPT_RESOLVED",
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "ATTEMPT_RESOLVED",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "ATTEMPT_RESOLVED",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "ATTEMPT_RESOLVED",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "ATTEMPT_RESOLVED",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "ATTEMPT_RESOLVED",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "ATTEMPT_RESOLVED",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "ATTEMPT_RESOLVED",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "ATTEMPT_RESOLVED",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "ATTEMPT_RESOLVED",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "ATTEMPT_RESOLVED"
+      },
+      "trace": [
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "02ed9da3411bffb09b7779243ee19b43d885d9007b172ff50aa72399fcdf44ce"
+        },
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "c707e9c39a57af0229644026ef3d9853908016c89095ae1bb4e5cd5ca29d01e8"
+        },
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-6"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-3"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-7"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-8"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-5"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J3_EQUAL_PREFERENCE-evt-9"
+        }
+      ],
+      "repeated_question_detected": false,
+      "dead_end_detected": false
+    },
+    {
+      "label": "J4_NEITHER",
+      "forced_code": "NEITHER",
+      "presentation_order": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "selected_answers": [
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "codes": [
+            "NEITHER"
+          ],
+          "event_id": "J4_NEITHER-evt-0"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "codes": [
+            "VI"
+          ],
+          "event_id": "J4_NEITHER-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J4_NEITHER-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "codes": [
+            "ITEM_PRICE"
+          ],
+          "event_id": "J4_NEITHER-evt-3"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "codes": [
+            "FAMILY_MEAL"
+          ],
+          "event_id": "J4_NEITHER-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J4_NEITHER-evt-5"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "codes": [
+            "DINE_IN"
+          ],
+          "event_id": "J4_NEITHER-evt-6"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J4_NEITHER-evt-7"
+        }
+      ],
+      "applicable_questions": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "non_applicable_questions": [
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+      ],
+      "withheld_unresolved_applicability": [],
+      "derived_fact_states": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "FALSE",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "FALSE"
+      },
+      "evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "dd15ae62eb80d6bbe6578de4ab0e5792febf20be6cdcf3e2e2bd41f5a965dcff",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "de1189db2b67fb8ea7fdbaa7f57cf91c3a45b5a9fc81ef72c0c7bf27cd4294f0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J4_NEITHER-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J4_NEITHER-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J4_NEITHER-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J4_NEITHER-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J4_NEITHER-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J4_NEITHER-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J4_NEITHER-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J4_NEITHER-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "mandatory_evidence": [
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J4_NEITHER-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J4_NEITHER-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J4_NEITHER-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J4_NEITHER-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+              "event_id": "J4_NEITHER-evt-0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J4_NEITHER-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J4_NEITHER-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J4_NEITHER-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "optional_evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+              "event_id": "dd15ae62eb80d6bbe6578de4ab0e5792febf20be6cdcf3e2e2bd41f5a965dcff",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "RESOLVED",
+          "mandatory": false,
+          "proof": [
+            {
+              "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+              "event_id": "de1189db2b67fb8ea7fdbaa7f57cf91c3a45b5a9fc81ef72c0c7bf27cd4294f0",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "outstanding_items": [],
+      "remaining_ready_set": [],
+      "terminal": {
+        "status": "NORMAL_COMPLETE",
+        "can_submit": true,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null
+      },
+      "eligibility": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "ATTEMPT_RESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "ATTEMPT_RESOLVED",
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "ATTEMPT_RESOLVED",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "ATTEMPT_RESOLVED",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "ATTEMPT_RESOLVED",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "ATTEMPT_RESOLVED",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "ATTEMPT_RESOLVED",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "INAPPLICABLE",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "INAPPLICABLE",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "ATTEMPT_RESOLVED",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "ATTEMPT_RESOLVED",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "ATTEMPT_RESOLVED"
+      },
+      "trace": [
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "dd15ae62eb80d6bbe6578de4ab0e5792febf20be6cdcf3e2e2bd41f5a965dcff"
+        },
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "de1189db2b67fb8ea7fdbaa7f57cf91c3a45b5a9fc81ef72c0c7bf27cd4294f0"
+        },
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-6"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-1"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-2"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-3"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "state": "SKIP_NOT_APPLICABLE"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-4"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-5"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J4_NEITHER-evt-7"
+        }
+      ],
+      "repeated_question_detected": false,
+      "dead_end_detected": false
+    },
+    {
+      "label": "J5_CANNOT_JUDGE",
+      "forced_code": "CANNOT_JUDGE",
+      "presentation_order": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "selected_answers": [
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "codes": [
+            "CANNOT_JUDGE"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "codes": [
+            "DINE_IN"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-1"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "codes": [
+            "VI"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-2"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-3"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "codes": [
+            "ITEM_PRICE"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-4"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "codes": [
+            "FAMILY_MEAL"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-5"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-6"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J5_CANNOT_JUDGE-evt-7"
+        }
+      ],
+      "applicable_questions": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "non_applicable_questions": [],
+      "withheld_unresolved_applicability": [
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "source_question_ids": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd"
+          ],
+          "deciding_codes": {
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": [
+              "CANNOT_JUDGE"
+            ]
+          }
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "source_question_ids": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd"
+          ],
+          "deciding_codes": {
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": [
+              "CANNOT_JUDGE"
+            ]
+          }
+        }
+      ],
+      "derived_fact_states": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "UNRESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "UNRESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J5_CANNOT_JUDGE-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J5_CANNOT_JUDGE-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J5_CANNOT_JUDGE-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J5_CANNOT_JUDGE-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J5_CANNOT_JUDGE-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J5_CANNOT_JUDGE-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J5_CANNOT_JUDGE-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "mandatory_evidence": [
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J5_CANNOT_JUDGE-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J5_CANNOT_JUDGE-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J5_CANNOT_JUDGE-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J5_CANNOT_JUDGE-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J5_CANNOT_JUDGE-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J5_CANNOT_JUDGE-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J5_CANNOT_JUDGE-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "optional_evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "outstanding_items": [],
+      "remaining_ready_set": [],
+      "terminal": {
+        "status": "NORMAL_COMPLETE",
+        "can_submit": true,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE_WITH_WITHHELD_APPLICABILITY",
+        "policy_id": null
+      },
+      "eligibility": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "APPLICABILITY_UNRESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "APPLICABILITY_UNRESOLVED",
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "ATTEMPT_RESOLVED",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "ATTEMPT_RESOLVED",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "ATTEMPT_RESOLVED",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "ATTEMPT_RESOLVED",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "ATTEMPT_RESOLVED",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "APPLICABILITY_UNRESOLVED",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "APPLICABILITY_UNRESOLVED",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "ATTEMPT_RESOLVED",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "ATTEMPT_RESOLVED",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "ATTEMPT_RESOLVED"
+      },
+      "trace": [
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-1"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-2"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-3"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-4"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-5"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-6"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J5_CANNOT_JUDGE-evt-7"
+        }
+      ],
+      "repeated_question_detected": false,
+      "dead_end_detected": false
+    },
+    {
+      "label": "J6_PREFER_NOT_TO_ANSWER",
+      "forced_code": "PREFER_NOT_TO_ANSWER",
+      "presentation_order": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "selected_answers": [
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "codes": [
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "codes": [
+            "DINE_IN"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-1"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "codes": [
+            "VI"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-2"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-3"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "codes": [
+            "ITEM_PRICE"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-4"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "codes": [
+            "FAMILY_MEAL"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-5"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-6"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "codes": [
+            "OTHER_BEVERAGES"
+          ],
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-7"
+        }
+      ],
+      "applicable_questions": [
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+      ],
+      "non_applicable_questions": [],
+      "withheld_unresolved_applicability": [
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "source_question_ids": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd"
+          ],
+          "deciding_codes": {
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": [
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          }
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "source_question_ids": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd"
+          ],
+          "deciding_codes": {
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": [
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          }
+        }
+      ],
+      "derived_fact_states": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "UNRESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "UNRESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "mandatory_evidence": [
+        {
+          "requirement_id": "EV_O01",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-5",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O02",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-6",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            },
+            {
+              "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-7",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O03",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-4",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O04",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-1",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O05",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-3",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_O06",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+              "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-2",
+              "mapping_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "optional_evidence": [
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        },
+        {
+          "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "UNRESOLVED",
+          "mandatory": false,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "outstanding_items": [],
+      "remaining_ready_set": [],
+      "terminal": {
+        "status": "NORMAL_COMPLETE",
+        "can_submit": true,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE_WITH_WITHHELD_APPLICABILITY",
+        "policy_id": null
+      },
+      "eligibility": {
+        "DERIVED:DERIVED_APPLICATION_6CEC4F230642": "APPLICABILITY_UNRESOLVED",
+        "DERIVED:DERIVED_APPLICATION_F9591B0F1A43": "APPLICABILITY_UNRESOLVED",
+        "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": "ATTEMPT_RESOLVED",
+        "v7:42ff5705-392f-5038-8cb0-7bf189750d17": "ATTEMPT_RESOLVED",
+        "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810": "ATTEMPT_RESOLVED",
+        "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3": "ATTEMPT_RESOLVED",
+        "v7:83115457-55fd-5bc2-8c22-f11ebc494105": "ATTEMPT_RESOLVED",
+        "v7:9dd49272-803b-58d3-b12f-974e78a1266b": "APPLICABILITY_UNRESOLVED",
+        "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd": "APPLICABILITY_UNRESOLVED",
+        "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54": "ATTEMPT_RESOLVED",
+        "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777": "ATTEMPT_RESOLVED",
+        "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c": "ATTEMPT_RESOLVED"
+      },
+      "trace": [
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_6CEC4F230642",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "DERIVED:DERIVED_APPLICATION_F9591B0F1A43",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-0"
+        },
+        {
+          "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-1"
+        },
+        {
+          "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-2"
+        },
+        {
+          "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-3"
+        },
+        {
+          "question_id": "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-4"
+        },
+        {
+          "question_id": "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+          "state": "APPLICABILITY_UNRESOLVED"
+        },
+        {
+          "question_id": "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-5"
+        },
+        {
+          "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-6"
+        },
+        {
+          "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "J6_PREFER_NOT_TO_ANSWER-evt-7"
+        }
+      ],
+      "repeated_question_detected": false,
+      "dead_end_detected": false
+    }
+  ],
+  "format_question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+  "pattern_matrix": [
+    {
+      "pattern": "P01",
+      "name": "Screen-out",
+      "status": "NOT_APPLICABLE",
+      "evidence": {
+        "adopted_terminal_kinds": [
+          "NORMAL_COMPLETE"
+        ],
+        "screen_out_observed": false,
+        "terminal_rows": []
+      }
+    },
+    {
+      "pattern": "P02",
+      "name": "Conditional branching",
+      "status": "APPLICABLE",
+      "evidence": {
+        "branch_parents": [
+          "v7:10becdb2-bbee-5035-a1f8-113da5499dcd"
+        ],
+        "parent_to_targets": {
+          "v7:10becdb2-bbee-5035-a1f8-113da5499dcd": [
+            "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+            "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+          ]
+        },
+        "followups": [
+          "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+          "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+        ],
+        "distinct_journey_terminals": [
+          "NORMAL_COMPLETE"
+        ],
+        "presentation_by_journey": {
+          "J1_DINE_IN": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+            "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+            "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+            "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+            "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+            "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+            "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+            "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+            "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+          ],
+          "J2_TAKEAWAY": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+            "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+            "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+            "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+            "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+            "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+            "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+            "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+            "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+          ],
+          "J3_EQUAL_PREFERENCE": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+            "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+            "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+            "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+            "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+            "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+            "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+            "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+            "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd",
+            "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+          ],
+          "J4_NEITHER": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+            "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+            "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+            "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+            "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+            "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+            "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+            "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+          ],
+          "J5_CANNOT_JUDGE": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+            "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+            "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+            "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+            "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+            "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+            "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+            "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+          ],
+          "J6_PREFER_NOT_TO_ANSWER": [
+            "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+            "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+            "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+            "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+            "v7:83115457-55fd-5bc2-8c22-f11ebc494105",
+            "v7:dd55dcc3-7517-5959-8c53-a7c21f8cff54",
+            "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+            "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c"
+          ]
+        }
+      }
+    },
+    {
+      "pattern": "P03",
+      "name": "Skip logic",
+      "status": "APPLICABLE",
+      "evidence": {
+        "question_gate_count": 2,
+        "skip_observed": true,
+        "non_applicable_by_journey": {
+          "J1_DINE_IN": [
+            "v7:9dd49272-803b-58d3-b12f-974e78a1266b"
+          ],
+          "J2_TAKEAWAY": [
+            "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+          ],
+          "J3_EQUAL_PREFERENCE": [],
+          "J4_NEITHER": [
+            "v7:9dd49272-803b-58d3-b12f-974e78a1266b",
+            "v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd"
+          ],
+          "J5_CANNOT_JUDGE": [],
+          "J6_PREFER_NOT_TO_ANSWER": []
+        }
+      }
+    },
+    {
+      "pattern": "P04",
+      "name": "Early completion",
+      "status": "NOT_APPLICABLE",
+      "evidence": {
+        "adopted_terminal_kinds": [
+          "NORMAL_COMPLETE"
+        ],
+        "early_complete_observed": false,
+        "evidence_completion_policy_id": ""
+      }
+    },
+    {
+      "pattern": "P05",
+      "name": "Normal completion",
+      "status": "APPLICABLE",
+      "evidence": {
+        "adopted_terminal_kinds": [
+          "NORMAL_COMPLETE"
+        ],
+        "stopping_policy_id": "ALL_APPLICABLE_RESOLVED/1",
+        "normal_complete_observed": true,
+        "by_journey": {
+          "J1_DINE_IN": "NORMAL_COMPLETE",
+          "J2_TAKEAWAY": "NORMAL_COMPLETE",
+          "J3_EQUAL_PREFERENCE": "NORMAL_COMPLETE",
+          "J4_NEITHER": "NORMAL_COMPLETE",
+          "J5_CANNOT_JUDGE": "NORMAL_COMPLETE",
+          "J6_PREFER_NOT_TO_ANSWER": "NORMAL_COMPLETE"
+        }
+      }
+    }
+  ]
+}

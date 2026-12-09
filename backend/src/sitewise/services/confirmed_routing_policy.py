@@ -250,12 +250,20 @@ def derive_default_execution_policy(session, engine, *, actor_id, assessment_id,
             'review_required':True,'adopted':False,'publication_authorized':False}
 
 
-def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,routing_adoption_ids=None):
+def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,routing_adoption_ids=None,
+                              strict=True):
     """Read an explicitly adopted future policy from the existing event ledger.
 
     No event is manufactured here. Absence preserves legacy mode; malformed or
     stale EGD authority refuses new compilation rather than silently downgrading.
     Scientific catalogue approval is separate from R1–R7 engineering approval.
+
+    ``strict=False`` is for the *adoption* path only. There, a policy adopted
+    against a superseded confirmed pool is not an error to report -- it is the
+    predecessor the new adoption replaces. Raising there made replacement
+    impossible: adopting a policy for the current pool first had to find a prior
+    policy already valid for that same pool, which cannot exist until the
+    replacement is adopted. Compilation keeps the strict read.
     """
     row=session.execute(text("SELECT e.id,e.actor,e.receipt,e.detail FROM project1.routing_design_events e "
         "JOIN project1.routing_design_candidates c ON c.id=e.candidate_id WHERE c.assessment_id=:a "
@@ -268,8 +276,10 @@ def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,
         or detail.get('contract_version')!='egd-adopted-execution-policy/1'
         or detail.get('context_digest')!=context.digest() or detail.get('revision')!=revision
         or detail.get('question_versions')!=versions or not detail.get('evidence_catalogue_adoption_ids')):
+        if not strict:return None
         raise WorkflowHeld('AR_EGD_ADOPTED_POLICY_BINDING_INVALID')
     if routing_adoption_ids is not None and detail.get('routing_adoption_ids')!=routing_adoption_ids:
+        if not strict:return None
         raise WorkflowHeld('AR_EGD_ADOPTED_POLICY_BINDING_INVALID')
     from sitewise.project1.routing_design_engine import ready_set_policy_from_dict,AuthorizedTerminalPolicy,AnswerCondition
     try:p=ready_set_policy_from_dict(detail['policy'])
@@ -415,7 +425,7 @@ def adopt_execution_policy(session,engine,*,actor_id,assessment_id,expected_revi
         expected_revision=expected_revision,policy=manifest['policy'],terminal_policies=manifest['terminal_policies'],receipt=receipt,
         record_preparation=False)
     if refreshed['manifest_sha256']!=manifest_sha256:raise WorkflowHeld('AR_EGD_POLICY_DRAFT_BINDING_INVALID')
-    prior=_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision)
+    prior=_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision,strict=False)
     if prior and prior.get('manifest_sha256')==manifest_sha256:
         return {'adopted':True,'already_adopted':True,'event_id':prior['event_id'],'publication_authorized':False}
     catalogue_id=_policy_event(session,assessment_id=assessment_id,actor_id=actor_id,receipt=receipt,

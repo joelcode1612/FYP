@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>EGD-CS Historical Acceptance — 2026-12-09</title>
+<style>
+:root{--bg:#f6f7f8;--ink:#16181b;--muted:#5d646c;--line:#d9dde1;--ok:#1b7f4b;--bad:#b3261e;--warn:#8a5a00;--panel:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:17px;margin:0 0 10px}
+.banner{background:#fff4ce;border:1px solid #e6c56b;color:#5f4700;padding:14px 18px;border-radius:10px;margin:18px 0}
+.verdict{background:#fdeceb;border:1px solid #f0b4ae;color:#8c1d17;padding:14px 18px;border-radius:10px;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}th{color:var(--muted);font-weight:600}td code,code{background:#eef1f3;padding:1px 5px;border-radius:4px;font-size:12px}
+.pill{border-radius:20px;padding:2px 8px;font-size:12px;background:#eef1f3}.pill.resolved{background:#dff3e6;color:var(--ok)}.pill.unresolved{background:#fff0d8;color:var(--warn)}
+.status{font-weight:700}.status.applicable{color:var(--ok)}.status.not_applicable{color:var(--muted)}.status.failed{color:var(--bad)}
+.journey{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}.journey .code{color:var(--muted);font-size:12px}
+.terminal{background:#eef7f1;border-left:4px solid var(--ok);padding:8px 12px;margin:10px 0}.small{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}.metric b{display:block;font-size:24px}
+</style></head><body><div class="wrap">
+<h1>EGD-CS Independent Runtime Acceptance</h1>
+<p class="banner"><b>Historical acceptance report — ten-question release only.</b> These results are NOT the current live assessment, which has eleven questions. No assessment, adoption, release or respondent data was modified.</p>
+<p class="verdict">Overall verdict: FAIL — engine EGS-T01–T05 PASS; EGS-T06 presentation contract FAIL (DEF-01).</p>
+<div class="grid">
+<div class="metric"><b>10</b>respondent questions</div>
+<div class="metric"><b>8/2</b>independent / follow-ups</div>
+<div class="metric"><b>6/6</b>terminal journeys</div>
+<div class="metric"><b>8</b>evidence requirements (6 mandatory)</div>
+</div>
+<h2>Exact tested identities</h2>
+<div class="card"><table><tbody><tr><th>Property</th><td><code>MD-00095</code></td></tr><tr><th>Marketplace assessment</th><td><code>a9e56f9f-e13a-4878-bb8b-e69b8a8cf4ff</code></td></tr><tr><th>M2 assessment</th><td><code>da774d86-2e75-41a5-8ab2-39bb96a7cd12</code></td></tr><tr><th>Revision</th><td><code>14</code></td></tr><tr><th>Historical release</th><td><code>88632cdc-bae0-5b2c-8b9a-fe08720cd073</code></td></tr><tr><th>Adopted policy</th><td><code>6223c7fc-9942-4848-9de1-5bbb98ebb1be</code></td></tr><tr><th>Manifest hash</th><td><code>e605745ccf2a4b7c34662f85d972d26dfaf1bab5c4c9822990a8d61432f1c8a0</code></td></tr><tr><th>EGD policy manifest</th><td><code>1bb874b40a620d5fdb87292da63a0a5161491986e7407e8ef209bd2c44441c0a</code></td></tr><tr><th>Design digest</th><td><code>a4b2606efd928d1bdb276c7a5f9547dba7266abc50a449a705aa3048bc0f8066</code></td></tr><tr><th>Stopping policy</th><td><code>ALL_APPLICABLE_RESOLVED/1</code></td></tr></tbody></table></div>
+<h2>Applicable design patterns — runtime truth</h2>
+<div class="card"><table><thead><tr><th>Pattern</th><th>Status</th><th>Evidence</th></tr></thead><tbody><tr><td><b>P01</b> — Screen-out</td><td><span class='status not_applicable'>NOT_APPLICABLE</span></td><td>{&#x27;adopted_terminal_kinds&#x27;: [&#x27;NORMAL_COMPLETE&#x27;], &#x27;screen_out_observed&#x27;: False, &#x27;terminal_rows&#x27;: []}</td></tr><tr><td><b>P02</b> — Conditional branching</td><td><span class='status applicable'>APPLICABLE</span></td><td>10becdb2</td></tr><tr><td><b>P03</b> — Skip logic</td><td><span class='status applicable'>APPLICABLE</span></td><td>{&#x27;question_gate_count&#x27;: 2, &#x27;skip_observed&#x27;: True, &#x27;non_applicable_by_journey&#x27;: {&#x27;J1_DINE_IN&#x27;: [&#x27;v7:9dd49272-803b-58d3-b12f-974e78a1266b&#x27;], &#x27;J2_TAKEAWAY&#x27;: [&#x27;v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd&#x27;], &#x27;J3_EQUAL_PREFERENCE&#x27;: [], &#x27;J4_NEITHER&#x27;: [&#x27;v7:9dd49272-803b-58d3-b12f-974e78a1266b&#x27;, &#x27;v7:9fa760b7-85c3-5692-b52e-4faa543a9ebd&#x27;], &#x27;J5_CANNOT_JUDGE&#x27;: [], &#x27;J6_PREFER_NOT_TO_ANSWER&#x27;: []}}</td></tr><tr><td><b>P04</b> — Early completion</td><td><span class='status not_applicable'>NOT_APPLICABLE</span></td><td>{&#x27;adopted_terminal_kinds&#x27;: [&#x27;NORMAL_COMPLETE&#x27;], &#x27;early_complete_observed&#x27;: False, &#x27;evidence_completion_policy_id&#x27;: &#x27;&#x27;}</td></tr><tr><td><b>P05</b> — Normal completion</td><td><span class='status applicable'>APPLICABLE</span></td><td>{&#x27;adopted_terminal_kinds&#x27;: [&#x27;NORMAL_COMPLETE&#x27;], &#x27;stopping_policy_id&#x27;: &#x27;ALL_APPLICABLE_RESOLVED/1&#x27;, &#x27;normal_complete_observed&#x27;: True, &#x27;by_journey&#x27;: {&#x27;J1_DINE_IN&#x27;: &#x27;NORMAL_COMPLETE&#x27;, &#x27;J2_TAKEAWAY&#x27;: &#x27;NORMAL_COMPLETE&#x27;, &#x27;J3_EQUAL_PREFERENCE&#x27;: &#x27;NORMAL_COMPLETE&#x27;, &#x27;J4_NEITHER&#x27;: &#x27;NORMAL_COMPLETE&#x27;, &#x27;J5_CANNOT_JUDGE&#x27;: &#x27;NORMAL_COMPLETE&#x27;, &#x27;J6_PREFER_NOT_TO_ANSWER&#x27;: &#x27;NORMAL_COMPLETE&#x27;}}</td></tr></tbody></table></div>
+<h2>Six actual execution traces</h2>
+
+    <section class="journey">
+      <h3>J1_DINE_IN <span class="code">DINE_IN</span></h3>
+      <p><b>Presentation:</b> <code>10becdb2</code> → <code>463ce9d2</code> → <code>7ad395db</code> → <code>83115457</code> → <code>dd55dcc3</code> → <code>efdc3664</code> → <code>42ff5705</code> → <code>9fa760b7</code> → <code>ff6cf053</code></p>
+      <p><b>Answers:</b> <code>10becdb2=DINE_IN</code>, <code>463ce9d2=VI</code>, <code>7ad395db=NOT_AT_ALL_IMPORTANT</code>, <code>83115457=ITEM_PRICE</code>, <code>dd55dcc3=FAMILY_MEAL</code>, <code>efdc3664=OTHER_BEVERAGES</code>, <code>42ff5705=DINE_IN</code>, <code>9fa760b7=NOT_AT_ALL_IMPORTANT</code>, <code>ff6cf053=OTHER_BEVERAGES</code></p>
+      <p><b>Non-applicable:</b> 9dd49272
+         &nbsp; <b>Withheld:</b> none</p>
+      <p><b>Derived facts:</b> <code>D:6CEC4F230642=FALSE</code>, <code>D:F9591B0F1A43=TRUE</code></p>
+      <table><thead><tr><th>Requirement</th><th>Tier</th><th>State</th></tr></thead><tbody><tr><td>EV_FACT_DERIVED_APPLICATION_6CEC4F230642</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_FACT_DERIVED_APPLICATION_F9591B0F1A43</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O01</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O02</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O03</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O04</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O05</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O06</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr></tbody></table>
+      <p class="terminal"><b>NORMAL_COMPLETE</b> · can_submit=true
+         · <code>DECLARED_COLLECTION_SCOPE_COMPLETE</code></p>
+      <p class="small">Repeated question: false · Dead end: false · Outstanding: []</p>
+    </section>
+    <section class="journey">
+      <h3>J2_TAKEAWAY <span class="code">TAKEAWAY</span></h3>
+      <p><b>Presentation:</b> <code>10becdb2</code> → <code>463ce9d2</code> → <code>7ad395db</code> → <code>83115457</code> → <code>dd55dcc3</code> → <code>efdc3664</code> → <code>42ff5705</code> → <code>9dd49272</code> → <code>ff6cf053</code></p>
+      <p><b>Answers:</b> <code>10becdb2=TAKEAWAY</code>, <code>463ce9d2=VI</code>, <code>7ad395db=NOT_AT_ALL_IMPORTANT</code>, <code>83115457=ITEM_PRICE</code>, <code>dd55dcc3=FAMILY_MEAL</code>, <code>efdc3664=OTHER_BEVERAGES</code>, <code>42ff5705=DINE_IN</code>, <code>9dd49272=NOT_AT_ALL_IMPORTANT</code>, <code>ff6cf053=OTHER_BEVERAGES</code></p>
+      <p><b>Non-applicable:</b> 9fa760b7
+         &nbsp; <b>Withheld:</b> none</p>
+      <p><b>Derived facts:</b> <code>D:6CEC4F230642=TRUE</code>, <code>D:F9591B0F1A43=FALSE</code></p>
+      <table><thead><tr><th>Requirement</th><th>Tier</th><th>State</th></tr></thead><tbody><tr><td>EV_FACT_DERIVED_APPLICATION_6CEC4F230642</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_FACT_DERIVED_APPLICATION_F9591B0F1A43</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O01</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O02</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O03</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O04</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O05</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O06</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr></tbody></table>
+      <p class="terminal"><b>NORMAL_COMPLETE</b> · can_submit=true
+         · <code>DECLARED_COLLECTION_SCOPE_COMPLETE</code></p>
+      <p class="small">Repeated question: false · Dead end: false · Outstanding: []</p>
+    </section>
+    <section class="journey">
+      <h3>J3_EQUAL_PREFERENCE <span class="code">EQUAL_PREFERENCE</span></h3>
+      <p><b>Presentation:</b> <code>10becdb2</code> → <code>463ce9d2</code> → <code>7ad395db</code> → <code>83115457</code> → <code>dd55dcc3</code> → <code>efdc3664</code> → <code>42ff5705</code> → <code>9dd49272</code> → <code>9fa760b7</code> → <code>ff6cf053</code></p>
+      <p><b>Answers:</b> <code>10becdb2=EQUAL_PREFERENCE</code>, <code>463ce9d2=VI</code>, <code>7ad395db=NOT_AT_ALL_IMPORTANT</code>, <code>83115457=ITEM_PRICE</code>, <code>dd55dcc3=FAMILY_MEAL</code>, <code>efdc3664=OTHER_BEVERAGES</code>, <code>42ff5705=DINE_IN</code>, <code>9dd49272=NOT_AT_ALL_IMPORTANT</code>, <code>9fa760b7=NOT_AT_ALL_IMPORTANT</code>, <code>ff6cf053=OTHER_BEVERAGES</code></p>
+      <p><b>Non-applicable:</b> none
+         &nbsp; <b>Withheld:</b> none</p>
+      <p><b>Derived facts:</b> <code>D:6CEC4F230642=TRUE</code>, <code>D:F9591B0F1A43=TRUE</code></p>
+      <table><thead><tr><th>Requirement</th><th>Tier</th><th>State</th></tr></thead><tbody><tr><td>EV_FACT_DERIVED_APPLICATION_6CEC4F230642</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_FACT_DERIVED_APPLICATION_F9591B0F1A43</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O01</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O02</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O03</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O04</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O05</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O06</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr></tbody></table>
+      <p class="terminal"><b>NORMAL_COMPLETE</b> · can_submit=true
+         · <code>DECLARED_COLLECTION_SCOPE_COMPLETE</code></p>
+      <p class="small">Repeated question: false · Dead end: false · Outstanding: []</p>
+    </section>
+    <section class="journey">
+      <h3>J4_NEITHER <span class="code">NEITHER</span></h3>
+      <p><b>Presentation:</b> <code>10becdb2</code> → <code>463ce9d2</code> → <code>7ad395db</code> → <code>83115457</code> → <code>dd55dcc3</code> → <code>efdc3664</code> → <code>42ff5705</code> → <code>ff6cf053</code></p>
+      <p><b>Answers:</b> <code>10becdb2=NEITHER</code>, <code>463ce9d2=VI</code>, <code>7ad395db=NOT_AT_ALL_IMPORTANT</code>, <code>83115457=ITEM_PRICE</code>, <code>dd55dcc3=FAMILY_MEAL</code>, <code>efdc3664=OTHER_BEVERAGES</code>, <code>42ff5705=DINE_IN</code>, <code>ff6cf053=OTHER_BEVERAGES</code></p>
+      <p><b>Non-applicable:</b> 9dd49272, 9fa760b7
+         &nbsp; <b>Withheld:</b> none</p>
+      <p><b>Derived facts:</b> <code>D:6CEC4F230642=FALSE</code>, <code>D:F9591B0F1A43=FALSE</code></p>
+      <table><thead><tr><th>Requirement</th><th>Tier</th><th>State</th></tr></thead><tbody><tr><td>EV_FACT_DERIVED_APPLICATION_6CEC4F230642</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_FACT_DERIVED_APPLICATION_F9591B0F1A43</td><td>optional</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O01</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O02</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O03</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O04</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O05</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O06</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr></tbody></table>
+      <p class="terminal"><b>NORMAL_COMPLETE</b> · can_submit=true
+         · <code>DECLARED_COLLECTION_SCOPE_COMPLETE</code></p>
+      <p class="small">Repeated question: false · Dead end: false · Outstanding: []</p>
+    </section>
+    <section class="journey">
+      <h3>J5_CANNOT_JUDGE <span class="code">CANNOT_JUDGE</span></h3>
+      <p><b>Presentation:</b> <code>10becdb2</code> → <code>42ff5705</code> → <code>463ce9d2</code> → <code>7ad395db</code> → <code>83115457</code> → <code>dd55dcc3</code> → <code>efdc3664</code> → <code>ff6cf053</code></p>
+      <p><b>Answers:</b> <code>10becdb2=CANNOT_JUDGE</code>, <code>42ff5705=DINE_IN</code>, <code>463ce9d2=VI</code>, <code>7ad395db=NOT_AT_ALL_IMPORTANT</code>, <code>83115457=ITEM_PRICE</code>, <code>dd55dcc3=FAMILY_MEAL</code>, <code>efdc3664=OTHER_BEVERAGES</code>, <code>ff6cf053=OTHER_BEVERAGES</code></p>
+      <p><b>Non-applicable:</b> none
+         &nbsp; <b>Withheld:</b> <code>9dd49272</code> ← 10becdb2=CANNOT_JUDGE, <code>9fa760b7</code> ← 10becdb2=CANNOT_JUDGE</p>
+      <p><b>Derived facts:</b> <code>D:6CEC4F230642=UNRESOLVED</code>, <code>D:F9591B0F1A43=UNRESOLVED</code></p>
+      <table><thead><tr><th>Requirement</th><th>Tier</th><th>State</th></tr></thead><tbody><tr><td>EV_FACT_DERIVED_APPLICATION_6CEC4F230642</td><td>optional</td><td><span class='pill unresolved'>UNRESOLVED</span></td></tr><tr><td>EV_FACT_DERIVED_APPLICATION_F9591B0F1A43</td><td>optional</td><td><span class='pill unresolved'>UNRESOLVED</span></td></tr><tr><td>EV_O01</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O02</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O03</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O04</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O05</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O06</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr></tbody></table>
+      <p class="terminal"><b>NORMAL_COMPLETE</b> · can_submit=true
+         · <code>DECLARED_COLLECTION_SCOPE_COMPLETE_WITH_WITHHELD_APPLICABILITY</code></p>
+      <p class="small">Repeated question: false · Dead end: false · Outstanding: []</p>
+    </section>
+    <section class="journey">
+      <h3>J6_PREFER_NOT_TO_ANSWER <span class="code">PREFER_NOT_TO_ANSWER</span></h3>
+      <p><b>Presentation:</b> <code>10becdb2</code> → <code>42ff5705</code> → <code>463ce9d2</code> → <code>7ad395db</code> → <code>83115457</code> → <code>dd55dcc3</code> → <code>efdc3664</code> → <code>ff6cf053</code></p>
+      <p><b>Answers:</b> <code>10becdb2=PREFER_NOT_TO_ANSWER</code>, <code>42ff5705=DINE_IN</code>, <code>463ce9d2=VI</code>, <code>7ad395db=NOT_AT_ALL_IMPORTANT</code>, <code>83115457=ITEM_PRICE</code>, <code>dd55dcc3=FAMILY_MEAL</code>, <code>efdc3664=OTHER_BEVERAGES</code>, <code>ff6cf053=OTHER_BEVERAGES</code></p>
+      <p><b>Non-applicable:</b> none
+         &nbsp; <b>Withheld:</b> <code>9dd49272</code> ← 10becdb2=PREFER_NOT_TO_ANSWER, <code>9fa760b7</code> ← 10becdb2=PREFER_NOT_TO_ANSWER</p>
+      <p><b>Derived facts:</b> <code>D:6CEC4F230642=UNRESOLVED</code>, <code>D:F9591B0F1A43=UNRESOLVED</code></p>
+      <table><thead><tr><th>Requirement</th><th>Tier</th><th>State</th></tr></thead><tbody><tr><td>EV_FACT_DERIVED_APPLICATION_6CEC4F230642</td><td>optional</td><td><span class='pill unresolved'>UNRESOLVED</span></td></tr><tr><td>EV_FACT_DERIVED_APPLICATION_F9591B0F1A43</td><td>optional</td><td><span class='pill unresolved'>UNRESOLVED</span></td></tr><tr><td>EV_O01</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O02</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O03</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O04</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O05</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr><tr><td>EV_O06</td><td>mandatory</td><td><span class='pill resolved'>RESOLVED</span></td></tr></tbody></table>
+      <p class="terminal"><b>NORMAL_COMPLETE</b> · can_submit=true
+         · <code>DECLARED_COLLECTION_SCOPE_COMPLETE_WITH_WITHHELD_APPLICABILITY</code></p>
+      <p class="small">Repeated question: false · Dead end: false · Outstanding: []</p>
+    </section>
+<h2>Defects</h2>
+<div class="card">
+<p><b>DEF-01 (Medium):</b> Stage 4 P02 status is wrong for this instrument. Derived-fact gates are emitted as <code>OTHER_FACT</code> without a parent mapping; <code>adaptive_pattern_status.dart</code> counts only <code>ANSWER_OPTION</code> conditions as branch points. Runtime has one parent gating two different follow-ups; the UI reports “no answer-option branch point”.</p>
+<p><b>OBS-01:</b> live <code>/execution-contract</code> refuses with <code>AR_EGD_ADOPTED_POLICY_BINDING_INVALID</code> — expected drift to the current eleven-question pool.</p>
+<p><b>OBS-02:</b> one pre-existing <code>WITHDRAWN</code> session on the historical release; not created by this test.</p>
+</div>
+<h2>Regression tests</h2>
+<div class="card"><p>Backend EGD-CS suites: <b>65 passed</b> in 4.25s. Dart <code>adaptive_pattern_status_test.dart</code>: <b>11 passed</b>. Isolated derived-fact probe: <b>1 passed</b> (documents DEF-01).</p></div>
+</div></body></html>

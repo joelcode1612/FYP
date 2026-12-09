@@ -141,6 +141,13 @@ class AdoptionRequest(BaseModel):
     expected_revision: int = Field(ge=0)
     receipt: str = Field(min_length=store.MIN_RECEIPT_LENGTH, max_length=200)
     test_only: bool = False
+    #: The active rule this adoption replaces, when one already holds the
+    #: one-active-rule-per-question slot. The store supersedes that exact rule in
+    #: the same transaction; naming a different rule is refused rather than
+    #: treated as permission to ignore the index. Exposed here because a
+    #: confirmed-pool change leaves the predecessor rule ACTIVE but unreachable,
+    #: and without this an otherwise valid replacement could never be adopted.
+    replaces: UUID | None = None
 
 
 class TransitionRequest(BaseModel):
@@ -519,11 +526,42 @@ def designs(
         for qid,q in by_id.items():
             fact_codes[question_fact_token(qid)]={'question_id':qid,
                 'codes':[str(o.get('code')) for o in (q['question_json'].get('options') or [])]}
+        # Two governed catalogues, merged rather than chosen between. The
+        # measurement-plan index knows the facts a plan declares; the compiled
+        # design knows the facts this assessment's rules were actually bound
+        # against, whose ids are pool-fingerprint scoped. Without the second
+        # one a rule gated by a design-scoped derived fact resolves to an
+        # unattributable OTHER_FACT and P02 under-reports (DEF-01). The read is
+        # best-effort on purpose: the design cards must still render when the
+        # pool is not currently compilable, and a card that cannot attribute a
+        # fact is honest about it rather than wrong about it.
+        derived_facts=design_cards.derived_fact_index()
+        pool_digest=None
+        try:
+            from sitewise.services.confirmed_routing_policy import assemble
+            from sitewise.db.m2_session import get_m2_engine
+            bundle=(assemble(session, get_m2_engine(), actor_id=user.user_id,
+                assessment_id=assessment_id,
+                expected_revision=assessment['revision'],
+                include_execution_policy=False).get('bundle') or {})
+            pool_digest=bundle.get('context_digest')
+            derived_facts={**derived_facts,
+                **design_cards.derived_fact_index_from_design(bundle.get('design'))}
+        except Exception:  # noqa: BLE001 - pattern evidence degrades, cards do not
+            pass
         result=design_cards.compose(
             session, assessment_id=str(assessment_id),
             revision=assessment['revision'],
             context_id=str(context['context_id']) if context else None,
-            is_current=is_current, fact_codes=fact_codes)
+            is_current=is_current, fact_codes=fact_codes,
+            # Both catalogues, keyed by fact id. A rule gated by a derived
+            # applicability fact therefore carries the prerequisite question and
+            # the TRUE codes it projects, instead of an unattributable
+            # OTHER_FACT that no pattern could read.
+            derived_facts=derived_facts,
+            # Pin the review-candidate read to the confirmed pool, so a
+            # superseded pool's candidates cannot be presented as current.
+            context_digest=pool_digest)
         dynamic=any(any(q in by_id for q in card['questions']) for card in result['designs'])
         if dynamic:
             result['designs']=[c for c in result['designs'] if c['kind']!='FIXED_CORE']
@@ -623,6 +661,7 @@ def adopt(
             binding=binding,
             stimulus_versions=binding_resolver.stimulus_versions(candidate),
             test_only=body.test_only,
+            replaces=str(body.replaces) if body.replaces else None,
         )
         session.commit()
     except WorkflowHeld as exc:

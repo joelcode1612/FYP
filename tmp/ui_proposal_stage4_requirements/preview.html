@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block"/>
+<style>
+  :root {
+    --shell: #2b2b2b;
+    --shell-line: #4a4a4a;
+    --shell-field: #333333;
+    --ink: #111827;
+    --muted: #4b5563;
+    --blue: #1a56db;
+    --line: #e5e7eb;
+    --foot: #9ca3af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f3f4f6; padding: 26px;
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  }
+  .shell {
+    max-width: 960px; margin: 0 auto; background: var(--shell);
+    border-radius: 12px; padding: 20px 20px 18px;
+  }
+  .shell__label {
+    color: #e8e8e8; font-size: 14px; font-weight: 600;
+    letter-spacing: .01em; margin: 0 0 10px;
+  }
+  .shell__select {
+    width: 100%; appearance: none; -webkit-appearance: none;
+    background: var(--shell-field); color: #f3f4f6;
+    border: 1px solid var(--shell-line); border-radius: 8px;
+    padding: 13px 42px 13px 14px; font-size: 15px; font-family: inherit;
+    cursor: pointer; outline: none;
+  }
+  .shell__select:focus-visible { border-color: #8ab4f8; box-shadow: 0 0 0 3px rgba(138,180,248,.28); }
+  .shell__field { position: relative; }
+  .shell__field::after {
+    content: 'expand_more'; font-family: 'Material Symbols Outlined';
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    color: #c7c7c7; font-size: 22px; pointer-events: none; line-height: 1;
+  }
+  .stage { margin-top: 16px; display: grid; gap: 12px; }
+  .card {
+    background: #fff; border-radius: 10px; padding: 16px 18px;
+  }
+  .card__head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .card__title { font-size: 16.5px; font-weight: 700; color: var(--ink); margin: 0; }
+  .status { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; white-space: nowrap; }
+  .status .ms { font-family: 'Material Symbols Outlined'; font-size: 19px; line-height: 1; }
+  .status--done { color: var(--blue); font-weight: 600; }
+  .status--done .ms { font-variation-settings: 'FILL' 1; }
+  .status--held { color: #8a4b12; font-weight: 600; }
+  .status--plain { color: var(--muted); }
+  .status--check { color: var(--muted); }
+  .rule { height: 1px; background: var(--line); margin: 14px 0 12px; }
+  .verdict { color: var(--blue); font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+  .verdict--held { color: #8a4b12; }
+  .detail { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0; }
+  .foot { color: var(--foot); font-size: 13px; line-height: 1.5; margin: 14px 2px 0; }
+  .foot--warn { color: #d4a72c; }
+  @media (max-width: 560px) {
+    body { padding: 14px; }
+    .shell { padding: 16px 14px; }
+    .card__head { align-items: flex-start; }
+    .status { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <p class="shell__label">Preview workflow condition</p>
+  <div class="shell__field">
+    <select class="shell__select" id="cond" aria-label="Preview workflow condition">
+      <option value="design-complete">Adaptive Design completed</option>
+      <option value="awaiting-adoption">Generated — awaiting adoption</option>
+      <option value="fresh-consent">Fresh consent genuinely required</option>
+      <option value="policy-adopted">EGD-CS execution policy adopted</option>
+    </select>
+  </div>
+  <div class="stage" id="stage"></div>
+  <p class="foot" id="foot">Proposed UI behaviour, not a live application screenshot. EGD-CS completion is verified separately.</p>
+</div>
+
+<script>
+  const CONDITIONS = {
+    'design-complete': {
+      design: { status: 'done', label: 'Completed', icon: 'check_circle' },
+      verdict: { text: 'All routing dispositions confirmed', held: false },
+      detail: 'Existing Adaptive Design is valid for the current confirmed pool. No additional generation is required.',
+      policy: { status: 'plain', label: 'Check adoption status' },
+      foot: 'Proposed UI behaviour, not a live application screenshot. EGD-CS completion is verified separately.'
+    },
+    'awaiting-adoption': {
+      design: { status: 'held', label: 'Awaiting adoption — 3 of 10', icon: 'pending_actions' },
+      verdict: { text: 'Existing results are current, but 3 dispositions still need your decision', held: true },
+      detail: 'Review the three remaining proposals. No regeneration is required, because these results already answer the current confirmed pool.',
+      policy: { status: 'plain', label: 'Check adoption status' },
+      foot: 'Proposed UI behaviour, not a live application screenshot. EGD-CS completion is verified separately.'
+    },
+    'fresh-consent': {
+      design: { status: 'plain', label: 'Waiting — new execution required' },
+      verdict: { text: 'A new cloud execution needs your consent', held: true },
+      detail: 'No current results cover this pool, so one genuine execution is required. Review the exact disclosure below, then authorise the dispatch.',
+      policy: { status: 'plain', label: 'Check adoption status' },
+      foot: 'Proposed UI behaviour, not a live application screenshot. Consent is requested only when a new execution is genuinely required.'
+    },
+    'policy-adopted': {
+      design: { status: 'done', label: 'Completed', icon: 'check_circle' },
+      verdict: { text: 'All routing dispositions confirmed', held: false },
+      detail: 'Existing Adaptive Design is valid for the current confirmed pool. No additional generation is required.',
+      policy: { status: 'done', label: 'Completed', icon: 'check_circle' },
+      foot: 'Proposed UI behaviour, not a live application screenshot. EGD-CS completion is verified separately.'
+    }
+  };
+
+  function statusHtml(s) {
+    const icon = s.icon ? '<span class="ms">' + s.icon + '</span>' : '';
+    return '<span class="status status--' + s.status + '">' + icon + s.label + '</span>';
+  }
+
+  function render(key) {
+    const c = CONDITIONS[key];
+    document.getElementById('stage').innerHTML =
+      '<div class="card">' +
+        '<div class="card__head"><h3 class="card__title">2 · Adaptive design</h3>' + statusHtml(c.design) + '</div>' +
+        '<div class="rule"></div>' +
+        '<p class="verdict' + (c.verdict.held ? ' verdict--held' : '') + '">' + c.verdict.text + '</p>' +
+        '<p class="detail">' + c.detail + '</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card__head"><h3 class="card__title">3 · EGD-CS execution policy</h3>' + statusHtml(c.policy) + '</div>' +
+      '</div>';
+    const f = document.getElementById('foot');
+    f.textContent = c.foot;
+  }
+
+  document.getElementById('cond').addEventListener('change', (e) => render(e.target.value));
+  render('design-complete');
+</script>
+</body>
+</html>

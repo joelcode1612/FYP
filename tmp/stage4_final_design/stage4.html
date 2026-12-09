@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiteWise · Stage 4 final design reference</title>
+  <link rel="stylesheet" href="stage4.css">
+  <script defer src="stage4.js"></script>
+</head>
+<body>
+  <!-- Preview tooling is not part of the application design. -->
+  <aside class="preview-bar" aria-label="Offline preview controls">
+    <div><strong>DESIGN REFERENCE · OFFLINE</strong><p>Illustrative data only. No API calls, cloud execution or database changes.</p></div>
+    <label>Simulated backend condition
+      <select id="scenario"></select>
+    </label>
+  </aside>
+  <header class="site-header"><div class="site-header-inner"><a class="brand" href="#main">Site<span>Wise</span></a><span class="muted">Entrepreneur workspace</span></div></header>
+  <main class="workspace s4d" id="main">
+    <p class="breadcrumb">Assessments / Assessment workspace</p>
+    <div class="workspace-heading"><div><h1>Setia Alam Setia Indah Ground Floor Shop For Rent</h1><p class="muted">Stage 4 — Question Development &amp; Preparation</p></div></div>
+    <nav class="journey" aria-label="Assessment stages">
+      <div class="journey-step done"><span>✓</span>Property</div><div class="journey-step done"><span>✓</span>Business context</div><div class="journey-step done"><span>✓</span>Research objectives</div><div class="journey-step active" id="journey-current" aria-current="step"><span>4</span>Preparation</div><div class="journey-step"><span>5</span>Review &amp; publish</div>
+    </nav>
+    <div class="workspace-grid">
+      <section class="panel" aria-labelledby="stage-heading">
+        <h2 id="stage-heading">Question Development &amp; Preparation</h2>
+        <p class="muted">Review and confirm questions, complete Adaptive Design and adopt the execution policy.</p>
+        <div class="s4d-dash">
+          <div class="row"><h3>Question development</h3><span class="status-chip is-done">Validated</span></div>
+          <div class="metrics three">
+            <div class="metric"><span>Requested</span><strong>10</strong></div><div class="metric"><span>Saved</span><strong>10</strong></div><div class="metric"><span>Unresolved</span><strong>0</strong></div>
+          </div>
+          <div class="readiness">
+            <h3>Routing disposition readiness</h3>
+            <div class="metrics four"><div class="metric"><span>Confirmed</span><strong>10</strong></div><div class="metric"><span>Resolved</span><strong id="resolved">—</strong></div><div class="metric"><span>Unresolved</span><strong id="unresolved">—</strong></div><div class="metric"><span>Outdated</span><strong id="outdated">—</strong></div></div>
+            <p class="hint" id="readiness-text" aria-live="polite"></p>
+          </div>
+        </div>
+        <details class="s4d-dash__section" id="section-questions" open>
+          <summary><span class="section-title">1 · Generated questions</span><span class="s4d-dash__summary-state is-done"><span aria-hidden="true">✓</span> Confirmed</span><span class="chevron" aria-hidden="true"></span></summary>
+          <div class="section-body">
+            <div class="row"><h3>Confirmed question selection</h3><span class="status-chip is-done">Confirmed</span></div>
+            <div class="row meta"><span>Current confirmed revision: <strong>14</strong></span><span>10 confirmed / 15 maximum</span></div>
+            <p class="hint">Questions are grouped by research objective. Original source information remains in the existing question details.</p>
+            <div id="question-list"></div>
+          </div>
+        </details>
+        <details class="s4d-dash__section" id="section-routing" open>
+          <summary><span class="section-title">2 · Adaptive design</span><span id="ar-summary" class="s4d-dash__summary-state"></span><span class="chevron" aria-hidden="true"></span></summary>
+          <div class="section-body s4d-ar">
+            <div class="section-heading"><div><p class="eyebrow">Section 2 — Adaptive design generation and review</p><h3>Adaptive Routing design</h3></div><span id="ar-badge" class="status-chip"></span></div>
+            <div id="ar-content"></div>
+            <details class="technical"><summary>More details — execution provenance and technical requirements</summary><div id="ar-technical"></div></details>
+          </div>
+        </details>
+        <details class="s4d-dash__section" id="section-policy" open>
+          <summary><span class="section-title">3 · EGD-CS execution policy</span><span id="egd-summary" class="s4d-dash__summary-state"></span><span class="chevron" aria-hidden="true"></span></summary>
+          <div class="section-body s4d-ar">
+            <div class="section-heading"><div><p class="eyebrow">Section 3 — EGD-CS execution policy</p><h3>Execution policy and Stage 5 readiness</h3></div><span id="egd-badge" class="status-chip"></span></div>
+            <div id="egd-content"></div>
+            <details class="technical"><summary>More details — execution contract</summary><pre id="egd-technical"></pre></details>
+          </div>
+        </details>
+      </section>
+      <aside class="panel sticky" aria-label="Stage 4 completion checklist">
+        <h3>Stage 4 completion</h3><p class="hint">Current server readiness, not the presence of generated data.</p>
+        <div class="checklist" id="stage-checklist"></div>
+        <button class="primary full" id="continue" type="button" disabled>Continue to Stage 5 <span aria-hidden="true">→</span></button>
+        <p class="hint nav-note" id="nav-note"></p>
+      </aside>
+    </div>
+    <footer class="footer">Final design reference · Remote source <a href="https://github.com/joelcode1612/FYP/tree/1ebb28814ad68a8b899e4ca745938da25c5979e6">1ebb28814 — fix:adaptive design ui_v3 add dialog</a> · Sample: Setia Alam, revision 14. This is not a live application screenshot.</footer>
+  </main>
+  <dialog id="preview-dialog"><h3>Preview only</h3><p id="dialog-text"></p><form method="dialog"><button class="primary" type="submit">Close</button></form></dialog>
+</body>
+</html>

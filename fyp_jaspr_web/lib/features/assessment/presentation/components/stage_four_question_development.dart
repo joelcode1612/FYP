@@ -38,7 +38,6 @@ import 'package:sitewise_jaspr_web/features/assessment/application/stage4_develo
 import 'package:sitewise_jaspr_web/features/assessment/application/routing_disposition_readiness.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
-import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
@@ -213,7 +212,7 @@ class _StageFourQuestionDevelopmentState
     // and suppressing it visually would leave both in the accessibility tree.
     final layout = div(classes: 'layout', [
       _mainPanel(state, routing),
-      _rail(state),
+      _rail(state, routing),
     ]);
     if (!_recoveryPopupOpen) return div(classes: 's4d', [layout]);
     return div(classes: 's4d', [layout, _recoveryDialog(state)]);
@@ -278,11 +277,15 @@ class _StageFourQuestionDevelopmentState
       policyAdopted: routing.policyAdopted,
     );
     return section(classes: 'panel', [
-      h2([Component.text(stageHeading('ai_explanation'))]),
+      // The approved reference names this panel "Question Development &
+      // Preparation" and states its three obligations in one line. The shared
+      // stage vocabulary still supplies the *navigation* name (the stepper and
+      // the breadcrumb leaf), so only this heading changes.
+      h2([Component.text('Question Development & Preparation')]),
       p(classes: 'muted', [
         Component.text(
-          'Review saved questions and their measurements, record your decisions, '
-          'then select questions and intended responses for the questionnaire pool.',
+          'Review and confirm questions, complete Adaptive Design and adopt the '
+          'execution policy.',
         ),
       ]),
       if (state.loading)
@@ -590,25 +593,20 @@ class _StageFourQuestionDevelopmentState
     final view = _preparationView(state);
     final readiness = _readiness(routing);
     return div(classes: 's4d-dash', [
-      div(classes: 's4d-dash__head', [
-        div([
-          h2([Component.text('Question development')]),
-          p(classes: 'muted', [
-            Component.text(
-              'Generate questions, review and confirm them, then complete the '
-              'adaptive design and its execution policy.',
-            ),
-          ]),
-        ]),
+      // Reference `.row`: the dashboard's own name on the left, its verdict on
+      // the right. The panel heading above already names the stage, so this is
+      // a level-3 heading and carries no second subtitle.
+      div(classes: 'row s4d-dash__head', [
+        h3([Component.text('Question development')]),
         _dashStatusChip(view),
       ]),
-      div(classes: 's4d-dash__metrics', [
+      div(classes: 'metrics three s4d-dash__metrics', [
         _dashMetric('Requested', initialized ? '${counts.requested}' : '—'),
         _dashMetric('Saved', initialized ? '${counts.generated}' : '—'),
         _dashMetric('Unresolved', initialized ? '${counts.remaining}' : '—'),
       ]),
       if (!initialized)
-        p(classes: 'muted', [
+        p(classes: 'hint', [
           Component.text(
             'Generation did not initialize, so the server holds no campaign '
             'counts for this attempt. These values are unavailable rather '
@@ -693,14 +691,14 @@ class _StageFourQuestionDevelopmentState
       RoutingDispositionStage.notStarted => 'neutral',
       _ => 'warning',
     };
-    return div(classes: 's4d-dash__readiness', [
+    return div(classes: 'readiness s4d-dash__readiness', [
       div(classes: 's4d-dash__readiness-head', [
         h3([Component.text('Routing disposition readiness')]),
         span(classes: 's4d-dash__chip s4d-dash__chip--$tone', [
           Component.text(readiness.headline),
         ]),
       ]),
-      div(classes: 's4d-dash__metrics', [
+      div(classes: 'metrics four s4d-dash__metrics', [
         _dashMetric(
           'Confirmed',
           readiness.stage == RoutingDispositionStage.readFailed
@@ -708,13 +706,13 @@ class _StageFourQuestionDevelopmentState
               : '${readiness.confirmed}',
         ),
         _dashMetric(
-          'Resolved dispositions',
+          'Resolved',
           readiness.stage == RoutingDispositionStage.readFailed
               ? '—'
               : '${readiness.resolved}',
         ),
         _dashMetric(
-          'Unresolved routing dispositions',
+          'Unresolved',
           readiness.stage == RoutingDispositionStage.readFailed
               ? '—'
               : '${readiness.unresolved}',
@@ -740,7 +738,7 @@ class _StageFourQuestionDevelopmentState
               strong([Component.text('${row.count}')]),
             ]),
         ]),
-      p(classes: 's4d-dash__readiness-note', [
+      p(classes: 'hint s4d-dash__readiness-note', [
         Component.text(readiness.detail),
       ]),
     ]);
@@ -748,20 +746,18 @@ class _StageFourQuestionDevelopmentState
 
   Component _dashStatusChip(AdaptivePreparationViewV2 view) {
     final (label, tone) = switch (view) {
-      AdaptivePreparationViewV2.failed => ('Action needed', 'warning'),
-      AdaptivePreparationViewV2.busy => ('Preparing', 'info'),
-      AdaptivePreparationViewV2.validated => ('Validated', 'success'),
-      AdaptivePreparationViewV2.dropped => ('Incomplete', 'warning'),
-      AdaptivePreparationViewV2.unavailable => ('Unavailable', 'danger'),
-      AdaptivePreparationViewV2.idle => ('Not started', 'neutral'),
+      AdaptivePreparationViewV2.failed => ('Action needed', 'is-warn'),
+      AdaptivePreparationViewV2.busy => ('Preparing', 'is-muted'),
+      AdaptivePreparationViewV2.validated => ('Validated', 'is-done'),
+      AdaptivePreparationViewV2.dropped => ('Incomplete', 'is-warn'),
+      AdaptivePreparationViewV2.unavailable => ('Unavailable', 'is-fail'),
+      AdaptivePreparationViewV2.idle => ('Not started', 'is-muted'),
     };
-    return span(classes: 's4d-dash__chip s4d-dash__chip--$tone', [
-      Component.text(label),
-    ]);
+    return span(classes: 'status-chip $tone', [Component.text(label)]);
   }
 
   Component _dashMetric(String label, String value, {bool flag = false}) =>
-      div(classes: 's4d-dash__metric${flag ? ' is-flag' : ''}', [
+      div(classes: 'metric s4d-dash__metric${flag ? ' is-flag' : ''}', [
         span([Component.text(label)]),
         strong([Component.text(value)]),
       ]);
@@ -2191,12 +2187,49 @@ class _StageFourQuestionDevelopmentState
         state.selectionReady &&
         state.questionsError == null;
     final confirmBlock = state.confirmBlockReason;
+    // The confirmed count is the pool readback's own verdict per question, not
+    // the number currently ticked: the reference's "confirmed" figure names
+    // what the server holds, so a local tick cannot inflate it.
+    final confirmedCount = state.questions
+        .where((question) => question.alreadySelected)
+        .length;
     return div(
       classes: 'subpanel',
       attributes: const {'id': 's4d-generated-questions'},
       [
-        div(classes: 'section-title', [
-          h3([Component.text('Generated questions')]),
+        // Reference section-body header: the selection's name and verdict, the
+        // current revision with the questionnaire ceiling, then the note that
+        // explains why the list below is grouped.
+        div(classes: 'row', [
+          h3([Component.text('Confirmed question selection')]),
+          Stage4SectionStatusChip(
+            questionsSectionIndicator(
+              confirmed: state.confirmed,
+              saved: total,
+              selected: selected,
+            ),
+            asChip: true,
+          ),
+        ]),
+        div(classes: 'row meta', [
+          span([
+            Component.text('Current confirmed revision: '),
+            strong([
+              Component.text('${state.binding?.expectedRevision ?? '—'}'),
+            ]),
+          ]),
+          span([
+            Component.text(
+              '$confirmedCount confirmed / '
+              '$kStage4ConfirmedQuestionnaireMaximum maximum',
+            ),
+          ]),
+        ]),
+        p(classes: 'hint', [
+          Component.text(
+            'Questions are grouped by research objective. Original source '
+            'information remains in the existing question details.',
+          ),
         ]),
       div(
         classes: 'qsummary',
@@ -2340,35 +2373,23 @@ class _StageFourQuestionDevelopmentState
     final objectiveIds = byObjective.keys.toList()..sort();
     return [
       for (final objectiveId in objectiveIds)
-        div(classes: 'qobjective', [
+        div(classes: 'objective qobjective', [
+          // Reference shape: the objective and its question count on one line.
+          // The revision is no longer repeated per objective — it is a property
+          // of the whole selection and is stated once in the section header.
           h4(classes: 'qobjective-title', [
             Component.text(_groupTitle(state, objectiveId)),
-          ]),
-          p(classes: 'hint', [
-            Component.text(_objectiveCountLine(state, byObjective[objectiveId]!)),
+            span(classes: 'muted', [
+              Component.text(
+                ' · ${byObjective[objectiveId]!.length} '
+                'question${byObjective[objectiveId]!.length == 1 ? '' : 's'}',
+              ),
+            ]),
           ]),
           for (final question in byObjective[objectiveId]!)
             _questionCard(state, question),
         ]),
     ];
-  }
-
-  /// `3 questions · 2 selected · current revision 14`.
-  ///
-  /// The revision is the assessment revision these questions belong to, which
-  /// is the one the owner is working on. The revision a question was actually
-  /// generated at is provenance and stays in the card.
-  String _objectiveCountLine(
-    Stage4DevelopmentState state,
-    List<Stage4Question> questions,
-  ) {
-    final selected = questions
-        .where((q) => state.selectedQuestionIds.contains(q.candidateId))
-        .length;
-    final revision = state.binding?.expectedRevision;
-    final count = questions.length;
-    return '$count question${count == 1 ? '' : 's'} · $selected selected'
-        '${revision == null ? '' : ' · current revision $revision'}';
   }
 
   String _groupTitle(Stage4DevelopmentState state, String objectiveId) {
@@ -2428,7 +2449,10 @@ class _StageFourQuestionDevelopmentState
           ),
         ]),
         div(classes: 'qbody', [
-          h4([Component.text(candidate.question)]),
+          // Reference `.question-label`: the stem is the card's primary text.
+          h4(classes: 'question-label', [
+            Component.text(candidate.question),
+          ]),
           div(classes: 'qmeta', [
             span([Component.text(_groupTitle(state, question.objectiveId))]),
             span([
@@ -2439,29 +2463,6 @@ class _StageFourQuestionDevelopmentState
             span([Component.text('Pool: ${_poolLabel(candidate)}')]),
           ]),
           p(classes: 'qprov', [Component.text(_executionLine(candidate))]),
-          // CP-F05: the page is organised by objective, so the provenance that
-          // used to be the grouping key lives here instead. The generation
-          // revision and the source fingerprint are unchanged and still
-          // readable; only their position moved.
-          details(classes: 'qprovenance', [
-            summary([Component.text('More details — generation provenance')]),
-            div(classes: 'qprov-grid', [
-              span([Component.text('Generated at revision')]),
-              strong([
-                Component.text('${candidate.assessmentRevision}'),
-              ]),
-              span([Component.text('Source fingerprint')]),
-              strong([
-                Component.text(
-                  candidate.contextPacketHash?.isNotEmpty == true
-                      ? _shortId(candidate.contextPacketHash!)
-                      : 'Not recorded',
-                ),
-              ]),
-              span([Component.text('Candidate record')]),
-              strong([Component.text(_shortId(candidate.candidateId))]),
-            ]),
-          ]),
         ]),
         if (candidate.compatibility['advisory_only'] == true)
           p(classes: 'qapplicability', [
@@ -2573,8 +2574,25 @@ class _StageFourQuestionDevelopmentState
               ]),
             ],
           ),
-        details(classes: 'qdetails', [
+        // One technical block per card, as the reference draws it. The
+        // provenance that used to be a second "More details" disclosure lives
+        // here as the first grid, so a card has exactly one place to look.
+        details(classes: 'technical qdetails qprovenance', [
           summary([Component.text('More details')]),
+          div(classes: 'qprov-grid', [
+            span([Component.text('Generated at revision')]),
+            strong([Component.text('${candidate.assessmentRevision}')]),
+            span([Component.text('Source fingerprint')]),
+            strong([
+              Component.text(
+                candidate.contextPacketHash?.isNotEmpty == true
+                    ? _shortId(candidate.contextPacketHash!)
+                    : 'Not recorded',
+              ),
+            ]),
+            span([Component.text('Candidate record')]),
+            strong([Component.text(_shortId(candidate.candidateId))]),
+          ]),
           p([Component.text('Question identity: ${candidate.candidateId}')]),
           p([
             Component.text('Applicability: ${_applicabilityLabel(candidate)}'),
@@ -2954,11 +2972,15 @@ class _StageFourQuestionDevelopmentState
   }
 
   Component _checklistRow(String label, bool complete, {bool active = false}) {
+    // Reference wording: a row is verified or it is not. "In progress" is kept
+    // for the one case the reference does not model — a read or an owner action
+    // is literally in flight — because claiming "not verified" mid-request
+    // would be a different, and wrong, statement.
     final status = complete
-        ? 'Completed'
+        ? 'Verified'
         : active
         ? 'In progress'
-        : 'Pending';
+        : 'Not verified';
     return div(
       // Reference `.checkitem` alongside the existing row class: the approved
       // treatment is applied without removing the stage's own semantics.
@@ -2973,15 +2995,7 @@ class _StageFourQuestionDevelopmentState
         span(
           classes: 'completion-indicator mark',
           attributes: {'aria-hidden': 'true'},
-          [
-            Component.text(
-              complete
-                  ? '✓'
-                  : active
-                  ? '…'
-                  : '○',
-            ),
-          ],
+          [Component.text(complete ? '✓' : active ? '…' : '–')],
         ),
         span(classes: 'checklist-label', [Component.text(label)]),
         small(classes: 'check-state', [Component.text(status)]),
@@ -2994,7 +3008,12 @@ class _StageFourQuestionDevelopmentState
   /// Same containers and class names as the loaded rail, so the swap keeps the
   /// column's width, padding and gap instead of collapsing the layout.
   Component _railLoading() => aside(classes: 'panel sticky', [
-    h2([Component.text('Question development')]),
+    h3([Component.text('Stage 4 completion')]),
+    p(classes: 'hint', [
+      Component.text(
+        'Current server readiness, not the presence of generated data.',
+      ),
+    ]),
     loadingState(
       'Loading your objectives and saved questions…',
       mode: LoadingMode.skeleton,
@@ -3004,7 +3023,10 @@ class _StageFourQuestionDevelopmentState
     ),
   ]);
 
-  Component _rail(Stage4DevelopmentState state) {
+  Component _rail(
+    Stage4DevelopmentState state,
+    Stage4AdaptiveRoutingState routing,
+  ) {
     // Initial loading renders the rail's own shell and skeletons only. The
     // populated rail states counters, a checklist of ticked/unticked steps and
     // a "Continue to Stage 5" control — every one of which is a claim about a
@@ -3031,21 +3053,41 @@ class _StageFourQuestionDevelopmentState
     final consent =
         state.consentRequired == null &&
         (state.consentGrantedFor != null || batch?.dispatchesModel == true);
+    // Rows 7 and 8 read the same section indicators the section headers do, so
+    // the checklist cannot claim a section is done while its own header says
+    // otherwise. Nothing here re-derives completion.
+    final readiness = _readiness(routing);
+    final adaptive = adaptiveSectionIndicator(
+      designValidated: _designValidated(state),
+      confirmed: state.confirmed,
+      readiness: readiness,
+      poolPolicy: routing.poolPolicy,
+    );
+    final policy = policySectionIndicator(
+      designValidated: _designValidated(state),
+      confirmed: state.confirmed,
+      readiness: readiness,
+      poolPolicy: routing.poolPolicy,
+      contractReadError: routing.sourceErrors['contract'],
+      executionContract: routing.executionContract,
+      policyAdopted: routing.policyAdopted,
+    );
+    // "Saved and reviewed" means every saved question carries a recorded
+    // review, whatever its decision. A rejected question is reviewed; requiring
+    // approval would leave the row permanently unticked once anything is
+    // rejected.
+    final questionsReviewed =
+        state.questions.isNotEmpty &&
+        state.questions.every((question) => question.candidate.review.reviewed);
     return aside(classes: 'panel sticky', [
-      h2([Component.text('Question development')]),
-      _railRow('Permanent objectives', '${set.permanentCount}'),
-      if (set.approvedAdditionalCount > 0)
-        _railRow(
-          'Approved additional objectives',
-          '${set.approvedAdditionalCount}',
+      h3([Component.text('Stage 4 completion')]),
+      p(classes: 'hint', [
+        Component.text(
+          'Current server readiness, not the presence of generated data.',
         ),
-      _railRow(
-        'Selected for generation',
-        '${state.selectedObjectiveIds.length} / ${set.objectives.length}',
-      ),
-      ..._requiredInputDisplay(state),
+      ]),
       div(
-        classes: 'workflow-checklist',
+        classes: 'checklist workflow-checklist',
         attributes: {'role': 'list'},
         [
           _checklistRow(
@@ -3054,26 +3096,17 @@ class _StageFourQuestionDevelopmentState
             active: state.loading,
           ),
           _checklistRow(
-            'Research objectives selected',
+            'Research objectives confirmed',
             state.selectedObjectiveIds.isNotEmpty,
           ),
           _checklistRow(
-            'AI consent approved',
+            'AI execution authorization satisfied',
             consent,
             active: state.consentBusy,
           ),
+          _checklistRow('Questions saved and reviewed', questionsReviewed),
           _checklistRow(
-            'Questionnaire preparation completed',
-            preparationComplete,
-            active: !preparationComplete &&
-                (state.generating || state.confirming),
-          ),
-          _checklistRow(
-            'Questions reviewed and selected',
-            selected.isNotEmpty && selected.every((q) => q.approvedForReview),
-          ),
-          _checklistRow(
-            'Expected responses completed',
+            'Expected responses recorded',
             selected.isNotEmpty && state.selectionReady,
           ),
           _checklistRow(
@@ -3081,35 +3114,111 @@ class _StageFourQuestionDevelopmentState
             state.confirmed && selected.isNotEmpty,
             active: state.confirming,
           ),
+          _checklistRow(
+            'Adaptive Design completed',
+            adaptive.isCompleted,
+            active: routing.busy != null,
+          ),
+          _checklistRow(
+            'EGD-CS execution policy adopted',
+            policy.isCompleted,
+            active: routing.busy != null,
+          ),
+          // Own requirement kept separate from the section indicators: the
+          // server's Stage 4 verdict, never a receipt from a generation pass.
+          _checklistRow(
+            'Authoritative Stage 4 readiness',
+            preparationComplete,
+            active: !preparationComplete &&
+                (state.generating || state.confirming),
+          ),
         ],
       ),
-      hr(),
-      if (state.generating) ...[
-        // The single generation progress bar lives in the integrated panel.
-        // Repeating it here produced two blue bars for one campaign.
-        loadingState(
-          'Generation activity is running…',
-          detail: _activeRoundDetail(state),
-          classes: 's4d-loading s4d-loading--quiet',
-        ),
-        _railRow(
-          'Completed executable requests',
-          planned == null ? 'Awaiting campaign status' : '$terminal / $planned',
-        ),
-        _railRow(
-          'Newly persisted questions',
-          '${state.recovery?.persisted ?? batch?.questionsReturned ?? 0}',
-        ),
-      ] else ...[
-        _railRow('Generated questions', '${state.questions.length}'),
-        _railRow('Selected questions', '${state.selectedQuestionIds.length}'),
-        _railRow(
-          'Confirmed questions',
-          '${state.questions.where((q) => q.alreadySelected).length}',
-        ),
-      ],
-      details(classes: 'technical-details', [
+      button(
+        classes: 'primary full',
+        attributes: {
+          'type': 'button',
+          // `confirmed` is the pool readback's verdict for the current ticked
+          // set, so this is the server's answer, not this page's claim. An
+          // empty selection cannot enable it: nothing has been confirmed.
+          if (!state.confirmed ||
+              state.selectedQuestionIds.isEmpty ||
+              !preparationComplete ||
+              _preparationDropped ||
+              component.onContinue == null) ...{
+            'disabled': 'true',
+            'title': state.selectedQuestionIds.isEmpty
+                ? 'Tick the questions to use, then confirm them.'
+                : _preparationDropped
+                ? 'Resume preparation before continuing.'
+                : !preparationComplete
+                ? 'The server has not completed Stage 4 preparation yet.'
+                : 'The confirmed-question-pool readback does not yet hold '
+                      'every ticked question. Re-confirm the ones named above.',
+          },
+        },
+        events: events(onClick: component.onContinue),
+        [Component.text('Continue to Stage 5 →')],
+      ),
+      p(
+        classes: 'hint nav-note demo',
+        attributes: const {'role': 'status'},
+        [
+          Component.text(
+            state.confirmed
+                ? 'The server holds every ticked question in its confirmed '
+                      'pool. Stage 5 composes the questionnaire from those '
+                      'records, not from this page.'
+                : state.selectedQuestionIds.isEmpty
+                ? 'Tick the questions to use and confirm them to enable the '
+                      'continuation.'
+                : 'Not every ticked question is in the confirmed pool yet. '
+                      'Re-confirm; the questions named above are the ones '
+                      'missing.',
+          ),
+        ],
+      ),
+      // Everything below is measurement and provenance. The reference draws the
+      // rail as a checklist and one continuation control, so these values keep
+      // their exact wording behind the same disclosure the rest of the stage
+      // uses instead of competing with the checklist.
+      details(classes: 'technical technical-details', [
         summary([Component.text('More details')]),
+        _railRow('Permanent objectives', '${set.permanentCount}'),
+        if (set.approvedAdditionalCount > 0)
+          _railRow(
+            'Approved additional objectives',
+            '${set.approvedAdditionalCount}',
+          ),
+        _railRow(
+          'Selected for generation',
+          '${state.selectedObjectiveIds.length} / ${set.objectives.length}',
+        ),
+        ..._requiredInputDisplay(state),
+        if (state.generating) ...[
+          // The single generation progress bar lives in the integrated panel.
+          // Repeating it here produced two blue bars for one campaign.
+          loadingState(
+            'Generation activity is running…',
+            detail: _activeRoundDetail(state),
+            classes: 's4d-loading s4d-loading--quiet',
+          ),
+          _railRow(
+            'Completed executable requests',
+            planned == null ? 'Awaiting campaign status' : '$terminal / $planned',
+          ),
+          _railRow(
+            'Newly persisted questions',
+            '${state.recovery?.persisted ?? batch?.questionsReturned ?? 0}',
+          ),
+        ] else ...[
+          _railRow('Generated questions', '${state.questions.length}'),
+          _railRow('Selected questions', '${state.selectedQuestionIds.length}'),
+          _railRow(
+            'Confirmed questions',
+            '${state.questions.where((q) => q.alreadySelected).length}',
+          ),
+        ],
         if (state.generationMessage != null)
           p(classes: 'hint', [Component.text(state.generationMessage!)]),
 
@@ -3149,50 +3258,6 @@ class _StageFourQuestionDevelopmentState
           Component.text('Stage 4 build $kStage4BuildStamp'),
         ]),
       ]),
-      button(
-        classes: 'primary full',
-        attributes: {
-          'type': 'button',
-          // `confirmed` is the pool readback's verdict for the current ticked
-          // set, so this is the server's answer, not this page's claim. An
-          // empty selection cannot enable it: nothing has been confirmed.
-          if (!state.confirmed ||
-              state.selectedQuestionIds.isEmpty ||
-              !preparationComplete ||
-              _preparationDropped ||
-              component.onContinue == null) ...{
-            'disabled': 'true',
-            'title': state.selectedQuestionIds.isEmpty
-                ? 'Tick the questions to use, then confirm them.'
-                : _preparationDropped
-                ? 'Resume preparation before continuing.'
-                : !preparationComplete
-                ? 'The server has not completed Stage 4 preparation yet.'
-                : 'The confirmed-question-pool readback does not yet hold '
-                      'every ticked question. Re-confirm the ones named above.',
-          },
-        },
-        events: events(onClick: component.onContinue),
-        [Component.text('Continue to Stage 5 →')],
-      ),
-      p(
-        classes: 'demo',
-        attributes: const {'role': 'status'},
-        [
-          Component.text(
-            state.confirmed
-                ? 'The server holds every ticked question in its confirmed '
-                      'pool. Stage 5 composes the questionnaire from those '
-                      'records, not from this page.'
-                : state.selectedQuestionIds.isEmpty
-                ? 'Tick the questions to use and confirm them to enable the '
-                      'continuation.'
-                : 'Not every ticked question is in the confirmed pool yet. '
-                      'Re-confirm; the questions named above are the ones '
-                      'missing.',
-          ),
-        ],
-      ),
     ]);
   }
 

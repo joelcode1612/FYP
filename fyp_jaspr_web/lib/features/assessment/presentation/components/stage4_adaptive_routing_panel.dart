@@ -75,9 +75,9 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       // and review over the confirmed pool — followed by the EGD-CS execution
       // policy as Section 3 inside the same panel. Section 1 (question
       // generation and review) lives above in the development surface.
-      div(classes: 's4d-ar__head', [
+      div(classes: 'section-heading s4d-ar__head', [
         div([
-          p(classes: 'muted', [
+          p(classes: 'eyebrow', [
             Component.text(
               routingSection == Stage4RoutingSection.design
                   ? 'Section 2 — Adaptive design generation and review'
@@ -222,9 +222,14 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       // are read from `reuse_existing_results` and `outdated_result_count`,
       // never inferred from the presence of a design card.
       if (state.reuseExistingResults)
-        div(classes: 's4d-ar__reuse', [
-          strong([Component.text('Existing routing results are current')]),
-          p([
+        div(classes: 'flow-block s4d-ar__reuse', [
+          // Reference `.info-copy`: the verdict is a sentence in the accent
+          // colour, not a bold banner, because it is a statement of fact about
+          // the current pool rather than an alert.
+          p(classes: 'info-copy', [
+            Component.text('Existing routing results are current'),
+          ]),
+          p(classes: 'hint', [
             Component.text(
               state.wholePoolReady
                   ? 'All current routing dispositions are resolved. No further '
@@ -234,7 +239,8 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
             ),
           ]),
           ..._reuseCounts(state),
-        ]),      if (state.outdatedResultCount > 0)
+        ]),
+      if (state.outdatedResultCount > 0)
         div(classes: 's4d-ar__gate', [
           strong([Component.text('Earlier routing results are outdated')]),
           p([
@@ -644,8 +650,11 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   /// 2. **Branching and skip are derived, not inferred.** The authoritative
   ///    pattern contract (`adaptive_pattern_status.dart`, functional track)
   ///    now exposes structured transition evidence on the design cards:
-  ///    P02 counts answer-option branch points, P03 counts applied exclusion
-  ///    gates, and the two are reported separately.
+  ///    P02 counts branch points — a prerequisite question whose *distinct*
+  ///    conditions reach different downstream questions, whether those
+  ///    conditions are direct answer options or governed derived
+  ///    applicability facts — P03 counts applied exclusion gates, and the two
+  ///    are reported separately.
   ///
   /// Every status string comes from `deriveAdaptivePatternStatus`; this panel
   /// composes nothing.
@@ -865,8 +874,12 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
           ),
         ]),
         if (blockers.isEmpty)
-          p(classes: 's4d-ar__ok', [
-            Component.text('No execution-contract blocker is reported by the server.'),
+          p(classes: 'hint', [
+            Component.text(
+              'No execution-contract blocker is reported by the server. '
+              'Publication and respondent authorization remain separate '
+              'operations.',
+            ),
           ])
         else
           _blockers(blockers),
@@ -910,7 +923,7 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     final independent = state.designs.where((d) => d.independent).length;
     final conditional = state.designs.length - independent;
     return [
-      div(classes: 's4d-ar__metrics', [
+      div(classes: 'metrics two s4d-ar__metrics', [
         _metric('Independent questions', '$independent'),
         _metric('Conditional follow-ups', '$conditional'),
       ]),
@@ -918,7 +931,7 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
   }
 
   Component _metric(String label, String value) => div(
-    classes: 's4d-ar__metric',
+    classes: 'metric s4d-ar__metric',
     [
       span([Component.text(label)]),
       strong([Component.text(value)]),

@@ -584,7 +584,11 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
                                   objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes,feedback=feedback)
     if not requests: raise WorkflowHeld('LEGACY_QG_NO_EXECUTABLE_REQUESTS')
-    model=model or provider.MODEL
+    # The owner's selected default, not the EE-01 explanation constant: that one
+    # is sealed into stored explanation identities and must not move.
+    # Consent and dispatch must resolve the same default; see
+    # qg_v7_execution.default_qg_model().
+    model=model or permissions.default_qg_model()
     if model not in ALLOWED_MODELS: raise WorkflowHeld('LEGACY_QG_MODEL_NOT_AUTHORIZED')
     if not config.tokenharbor_available(): raise WorkflowHeld('PROVIDER_NOT_CONFIGURED')
     adaptive=adaptive_enabled()

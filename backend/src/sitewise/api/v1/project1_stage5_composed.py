@@ -74,80 +74,45 @@ def _refused(code: str, status: int = 409) -> HTTPException:
     return HTTPException(status_code=status, detail={'code': code})
 
 
-#: Detail text for each derived dynamic blocker. Kept beside the codes so a
-#: consumer never has to guess what a blocker means.
-_DYNAMIC_BLOCKER_DETAIL = {
-    'COMPOSITION_INVALID': 'The composed dynamic document failed its own validation.',
-    'UNRESOLVED_REQUIREMENTS': 'The composed dynamic document still has unresolved requirements.',
-    'NO_CONFIRMED_QUESTION': 'No confirmed question is in the pool.',
-    'ADDITIONAL_NOT_APPROVED': 'A confirmed question is not approved for review.',
-    'CQ_PUBLICATION_REQUIRED': 'No persisted release exists for this exact revision and manifest.',
-}
-
-
 def _dynamic_readiness(composed: dict, *, assessment_id: UUID, revision: int,
-                       actor_id: UUID) -> dict:
-    """Derive publication readiness for a confirmed dynamic (v7) instrument.
+                       actor_id: UUID, confirmation_id: UUID) -> dict:
+    """Attach the authoritative seven-requirement verdict to the document.
 
     ``questionnaire_readiness.derive`` judges a fixed-core Q01-Q13 document: its
     QR-01 asks for a populated governed core and its QR-03 asks each additional
     question to carry a legacy authorising objective. A dynamic instrument has
-    neither, so running it here would report every admitted v7 question as
-    unauthorised -- a false verdict, not a stricter one. Readiness is therefore
-    derived from the dynamic chain instead: a valid, fully approved composition
-    plus a persisted release for this exact revision.
+    neither, so running it here reported every admitted v7 question as
+    unauthorised -- a false verdict, not a stricter one.
 
-    Returning the composition's constant placeholder instead made a published,
-    adopted questionnaire report ``ready: false`` with the blocker
-    ``USE_CURRENT_PUBLICATION_AUTHORITY`` for ever, which is what the Stage 4/5
-    panels displayed after a successful publication.
+    The replacement is not a second readiness engine. It is the *same* verdict the
+    publication route returns (``publication_readiness_v2``), so the Stage 5 panel
+    and the Publish button can never disagree about whether the document may be
+    written. ``ready`` is that verdict's ``eligible``; the flat ``blockers`` and
+    ``reasons`` keys are kept because existing consumers read them, and each
+    blocker now names the requirement it belongs to.
     """
-    counts = composed.get('counts') or {}
-    validation = composed.get('validation') or {}
-    reasons = []
-    if validation.get('status') != 'VALID' or validation.get('errors'):
-        reasons.append('COMPOSITION_INVALID')
-    if composed.get('unresolved_requirements'):
-        reasons.append('UNRESOLVED_REQUIREMENTS')
-    if not (counts.get('additional') or 0):
-        reasons.append('NO_CONFIRMED_QUESTION')
-    elif (counts.get('approved_additional') or 0) != (counts.get('additional') or 0):
-        reasons.append('ADDITIONAL_NOT_APPROVED')
+    from sitewise.services import publication_readiness_v2 as readiness
 
-    # A read failure is reported as such; it is never "not published".
-    published = {}
-    source_state = 'UNAVAILABLE'
-    try:
-        from sitewise.services import cq_publication_metadata
-        metadata = cq_publication_metadata.publication_metadata(actor_id, assessment_id)
-        if metadata.get('state') == 'AVAILABLE':
-            published = (metadata.get('assessments') or {}).get(str(assessment_id)) or {}
-            source_state = published.get('state') or 'NOT_PUBLISHED'
-    except Exception as exc:  # noqa: BLE001 - reporting must not fail the document
-        source_state = 'UNAVAILABLE'
-        published = {'detail': type(exc).__name__}
-
-    if source_state != 'PUBLISHED' or not published.get('is_current_for_revision'):
-        reasons.append('CQ_PUBLICATION_REQUIRED')
-
+    verdict = readiness.verify(actor_id=actor_id, assessment_id=assessment_id,
+                               revision=revision, confirmation_id=confirmation_id)
     composed['publication_readiness'] = {
-        'ready': not reasons,
+        'ready': verdict['eligible'],
         'fielding_authorized': False,
-        'blockers': [{'code': r, 'detail': _DYNAMIC_BLOCKER_DETAIL.get(r, r)}
-                     for r in reasons],
-        'reasons': reasons,
-        'basis': 'DYNAMIC_CONFIRMED_POOL',
-        'publication_state': source_state,
-        'release_id': published.get('release_id'),
-        'manifest_hash': published.get('manifest_hash'),
-        'published_at_revision': published.get('published_at_revision'),
-        'current_revision': revision,
+        'blockers': verdict['blockers'],
+        'reasons': [row['id'] for row in verdict['requirements']
+                    if row['status'] != readiness.SATISFIED],
+        'basis': 'PUBLICATION_REQUIREMENTS_V2',
+        'contract_version': verdict['contract_version'],
+        'verdict': verdict['verdict'],
+        'satisfied_count': verdict['satisfied_count'],
+        'total': verdict['total'],
+        'requirements': verdict['requirements'],
+        'verification': verdict['verification'],
         'detail': (
-            'Readiness for a confirmed dynamic instrument is derived from its own '
-            'authority chain: a valid composition whose confirmed questions are all '
-            'approved, plus a persisted release for this exact revision and '
-            'manifest. Publication and fielding remain separate owner decisions, so '
-            'fielding_authorized stays false here.'
+            'Readiness is the seven PUB-V2 requirements, verified from the confirmed '
+            'pool, the compiled execution design, the release manifest and the '
+            'publication service. Publication and fielding remain separate owner '
+            'decisions, so fielding_authorized stays false here.'
         ),
     }
     return composed
@@ -239,7 +204,8 @@ def composed_questionnaire(
         return _dynamic_readiness(
             composition.compose_confirmed_dynamic(pool,revision=expected_revision,
                                                  confirmation_id=confirmation_id),
-            assessment_id=assessment_id, revision=expected_revision, actor_id=user.user_id)
+            assessment_id=assessment_id, revision=expected_revision,
+            actor_id=user.user_id, confirmation_id=confirmation_id)
     try:
         populated = PreviewQuestionCatalogue.load().populate(values)
     except PreviewCatalogueError as exc:

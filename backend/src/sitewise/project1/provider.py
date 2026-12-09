@@ -13,6 +13,21 @@ from sitewise.project1.contracts import WorkflowHeld
 
 ENDPOINT = 'https://tokenharbor.ai/v1/chat/completions'
 MODEL = 'deepseek-v4.1-flash-1017'
+
+
+def dispatch_model() -> str:
+    """The model a *new* dispatch asks for.
+
+    ``MODEL`` is the sealed identity: stored routing authorizations, consents and
+    disclosures name it, and their digests stop verifying if it is rewritten. A
+    deployment that must run on a different (for example free) tier therefore
+    changes ``settings.ar_pool_model`` instead, and every historical record keeps
+    verifying against the constant it was created under.
+    """
+    configured = getattr(core_config.settings, 'ar_pool_model', '') or ''
+    return configured or MODEL
+
+
 MAX_RESPONSE_BYTES = 128_000
 #: Hard refusal threshold for the serialized request body. Named rather than
 #: inline so the pre-dispatch spending bound and the adapter agree on one number.

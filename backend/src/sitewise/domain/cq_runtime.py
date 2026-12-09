@@ -90,6 +90,12 @@ REFUSAL_MESSAGES: dict[str, str] = {
         'The campaign for this release could not be bound.',
     'CQ_PUBLICATION_STALE_PREVIEW':
         'The questionnaire changed since it was previewed.',
+    'CQ_PUBLICATION_REQUIREMENTS_NOT_SATISFIED':
+        'One or more of the seven publication requirements is not satisfied. '
+        'Nothing was published. The outstanding requirements are listed below, '
+        'each with the reason it failed and the action that clears it.',
+    'CQ_PUBLICATION_TARGET_INVALID':
+        'The respondent target must be a whole number between 1 and 9999.',
     # -- fielding ----------------------------------------------------------
     # The most common refusal in a held deployment, and until now the one with no
     # sentence of its own: it fell through to the generic fallback, so "this

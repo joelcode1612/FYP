@@ -117,7 +117,12 @@ void main() {
 
       expect(status.appliedConditionalRules, hasLength(1));
       expect(status.p03SkipLogic, contains('1 question gate(s)'));
-      expect(status.p02ConditionalBranching, contains('no answer-option branch point'));
+      // The copy must not narrow P02 to answer options: since DEF-01 a branch
+      // may also be formed by a derived applicability fact, so the honest
+      // statement is that no prerequisite *differentiates* two targets.
+      expect(status.p02ConditionalBranching, contains('no branch point'));
+      expect(status.p02ConditionalBranching,
+          isNot(contains('answer-option branch point')));
       expect(status.branchPointParents, isEmpty);
     });
 
@@ -142,7 +147,11 @@ void main() {
 
       expect(status.branchPointParents, ['v7:q1']);
       expect(status.p02ConditionalBranching,
-          contains('1 answer-option branch point(s)'));
+          contains('1 branch point(s)'));
+      // No derived applicability fact participates in this design, so the
+      // provenance suffix must be absent rather than reporting "0 facts".
+      expect(status.p02ConditionalBranching,
+          isNot(contains('derived applicability fact')));
       expect(status.p03SkipLogic, contains('2 question gate(s)'));
     });
   });
@@ -282,6 +291,305 @@ void main() {
 
       expect(status.p05NormalCompletion,
           'Pool fully dispositioned — execution policy not yet adopted');
+    });
+  });
+
+  // DEF-01: the branch contract between the backend's derived-fact provenance
+  // and this classifier. A derived applicability fact is a governed projection
+  // of one prerequisite question's codebook, so it carries the same branch
+  // evidence as a direct answer-option condition — and, like a direct
+  // condition, it only creates a branch when *different* conditions on the
+  // same prerequisite reach *different* downstream questions.
+  group('branch detection covers direct and derived conditions', () {
+    /// A rule gated by a governed derived Boolean fact.
+    Map<String, dynamic> derivedRule({
+      required String target,
+      String parent = 'v7:q1',
+      String factId = 'DERIVED_REPORTED_DIFFICULTY',
+      String operator = 'IS_TRUE',
+      List<String> codes = const ['VERY_DIFFICULT', 'SOMEWHAT_DIFFICULT'],
+      String effect = 'ADMIT',
+    }) {
+      return {
+        'routing_effects': [
+          {'question_id': target, 'effect': effect},
+        ],
+        'logical_operator': 'ALL',
+        'conditions': [
+          {
+            'fact': factId,
+            'kind': 'DERIVED_FACT',
+            'derived_fact_id': factId,
+            'question_id': parent,
+            'codes': codes,
+            'operator': operator,
+          },
+        ],
+      };
+    }
+
+    test('a derived applicability fact is attributed to its prerequisite', () {
+      final rules = appliedConditionalRulesOf([
+        _design(designId: 'd1', provenance: derivedRule(target: 'v7:q2')),
+      ]);
+
+      expect(rules, hasLength(1));
+      final condition = rules.single.conditions.single;
+      expect(condition.kind, 'DERIVED_FACT');
+      expect(condition.questionId, 'v7:q1');
+      expect(condition.derivedFactId, 'DERIVED_REPORTED_DIFFICULTY');
+      expect(condition.codes, ['VERY_DIFFICULT', 'SOMEWHAT_DIFFICULT']);
+      expect(condition.isAffirmativeAnswerCondition, isTrue);
+      expect(
+        rules.single.parentAnswerConditions.map((c) => c.signature),
+        ['v7:q1|FACT:DERIVED_REPORTED_DIFFICULTY'],
+      );
+    });
+
+    test('two different derived conditions on one prerequisite branch', () {
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'd1',
+            questions: ['v7:q2'],
+            provenance: derivedRule(target: 'v7:q2'),
+          ),
+          _design(
+            designId: 'd2',
+            questions: ['v7:q3'],
+            provenance: derivedRule(
+              target: 'v7:q3',
+              factId: 'DERIVED_VERY_DIFFICULT_ONLY',
+              codes: const ['VERY_DIFFICULT'],
+            ),
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.branchPointParents, ['v7:q1']);
+      expect(status.p02ConditionalBranching, contains('branch point'));
+      expect(
+        status.p02ConditionalBranching,
+        contains('2 derived applicability fact(s)'),
+      );
+    });
+
+    test('a direct condition and a derived fact can form a branch', () {
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'direct',
+            questions: ['v7:q2'],
+            provenance: _ruleProvenance(code: 'TAKEAWAY', target: 'v7:q2'),
+          ),
+          _design(
+            designId: 'derived',
+            questions: ['v7:q3'],
+            provenance: derivedRule(target: 'v7:q3'),
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.branchPointParents, ['v7:q1']);
+      expect(status.p02ConditionalBranching, contains('branch point'));
+    });
+
+    test('direct answer-option branching is still detected', () {
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'd1',
+            questions: ['v7:q2'],
+            provenance: _ruleProvenance(code: 'DINE_IN', target: 'v7:q2'),
+          ),
+          _design(
+            designId: 'd2',
+            questions: ['v7:q3'],
+            provenance: _ruleProvenance(code: 'TAKEAWAY', target: 'v7:q3'),
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.branchPointParents, ['v7:q1']);
+      expect(status.appliedConditionalRules, hasLength(2));
+    });
+
+    test('identical conditions on two follow-ups are one gate, not a branch',
+        () {
+      // The Setia Alam seating and quick-collection follow-ups are both gated
+      // by the same "dine in or no preference" / "takeaway or no preference"
+      // style condition. They are shown together, so the prerequisite does not
+      // differentiate them and P02 must not claim a branch point.
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'seating',
+            questions: ['v7:q2'],
+            provenance: derivedRule(target: 'v7:q2'),
+          ),
+          _design(
+            designId: 'quick-collection',
+            questions: ['v7:q3'],
+            provenance: derivedRule(target: 'v7:q3'),
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.appliedConditionalRules, hasLength(2));
+      expect(status.branchPointParents, isEmpty);
+      expect(
+        status.p02ConditionalBranching,
+        contains('no branch point'),
+      );
+      // P03 still reports both exclusion gates: the same condition applied to
+      // two questions is two gates, even though it is one branch-free rule.
+      expect(status.p03SkipLogic, contains('2 question gate(s)'));
+    });
+
+    test('two identical direct conditions are not a branch either', () {
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'd1',
+            questions: ['v7:q2'],
+            provenance: _ruleProvenance(code: 'DINE_IN', target: 'v7:q2'),
+          ),
+          _design(
+            designId: 'd2',
+            questions: ['v7:q3'],
+            provenance: _ruleProvenance(code: 'DINE_IN', target: 'v7:q3'),
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.branchPointParents, isEmpty);
+      expect(status.p02ConditionalBranching, contains('no branch point'));
+    });
+
+    test('an unattributable fact is never asserted against a null question',
+        () {
+      // A legacy fixed fact carries no question reference. It must not be
+      // guessed into a branch, and it must not crash the classifier.
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'legacy',
+            questions: ['v7:q2'],
+            provenance: {
+              'routing_effects': [
+                {'question_id': 'v7:q2', 'effect': 'ADMIT'},
+              ],
+              'logical_operator': 'ALL',
+              'conditions': [
+                {'fact': 'SOME_LEGACY_FACT', 'kind': 'OTHER_FACT'},
+              ],
+            },
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.appliedConditionalRules, hasLength(1));
+      expect(status.appliedConditionalRules.single.parentAnswerConditions,
+          isEmpty);
+      expect(status.branchPointParents, isEmpty);
+      expect(status.p03SkipLogic, contains('1 question gate(s)'));
+    });
+
+    test('a negated derived fact is not read as an admission condition', () {
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'negated',
+            questions: ['v7:q2'],
+            provenance: derivedRule(
+              target: 'v7:q2',
+              operator: 'IS_FALSE',
+            ),
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.appliedConditionalRules, hasLength(1));
+      expect(status.appliedConditionalRules.single.parentAnswerConditions,
+          isEmpty);
+      expect(status.branchPointParents, isEmpty);
+    });
+
+    test('a stale derived rule contributes no branch evidence', () {
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'stale',
+            applied: false,
+            questions: ['v7:q2'],
+            provenance: derivedRule(target: 'v7:q2'),
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.appliedConditionalRules, isEmpty);
+      expect(status.branchPointParents, isEmpty);
+    });
+
+    test('independent-only designs claim no conditional pattern', () {
+      final status = deriveAdaptivePatternStatus(
+        designs: [
+          _design(
+            designId: 'ind-1',
+            kind: 'INDEPENDENT_QUESTION',
+            questions: ['v7:q2'],
+            provenance: const {'conditions': <Map<String, dynamic>>[]},
+          ),
+          _design(
+            designId: 'ind-2',
+            kind: 'INDEPENDENT_QUESTION',
+            questions: ['v7:q3'],
+            provenance: const {'conditions': <Map<String, dynamic>>[]},
+          ),
+        ],
+        executionContract: null,
+        preparedPolicy: null,
+        wholePoolReady: false,
+        contractReadFailed: false,
+      );
+
+      expect(status.appliedConditionalRules, isEmpty);
+      expect(status.branchPointParents, isEmpty);
+      expect(status.independentConfirmedCount, 2);
+      expect(status.p03SkipLogic, 'Not present in this design yet');
+      expect(status.p02ConditionalBranching, 'No applied conditional rules');
     });
   });
 }

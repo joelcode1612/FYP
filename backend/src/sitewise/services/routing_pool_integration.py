@@ -318,7 +318,7 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
     from sitewise.core.config import settings
     from sitewise.project1.contracts import digest
     result=prepare(engine,actor_id=actor_id,assessment_id=assessment_id,expected_revision=expected_revision)
-    prompt=result['prompt'];terms=consent.rd_pool_disclosure(endpoint=provider.ENDPOINT,model=provider.MODEL)
+    prompt=result['prompt'];terms=consent.rd_pool_disclosure(endpoint=provider.ENDPOINT,model=provider.dispatch_model())
     context_digest=(prompt['context'].get('source_fingerprint')
                     if prompt and isinstance(prompt.get('context'),dict) else None)
     context_digest=context_digest or result.get('adaptive_context_digest')
@@ -333,7 +333,7 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
         'request_prompt_sha256':prompt['prompt_sha256'] if prompt else None,
         'adaptive_application':bool(result.get('adaptive_application')),
         'packet_sha256':digest(prompt['context']) if prompt else None,
-        'provider':terms['provider'],'endpoint':provider.ENDPOINT,'model':provider.MODEL,
+        'provider':terms['provider'],'endpoint':provider.ENDPOINT,'model':provider.dispatch_model(),
         'maximum_calls':1,'maximum_input_bytes':settings.ar_max_input_bytes,
         'maximum_output_tokens':(10000 if result.get('adaptive_application') else 8000),
         'timeout_seconds':(120 if result.get('adaptive_application') else 90),
@@ -353,7 +353,7 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
         # Same serialization and structured response wrapper as TokenHarbor.
         messages=(prompt.get('messages') if isinstance(prompt,dict) else None) \
                  or result.get('prompt_messages')
-        payload={'model':provider.MODEL,'messages':messages,'temperature':0,
+        payload={'model':provider.dispatch_model(),'messages':messages,'temperature':0,
             'max_tokens':manifest['maximum_output_tokens'],'stream':False,
             'response_format':{'type':'json_schema',
             'json_schema':{'name':'RoutingDesignResponse','strict':True,'schema':prompt['response_schema']}}}

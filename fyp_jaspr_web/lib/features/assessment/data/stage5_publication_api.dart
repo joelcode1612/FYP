@@ -184,9 +184,17 @@ class PublicationBlocker {
     required this.code,
     this.message,
     this.items = const <PublicationBlockerItem>[],
+    this.requirement,
   });
 
   final String code;
+
+  /// The PUB-V2 requirement this refusal belongs to, when the server says.
+  ///
+  /// Publication used to return a flat blocker list with no attribution, so the
+  /// panel could not say *which* of the seven requirements a code came from and
+  /// fell back to guessing from the code itself.
+  final String? requirement;
 
   /// The actionable sentence, when the server sends one.
   final String? message;
@@ -198,6 +206,7 @@ class PublicationBlocker {
     return PublicationBlocker(
       code: json['code'] as String? ?? 'UNKNOWN',
       message: json['message'] as String?,
+      requirement: json['requirement'] as String?,
       items: items is List
           ? items
                 .whereType<Map<String, dynamic>>()
@@ -206,6 +215,94 @@ class PublicationBlocker {
           : const <PublicationBlockerItem>[],
     );
   }
+}
+
+/// One of the seven PUB-V2 publication requirements, as the server states it.
+///
+/// Every field is the server's own: the status, the reason codes, the expected
+/// condition, the observed condition and the corrective action. This class
+/// parses and formats; it never decides whether a requirement is met. That
+/// matters because the panel previously re-derived "is this publishable" from a
+/// question count, and a count cannot see a refusal whose cause is not a count.
+class PublicationRequirement {
+  const PublicationRequirement({
+    required this.id,
+    required this.name,
+    required this.status,
+    this.reasonCodes = const <String>[],
+    this.explanation = '',
+    this.expected = '',
+    this.observed = '',
+    this.correctiveAction = '',
+    this.ownerAction = '',
+    this.affectedQuestionIds = const <String>[],
+    this.policyIds = const <String>[],
+  });
+
+  /// `PUB-V2-01` … `PUB-V2-07`.
+  final String id;
+
+  /// `Valid assessment`, `Valid confirmed questionnaire`, …
+  final String name;
+
+  /// `SATISFIED`, `NOT_SATISFIED`, `UNAVAILABLE` or `NOT_VERIFIED`.
+  final String status;
+  final List<String> reasonCodes;
+  final String explanation;
+  final String expected;
+  final String observed;
+  final String correctiveAction;
+
+  /// `OWNER`, `AUTOMATIC`, `SERVICE` or `NONE`.
+  final String ownerAction;
+  final List<String> affectedQuestionIds;
+  final List<String> policyIds;
+
+  bool get isSatisfied => status == 'SATISFIED';
+
+  /// Infrastructure, not a document defect. Rendered differently because the
+  /// remedy is "investigate the service", not "fix the questionnaire".
+  bool get isUnavailable => status == 'UNAVAILABLE';
+
+  /// Depends on evidence an earlier requirement has not produced yet.
+  bool get isNotVerified => status == 'NOT_VERIFIED';
+
+  /// The number in `PUB-V2-03`, for a compact row label.
+  String get ordinal => id.replaceFirst('PUB-V2-', '');
+
+  String get statusLabel => switch (status) {
+    'SATISFIED' => 'Satisfied',
+    'NOT_SATISFIED' => 'Not satisfied',
+    'UNAVAILABLE' => 'Unavailable',
+    'NOT_VERIFIED' => 'Not verified',
+    _ => status,
+  };
+
+  String get ownerActionLabel => switch (ownerAction) {
+    'OWNER' => 'Owner action required',
+    'AUTOMATIC' => 'Automatic once the earlier requirement clears',
+    'SERVICE' => 'Service investigation required',
+    _ => 'No action required',
+  };
+
+  factory PublicationRequirement.fromJson(Map<String, dynamic> json) =>
+      PublicationRequirement(
+        id: json['id'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        status: json['status'] as String? ?? 'NOT_VERIFIED',
+        reasonCodes: _strings(json['reason_codes']),
+        explanation: json['explanation'] as String? ?? '',
+        expected: json['expected'] as String? ?? '',
+        observed: json['observed'] as String? ?? '',
+        correctiveAction: json['corrective_action'] as String? ?? '',
+        ownerAction: json['owner_action'] as String? ?? '',
+        affectedQuestionIds: _strings(json['affected_question_ids']),
+        policyIds: _strings(json['policy_ids']),
+      );
+
+  static List<String> _strings(Object? raw) => raw is List
+      ? raw.whereType<String>().toList(growable: false)
+      : const <String>[];
 }
 
 /// The server's answer to "what would publishing do", and to "publish".
@@ -335,8 +432,14 @@ class PublicationReport {
     this.campaignId,
     this.campaignReleaseMatches,
     this.bindingRevision,
+    this.bindingConfirmationId,
     this.publicationEligible,
     this.publicationBlockers = const <PublicationBlocker>[],
+    this.requirements = const <PublicationRequirement>[],
+    this.requirementVerdict,
+    this.outstanding = const <String>[],
+    this.verifiedAt,
+    this.correlationId,
   });
 
   /// `PREVIEW`, `PUBLISHED` or `ALREADY_PUBLISHED`.
@@ -371,6 +474,9 @@ class PublicationReport {
   /// number only while the confirmation has not moved.
   final int? bindingRevision;
 
+  /// The confirmation the release was built from, from `binding`.
+  final String? bindingConfirmationId;
+
   /// The server's own verdict on whether this document may be written.
   ///
   /// `null` means the server did not send one (an older build), which is treated
@@ -384,6 +490,31 @@ class PublicationReport {
   /// invisible in the counts, such as an adopted routing design that could not
   /// be applied.
   final List<PublicationBlocker> publicationBlockers;
+
+  /// The seven PUB-V2 requirements, in contract order, as the server verified
+  /// them. This is the panel's only source for the checklist.
+  final List<PublicationRequirement> requirements;
+
+  /// `ELIGIBLE`, `NOT_ELIGIBLE` or `SERVICE_UNAVAILABLE`.
+  final String? requirementVerdict;
+
+  /// The identifiers of the requirements that are not satisfied.
+  final List<String> outstanding;
+
+  /// When the backend performed this verification, and the request correlation
+  /// id it can be traced by.
+  final String? verifiedAt;
+  final String? correlationId;
+
+  int get requirementsSatisfied =>
+      requirements.where((requirement) => requirement.isSatisfied).length;
+
+  int get requirementsTotal => requirements.isEmpty ? 7 : requirements.length;
+
+  /// The unsatisfied rows, in contract order.
+  List<PublicationRequirement> get outstandingRequirements => requirements
+      .where((requirement) => !requirement.isSatisfied)
+      .toList(growable: false);
 
   bool get isPublished => state == 'PUBLISHED';
 
@@ -433,6 +564,9 @@ class PublicationReport {
     final campaign = json['campaign'];
     final binding = json['binding'];
     final ids = json['authorized_question_ids'];
+    final requirements = json['publication_requirements'];
+    final summary = json['publication_requirement_summary'];
+    final verification = json['publication_verification'];
     return PublicationReport(
       state: json['state'] as String? ?? 'UNKNOWN',
       releaseId: json['release_id'] as String? ?? '',
@@ -460,10 +594,33 @@ class PublicationReport {
       bindingRevision: binding is Map<String, dynamic>
           ? (binding['assessment_revision'] as num?)?.toInt()
           : null,
+      bindingConfirmationId: binding is Map<String, dynamic>
+          ? binding['confirmation_id'] as String?
+          : null,
       publicationEligible: json['publication_eligible'] is bool
           ? json['publication_eligible'] as bool
           : null,
       publicationBlockers: _blockers(json['publication_blockers']),
+      requirements: requirements is List
+          ? requirements
+                .whereType<Map<String, dynamic>>()
+                .map(PublicationRequirement.fromJson)
+                .toList(growable: false)
+          : const <PublicationRequirement>[],
+      requirementVerdict: summary is Map<String, dynamic>
+          ? summary['verdict'] as String?
+          : null,
+      outstanding: summary is Map<String, dynamic> && summary['outstanding'] is List
+          ? (summary['outstanding'] as List).whereType<String>().toList(
+              growable: false,
+            )
+          : const <String>[],
+      verifiedAt: verification is Map<String, dynamic>
+          ? verification['verified_at'] as String?
+          : null,
+      correlationId: verification is Map<String, dynamic>
+          ? verification['correlation_id'] as String?
+          : null,
     );
   }
 
@@ -498,6 +655,51 @@ abstract interface class Stage5PublicationPort {
 
 final class Stage5PublicationApi implements Stage5PublicationPort {
   const Stage5PublicationApi();
+
+  /// The respondent target configured **before** publication (PUB-V2-07).
+  ///
+  /// The post-publication control is campaign-scoped, and a campaign only exists
+  /// once a release has been written. Verifying the target through it would make
+  /// publication depend on a successful publication, so the same number has a
+  /// pre-publication home and this client reads it. One control, one number.
+  Future<ApiResult<Map<String, dynamic>>> readTarget(String assessmentId) =>
+      _target('/api/v1/cq/assessments/$assessmentId/publication/target');
+
+  /// [requestId] makes the save idempotent: a retried request returns the stored
+  /// row instead of writing the same figure twice.
+  Future<ApiResult<Map<String, dynamic>>> saveTarget(
+    String assessmentId,
+    int quantity, {
+    required String requestId,
+  }) => _target(
+    '/api/v1/cq/assessments/$assessmentId/publication/target',
+    body: {'respondent_target': quantity, 'request_id': requestId},
+  );
+
+  Future<ApiResult<Map<String, dynamic>>> _target(
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final response = await WebAuth.requestDetailed(
+      path,
+      method: body == null ? 'GET' : 'PUT',
+      body: body,
+    );
+    if (response['ok'] == true && response['body'] is Map<String, dynamic>) {
+      return ApiResult<Map<String, dynamic>>.success(
+        response['body'] as Map<String, dynamic>,
+      );
+    }
+    return ApiResult<Map<String, dynamic>>.error(
+      AssessmentFailure(
+        status: response['status'] as int?,
+        code: response['code'] as String?,
+        message:
+            response['message'] as String? ??
+            'The respondent target could not be read or saved.',
+      ),
+    );
+  }
 
   @override
   Future<ApiResult<PublicationReport>> preview({

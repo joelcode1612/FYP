@@ -771,6 +771,16 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// Reads the persisted record without creating one. A page view must not
   /// start an assessment: the entrepreneur decides that with the Start button.
   static Future<_Load> _open(String propertyId) async {
+    if (propertyId.isEmpty) {
+      // No property is selected (for example the Assessments tab opened
+      // without ?id=, or the standalone report route). Do not issue a
+      // by-property read with an empty path segment — that can only 404.
+      return const _NotStarted(
+        propertyId: '',
+        property: null,
+        failure: null,
+      );
+    }
     final result = await _api.byProperty(propertyId);
     if (!result.ok) return _Failed(result.failure!);
     final record = result.value;
@@ -1773,6 +1783,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     /// 3 and 5 on the exact markup and CSS they already use.
     String shellClass = '',
 
+    /// Stage 4's approved breadcrumb is `Assessments / Assessment workspace`.
+    /// The shared two-hop trail stays exactly as it is for other stages.
+    bool compactCrumbs = false,
+
     /// False only for the inner detail shells rendered under the listing —
     /// the outer combined shell keeps its single breadcrumb and page head.
     bool showHead = true,
@@ -1784,7 +1798,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     ].join(' '),
     [
     if (showHead) ...[
-      _crumbs(leaf: leaf),
+      _crumbs(leaf: leaf, compact: compactCrumbs),
       PageHead(
         title: title,
         // The entry page passes an empty eyebrow: its breadcrumb already
@@ -2851,6 +2865,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     return _shell(
       showHead: !_openedInPlace,
       shellClass: stageFour ? 'asw-page--stage4' : '',
+      compactCrumbs: stageFour,
       // The reference has no caption above the property name: the breadcrumb
       // already supplies that context. Only Stage 4 drops the shared eyebrow.
       eyebrow: stageFour ? '' : 'Assessment workspace',
@@ -2898,20 +2913,28 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
             ),
           ]),
 
-        // Compact five-step tracker — the checkpoint navigator.
-        AssessmentJourneyStepper(
-          record: record,
-          busy: _busy,
-          governedWorkflow: true,
-          workflowReadiness: _workflowReadiness,
-          selectedStageKey: selected.key,
-          onOpenStage: (key) {
-            if (key == 'location_evidence') {
-              _continueToBusinessReview(record.assessmentId);
-            } else {
-              _openCheckpoint(key);
-            }
-          },
+        // The same governed stepper is used by every stage. Stage 4's approved
+        // reference draws it as a compact rail, so only that stage is wrapped;
+        // the component, its readiness derivation and its navigation rules are
+        // unchanged.
+        div(
+          classes: stageFour ? 'asw-stage4-journey' : '',
+          [
+            AssessmentJourneyStepper(
+              record: record,
+              busy: _busy,
+              governedWorkflow: true,
+              workflowReadiness: _workflowReadiness,
+              selectedStageKey: selected.key,
+              onOpenStage: (key) {
+                if (key == 'location_evidence') {
+                  _continueToBusinessReview(record.assessmentId);
+                } else {
+                  _openCheckpoint(key);
+                }
+              },
+            ),
+          ],
         ),
 
         // No per-stage "Next step" / "Held" banner here. It restated the
@@ -4664,7 +4687,29 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     return '$grouped $unit';
   }
 
-  Component _crumbs({String? leaf}) {
+  Component _crumbs({String? leaf, bool compact = false}) {
+    if (compact) {
+      // The approved Stage 4 trail drops the Home hop and names the workspace
+      // as its leaf. Both hops keep their existing navigation behaviour.
+      return nav(classes: 'crumbs', [
+        _openedInPlace
+            ? button(
+                classes: 'crumbs__item crumbs__link',
+                attributes: const {'type': 'button'},
+                events: events(onClick: _closeAssessment),
+                [Component.text('Assessments')],
+              )
+            : AppLink(
+                to: '/entrepreneur/assessments',
+                classes: 'crumbs__item crumbs__link',
+                children: [Component.text('Assessments')],
+              ),
+        span(classes: 'crumbs__sep', [Component.text('/')]),
+        span(classes: 'crumbs__item crumbs__item--current', [
+          Component.text('Assessment workspace'),
+        ]),
+      ]);
+    }
     // The listing is the trail's end: Home › Assessments. The workspace adds
     // the checkpoint leaf, and its "Assessments" hop returns in place (no
     // navigation) when the workspace was opened from the listing; from a

@@ -292,6 +292,32 @@ class Settings(BaseSettings):
     project1_findings_prompt_sha256: str = ""
     project1_findings_prompt_adoption_receipt: str = ""
     tokenharbor_api_key: SecretStr = SecretStr("")
+    #: The model identity question generation dispatches by default.
+    #:
+    #: Deliberately separate from ``project1.provider.MODEL``: that constant is
+    #: sealed into stored EE-01 explanation identities, and changing it would
+    #: invalidate every existing explanation record. Question generation records
+    #: ``model_requested`` per question, so its default can move without touching
+    #: anything already persisted.
+    #:
+    #: The owner selected the ``:free`` variant on 2026-12-09 so generation can
+    #: run without a chargeable balance. It is the same model identity; the
+    #: adapter classifies a ``:free`` response as identity-unverified rather than
+    #: exact, which is why it must never be treated as a pinned-model match.
+    qg_model: str = "deepseek-v4.1-flash:free"
+    #: The model the adaptive routing (AR) whole-pool dispatch requests.
+    #:
+    #: Deliberately separate from ``project1.provider.MODEL``: that constant is
+    #: sealed into stored consent, disclosure and request digests, so rewriting
+    #: it would make every historical routing authorization unreadable. A
+    #: deployment that must run without a chargeable balance changes only this
+    #: value; the sealed constant keeps verifying the records that name it.
+    #:
+    #: The owner selected the ``:free`` variant on 2026-12-09 for the same reason
+    #: as ``qg_model``. The adapter classifies a ``:free`` response as
+    #: identity-unverified rather than an exact match, so AR results produced
+    #: under it must never be reported as a pinned-model match.
+    ar_pool_model: str = "deepseek-v4.1-flash:free"
     # There is no separate provider switch: the provider is enabled exactly
     # when the credential above is configured (see tokenharbor_available()).
     # "The key exists but the provider is off" cannot happen, and dispatch

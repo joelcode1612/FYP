@@ -419,6 +419,11 @@
       "at": "2026-12-09T01:51:27.494812+00:00",
       "n": 83,
       "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-09T12:37:41.256072+00:00",
+      "n": 84,
+      "scenario": "AR-LT synthetic routing-design evaluation"
     }
   ],
   "limit": 120,
@@ -433,6 +438,7 @@
     "5d911331-7c37-540f-8f00-cfbea35b02b1:8d4f1a08a3240bfd5f570a550107ee379a6182cb4200d240f599dcb49ffde545": 76,
     "626e0714-8f64-54cd-b605-74316d2d36bf:67298c2cf059f443677edd05a6b0fba69233367c40fea73111a954ff77c1f2c1": 75,
     "6637e784-1f23-5fd6-ace2-1a2a56147171:1860b56a4158bf3ed3d2395440688c38b5ba51e28ff13851a5dbd626aa3bfa34": 80,
+    "6edc083a-af2a-571c-a40a-d3baf8e88954:0e80c3b3be284c64cd28fc10a23f84f96b6cf3219e50aa7dbeea031d076aea02": 84,
     "82063251-3026-5f24-bf8f-4ad37674ef08:411f5aac07bcc5af228271b7854610fb6275dc575ae0a9e54bb39e76d92b44b1": 82,
     "82cdbf1b1153ec77e6cc5ca78891d9fb49c4d0ed5dd63c08dac88a539769c669": 68,
     "8616f8d0-2029-5148-9753-86a4eeda5f28:a82194ab205d4ad9c3d05e000c54d151e3bb4f90d86db0996a30454e547f0df9": 69,
@@ -466,5 +472,5 @@
       }
     }
   },
-  "spent": 83
+  "spent": 84
 }

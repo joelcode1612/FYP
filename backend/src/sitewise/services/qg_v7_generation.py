@@ -49,6 +49,7 @@ SERVICE_VERSION = 'QG-V7-HTTP/1.1'
 ALLOWED_MODELS = (
     'deepseek-v4.1-flash-1017',
     'deepseek-v4.1-flash-1017-fast',
+    'deepseek-v4.1-flash:free',
     'mimo-v2.6-flash:free',
 )
 

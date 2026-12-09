@@ -16,13 +16,25 @@ import 'package:sitewise_jaspr_web/features/assessment/application/stage4_sectio
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
 class Stage4SectionStatusChip extends StatelessComponent {
-  const Stage4SectionStatusChip(this.indicator, {super.key});
+  const Stage4SectionStatusChip(
+    this.indicator, {
+    this.asChip = false,
+    super.key,
+  });
 
   final Stage4SectionIndicator indicator;
 
+  /// The approved reference draws the same verdict twice: as a bare header
+  /// status on the collapsed summary, and as a bordered `status-chip` inside
+  /// the section body. Only the class differs — the wording, tone and icon all
+  /// still come from the one [Stage4SectionIndicator].
+  final bool asChip;
+
   @override
   Component build(BuildContext context) => span(
-    classes: 's4d-dash__summary-state ${indicator.tone}',
+    classes: asChip
+        ? 'status-chip ${indicator.tone}'
+        : 's4d-dash__summary-state ${indicator.tone}',
     // A status, not a heading: announced when it changes, without stealing the
     // section title's place in the outline.
     attributes: const {'role': 'status'},

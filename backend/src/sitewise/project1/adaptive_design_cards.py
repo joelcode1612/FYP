@@ -184,6 +184,28 @@ def _policy() -> dict:
     return json.loads(_POLICY.read_text(encoding='utf-8'))
 
 
+def _derived_label(fact: str, derived_facts) -> str | None:
+    """Wording for a governed derived applicability fact, or ``None``.
+
+    A derived fact has no entry in :data:`FACT_LABELS` because it is not a
+    legacy fixed fact: it is a projection of one source question's codebook.
+    Its own definition supplies the wording, so the sentence states exactly what
+    the runtime tests — the prerequisite question and the answer codes that make
+    the fact true — instead of a phrase nobody reviewed. Returning ``None``
+    keeps the caller's refusal for a fact the catalogue does not know.
+    """
+    spec = (derived_facts or {}).get(fact)
+    if not isinstance(spec, dict):
+        return None
+    question = str(spec.get('question_id') or '')
+    codes = [str(code) for code in (spec.get('codes') or [])]
+    if not question or not codes:
+        return None
+    if len(codes) == 1:
+        return f'the answer to {question} is {codes[0]}'
+    return f"the answer to {question} is one of {', '.join(codes)}"
+
+
 def _label(fact: str) -> str:
     try:
         return FACT_LABELS[fact]
@@ -336,6 +358,12 @@ SELECT id, question_id, objective_id, payload, semantic_state, status, call_id,
   FROM project1.routing_design_candidates
  WHERE assessment_id = CAST(:assessment_id AS uuid)
    AND status IN ('CANDIDATE', 'UNDER_REVIEW')
+   -- Pinned to the confirmed pool the rules were adopted against. Revision
+   -- alone is not enough: a superseded pool is re-proposed at the same
+   -- revision, so an unpinned read renders the previous pool's independent
+   -- candidates as current designs and inflates every count that reads them.
+   -- NULL keeps the historical behaviour for callers that do not supply one.
+   AND (:context_digest IS NULL OR context_digest = :context_digest)
  ORDER BY created_at
 """)
 
@@ -379,7 +407,7 @@ def _objectives_for_design(payload: dict, objective_id: str | None) -> tuple[dic
     return tuple(out)
 
 
-def render_conditions(conditions, operator: str) -> str:
+def render_conditions(conditions, operator: str, derived_facts=None) -> str:
     """The stored conditions as a sentence, or a refusal."""
     clauses = []
     for raw in conditions or []:
@@ -395,10 +423,11 @@ def render_conditions(conditions, operator: str) -> str:
             raise CardRefused('ADAPTIVE_DESIGN_CONDITION_UNREADABLE')
         op = str(raw.get('operator') or '').upper()
         values = raw.get('values') or []
+        derived = _derived_label(str(fact), derived_facts)
         if op == 'IS_TRUE':
-            clauses.append(_label(str(fact)))
+            clauses.append(derived or _label(str(fact)))
         elif op in ('EQUALS', 'EQ') and values:
-            clauses.append(f'{_label(str(fact))} is {_value(str(values[0]))}')
+            clauses.append(f'{derived or _label(str(fact))} is {_value(str(values[0]))}')
         else:
             raise CardRefused('ADAPTIVE_DESIGN_CONDITION_OP_UNRENDERABLE', op)
     if not clauses:
@@ -415,12 +444,89 @@ def _effect_sentence(effect: str, question_id: str) -> str:
     raise CardRefused('ADAPTIVE_DESIGN_EFFECT_UNRENDERABLE', str(effect))
 
 
-def _rule_sentence(conditions, operator: str, effect: str, question_id: str) -> str:
-    body = render_conditions(conditions, operator)
+def _rule_sentence(conditions, operator: str, effect: str, question_id: str,
+                   derived_facts=None) -> str:
+    body = render_conditions(conditions, operator, derived_facts)
     return _effect_sentence(effect, question_id).replace('{{conditions}}', body)
 
 
-def resolve_condition_evidence(conditions, fact_codes) -> list[dict]:
+def derived_fact_index() -> dict[str, dict]:
+    """Every governed derived Boolean fact, keyed by its own fact id.
+
+    A derived applicability fact is not an answer option: it is a server-owned
+    projection of one source question's codebook
+    (:class:`sitewise.project1.derived_applicability_facts.DerivedBooleanFact`).
+    Its ``source_question_id`` plus ``true_codes`` *are* its answer-condition
+    semantics, so a condition that names the fact can still be attributed to the
+    prerequisite question it actually tests.
+
+    The index is built from the governed plan registry, so nothing here names a
+    particular assessment, instrument or question id. A fact id that no plan
+    declares stays unregistered and is reported as ``OTHER_FACT`` — the
+    catalogue is the authority, not a pattern in the string.
+    """
+    from sitewise.project1.questionnaire_measurement_plan import PLANS
+
+    index: dict[str, dict] = {}
+    for plan in PLANS.values():
+        for fact in plan.derived_facts:
+            index.setdefault(fact.fact_id, {
+                'fact_id': fact.fact_id,
+                'version': fact.version,
+                'question_id': fact.source_question_id,
+                'codes': list(fact.true_codes),
+                'resolution_codes': list(fact.resolution_codes),
+                'approval_ref': fact.approval_ref,
+            })
+    return index
+
+
+def derived_fact_index_from_design(design) -> dict[str, dict]:
+    """The derived facts of one *compiled* design, keyed by fact id.
+
+    ``derived_fact_index()`` reads the measurement-plan catalogue, which knows
+    only the facts a plan declares. A released or adopted design mints its own
+    facts with a content-addressed id
+    (``DERIVED_APPLICATION_<digest of pool + follow-up>``, see
+    ``adaptive_full_pool_ar.derive_application_derived_facts``), so a rule
+    adopted against such a design references an id the plan catalogue has never
+    seen. Resolving those to ``OTHER_FACT`` is exactly DEF-01: the rule arrives
+    with no prerequisite question, and no pattern classifier can read the
+    follow-up as conditionally reachable.
+
+    The compiled design is the authority here because it is the object the
+    rules were bound against. The ids are pool-fingerprint scoped, so a design
+    compiled against a different pool produces different ids rather than
+    conflicting ones — which is why this index must come from *this*
+    assessment's design and not from a global sweep.
+
+    ``design`` is the compiled transition design (a mapping, as stored in the
+    confirmed-pool bundle) or ``None``. Anything unreadable yields no entries
+    rather than a guess: an unattributable fact stays ``OTHER_FACT``.
+    """
+    if not isinstance(design, dict):
+        return {}
+    index: dict[str, dict] = {}
+    for raw in design.get('derived_facts') or []:
+        if not isinstance(raw, dict):
+            continue
+        fact_id = str(raw.get('fact_id') or '')
+        source = str(raw.get('source_question_id') or '')
+        if not fact_id or not source:
+            continue
+        index[fact_id] = {
+            'fact_id': fact_id,
+            'version': str(raw.get('version') or ''),
+            'question_id': source,
+            'codes': [str(code) for code in (raw.get('true_codes') or [])],
+            'resolution_codes': [str(code) for code in (raw.get('resolution_codes') or [])],
+            'approval_ref': str(raw.get('approval_ref') or ''),
+        }
+    return index
+
+
+def resolve_condition_evidence(conditions, fact_codes,
+                               derived_facts: dict | None = None) -> list[dict]:
     """Resolve stored condition facts into structured, code-level evidence.
 
     ``fact_codes`` maps a question token to ``{'question_id', 'codes'}``. The
@@ -429,13 +535,22 @@ def resolve_condition_evidence(conditions, fact_codes) -> list[dict]:
     :func:`...parse_option_fact`, the same functions that minted the fact ids —
     so an ``ANSWER_OPTION`` entry carries the exact code the runtime compares.
 
+    ``derived_facts`` optionally maps a governed derived fact id to its
+    projection spec (see :func:`derived_fact_index`). A registered derived fact
+    resolves to the prerequisite question it projects and the answer codes that
+    make it TRUE, so a rule gated by a derived applicability fact is still
+    attributable to an answer condition on a real question.
+
     Kinds are exhaustive and honest:
     - ``ANSWER_OPTION`` — resolved to (question, option index, code).
+    - ``DERIVED_FACT`` — a registered governed Boolean projection; carries the
+      source question, the TRUE codes and the operator it was tested with.
     - ``ANSWER_OPTION_UNRESOLVED`` — answer-option shaped but the codebook for
       its question was not supplied; the fact id is retained verbatim.
-    - ``OTHER_FACT`` — not an answer-option fact (legacy fixed fact or a
-      governed derived Boolean fact); never guessed into an answer.
+    - ``OTHER_FACT`` — not an answer-option fact and not a registered derived
+      fact (legacy fixed fact); never guessed into an answer.
     """
+    derived_facts = derived_facts or {}
     out = []
     for raw in conditions or []:
         if isinstance(raw, str):
@@ -446,6 +561,7 @@ def resolve_condition_evidence(conditions, fact_codes) -> list[dict]:
         if not isinstance(raw, dict) or not raw.get('fact'):
             continue
         fact = str(raw['fact'])
+        operator = str(raw.get('operator') or '').upper()
         from sitewise.project1.routing_design_context import parse_option_fact
         parsed = parse_option_fact(fact)
         spec = fact_codes.get(parsed[0]) if parsed else None
@@ -454,11 +570,31 @@ def resolve_condition_evidence(conditions, fact_codes) -> list[dict]:
                         'kind': 'ANSWER_OPTION',
                         'question_id': spec['question_id'],
                         'option_index': parsed[1],
-                        'code': spec['codes'][parsed[1]]})
+                        'code': spec['codes'][parsed[1]],
+                        'operator': operator})
+        elif fact in derived_facts:
+            # The projection keeps its own identity *and* the prerequisite it
+            # reads, so a consumer never has to infer one from the other.
+            #
+            # Checked before the unresolved-option branch on purpose: the
+            # catalogue is authoritative, whereas ``parse_option_fact`` only
+            # reads the shape of the id. A governed fact whose id happens to
+            # contain ``_C`` must still resolve as a projection rather than be
+            # downgraded to an unattributable option.
+            projection = derived_facts[fact]
+            out.append({'fact': fact,
+                        'kind': 'DERIVED_FACT',
+                        'derived_fact_id': projection['fact_id'],
+                        'question_id': projection['question_id'],
+                        'codes': list(projection['codes']),
+                        'resolution_codes': list(projection['resolution_codes']),
+                        'operator': operator})
         elif parsed:
-            out.append({'fact': fact, 'kind': 'ANSWER_OPTION_UNRESOLVED'})
+            out.append({'fact': fact, 'kind': 'ANSWER_OPTION_UNRESOLVED',
+                        'operator': operator})
         else:
-            out.append({'fact': fact, 'kind': 'OTHER_FACT'})
+            out.append({'fact': fact, 'kind': 'OTHER_FACT',
+                        'operator': operator})
     return out
 
 
@@ -486,7 +622,9 @@ def _candidate_reason(source: str | None) -> str:
 
 def additional_designs(session, *, assessment_id: str, revision: int,
                        context_id: str | None, is_current,
-                       fact_codes: dict | None = None) -> list[DesignCard]:
+                       fact_codes: dict | None = None,
+                       derived_facts: dict | None = None,
+                       context_digest: str | None = None) -> list[DesignCard]:
     """Cards for the additional designs recorded against this assessment.
 
     ``is_current`` is passed in rather than recomputed: the API already has the
@@ -498,8 +636,14 @@ def additional_designs(session, *, assessment_id: str, revision: int,
     status reads: the rule's effects and each condition resolved to the exact
     answer-option code it tests (or an honest unresolved marker). It is
     read-only evidence — it never changes whether a card is applied.
+
+    ``derived_facts`` optionally supplies the governed derived-fact index so a
+    condition naming a derived applicability fact is attributed to the
+    prerequisite question and TRUE codes it projects, rather than being lumped
+    into an unattributable ``OTHER_FACT``.
     """
     fact_codes = fact_codes or {}
+    derived_facts = derived_facts or {}
     cards: list[DesignCard] = []
     rows = session.execute(_ACTIVE_RULES,
                            {'assessment_id': assessment_id}).mappings().all()
@@ -514,7 +658,7 @@ def additional_designs(session, *, assessment_id: str, revision: int,
             objectives=_objectives_for_design(payload, row['objective_id']),
             questions=tuple(payload.get('related_questions') or [row['question_id']]),
             rule=_rule_sentence(row['conditions'], row['logical_operator'],
-                                row['effect'], row['question_id']),
+                                row['effect'], row['question_id'], derived_facts),
             contribution=(payload.get('research_contribution') or '').strip(),
             limitation=(payload.get('research_limitation') or '').strip(),
             test_only=bool(row['is_test_only']),
@@ -535,11 +679,12 @@ def additional_designs(session, *, assessment_id: str, revision: int,
                                              'effect': row['effect']}],
                         'logical_operator': row['logical_operator'],
                         'conditions': resolve_condition_evidence(
-                            row['conditions'], fact_codes)},
+                            row['conditions'], fact_codes, derived_facts)},
         ))
 
     for row in session.execute(_REVIEW_CANDIDATES,
-                               {'assessment_id': assessment_id}).mappings().all():
+                               {'assessment_id': assessment_id,
+                                'context_digest': context_digest}).mappings().all():
         payload = _payload_text(row['payload'])
         independent=payload.get('abstention_code')=='INDEPENDENT_QUESTION'
         if row['assessment_revision']!=revision:continue
@@ -560,7 +705,7 @@ def additional_designs(session, *, assessment_id: str, revision: int,
             rule=('Ask independently; no answer-based condition or skip.' if independent else _rule_sentence(payload.get('cause_conditions'),
                                 payload.get('logical_operator') or 'ALL',
                                 (payload.get('routing_effects') or [{}])[0].get('effect', ''),
-                                row['question_id'] or '')),
+                                row['question_id'] or '', derived_facts)),
             contribution=(payload.get('abstention_reason') if independent else payload.get('research_contribution') or '').strip(),
             limitation=('Sampling eligibility remains separate; independence does not establish student membership or fielding authority.' if independent else payload.get('research_limitation') or '').strip(),
             evidence_class=evidence_class(row['evidence_source'], test_only=False),
@@ -575,20 +720,25 @@ def additional_designs(session, *, assessment_id: str, revision: int,
                             payload.get('routing_effects') or []),
                         'logical_operator': None if independent else (payload.get('logical_operator') or 'ALL'),
                         'conditions': [] if independent else resolve_condition_evidence(
-                            payload.get('cause_conditions'), fact_codes)},
+                            payload.get('cause_conditions'), fact_codes,
+                            derived_facts)},
         ))
     return cards
 
 
 def compose(session, *, assessment_id: str, revision: int,
             context_id: str | None, is_current,
-            fact_codes: dict | None = None) -> dict:
+            fact_codes: dict | None = None,
+            derived_facts: dict | None = None,
+            context_digest: str | None = None) -> dict:
     """The whole section: fixed core first, then additional designs."""
     fixed = fixed_core_designs()
     additional = additional_designs(session, assessment_id=assessment_id,
                                     revision=revision, context_id=context_id,
                                     is_current=is_current,
-                                    fact_codes=fact_codes)
+                                    fact_codes=fact_codes,
+                                    derived_facts=derived_facts,
+                                    context_digest=context_digest)
     return {
         'assessment_id': assessment_id,
         'assessment_revision': revision,

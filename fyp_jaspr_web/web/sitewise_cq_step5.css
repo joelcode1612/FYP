@@ -2259,3 +2259,229 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ---------------------------------------------------------------------------
+   Stage 5 publication requirements (PUB-V2).
+
+   Seven primary rows and one collapsed diagnostics disclosure. A satisfied
+   requirement is a completion indicator, so it is blue — the same action colour
+   the rest of Stage 5 uses for "done", not a success green, which this surface
+   reserves for nothing. An unavailable requirement is neither: it is the
+   deployment's state, not the questionnaire's, and it is marked with the muted
+   warning tone rather than with a failure colour.
+   --------------------------------------------------------------------------- */
+
+.cq5 .cqr-pubreq {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, var(--asw-border-strong, #cbd5e1));
+}
+
+.cq5 .cqr-pubreq--absent {
+  color: var(--asw-muted, #475569);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cq5 .cqr-pubreq__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cq5 .cqr-pubreq__head h4 {
+  margin: 0;
+  color: var(--asw-ink, #182235);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cq5 .cqr-pubreq__count {
+  color: var(--asw-muted, #475569);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.cq5 .cqr-pubreq__count.is-complete {
+  color: var(--cq-blue, var(--action, #2563eb));
+}
+
+.cq5 .cqr-pubreq__list {
+  display: grid;
+  gap: 2px;
+}
+
+.cq5 .cqr-pubreq__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--asw-line, #eef2f7);
+}
+
+.cq5 .cqr-pubreq__row:last-child {
+  border-bottom: 0;
+}
+
+.cq5 .cqr-pubreq__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--asw-border-strong, #cbd5e1);
+  background: var(--cq-canvas, #fff);
+  color: var(--asw-muted, #64748b);
+  font-size: 10px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.cq5 .cqr-pubreq__row.is-satisfied .cqr-pubreq__badge {
+  border-color: var(--cq-blue, var(--action, #2563eb));
+  background: var(--cq-blue, var(--action, #2563eb));
+  color: #fff;
+}
+
+.cq5 .cqr-pubreq__row.is-unavailable .cqr-pubreq__badge {
+  border-color: var(--asw-warning, #854d0e);
+  color: var(--asw-warning, #854d0e);
+}
+
+.cq5 .cqr-pubreq__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cq5 .cqr-pubreq__copy strong {
+  color: var(--asw-ink, #182235);
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.cq5 .cqr-pubreq__status {
+  color: var(--asw-muted, #64748b);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.cq5 .cqr-pubreq__row.is-satisfied .cqr-pubreq__status {
+  color: var(--cq-blue, var(--action, #2563eb));
+}
+
+.cq5 .cqr-pubreq__action {
+  color: var(--asw-muted, #475569);
+  font-size: 10.5px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+/* -- diagnostics ---------------------------------------------------------- */
+
+.cq5 .cqr-pubdiag {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--asw-line, #e2e8f0);
+}
+
+.cq5 .cqr-pubdiag__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--asw-ink, #182235);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cq5 .cqr-pubdiag__count {
+  color: var(--asw-muted, #475569);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.cq5 .cqr-pubdiag__body {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.cq5 .cqr-pubdiag__note {
+  margin: 0;
+  color: var(--asw-muted, #475569);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cq5 .cqr-pubdiag__item {
+  display: grid;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px solid var(--asw-line, #e2e8f0);
+  border-radius: 8px;
+  background: var(--cq-blue-soft, #f7f9fd);
+}
+
+.cq5 .cqr-pubdiag__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cq5 .cqr-pubdiag__head strong {
+  color: var(--asw-ink, #182235);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.cq5 .cqr-pubdiag__status {
+  color: var(--asw-warning, #854d0e);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.cq5 .cqr-pubdiag__status.is-unavailable {
+  color: var(--asw-muted, #475569);
+}
+
+.cq5 .cqr-pubdiag__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.cq5 .cqr-pubdiag__k {
+  color: var(--asw-muted, #64748b);
+  font-weight: 650;
+}
+
+.cq5 .cqr-pubdiag__v {
+  color: var(--asw-ink, #182235);
+  overflow-wrap: anywhere;
+}
+
+.cq5 .cqr-pubdiag__identity {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px dashed var(--asw-line, #e2e8f0);
+  border-radius: 8px;
+}
+
+.cq5 .cqr-pubdiag__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

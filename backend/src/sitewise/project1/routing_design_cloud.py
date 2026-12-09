@@ -59,7 +59,7 @@ from sitewise.project1.disclosure import (
     SyntheticRoutingDesignAuthorization, SyntheticRoutingDesignDisclosure,
 )
 from sitewise.project1.provider import (
-    ENDPOINT, MAX_OUTPUT_TOKENS_CEILING, MODEL, TokenHarbor,
+    ENDPOINT, MAX_OUTPUT_TOKENS_CEILING, MODEL, TokenHarbor, dispatch_model,
 )
 from sitewise.project1.prompts import PROMPTS
 from sitewise.project1.routing_design_contract import (
@@ -160,7 +160,10 @@ def load_authorization(path: Path | str | None = None) -> dict:
                         else POOL_PROMPT_VERSION if pool_mode else RD_PROMPT_VERSION)
     if payload['prompt_version'] != expected_version:
         raise WorkflowHeld('RD_AUTHORIZATION_PROMPT_MISMATCH')
-    if payload['model'] != MODEL or payload['endpoint'] != ENDPOINT:
+    # A superseded authorization keeps the model it was granted under, so both the
+    # sealed constant and the currently configured dispatch model are accepted
+    # here; readback must never depend on which tier is live today.
+    if payload['model'] not in (MODEL, dispatch_model()) or payload['endpoint'] != ENDPOINT:
         raise WorkflowHeld('RD_AUTHORIZATION_PROVIDER_MISMATCH')
     # A superseded artifact stays on disk so the calls it dispatched remain
     # readable against the authority they ran under, but it can never spend
@@ -277,6 +280,11 @@ class RoutingDesignDispatcher:
                 timeout=self.authorization.get('timeout_seconds')
                         or settings.tokenharbor_timeout_seconds,
                 identity_exception=settings.tokenharbor_model_identity_exception,
+                # The identity check must compare against the model this
+                # authorization actually requested, not the sealed constant:
+                # otherwise every artifact granted on a different tier reports
+                # PROVIDER_MODEL_MISMATCH after it has already spent an attempt.
+                model=self.authorization.get('model') or MODEL,
                 max_tokens=self.authorization.get('max_tokens'),
                 max_input_bytes=self.authorization.get('maximum_input_bytes',64_000))
         return self._provider
@@ -307,7 +315,11 @@ class RoutingDesignDispatcher:
         from sitewise.project1.ai_processing_consent import RD_POOL_PURPOSE, verify_rd_pool_consent
         pool_mode=auth.get('purpose')==RD_POOL_PURPOSE
         verifier=verify_rd_pool_consent if pool_mode else verify_rd_consent
-        verifier(auth['consent'], endpoint=ENDPOINT, model=MODEL,
+        # The consent must match the model this authorization was granted under,
+        # which is recorded in the artifact. Falling back to the sealed constant
+        # keeps pre-existing artifacts readable.
+        granted_model=auth.get('model') or MODEL
+        verifier(auth['consent'], endpoint=ENDPOINT, model=granted_model,
                  owner_id=auth.get('consent_owner_id') or self.owner_id)
         prompt = _registered_prompt(_pool_prompt_key(self.authorization) if pool_mode else 'ROUTING_DESIGN')
         if prompt.version != auth['prompt_version']:
@@ -353,10 +365,15 @@ class RoutingDesignDispatcher:
             raise WorkflowHeld('DISCLOSURE_SOURCE_CLASS_INVALID')
         verified = self.verify(call_id, context_digest=packet['source_fingerprint'])
         prompt, disclosure = verified['prompt'], verified['disclosure']
+        # The model this artifact was granted under, which ``verify`` has already
+        # matched against its stored consent. Read again here rather than carried
+        # out of that method so the disclosure, request digest and evidence row
+        # all name the same identity.
+        granted_model = self.authorization.get('model') or MODEL
 
         # Disclosure runs before the reservation, so a packet the stage does not
         # authorise cannot consume an attempt.
-        disclosure.require_current(self.stage, packet, ENDPOINT, MODEL)
+        disclosure.require_current(self.stage, packet, ENDPOINT, granted_model)
 
         remaining = budget.status(self.budget_path)
         if remaining['remaining'] <= 0:
@@ -385,7 +402,7 @@ class RoutingDesignDispatcher:
         # may have been reached. The adaptive packet once reached this line
         # without ``messages`` and consumed a consented attempt without leaving
         # the process, which made an unmade call look like an unknown outcome.
-        request_sha = digest({'messages': prompt_body['messages'], 'model': MODEL,
+        request_sha = digest({'messages': prompt_body['messages'], 'model': granted_model,
                               'schema': wire_schema,
                               'mode': self.provider.mode,
                               'max_tokens': self.provider.effective_max_tokens()})
@@ -410,7 +427,7 @@ class RoutingDesignDispatcher:
             'context_digest': packet['source_fingerprint'],
             'request_id': request_id,
             'request_sha256': request_sha,
-            'requested_model': MODEL,
+            'requested_model': granted_model,
             'endpoint': ENDPOINT,
             'provider_enabled_by': 'RD_AUTHORIZATION',
             'global_provider_switch': self._global_switch(),

@@ -520,7 +520,10 @@ void main() {
         publication: publication,
       );
       expect(find.text('Publication service unavailable'), findsOneComponent);
-      expect(find.text('Technical details'), findsOneComponent);
+      // The read-only detail section is the publication diagnostics card; the
+      // seven requirement rows answer "can this be published" and the collapsed
+      // card answers "why not, exactly".
+      expect(find.text('Publication diagnostics'), findsOneComponent);
       await tester.click(
         find
             .ancestor(
@@ -769,8 +772,10 @@ void main() {
       find.textContaining('Resolve the questionnaire requirements'),
       findsOneComponent,
     );
+    // The caption reports the authoritative count rather than a generic
+    // "unresolved" sentence: the seven requirement rows carry the reasons.
     expect(
-      find.text('Questionnaire requirements unresolved'),
+      find.textContaining('requirements satisfied'),
       findsOneComponent,
     );
     expect(publication.previews, 1);
@@ -899,11 +904,12 @@ void main() {
       await render(tester, report: _report(authorized: 0));
 
       // An inadmissible document offers no publish action at all; the caption
-      // names the unresolved requirements instead of showing a dead control.
+      // reports how many of the seven requirements the server satisfied, and
+      // the requirement rows name which ones it did not.
       expect(enabledPublishButton(), findsNothing);
       expect(disabledPublishButton(), findsNothing);
       expect(
-        find.text('Questionnaire requirements unresolved'),
+        find.textContaining('requirements satisfied'),
         findsOneComponent,
       );
       expect(find.text('Ready to publish'), findsNothing);
@@ -941,11 +947,11 @@ void main() {
         expect(enabledPublishButton(), findsNothing);
         expect(disabledPublishButton(), findsNothing);
         expect(find.text('Ready to publish'), findsNothing);
-        // The caption must name the real cause, not blame the document. The
-        // server's sentence appears twice by design -- once as the caption and
-        // once as the detail row -- so the caption is matched on its own prefix.
+        // The caption reports the authoritative count. The real cause is not
+        // lost: it is named by the affected requirement row and by the server's
+        // own blocker, both of which are rendered without pressing anything.
         expect(
-          find.textContaining('1 adopted routing design could not be applied'),
+          find.textContaining('requirements satisfied'),
           findsOneComponent,
         );
         expect(
@@ -953,7 +959,7 @@ void main() {
           findsNothing,
         );
         // And the actionable detail is available without pressing anything.
-        expect(find.text('Technical details'), findsOneComponent);
+        expect(find.text('Publication diagnostics'), findsOneComponent);
         expect(
           find.textContaining('ROUTING_DESIGN_NOT_APPLIED'),
           findsOneComponent,

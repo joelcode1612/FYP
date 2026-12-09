@@ -361,7 +361,17 @@ def _options(candidate: Mapping) -> list[dict]:
 
 
 def compose_confirmed_dynamic(pool,*,revision,confirmation_id):
-    """Exact confirmed dynamic pool; no historical fixed-slot obligations."""
+    """Exact confirmed dynamic pool; no historical fixed-slot obligations.
+
+    ``publication_readiness`` here is deliberately **not** a verdict. Composition
+    answers "what is the document"; publication eligibility is answered by
+    ``publication_readiness_v2`` from the pool, the compiled design, the manifest
+    and the publication service. The previous constant
+    (``ready: False`` plus ``USE_CURRENT_PUBLICATION_AUTHORITY``) was a verdict
+    that could never be true, so a successfully published questionnaire reported
+    itself unpublishable for ever. A stage that reads this key without the
+    verifier must not read it as permission: ``evaluated`` is false.
+    """
     items=[build_additional_item(q,order=i) for i,q in enumerate(pool['questions'])]
     return {'contract_version':'sitewise-composed-questionnaire/1',
         'assessment_id':pool['assessment_id'],'assessment_revision':revision,
@@ -373,8 +383,14 @@ def compose_confirmed_dynamic(pool,*,revision,confirmation_id):
         'unresolved_requirements':[],'excluded_candidates':[],
         'admitted_objective_count':len({q['objective_id'] for q in pool['questions']}),
         'validation':{'status':'VALID','errors':[]},
-        'publication_readiness':{'ready':False,'fielding_authorized':False,
-            'blockers':[{'code':'USE_CURRENT_PUBLICATION_AUTHORITY','detail':'Publication and fielding are separate owner decisions.'}]},
+        'publication_readiness':{'ready':False,'evaluated':False,
+            'fielding_authorized':False,
+            'blockers':[],'reasons':[],
+            'basis':'NOT_EVALUATED_BY_COMPOSITION',
+            'detail':('Publication eligibility is derived by publication_readiness_v2 '
+                      'from the confirmed pool, the compiled execution design, the '
+                      'release manifest and the publication service. Composition '
+                      'does not answer it.')},
         'fielding_authorized':False,'publication_authorized':False}
 
 

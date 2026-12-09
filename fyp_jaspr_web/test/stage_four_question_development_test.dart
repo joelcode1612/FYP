@@ -904,10 +904,14 @@ void main() {
         findsNComponents(2),
         reason: 'objective grouping shows every question in the objective',
       );
+      // CP-V01: the revision is a property of the whole selection, so it is
+      // stated once in the section header rather than repeated per objective.
+      // The exact node is asserted because each card's own technical details
+      // also name a revision.
       expect(
-        find.textContaining('current revision'),
+        find.text('Current confirmed revision: '),
         findsOneComponent,
-        reason: 'the objective line names the assessment revision',
+        reason: 'the section header names the confirmed revision',
       );
       expect(selectors, findsNComponents(2));
       expect(
@@ -1380,10 +1384,14 @@ void main() {
     await tester.pump();
 
     // The stage heading belongs to this panel; the timeline does not. The
-    // heading is the long form ("Questionnaire Development"); the *short* form
-    // ("Question Development") came from the stepper, so its absence below is
-    // itself evidence the duplicate timeline is gone.
-    expect(find.textContaining('Questionnaire Development'), findsComponents);
+    // approved reference names it "Question Development & Preparation"; the
+    // *short* form ("Question development") belongs to the stepper and to the
+    // dashboard summary, so its absence as a page heading is itself evidence
+    // the duplicate timeline is gone.
+    expect(
+      find.textContaining('Question Development & Preparation'),
+      findsComponents,
+    );
 
     // Regression guard for the duplicated header/timeline defect: the shared
     // `AssessmentJourneyStepper` and `_shell(...)` header are rendered by
@@ -1409,9 +1417,10 @@ void main() {
     expect(find.text('Selected for generation'), findsOneComponent);
 
     // Nothing has been generated, so the shortfall is unknown rather than zero.
-    expect(find.text('Questionnaire preparation completed'), findsOneComponent);
+    // The nine-row checklist names the review requirement directly.
+    expect(find.text('Questions saved and reviewed'), findsOneComponent);
     expect(find.text('Questions not generated'), findsNothing);
-    expect(find.text('Pending'), findsComponents);
+    expect(find.text('Not verified'), findsComponents);
 
     // The V2 preparation control states the requested quantity and the
     // questionnaire ceiling without repeating the old generation report.

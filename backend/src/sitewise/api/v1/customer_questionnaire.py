@@ -242,11 +242,65 @@ def publication_publish(assessment_id:UUID,user:Owner,service:Publication,respon
     ``ALREADY_PUBLISHED`` with the same release id and writes nothing.
     """
     body=body or PublicationRequest()
-    return call(response,lambda:service.publish(
+    result=call(response,lambda:service.publish(
         str(assessment_id),user.user_id,
         expected_revision=body.expected_revision,
         expected_manifest_hash=body.expected_manifest_hash,
         **({'synthetic_run_id':body.synthetic_run_id} if body.synthetic_run_id else {})))
+    # PUB-V2-07: the target the owner configured before publishing is carried
+    # into the campaign the publication transaction just created. Separate
+    # transaction, separate principal (the publisher may not configure a
+    # collection), and after the commit -- so a failure here cannot roll back a
+    # written release, and an already-configured campaign is never overwritten.
+    campaign=(result or {}).get('campaign') or {}
+    if isinstance(result,dict) and campaign.get('campaign_id'):
+        try:
+            from sitewise.services.cq_publication_target_service import carry_into_campaign
+            result['respondent_target']=carry_into_campaign(
+                user.user_id,assessment_id,campaign['campaign_id'])
+        except Exception as exc:  # noqa: BLE001 - reporting must not fail a publish
+            logger.warning('publication target handover failed: %s',type(exc).__name__)
+            result['respondent_target']={'carried':False,
+                'reason':'HANDOVER_FAILED','detail':type(exc).__name__}
+    return result
+
+
+class PublicationTargetRequest(BaseModel):
+    """The respondent target, configured before the campaign exists.
+
+    Same bounds as ``CollectionTarget`` so there is one number and one range: a
+    target accepted here and refused by the post-publication control would be two
+    configurations wearing one label.
+    """
+    model_config=ConfigDict(extra='forbid')
+
+    respondent_target:int=Field(ge=1,le=9999)
+    request_id:UUID
+
+
+@router.put('/assessments/{assessment_id}/publication/target')
+def publication_set_target(assessment_id:UUID,body:PublicationTargetRequest,
+                           user:Owner,response:Response):
+    """Persist the respondent target before publication (PUB-V2-07).
+
+    Deliberately independent of ``cq_runtime_enabled`` for the same reason
+    publication is: configuring how many respondents a study needs is a planning
+    act, not fielding. It writes one row and starts nothing.
+    """
+    def _set():
+        from sitewise.services.cq_publication_target_service import set_target
+        return set_target(user.user_id,assessment_id,body.respondent_target,
+                          body.request_id)
+    return call(response,_set)
+
+
+@router.get('/assessments/{assessment_id}/publication/target')
+def publication_read_target(assessment_id:UUID,user:Owner,response:Response):
+    """Read the configured respondent target and where it is bound."""
+    def _read():
+        from sitewise.services.cq_publication_target_service import read_target
+        return read_target(user.user_id,assessment_id)
+    return call(response,_read)
 
 
 def _synthetic_preview(user):

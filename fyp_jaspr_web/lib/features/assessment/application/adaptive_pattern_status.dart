@@ -51,28 +51,84 @@ class TransitionCondition {
     this.questionId,
     this.optionIndex,
     this.code,
+    this.codes = const [],
+    this.derivedFactId,
+    this.operator,
   });
 
   final String fact;
 
   /// `ANSWER_OPTION` (resolved to question + option + code),
-  /// `ANSWER_OPTION_UNRESOLVED`, or `OTHER_FACT` (legacy fixed fact or
-  /// governed derived Boolean fact).
+  /// `DERIVED_FACT` (a governed Boolean projection of one question's codebook),
+  /// `ANSWER_OPTION_UNRESOLVED`, or `OTHER_FACT` (legacy fixed fact).
   final String kind;
   final String? questionId;
   final int? optionIndex;
   final String? code;
 
+  /// The answer codes that satisfy a `DERIVED_FACT` condition. A derived fact
+  /// is TRUE when any accepted answer code is in this set, so the set — not a
+  /// single code — is its answer-condition semantics.
+  final List<String> codes;
+
+  /// The derived fact's own id, so two facts over the same question stay
+  /// distinguishable.
+  final String? derivedFactId;
+
+  /// The stored operator, e.g. `IS_TRUE`. Only an affirmative test can be read
+  /// as an admission condition; `IS_FALSE` and anything unrecognised are not.
+  final String? operator;
+
   static TransitionCondition? fromJson(Map<String, dynamic> json) {
     final fact = json['fact'];
     if (fact is! String || fact.isEmpty) return null;
+    final rawCodes = json['codes'];
     return TransitionCondition(
       fact: fact,
       kind: (json['kind'] as String?) ?? 'OTHER_FACT',
       questionId: json['question_id'] as String?,
       optionIndex: json['option_index'] is int ? json['option_index'] as int : null,
       code: json['code'] as String?,
+      codes: rawCodes is List
+          ? [
+              for (final value in rawCodes)
+                if (value is String && value.isNotEmpty) value,
+            ]
+          : const [],
+      derivedFactId: json['derived_fact_id'] as String?,
+      operator: json['operator'] as String?,
     );
+  }
+
+  /// Whether this condition is an affirmative answer condition on a known
+  /// question — the only shape that can carry branch evidence.
+  ///
+  /// A derived fact is admitted only when it is affirmatively tested
+  /// (`IS_TRUE`), because a `FALSE` state is itself unresolved-dominant: the
+  /// fact is not "false" for a refusal or a cannot-judge answer, so reading it
+  /// as a negative branch would invent a transition the runtime never makes.
+  bool get isAffirmativeAnswerCondition {
+    if (questionId == null || questionId!.isEmpty) return false;
+    if (kind == 'ANSWER_OPTION') return code != null && code!.isNotEmpty;
+    if (kind == 'DERIVED_FACT') {
+      return (derivedFactId?.isNotEmpty ?? false) &&
+          codes.isNotEmpty &&
+          (operator == null || operator!.isEmpty || operator == 'IS_TRUE');
+    }
+    return false;
+  }
+
+  /// The identity of the *condition*, not of the fact that spells it.
+  ///
+  /// Two follow-ups gated by the same prerequisite answer share a signature and
+  /// are therefore one condition, not two alternatives. That distinction is
+  /// what stops an identical applicability condition from being read as a
+  /// branch point.
+  String get signature {
+    if (kind == 'DERIVED_FACT') {
+      return '${questionId!}|FACT:$derivedFactId';
+    }
+    return '${questionId!}|CODE:$code';
   }
 }
 
@@ -92,10 +148,16 @@ class AppliedConditionalRule {
   final String effect;
   final List<TransitionCondition> conditions;
 
-  /// Answer-option conditions that reference a *different* question than the
-  /// one this rule governs — the only conditions that can create a branch.
-  Iterable<TransitionCondition> get parentAnswerConditions => conditions
-      .where((c) => c.kind == 'ANSWER_OPTION' && c.questionId != null);
+  /// Answer conditions that reference a *different* question than the one this
+  /// rule governs — the only conditions that can create a branch.
+  ///
+  /// Derived applicability facts are included: they are projections of a real
+  /// prerequisite question's codebook, so they carry the same branch evidence
+  /// as a direct answer-option condition. Unattributable facts are excluded
+  /// rather than asserted against a null question.
+  Iterable<TransitionCondition> get parentAnswerConditions => conditions.where(
+    (c) => c.isAffirmativeAnswerCondition && c.questionId != targetQuestionId,
+  );
 }
 
 /// The five pattern statuses plus the counts behind them.
@@ -233,20 +295,42 @@ AdaptivePatternStatus deriveAdaptivePatternStatus({
       .where((d) => d.independent && d.applied && !d.testOnly)
       .length;
 
-  // P02 branch points: one parent question's answer options gating two or
-  // more different downstream questions.
-  final parents = <String, Set<String>>{};
+  // P02 branch points: one parent question whose *different* answer
+  // conditions lead to different downstream questions.
+  //
+  // Keyed by the condition signature, not by the parent question alone. Two
+  // follow-ups gated by the same prerequisite answer are one condition applied
+  // twice — they are not alternative branches — so a parent only becomes a
+  // branch point when at least two distinct condition signatures on it reach
+  // different target questions. A direct answer-option condition and a derived
+  // applicability fact over the same question are different signatures and can
+  // therefore form a genuine branch.
+  final conditionsByParent = <String, Map<String, Set<String>>>{};
   for (final rule in rules) {
+    if (rule.targetQuestionId.isEmpty) continue;
     for (final condition in rule.parentAnswerConditions) {
-      parents
-          .putIfAbsent(condition.questionId!, () => <String>{})
+      conditionsByParent
+          .putIfAbsent(condition.questionId!, () => <String, Set<String>>{})
+          .putIfAbsent(condition.signature, () => <String>{})
           .add(rule.targetQuestionId);
     }
   }
-  final branchParents = [
-    for (final entry in parents.entries)
-      if (entry.value.length > 1) entry.key,
-  ]..sort();
+  final branchParents = <String>[];
+  for (final parent in conditionsByParent.entries) {
+    final signatures = parent.value;
+    if (signatures.length < 2) continue;
+    // The distinct conditions must actually reach different questions. Two
+    // conditions that both gate the same single question are one gate stated
+    // twice, not a branch.
+    final targets = <String>{for (final set in signatures.values) ...set};
+    if (targets.length > 1) branchParents.add(parent.key);
+  }
+  branchParents.sort();
+  final derivedFactConditions = {
+    for (final rule in rules)
+      for (final condition in rule.parentAnswerConditions)
+        if (condition.kind == 'DERIVED_FACT') condition.derivedFactId,
+  }.whereType<String>().toList()..sort();
 
   String p02;
   if (rules.isEmpty) {
@@ -255,13 +339,13 @@ AdaptivePatternStatus deriveAdaptivePatternStatus({
         : 'No applied conditional rules';
   } else if (branchParents.isEmpty) {
     p02 =
-        'Applied: ${rules.length} exclusion rule(s); no answer-option branch '
-        'point — no single parent question differentiates two downstream '
-        'questions';
+        'Applied: ${rules.length} exclusion rule(s); no branch point — no '
+        'single prerequisite question differentiates two downstream questions';
   } else {
     p02 =
         'Applied: ${rules.length} rule(s) with ${branchParents.length} '
-        'answer-option branch point(s)';
+        'branch point(s)'
+        '${derivedFactConditions.isEmpty ? '' : ' (${derivedFactConditions.length} derived applicability fact(s) read)'}';
   }
 
   String p03;

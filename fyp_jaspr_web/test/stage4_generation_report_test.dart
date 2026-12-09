@@ -896,7 +896,7 @@ void main() {
       _completeCampaign(),
       workflowReadiness: {'stage_4': {'complete': true}},
     );
-    expect(find.text('Questionnaire preparation completed'), findsOneComponent);
+    expect(find.text('Questions saved and reviewed'), findsOneComponent);
     expect(find.text('Question generation completed'), findsNothing);
     expect(find.text('Intended answers completed'), findsNothing);
   });

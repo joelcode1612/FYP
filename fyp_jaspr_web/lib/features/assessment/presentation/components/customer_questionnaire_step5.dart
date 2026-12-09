@@ -225,6 +225,12 @@ class _CustomerQuestionnaireStep5State
   // zero and is never rendered as zero.
   int? _candidateTarget;
 
+  /// The target persisted before publication (PUB-V2-07). Null means the owner
+  /// has not configured one yet, which is different from zero.
+  int? _publicationTarget;
+  bool _publicationTargetBusy = false;
+  String? _publicationTargetNote;
+
   /// The value the slider and number box are showing but that has not been
   /// committed with "Set" yet.
   String _candidateDraft = '100';
@@ -416,6 +422,9 @@ class _CustomerQuestionnaireStep5State
       _routing = RoutingDesignSummary.unread;
       _routingNote = null;
       _candidateTarget = null;
+      _publicationTarget = null;
+      _publicationTargetBusy = false;
+      _publicationTargetNote = null;
     });
 
     try {
@@ -452,6 +461,10 @@ class _CustomerQuestionnaireStep5State
       // leave the card stuck on "Reading collection state from the server",
       // which reads as a hang rather than as the real answer.
       unawaited(_loadCollection(m2Id, request));
+      // The pre-publication target is a fifth independent read: it is the only
+      // one that answers before a campaign exists, and PUB-V2-07 is verified
+      // from it.
+      unawaited(_loadPublicationTarget(m2Id, request));
       // Report eligibility is the fourth independent read. It answers the
       // report gate, not publication readiness, and must still be known when
       // composition is stale or blocked.
@@ -1158,11 +1171,90 @@ class _CustomerQuestionnaireStep5State
                 [Component.text('Refresh Status')],
               ),
           ],
-          if (!pending) _readinessDetails(document),
+          if (!pending) _publicationRequirementsCard(),
           if (!pending) _respondentTargetSection(published),
-          if (!pending && _hasPublicationDiagnostics)
-            _publicationBlockerExplanations(),
-          if (!pending && _hasPublicationDiagnostics) _publishDetails(),
+          if (!pending) _publicationDiagnosticsCard(),
+        ]),
+      ],
+    );
+  }
+
+  /// The seven PUB-V2 requirements, exactly as the backend verified them.
+  ///
+  /// This replaces a checklist that was assembled from the composed document's
+  /// own requirement list — a different question, answered by a different
+  /// engine, which is why the panel could show "no blocking requirements" beside
+  /// a publish that refused. The rows, their order, their statuses and the count
+  /// all come from one response; nothing here decides whether a requirement is
+  /// met.
+  ///
+  /// Rendered whenever a publication report exists. When the report could not be
+  /// read at all, the absence is stated rather than shown as seven passes.
+  Component _publicationRequirementsCard() {
+    final report = _publication;
+    if (report == null) {
+      return div(classes: 'cqr-pubreq cqr-pubreq--absent', [
+        p([
+          Component.text(
+            _publishNote ??
+                'Publication requirements have not been verified yet. '
+                    'Use Refresh verification to check them.',
+          ),
+        ]),
+      ]);
+    }
+    final satisfied = report.requirementsSatisfied;
+    final total = report.requirementsTotal;
+    return section(classes: 'cqr-pubreq', [
+      div(classes: 'cqr-pubreq__head', [
+        h4([Component.text('Publication requirements')]),
+        span(
+          classes:
+              'cqr-pubreq__count'
+              '${satisfied == total ? ' is-complete' : ''}',
+          attributes: {'role': 'status'},
+          [Component.text('$satisfied of $total satisfied')],
+        ),
+      ]),
+      if (report.requirements.isEmpty)
+        p(classes: 'cqr-pubreq__note', [
+          Component.text(
+            'The server did not return the requirement detail for this '
+            'response. Refresh verification to read it again.',
+          ),
+        ])
+      else
+        div(classes: 'cqr-pubreq__list', [
+          for (final requirement in report.requirements)
+            _requirementRow(requirement),
+        ]),
+    ]);
+  }
+
+  /// One requirement row. The badge is blue when satisfied and neutral
+  /// otherwise: a satisfied requirement is a completion indicator, not a
+  /// warning, and an unavailable one is neither.
+  Component _requirementRow(PublicationRequirement requirement) {
+    final satisfied = requirement.isSatisfied;
+    return div(
+      classes:
+          'cqr-pubreq__row'
+          '${satisfied ? ' is-satisfied' : ''}'
+          '${requirement.isUnavailable ? ' is-unavailable' : ''}',
+      attributes: {'data-requirement': requirement.id},
+      [
+        span(classes: 'cqr-pubreq__badge', [
+          Component.text(requirement.ordinal),
+        ]),
+        div(classes: 'cqr-pubreq__copy', [
+          strong([Component.text(requirement.name)]),
+          span(classes: 'cqr-pubreq__status', [
+            Component.text('${requirement.id} · ${requirement.statusLabel}'),
+          ]),
+          if (!satisfied && requirement.correctiveAction.isNotEmpty)
+            span(classes: 'cqr-pubreq__action', [
+              Component.text(requirement.correctiveAction),
+            ]),
         ]),
       ],
     );
@@ -1275,43 +1367,179 @@ class _CustomerQuestionnaireStep5State
     _ => '$raw',
   };
 
-  /// Verified questionnaire requirements, collapsed by default. These are the
-  /// composed document's own states; they never grant publication authority.
-  Component _readinessDetails(ComposedQuestionnaire? document) {
-    final readiness = document?.questionnaireReadiness;
-    if (readiness == null || readiness.requirements.isEmpty) {
-      return const Component.empty();
-    }
-    return details(classes: 'cqr-ready', [
-      summary(classes: 'cqr-ready__summary', [
-        Component.text('Publication requirements'),
-        span(classes: 'cqr-ready__count', [
+  /// Detailed, read-only diagnostics for the seven requirements.
+  ///
+  /// Collapsed by default: the seven rows above answer "can this be published",
+  /// and this answers "why not, exactly". It is not a separate debugging page and
+  /// it performs no action beyond re-reading the same verification — it cannot
+  /// adopt a policy, publish, or dispatch anything.
+  ///
+  /// Nothing secret is rendered: no credential, no token, no raw SQL and no
+  /// respondent record. The fields shown are the ones the backend chose to expose
+  /// in the requirement rows.
+  Component _publicationDiagnosticsCard() {
+    final report = _publication;
+    final outstanding = report?.outstandingRequirements ?? const [];
+    return details(classes: 'cqr-pubdiag', [
+      summary(classes: 'cqr-pubdiag__summary', [
+        Component.text('Publication diagnostics'),
+        span(classes: 'cqr-pubdiag__count', [
           Component.text(
-            '${readiness.requirements.where((r) => r.blocking).length} '
-            'blocking',
+            report == null
+                ? 'Not verified'
+                : outstanding.isEmpty
+                ? 'All requirements satisfied'
+                : '${outstanding.length} outstanding',
           ),
         ]),
       ]),
-      for (final requirement in readiness.requirements)
-        div(classes: 'cqr-ready__row', [
-          span(
-            classes:
-                'cqr-ready__status'
-                '${requirement.isSatisfied ? ' is-satisfied' : ''}',
-            [Component.text(requirement.label)],
-          ),
-          div(classes: 'cqr-ready__copy', [
-            strong([Component.text(requirement.title)]),
-            if (requirement.missing.isNotEmpty)
-              span([Component.text(requirement.missing.join(' '))]),
-            if (requirement.action != null)
-              span(classes: 'cqr-ready__action', [
-                Component.text(requirement.action!),
-              ]),
+      div(classes: 'cqr-pubdiag__body', [
+        if (report == null)
+          p([
+            Component.text(
+              _publishNote ??
+                  'No publication verification has been read for this '
+                      'questionnaire yet.',
+            ),
+          ])
+        else ...[
+          if (outstanding.isEmpty)
+            p(classes: 'cqr-pubdiag__note', [
+              Component.text(
+                'All seven publication requirements are satisfied. The '
+                'verification is re-read from the backend on every refresh.',
+              ),
+            ])
+          else
+            for (final requirement in outstanding)
+              _requirementDiagnostic(requirement),
+          _diagnosticIdentity(report),
+          if (report.publicationBlockers.isNotEmpty) _legacyBlockerList(report),
+          div(classes: 'cqr-pubdiag__actions', [
+            button(
+              classes: 'cq-secondary',
+              attributes: const {'type': 'button'},
+              events: events(
+                onClick: () {
+                  final id = _m2Id;
+                  if (id != null) {
+                    unawaited(_loadPublication(id, _loadRequest));
+                  }
+                },
+              ),
+              [Component.text('Refresh verification')],
+            ),
+            button(
+              classes: 'cq-secondary',
+              attributes: const {'type': 'button'},
+              events: events(
+                onClick: () async {
+                  final copied = await copyText(_publicationDiagnosticReport());
+                  if (mounted) {
+                    setState(
+                      () => _diagnosticCopyNote = copied
+                          ? 'Diagnostic report copied.'
+                          : 'Select and copy the report below. Clipboard access is unavailable.',
+                    );
+                  }
+                },
+              ),
+              [Component.text('Copy diagnostic report')],
+            ),
           ]),
-        ]),
+          if (_diagnosticCopyNote != null)
+            p(
+              attributes: const {'role': 'status'},
+              [Component.text(_diagnosticCopyNote!)],
+            ),
+        ],
+      ]),
     ]);
   }
+
+  /// One outstanding requirement, with every field the acceptance list names.
+  Component _requirementDiagnostic(PublicationRequirement requirement) =>
+      div(classes: 'cqr-pubdiag__item', [
+        div(classes: 'cqr-pubdiag__head', [
+          strong([
+            Component.text('${requirement.id} — ${requirement.name}'),
+          ]),
+          span(
+            classes:
+                'cqr-pubdiag__status'
+                '${requirement.isUnavailable ? ' is-unavailable' : ''}',
+            [Component.text(requirement.status)],
+          ),
+        ]),
+        _diagnosticRow('Status', requirement.statusLabel),
+        if (requirement.reasonCodes.isNotEmpty)
+          _diagnosticRow('Reason code', requirement.reasonCodes.join(', ')),
+        if (requirement.expected.isNotEmpty)
+          _diagnosticRow('Expected', requirement.expected),
+        if (requirement.observed.isNotEmpty)
+          _diagnosticRow('Actual', requirement.observed),
+        if (requirement.affectedQuestionIds.isNotEmpty)
+          _diagnosticRow(
+            'Affected questions',
+            requirement.affectedQuestionIds.join(', '),
+          ),
+        if (requirement.policyIds.isNotEmpty)
+          _diagnosticRow('Policy', requirement.policyIds.join(', ')),
+        if (requirement.correctiveAction.isNotEmpty)
+          _diagnosticRow('Required action', requirement.correctiveAction),
+        _diagnosticRow('Raised by', requirement.ownerActionLabel),
+      ]);
+
+  Component _diagnosticRow(String label, String value) =>
+      div(classes: 'cqr-pubdiag__row', [
+        span(classes: 'cqr-pubdiag__k', [Component.text(label)]),
+        span(classes: 'cqr-pubdiag__v', [Component.text(value)]),
+      ]);
+
+  /// The binding the verification was made against, so a stale panel is visible.
+  Component _diagnosticIdentity(PublicationReport report) => div(
+    classes: 'cqr-pubdiag__identity',
+    [
+      _diagnosticRow(
+        'Assessment revision',
+        report.bindingRevision?.toString() ?? '—',
+      ),
+      _diagnosticRow(
+        'Confirmation',
+        report.bindingConfirmationId ?? '—',
+      ),
+      _diagnosticRow('Verified at', report.verifiedAt ?? '—'),
+      _diagnosticRow('Correlation id', report.correlationId ?? '—'),
+    ],
+  );
+
+  /// The legacy blocker list, kept because it carries per-question detail the
+  /// requirement rows summarise.
+  Component _legacyBlockerList(PublicationReport report) =>
+      div(classes: 'cqr-blockers', [
+        for (final blocker in report.publicationBlockers)
+          div(classes: 'cqr-blockers__item', [
+            _blockerCard(
+              explainReadinessBlocker(
+                blocker.code,
+                questionIds: [
+                  for (final item in blocker.items)
+                    if ((item.questionId ?? '').isNotEmpty) item.questionId!,
+                ],
+              ),
+              questionIds: [
+                for (final item in blocker.items)
+                  if ((item.questionId ?? '').isNotEmpty) item.questionId!,
+              ],
+            ),
+            // The human-readable explanation is not a substitute for the exact
+            // machine code: the acceptance list requires the reason code that the
+            // backend returned, and its per-item codes, to be visible here.
+            _diagnosticRow('Blocker code', blocker.code),
+            for (final item in blocker.items)
+              if (item.code.isNotEmpty) _diagnosticRow('Item code', item.code),
+          ]),
+      ]);
 
   /// The simplified post-publication surface: one respondent target, the
   /// server-derived completion figures, one progress bar and one report action.
@@ -1320,7 +1548,11 @@ class _CustomerQuestionnaireStep5State
   /// capabilities; they are deliberately not presented as additional panels
   /// here. No figure on this card is computed in the browser.
   Component _respondentTargetSection(bool published) {
-    if (!published) return const Component.empty();
+    // Before publication there is no campaign, so the campaign-scoped control
+    // cannot answer. PUB-V2-07 still requires the owner to configure the target,
+    // so the same control is rendered against the pre-publication store: one
+    // field, one range, two persistence homes that the backend keeps in step.
+    if (!published) return _publicationTargetSection();
     if (_collectionLoading || _reportEligibilityLoading) {
       return section(classes: 'cqr-card cqr-target', [
         h3([Component.text('Respondent Target')]),
@@ -1427,6 +1659,75 @@ class _CustomerQuestionnaireStep5State
       if (_reportEligibility?.available == true)
         p(classes: 'cqr-target__note', [
           Component.text('Report is available from the Assessment List.'),
+        ]),
+    ]);
+  }
+
+  /// The respondent target, configured **before** publication (PUB-V2-07).
+  ///
+  /// This is the same control as the post-publication one — same identifier,
+  /// same bounds, same draft field — because a second form would let the owner
+  /// configure two different numbers. What differs is where the number is stored:
+  /// no campaign exists yet, so it is bound to the assessment and carried into
+  /// the campaign by the publication transaction.
+  ///
+  /// There is no progress bar here on purpose. Progress is a fact about
+  /// respondents, and there are none before publication; drawing an empty bar
+  /// would imply a collection had started.
+  Component _publicationTargetSection() {
+    final saved = _publicationTarget;
+    final parsed = _clampCandidate(_candidateDraft);
+    final locked = _publicationTargetBusy;
+    final canSave = !locked && parsed != null && parsed != saved;
+    return section(classes: 'cqr-card cqr-target', [
+      h3([Component.text('Respondent Target')]),
+      label(
+        classes: 'cqr-target__label',
+        attributes: const {'for': 'cq-respondent-target'},
+        [Component.text('Required respondents')],
+      ),
+      div(classes: 'cqr-target__input-row', [
+        input(
+          type: InputType.number,
+          classes: 'cq-candidate__num',
+          attributes: {
+            'id': 'cq-respondent-target',
+            'min': '$_candidateMin',
+            'max': '$_candidateMax',
+            'step': '1',
+            'inputmode': 'numeric',
+            'value': _candidateDraft,
+            'aria-label': 'Required respondents',
+            'aria-invalid': (_targetValidation != null).toString(),
+            if (locked) 'disabled': '',
+          },
+          events: events<String>(onInput: _editTarget),
+        ),
+        button(
+          classes: 'cq-candidate__set',
+          attributes: {'type': 'button', if (!canSave) 'disabled': ''},
+          events: events(onClick: canSave ? _savePublicationTarget : null),
+          [Component.text(_publicationTargetBusy ? 'Saving…' : 'Save Target')],
+        ),
+      ]),
+      div(classes: 'cqr-collection__metrics', [
+        _collectionMetric('Required', saved),
+        _collectionMetric('Completed', 0),
+        _collectionMetric('Remaining', saved),
+      ]),
+      p(classes: 'cqr-target__note', [
+        Component.text(
+          saved == null
+              ? 'Set how many respondents this study requires. The target is a '
+                    'planning figure: it must be configured before publication, '
+                    'and it does not have to be reached first.'
+              : 'Target saved. Collection begins after this questionnaire is '
+                    'published; the figure above is the goal, not a result.',
+        ),
+      ]),
+      if (_targetValidation != null || _publicationTargetNote != null)
+        p(classes: 'cqr-target__note', [
+          Component.text(_targetValidation ?? _publicationTargetNote ?? ''),
         ]),
     ]);
   }
@@ -1765,12 +2066,6 @@ class _CustomerQuestionnaireStep5State
     });
   }
 
-  bool get _hasPublicationDiagnostics =>
-      _publishCode != null ||
-      _publishNote != null ||
-      _publishStatus != null ||
-      (_publication?.publicationBlockers.isNotEmpty ?? false);
-
   // --------------------------------------------------------------- helpers
 
   /// The single state label the publish card reads. Publication-service
@@ -1781,7 +2076,7 @@ class _CustomerQuestionnaireStep5State
     if (_publishNote != null || _publishCode != null) {
       return switch (_publishBlock) {
         PublicationBlock.stalePreview => 'Questionnaire revision changed',
-        PublicationBlock.document => 'Questionnaire requirements unresolved',
+        PublicationBlock.document => 'Publication requirements unresolved',
         PublicationBlock.unauthenticated => 'Sign in again',
         PublicationBlock.ownership => 'Assessment access unavailable',
         _ => 'Publication service unavailable',
@@ -1792,73 +2087,71 @@ class _CustomerQuestionnaireStep5State
     if (report.isAlreadyPublished || report.receiptVerified)
       return 'Successfully published';
     if (report.isPublishable) return 'Ready to publish';
-    return 'Questionnaire requirements unresolved';
+    if (report.requirements.isNotEmpty) {
+      return '${report.requirementsSatisfied} of '
+          '${report.requirementsTotal} requirements satisfied';
+    }
+    return 'Publication requirements unresolved';
   }
 
-  /// The server's refusal, with its code, behind a disclosure. It is rendered
-  /// only when there is a verified diagnostic and no check is pending.
-  String _publicationDiagnostics() =>
-      const JsonEncoder.withIndent('  ').convert({
+  /// The copyable diagnostic report: the seven requirements, the server's
+  /// refusal (if any) and the binding the verification was made against.
+  ///
+  /// Deliberately JSON rather than prose: it is meant to be pasted into an issue
+  /// or compared between two runs, and a stable shape is what makes that
+  /// possible. No credential, token, SQL or respondent record is included.
+  String _publicationDiagnosticReport() {
+    final report = _publication;
+    return const JsonEncoder.withIndent('  ').convert({
+      'contract': 'publication-requirements/2',
+      'publication_state': report?.state,
+      'publication_eligible': report?.publicationEligible,
+      'verdict': report?.requirementVerdict,
+      'satisfied': report?.requirementsSatisfied,
+      'total': report?.requirementsTotal,
+      'verification': {
+        'assessment_revision': report?.bindingRevision,
+        'confirmation_id': report?.bindingConfirmationId,
+        'verified_at': report?.verifiedAt,
+        'correlation_id': report?.correlationId,
+      },
+      'last_refusal': {
         'code': _publishCode,
         'http_status': _publishStatus,
         'message': _publishNote,
-        'publication_state': _publication?.state,
-        'blockers': [
-          for (final blocker
-              in _publication?.publicationBlockers ?? <PublicationBlocker>[])
-            {
-              'code': blocker.code,
-              'message': blocker.message,
-              'items': [
-                for (final item in blocker.items)
-                  {
-                    'code': item.code,
-                    'question': item.questionId,
-                    'action': item.action,
-                  },
-              ],
-            },
-        ],
-        'questionnaire_requirements': [
-          for (final requirement
-              in _document?.questionnaireReadiness.requirements ?? [])
-            {'code': requirement.code, 'missing': requirement.missing},
-        ],
-      });
-
-  /// A readable explanation for every blocker the server returned.
-  ///
-  /// The server already names each blocker, and for routing it names the
-  /// questions affected and the sentence that clears each one. This renders
-  /// that in the owner's terms — what is incomplete, what it affects, what to
-  /// do next — and decides nothing: whether a blocker exists is the server's
-  /// answer, never a second frontend rule.
-  ///
-  /// A code with no entry is shown verbatim and marked unexplained. Inventing
-  /// a cause for an unknown refusal would be worse than admitting the gap.
-  Component _publicationBlockerExplanations() {
-    final blockers =
-        _publication?.publicationBlockers ?? const <PublicationBlocker>[];
-    final rows = <Component>[];
-    if (blockers.isEmpty) {
-      final code = _publishCode;
-      if (code == null) return div(const []);
-      rows.add(_blockerCard(explainReadinessBlocker(code)));
-    } else {
-      for (final blocker in blockers) {
-        final items = [
-          for (final item in blocker.items)
-            if ((item.questionId ?? '').isNotEmpty) item.questionId!,
-        ];
-        rows.add(
-          _blockerCard(
-            explainReadinessBlocker(blocker.code, questionIds: items),
-            questionIds: items,
-          ),
-        );
-      }
-    }
-    return div(classes: 'cqr-blockers', rows);
+      },
+      'requirements': [
+        for (final requirement in report?.requirements ?? const [])
+          {
+            'id': requirement.id,
+            'name': requirement.name,
+            'status': requirement.status,
+            'reason_codes': requirement.reasonCodes,
+            'expected': requirement.expected,
+            'observed': requirement.observed,
+            'corrective_action': requirement.correctiveAction,
+            'owner_action': requirement.ownerAction,
+            'affected_question_ids': requirement.affectedQuestionIds,
+            'policy_ids': requirement.policyIds,
+          },
+      ],
+      'blockers': [
+        for (final blocker in report?.publicationBlockers ?? const [])
+          {
+            'code': blocker.code,
+            'requirement': blocker.requirement,
+            'message': blocker.message,
+            'items': [
+              for (final item in blocker.items)
+                {
+                  'code': item.code,
+                  'question': item.questionId,
+                  'action': item.action,
+                },
+            ],
+          },
+      ],
+    });
   }
 
   /// One blocker, stated in the owner's terms.
@@ -1899,36 +2192,6 @@ class _CustomerQuestionnaireStep5State
           Component.text(questionIds.join(', ')),
         ]),
       ]),
-  ]);
-
-  Component _publishDetails() => details(classes: 'cqr-ready cqr-ready--code', [
-    summary(classes: 'cqr-ready__summary', [
-      Component.text('Technical details'),
-    ]),
-    pre(classes: 'cqr-diagnostics', [
-      Component.text(_publicationDiagnostics()),
-    ]),
-    button(
-      classes: 'cq-secondary',
-      attributes: const {'type': 'button'},
-      events: events(
-        onClick: () async {
-          final copied = await copyText(_publicationDiagnostics());
-          if (mounted)
-            setState(
-              () => _diagnosticCopyNote = copied
-                  ? 'Diagnostic details copied.'
-                  : 'Select and copy the details above. Clipboard access is unavailable.',
-            );
-        },
-      ),
-      [Component.text('Copy diagnostic details')],
-    ),
-    if (_diagnosticCopyNote != null)
-      p(
-        attributes: const {'role': 'status'},
-        [Component.text(_diagnosticCopyNote!)],
-      ),
   ]);
 
   /// True when the server says this questionnaire can be published now.
@@ -1988,8 +2251,15 @@ class _CustomerQuestionnaireStep5State
     }
     if (report.isPublished)
       return 'Publication could not be verified. Check publication status before trying again.';
-    if (!report.isPublishable)
+    if (!report.isPublishable) {
+      if (report.requirements.isNotEmpty) {
+        return '${report.requirementsSatisfied} of '
+            '${report.requirementsTotal} publication requirements are '
+            'satisfied. The outstanding ones are listed below with the action '
+            'that clears each.';
+      }
       return 'Resolve the questionnaire requirements below, then check publication status again.';
+    }
     if (document.publicationReadiness.testOnly)
       return 'TEST ONLY: this creates a test release, not approval to collect customer responses.${_documentCompletionNote(document)}';
     return 'Publishing finalizes this version. It does not enable customer collection.${_documentCompletionNote(document)}';
@@ -2353,6 +2623,93 @@ class _CustomerQuestionnaireStep5State
     } finally {
       if (mounted && request == _loadRequest && ticket == _collectionTicket)
         setState(() => _collectionLoading = false);
+    }
+  }
+
+  /// Reads the respondent target configured before publication.
+  ///
+  /// A failed read leaves [_publicationTarget] null and states the failure. It is
+  /// never rendered as "no target set": those are different facts and only one of
+  /// them is the owner's to fix.
+  Future<void> _loadPublicationTarget(String m2Id, int request) async {
+    if (!mounted || request != _loadRequest) return;
+    try {
+      final result = await const Stage5PublicationApi().readTarget(m2Id);
+      if (!mounted || request != _loadRequest) return;
+      setState(() {
+        if (result.ok) {
+          final quantity = result.value?['quantity'];
+          final source = result.value?['source'];
+          _publicationTarget = quantity is num ? quantity.toInt() : null;
+          if (!_candidateEdited && _publicationTarget != null) {
+            _candidateDraft = '$_publicationTarget';
+          }
+          _publicationTargetNote = source == 'CAMPAIGN'
+              ? 'This target is bound to the published campaign.'
+              : null;
+        } else {
+          _publicationTargetNote =
+              'The respondent target could not be read. It is not assumed to be unset.';
+        }
+      });
+    } on Object {
+      if (!mounted || request != _loadRequest) return;
+      setState(
+        () => _publicationTargetNote =
+            'The respondent target service could not be reached.',
+      );
+    }
+  }
+
+  /// Saves the pre-publication respondent target, then re-reads the verification
+  /// so PUB-V2-07's row reflects the write rather than the previous figure.
+  Future<void> _savePublicationTarget() async {
+    final m2Id = _m2Id;
+    final target = _clampCandidate(_candidateDraft);
+    if (m2Id == null || target == null) return;
+    final request = _loadRequest;
+    setState(() {
+      _publicationTargetBusy = true;
+      _publicationTargetNote = null;
+      _targetValidation = null;
+    });
+    try {
+      final result = await const Stage5PublicationApi().saveTarget(
+        m2Id,
+        target,
+        requestId: _requestId(),
+      );
+      if (!mounted || request != _loadRequest) return;
+      setState(() {
+        if (result.ok) {
+          _publicationTarget = target;
+          _candidateEdited = false;
+          _candidateDraft = '$target';
+          _publicationTargetNote = 'Target saved.';
+        } else {
+          _publicationTargetNote =
+              result.failure?.code == 'CQ_COLLECTION_TARGET_INVALID'
+              ? 'Enter a whole number from 1 to 9,999.'
+              : 'The target could not be saved. Your draft has been kept.';
+        }
+      });
+      if (result.ok) {
+        _announce('collection-target-saved');
+        // The requirement verdict is now stale: re-read it instead of assuming
+        // the save satisfied PUB-V2-07.
+        unawaited(_loadPublication(m2Id, request));
+      }
+    } on Object {
+      if (mounted && request == _loadRequest) {
+        setState(
+          () => _publicationTargetNote =
+              'The target service could not be reached. Your draft has been kept.',
+        );
+      }
+    } finally {
+      if (mounted && request == _loadRequest) {
+        setState(() => _publicationTargetBusy = false);
+      }
     }
   }
 

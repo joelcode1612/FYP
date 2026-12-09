@@ -169,13 +169,18 @@ void main() {
       'Additional questions',
       'Adaptive questionnaire design',
       'Review evidence requirements and EGD-CS policy',
-      'Respondent Target',
       'Approve & Enable Customer Collection',
       'Excluded questions',
       'Questionnaire requirements',
     ]) {
       expect(find.textContaining(obsolete), findsNothing);
     }
+    // The respondent target is no longer an obsolete collection-era panel: it is
+    // PUB-V2-07, one of the seven publication requirements, and the owner has to
+    // configure it here before the questionnaire can be published. It renders as
+    // a single control whose pre-publication and post-publication states are
+    // mutually exclusive, so exactly one form is ever mounted.
+    expect(find.text('Respondent Target'), findsOneComponent);
     expect(find.text('Customer Questionnaire'), findsNComponents(2));
     expect(find.text('Publication Readiness'), findsOneComponent);
     expect(find.text('Questionnaire Flow'), findsOneComponent);
