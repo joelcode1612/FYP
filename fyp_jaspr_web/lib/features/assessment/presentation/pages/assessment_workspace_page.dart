@@ -1767,10 +1767,22 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     String eyebrow = 'Assessment workspace',
     String? leaf,
 
+    /// Stage-specific layout variant. Empty for every stage except Stage 4,
+    /// whose approved reference has a different page head and journey rail.
+    /// Keeping this a class rather than replacing the shell leaves Stages 1, 2,
+    /// 3 and 5 on the exact markup and CSS they already use.
+    String shellClass = '',
+
     /// False only for the inner detail shells rendered under the listing —
     /// the outer combined shell keeps its single breadcrumb and page head.
     bool showHead = true,
-  }) => div(classes: showHead ? 'asw-page' : 'asw-page asw-page--embedded', [
+  }) => div(
+    classes: [
+      'asw-page',
+      if (!showHead) 'asw-page--embedded',
+      if (shellClass.isNotEmpty) shellClass,
+    ].join(' '),
+    [
     if (showHead) ...[
       _crumbs(leaf: leaf),
       PageHead(
@@ -2832,11 +2844,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
             .firstOrNull ??
         record.stages.last;
 
+    // Stage 4's approved reference names the property as the page title and
+    // uses the stage line as its description. Both come from the same record
+    // and workflow data as every other stage — nothing here is a fixture.
+    final stageFour = selected.key == 'ai_explanation';
     return _shell(
       showHead: !_openedInPlace,
-      title: 'Location assessment',
+      shellClass: stageFour ? 'asw-page--stage4' : '',
+      title: stageFour && property != null
+          ? property.title
+          : 'Location assessment',
       leaf: AssessmentJourneyStepper.displayLabel(selected.key, selected.title),
-      subtitle: property == null
+      subtitle: stageFour
+          ? 'Stage 4 — Question Development & Preparation'
+          : property == null
           ? 'Property ${record.propertyId}'
           : '${property.title} · ${property.address}, ${property.city}',
       actions: [

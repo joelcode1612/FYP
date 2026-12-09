@@ -48,3 +48,22 @@ is classification, not authorisation:
 - A failed `designs` read is a supporting warning, not a completion downgrade.
 - `AI consent approved` no longer ticks from `batch.campaignId`; it requires a
   recorded grant or a batch that actually dispatched a model.
+
+## CP-V01 status — controlled comparison, 1521 x 695
+
+Artifact: `tmp/stage4_visual_compare/side-by-side.png` (reference left, authenticated app right,
+identical viewport). Parity is NOT achieved. Remaining work is confined to the shared shell:
+
+1. `_shell()` in `assessment_workspace_page.dart` (around lines 1762, 2689, 2712, 2835) needs a
+   Stage-4-only variant so Stages 1/2/3/5 keep their current shell.
+2. Page head: reference uses the property name with eyebrow
+   `Stage 4 — Question Development & Preparation`; app uses `Location assessment` with
+   `ASSESSMENT WORKSPACE`. Title must come from the same assessment record, not a fixture.
+3. Journey: reference is a compact five-step nav with step 4 active; app is an
+   `Assessment progress` card with a 100% bar. Needs a Stage-4 variant.
+4. Main panel: reference `Question Development & Preparation` with metrics three + readiness;
+   app nests `Questionnaire Development` -> `Question development`.
+5. Right rail: reference `Stage 4 completion` nine-row checklist; app `Question development` rail.
+
+No rebuild or restart was performed after the owner started functional testing. The currently
+served bundle is the one verified at commit `f403dcaf`. Any rebuild must be coordinated first.
