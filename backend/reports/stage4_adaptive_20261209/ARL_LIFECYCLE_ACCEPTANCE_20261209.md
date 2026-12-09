@@ -58,6 +58,7 @@ Commit `044166aafefb9deb26e5fdcfc0d9ce3bb88d1423`.
 
 - 118 passed across `test_egd_ready_set`, `test_confirmed_routing_policy_draft`, `test_adaptive_full_pool_ar`, `test_adaptive_execution_state`, `test_routing_condition_labels`, `test_applicability_opportunities`, `test_adaptive_plan_persistence`, `test_ic01_pool_subset`, `test_cp15_questionnaire_quantity`.
 - Full `tests/project1`: 1142 passed, 128 failed. All 128 are pre-existing and confined to untouched areas — `llm_campaign/test_qj_disclosure` (64) and `test_llm01_preparation` (23) fail with `ContextRefused: ACCESS_DENIED`, i.e. fixtures that require the authoritative test cluster on 5544; the remainder are provider-transport, inventory and QG fixed-option suites (`provider.py` expects `ledger.run_id`). None touches a changed module.
+- Whole-suite (`pytest` at `backend/`) cannot complete: collection stops on the three documented pre-existing errors (`tests/api/test_expanded_property_mapping.py`, `test_pu47_experimental_and_v3.py` — `EXPERIMENTAL_MODEL_NAME`; `test_shap_operations.py` — `_SHAP_CACHE`). With those three excluded the run did not finish within the available window, so the folder-level result above is the regression evidence reported here rather than a whole-suite total.
 
 ## Limitations requiring owner intervention
 
