@@ -1,37 +1,45 @@
-"""CP08H / CP08 -- privacy inheritance and automatic questionnaire distribution.
+"""CP08 -- automatic questionnaire distribution after publication.
 
-Two responsibilities, deliberately kept together because they are one workflow:
+The entrepreneur's explicit **Publish Questionnaire** action is the authority to
+distribute *that* questionnaire (CP08-V3 CP03). Publication and distribution are
+therefore one workflow with one decision, not two:
 
-* **CP08H** -- a newly published campaign inherits the applicable privacy
-  policy of the same owner and assessment instead of asking the owner to make
-  the same retention decision again. The inherited terms are written as the new
-  campaign's privacy draft, so the existing ``owner_notice`` / FIELDING authority
-  path consumes them unchanged. No new table, role or policy is introduced.
-* **CP08** -- once fielding is authorised, every eligible customer is assigned
-  to the campaign as a participant, idempotently, so the questionnaire appears
-  in the mobile app without a manual per-person invitation.
+1. publication writes the frozen release and resolves the campaign;
+2. distribution records a FIELDING ``AUTHORIZE`` event bound to *that* release
+   and *that* disclosure, then assigns every eligible respondent to it.
 
-The module never bypasses consent. Fielding is authorised automatically only
-when two things already exist: an approved (inherited) privacy notice, and an
-owner FIELDING AUTHORIZE decision for the same assessment. If either is absent
-the specific outstanding requirement is reported and nothing is distributed.
+What is deliberately absent
+---------------------------
+Nothing here is inherited. There is no lookup of a prior campaign, no reuse of a
+prior FIELDING decision and no per-campaign privacy draft to read first, so a
+first-ever assessment distributes exactly like a tenth one. Those two
+requirements -- ``CQ_FIELDING_AUTHORIZATION_REQUIRED`` and
+``CQ_PRIVACY_POLICY_NOT_CONFIGURED`` -- were the reason a brand-new assessment
+could be published but never fielded, and they are gone rather than bypassed.
 
-Reads go through the M2 engine, which already reads these tables for
-diagnostics. Writes go through ``PostgresCqStore`` as the owner, so the same
-RLS predicates and roles that govern ``invite`` govern distribution too.
+What is deliberately preserved
+------------------------------
+* **Consent.** The release carries the disclosure it was published with
+  (``consent_text`` / ``consent_notice_hash``), and the FIELDING event binds the
+  notice hash, so the instrument a respondent answers is the instrument the
+  owner authorised. Respondent consent is still recorded per session.
+* **Access control.** Assignment writes ``cq_participants`` through
+  ``PostgresCqStore`` as the owner, so the same RLS predicates and roles that
+  govern ``invite`` govern distribution. Reading a questionnaire still requires
+  a participant row.
+* **Revocation.** An explicit FIELDING ``REVOKE`` outranks a later retry: the
+  retry reports ``REVOKED`` and distributes nothing. Retrying must never undo a
+  decision the owner deliberately reversed.
+* **History.** Events are append-only. Nothing here updates or deletes a prior
+  release, campaign, event or participant row.
 """
 from __future__ import annotations
 
-import json
-import os
-from pathlib import Path
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import text
 
 from sitewise.domain.cq_runtime import CqRefused
-
-DRAFT_DIR = Path(__file__).resolve().parents[3] / 'var' / 'privacy_drafts'
 
 # Eligible respondents: active accounts that are app users, excluding the
 # assessment owner and the staff roles. ``lower(role)`` folds the legacy
@@ -41,107 +49,12 @@ DRAFT_DIR = Path(__file__).resolve().parents[3] / 'var' / 'privacy_drafts'
 # implementation report as a known limitation.
 ELIGIBLE_ROLES = ('entrepreneur', 'customer')
 
-
-def _draft_path(campaign_id) -> Path:
-    return DRAFT_DIR / f'{campaign_id}.json'
-
-
-def _read_draft(campaign_id):
-    path = _draft_path(campaign_id)
-    if not path.exists():
-        return None
-    try:
-        return json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return None
-
-
-def _valid_terms(terms) -> bool:
-    from sitewise.services.cq_privacy_policy import validate
-    try:
-        validate(terms)
-        return True
-    except CqRefused:
-        return False
-
-
-def _write_draft(campaign_id, terms, *, owner_user_id, decision_reference=None,
-                 source_campaign_id=None):
-    """Write a privacy draft for ``campaign_id`` atomically.
-
-    The file is the exact artefact ``owner_notice`` reads, so writing it here is
-    the same operation as the owner saving a draft through the API -- not a
-    second configuration mechanism.
-    """
-    DRAFT_DIR.mkdir(parents=True, exist_ok=True)
-    payload = {
-        'terms': terms,
-        'approval_state': 'PENDING_INSTITUTIONAL_APPROVAL',
-        'decision_reference': decision_reference,
-        'owner_user_id': str(owner_user_id),
-        'inherited_from_campaign_id': (str(source_campaign_id) if source_campaign_id else None),
-    }
-    path = _draft_path(campaign_id)
-    temporary = path.with_name(path.name + '.' + str(uuid4()) + '.tmp')
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
-    os.replace(temporary, path)
-    return payload
-
-
-def inherit_privacy_policy(conn, *, owner_user_id, assessment_id, campaign_id):
-    """Give ``campaign_id`` the applicable privacy policy of its assessment.
-
-    Order of preference:
-
-    1. the campaign already has a valid draft -- leave it untouched;
-    2. a prior campaign of the same owner and assessment has a valid draft --
-       copy its terms and approval reference;
-    3. nothing applicable -- report the outstanding requirement and write
-       nothing, so the owner sees a specific missing decision rather than a
-       silent default.
-    """
-    existing = _read_draft(campaign_id)
-    if existing and _valid_terms(existing.get('terms')):
-        return {'status': 'PRESENT', 'campaign_id': str(campaign_id),
-                'terms': existing['terms'],
-                'decision_reference': existing.get('decision_reference'),
-                'source_campaign_id': None}
-
-    rows = conn.execute(text(
-        'SELECT id FROM cq_campaigns WHERE assessment_id = :a AND owner_user_id = :o '
-        'AND id <> :c ORDER BY created_at DESC, id DESC'),
-        {'a': str(assessment_id), 'o': str(owner_user_id), 'c': str(campaign_id)}).scalars().all()
-    for prior in rows:
-        draft = _read_draft(prior)
-        if draft and _valid_terms(draft.get('terms')):
-            written = _write_draft(
-                campaign_id, draft['terms'], owner_user_id=owner_user_id,
-                decision_reference=draft.get('decision_reference'),
-                source_campaign_id=prior)
-            return {'status': 'INHERITED', 'campaign_id': str(campaign_id),
-                    'source_campaign_id': str(prior), 'terms': written['terms'],
-                    'decision_reference': written.get('decision_reference')}
-
-    return {'status': 'OUTSTANDING', 'campaign_id': str(campaign_id),
-            'requirement': 'CQ_PRIVACY_POLICY_NOT_CONFIGURED',
-            'message': ('No applicable privacy policy exists for this assessment. '
-                        'The owner must configure retention and disclosure terms '
-                        'before fielding can be authorised.')}
-
-
-def owner_fielding_evidence(conn, *, owner_user_id, assessment_id, exclude_campaign_id):
-    """The most recent owner FIELDING AUTHORIZE for this assessment, if any.
-
-    This is the "owner authorisation already established" evidence CP08H may
-    reuse. It is scoped to the assessment, so it covers a new campaign of the
-    same assessment; it is never taken from another owner or assessment.
-    """
-    return conn.execute(text(
-        "SELECT event_id, campaign_id, created_at FROM cq_release_authority_events "
-        "WHERE assessment_id = :a AND owner_user_id = :o AND scope = 'FIELDING' "
-        "AND action = 'AUTHORIZE' AND campaign_id <> :c "
-        "ORDER BY created_at DESC, event_no DESC LIMIT 1"),
-        {'a': str(assessment_id), 'o': str(owner_user_id), 'c': str(exclude_campaign_id)}).mappings().first()
+#: Receipt recorded on the FIELDING event written by publication. It names the
+#: authority actually exercised, so the ledger never reads as an institutional
+#: approval the entrepreneur did not give.
+PUBLISH_RECEIPT = (
+    'CP08-V3 release-bound distribution: the entrepreneur published this '
+    'questionnaire, which authorises distribution of this release only.')
 
 
 def eligible_respondent_ids(conn, *, owner_user_id):
@@ -178,6 +91,14 @@ def _store(store=None):
 
 
 def _authorise_fielding(store, owner, assessment_id, campaign_id, receipt):
+    """Record this publication as authority to distribute this release.
+
+    One append-only FIELDING ``AUTHORIZE`` row, bound to the release's manifest
+    hash and to the notice hash of the disclosure the release carries. The
+    binding is what makes the authority release-scoped: it cannot authorise a
+    different questionnaire, and a republished release gets its own event rather
+    than reusing this one.
+    """
     from sitewise.services.cq_production_authority import owner_notice, record
     notice = owner_notice(campaign_id)
     with store.open(owner) as unit:
@@ -194,6 +115,12 @@ def _authorise_fielding(store, owner, assessment_id, campaign_id, receipt):
 
 
 def _distribute(engine, store, owner, campaign_id):
+    """Assign every eligible respondent, idempotently.
+
+    ``add_participants`` is ``ON CONFLICT DO NOTHING``, so a repeated call adds
+    nothing. ``inserted`` is measured before/after rather than inferred, because
+    a retry that reports the total as if it were new work reads as duplication.
+    """
     with engine.connect() as conn:
         ids = eligible_respondent_ids(conn, owner_user_id=owner)
         before = participant_count(conn, campaign_id)
@@ -207,6 +134,12 @@ def _distribute(engine, store, owner, campaign_id):
 
 
 def current_fielding(conn, campaign_id):
+    """The latest FIELDING decision for this campaign, whatever it is.
+
+    Deliberately not filtered to ``AUTHORIZE``: the caller has to distinguish
+    "never decided" from "authorised" from "revoked", and a query that only ever
+    returns authorisations cannot express the third case.
+    """
     return conn.execute(text(
         "SELECT event_id, action FROM cq_release_authority_events "
         "WHERE campaign_id = :c AND scope = 'FIELDING' "
@@ -216,14 +149,15 @@ def current_fielding(conn, campaign_id):
 
 def run_post_publication(*, assessment_id, campaign, owner_user_id, receipt=None,
                          store=None, engine=None):
-    """Inherit the policy, authorise fielding when already established, distribute.
+    """Authorise distribution for this release, then assign eligible respondents.
 
     Called from the publish path after the release and campaign are committed,
-    and from the owner's Retry Distribution action. It is safe to call
-    repeatedly: inheritance is a no-op when a draft exists, the FIELDING event is
-    only written when none exists, and participant assignment is
+    and from the owner's Retry Distribution action. Safe to call repeatedly:
+    an existing ``AUTHORIZE`` is reused instead of duplicated, an explicit
+    ``REVOKE`` is never overridden, and participant assignment is
     ``ON CONFLICT DO NOTHING``.
     """
+    from sitewise.services.cq_privacy_policy import application_version
     owner = UUID(str(owner_user_id))
     aid = UUID(str(assessment_id))
     campaign_id = campaign['id']
@@ -233,42 +167,46 @@ def run_post_publication(*, assessment_id, campaign, owner_user_id, receipt=None
     store = _store(store)
     result = {'campaign_id': str(campaign_id), 'assessment_id': str(aid)}
 
+    # The policy is bound from the application configuration, not inherited from
+    # another campaign. Reported so the panel can name the version respondents
+    # are answering under.
+    result['privacy_policy'] = {'status': 'RELEASE_BOUND',
+                                'source': 'APPLICATION',
+                                'version': application_version()}
+
     with engine.connect() as conn:
-        result['privacy_policy'] = inherit_privacy_policy(
-            conn, owner_user_id=owner, assessment_id=aid, campaign_id=campaign_id)
-        evidence = owner_fielding_evidence(conn, owner_user_id=owner,
-                                           assessment_id=aid, exclude_campaign_id=campaign_id)
-        result['owner_authorisation_evidence'] = (
-            {'campaign_id': str(evidence['campaign_id']), 'event_id': str(evidence['event_id'])}
-            if evidence else None)
         current = current_fielding(conn, campaign_id)
 
-    authorised = current is not None and current['action'] == 'AUTHORIZE'
-    if authorised:
-        result['fielding'] = {'status': 'ALREADY_AUTHORISED', 'event_id': str(current['event_id'])}
-    elif result['privacy_policy']['status'] in ('PRESENT', 'INHERITED') and evidence is not None:
-        receipt = receipt or (
-            'CP08H automatic fielding authorisation: privacy policy inherited and '
-            f'owner authorisation already established for assessment {aid}')
-        try:
-            event = _authorise_fielding(store, owner, aid, campaign_id, receipt)
-            authorised = True
-            result['fielding'] = {'status': 'AUTHORISED', 'event_id': str(event['event_id'])}
-        except CqRefused as exc:
-            result['fielding'] = {'status': 'REFUSED', 'code': exc.code}
+    if current is not None and current['action'] == 'REVOKE':
+        # A revoked campaign stays revoked. Retrying distribution is a repair
+        # action, not an appeal.
+        result['fielding'] = {'status': 'REVOKED', 'event_id': str(current['event_id'])}
+        result['distribution'] = {'status': 'REVOKED', 'code': 'CQ_FIELDING_REVOKED'}
     else:
-        code = ('CQ_PRIVACY_POLICY_NOT_CONFIGURED'
-                if result['privacy_policy']['status'] == 'OUTSTANDING'
-                else 'CQ_FIELDING_AUTHORIZATION_REQUIRED')
-        result['fielding'] = {'status': 'OUTSTANDING', 'code': code}
+        authorised = current is not None
+        if authorised:
+            result['fielding'] = {'status': 'ALREADY_AUTHORISED',
+                                  'event_id': str(current['event_id'])}
+        else:
+            try:
+                event = _authorise_fielding(store, owner, aid, campaign_id,
+                                            receipt or PUBLISH_RECEIPT)
+                authorised = True
+                result['fielding'] = {'status': 'AUTHORISED', 'event_id': str(event['event_id'])}
+            except CqRefused as exc:
+                result['fielding'] = {'status': 'REFUSED', 'code': exc.code}
 
-    if authorised:
-        try:
-            result['distribution'] = _distribute(engine, store, owner, campaign_id)
-        except CqRefused as exc:
-            result['distribution'] = {'status': 'FAILED', 'code': exc.code}
-    else:
-        result['distribution'] = {'status': 'HELD', 'code': result['fielding'].get('code')}
+        if authorised:
+            try:
+                result['distribution'] = _distribute(engine, store, owner, campaign_id)
+            except CqRefused as exc:
+                result['distribution'] = {'status': 'FAILED', 'code': exc.code}
+        else:
+            # Only a structural refusal reaches here (a release that is not
+            # ADOPTED cannot carry fielding authority). Neither of the removed
+            # prerequisites can produce this branch.
+            result['distribution'] = {'status': 'HELD',
+                                      'code': result['fielding'].get('code')}
 
     with engine.connect() as conn:
         result['counts'] = distribution_counts(conn, campaign_id)
@@ -276,23 +214,20 @@ def run_post_publication(*, assessment_id, campaign, owner_user_id, receipt=None
 
 
 def read_distribution(*, assessment_id, campaign_id, owner_user_id, engine=None):
-    """Read-only status for the owner's Retry Distribution panel."""
-    owner = UUID(str(owner_user_id))
+    """Read-only status for the owner's distribution panel."""
+    from sitewise.services.cq_privacy_policy import application_version
     aid = UUID(str(assessment_id))
     if engine is None:
         from sitewise.db.m2_session import get_m2_engine
         engine = get_m2_engine()
     with engine.connect() as conn:
-        draft = _read_draft(campaign_id)
-        evidence = owner_fielding_evidence(conn, owner_user_id=owner,
-                                           assessment_id=aid, exclude_campaign_id=campaign_id)
         current = current_fielding(conn, campaign_id)
         counts = distribution_counts(conn, campaign_id)
     return {
         'campaign_id': str(campaign_id),
         'assessment_id': str(aid),
-        'privacy_policy': ('PRESENT' if draft and _valid_terms(draft.get('terms')) else 'OUTSTANDING'),
+        'privacy_policy': 'RELEASE_BOUND',
+        'privacy_policy_version': application_version(),
         'fielding': (current['action'] if current else 'NONE'),
-        'owner_authorisation_evidence': bool(evidence),
         'counts': counts,
     }

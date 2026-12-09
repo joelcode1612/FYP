@@ -766,7 +766,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       final fields = [
         for (final field in _compositeFields(setup)) '${field['name']}',
       ];
-      if (fields.isNotEmpty)
+      if (fields.isNotEmpty) {
         out.add(
           _GuidedSupport(
             'Monthly rental limit',
@@ -776,6 +776,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             fields,
           ),
         );
+      }
     }
 
     // Any other non-main item stays reachable: it is a field the instrument
@@ -1146,8 +1147,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (draft == null ||
         component.marketplaceAssessmentId == null ||
         busy ||
-        _dirtyCount() > 0)
+        _dirtyCount() > 0) {
       return;
+    }
     setState(() => busy = true);
     try {
       final response = await WebAuth.requestDetailed(
@@ -1491,8 +1493,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   }
 
   bool _compositeFilled(String type, Object? value) {
-    if (type == 'MULTI' || type == 'LIST')
+    if (type == 'MULTI' || type == 'LIST') {
       return value is List && value.isNotEmpty;
+    }
     return value is String && value.trim().isNotEmpty;
   }
 
@@ -1509,8 +1512,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       final fieldLabel = _compositeFieldLabel(field);
       final value = values[name];
       if (!_compositeFilled(type, value)) {
-        if (_compositeFieldRequired(item, field, values))
+        if (_compositeFieldRequired(item, field, values)) {
           return '$fieldLabel is required.';
+        }
         continue;
       }
       if (type == 'AMOUNT_MYR') {
@@ -2013,8 +2017,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
               : 'The confirmation service is unavailable. Your saved answers are retained; reload before retrying.',
       };
       final code = failure.backendCode;
-      if (code != null && RegExp(r'^[A-Za-z0-9_.:-]{1,100}$').hasMatch(code))
+      if (code != null && RegExp(r'^[A-Za-z0-9_.:-]{1,100}$').hasMatch(code)) {
         message += ' Reference: $code.';
+      }
       return message;
     }
     return 'The service response could not be verified. Reload saved confirmation before retrying.';
@@ -2024,8 +2029,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (_draft == null || busy || _autoSaveInFlight) return;
     _autoSaveTicket++;
     if (_dirtyCount() > 0) await _saveAllDirty();
-    if (!mounted || _draft == null || _dirtyCount() > 0 || error != null)
+    if (!mounted || _draft == null || _dirtyCount() > 0 || error != null) {
       return;
+    }
     final draft = _draft!;
     setState(() {
       busy = true;
@@ -2039,8 +2045,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       );
       if (!mounted ||
           _draft?.id != draft.id ||
-          _draft?.revision != draft.revision)
+          _draft?.revision != draft.revision) {
         return;
+      }
       setState(() {
         _reviewedRevision = draft.revision;
         _showReview = true;
@@ -3303,9 +3310,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6' &&
         key == 'V3_DETAILS') {
       if (['product', 'portion', 'price', 'fulfil', 'charges'].contains(name) &&
-          values['exact'] != 'YES')
+          values['exact'] != 'YES') {
         return const Component.fragment([]);
-      if (field['ui_checkbox'] == true)
+      }
+      if (field['ui_checkbox'] == true) {
         return div(classes: 'm2-exact-offer', [
           label([
             input<bool>(
@@ -3335,6 +3343,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
               ),
             ]),
         ]);
+      }
     }
     // A single-choice field stores one String; a multi-choice field stores a
     // List. Reading only the List form left every composite radio group
@@ -4012,8 +4021,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                   'aria-controls': 'm2-group-${group.id}',
                 },
                 onClick: () => setState(() {
-                  if (!_openM2Groups.add(group.id))
+                  if (!_openM2Groups.add(group.id)) {
                     _openM2Groups.remove(group.id);
+                  }
                 }),
                 [
                   span(classes: 'm2-declaration__number', [
@@ -4119,8 +4129,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                       // Wait until the expanded controls have rendered before
                       // scrolling. The router handles fragment links itself.
                       Timer.run(() {
-                        if (mounted)
+                        if (mounted) {
                           scrollDomIntoView('m2-section-${group.id}');
+                        }
                       });
                     },
                   ),
@@ -4446,8 +4457,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final assessment = (draft.data['assessment'] as Map?) ?? const {};
     final confirmed = assessment['confirmed_revision'];
     if ((confirmed != null && confirmed == draft.revision) ||
-        _confirmation?['assessment_revision'] == draft.revision)
+        _confirmation?['assessment_revision'] == draft.revision) {
       return 'Confirmed';
+    }
     final missing = draft.items
         .where(
           (item) =>

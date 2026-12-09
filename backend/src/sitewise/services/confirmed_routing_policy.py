@@ -250,6 +250,13 @@ def derive_default_execution_policy(session, engine, *, actor_id, assessment_id,
             'review_required':True,'adopted':False,'publication_authorized':False}
 
 
+def _generation_scope_id(session, *, actor_id, assessment_id):
+    """The active QG generation scope, from the same authority the pool uses."""
+    from sitewise.services.qg_generation_scope import active_generation
+    scope=active_generation(session,actor_id=actor_id,assessment_id=assessment_id)
+    return scope['scope_id'] if scope else None
+
+
 def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,routing_adoption_ids=None,
                               strict=True):
     """Read an explicitly adopted future policy from the existing event ledger.
@@ -271,7 +278,21 @@ def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,
         "ORDER BY e.created_at DESC,e.id DESC LIMIT 1"),
         {'a':str(assessment_id),'actor':'user:'+str(actor_id)}).mappings().one_or_none()
     if not row:return None
-    detail=row['detail'];versions={q.question_id:q.question_version for q in context.questions}
+    detail=row['detail']
+    # An adoption recorded for an earlier QG generation is not authority here.
+    # It is also not "outdated": a new generation has not started its EGD-CS
+    # preparation yet. Scope-mismatched authority therefore reads as absent,
+    # while authority adopted inside *this* generation keeps the strict binding
+    # checks below, so genuine incompatibility is still refused.
+    current_scope=_generation_scope_id(session,actor_id=actor_id,assessment_id=assessment_id)
+    stored_scope=detail.get('generation_scope_id')
+    if current_scope and stored_scope and str(stored_scope)!=str(current_scope):return None
+    versions={q.question_id:q.question_version for q in context.questions}
+    stored_versions=detail.get('question_versions') or {}
+    if stored_versions and versions and not (set(stored_versions)&set(versions)):
+        # Unstamped adoption from an earlier generation: it names no question in
+        # the current pool, so it is history, not stale authority for this one.
+        return None
     if (row['receipt'].startswith(store.TEST_ONLY_RECEIPT_PREFIX)
         or detail.get('contract_version')!='egd-adopted-execution-policy/1'
         or detail.get('context_digest')!=context.digest() or detail.get('revision')!=revision
@@ -435,6 +456,9 @@ def adopt_execution_policy(session,engine,*,actor_id,assessment_id,expected_revi
             'approval_scope':'OWNER_EXPLICIT_SCIENTIFIC_MAPPING_REVIEW','production_fielding_authorized':False})
     ident=_policy_event(session,assessment_id=assessment_id,actor_id=actor_id,receipt=receipt,
         detail={**manifest,'event_kind':'EGD_EXECUTION_POLICY_ADOPTED',
-            'manifest_sha256':manifest_sha256,'evidence_catalogue_adoption_ids':[catalogue_id]})
+            'manifest_sha256':manifest_sha256,'evidence_catalogue_adoption_ids':[catalogue_id],
+            # Sibling of the manifest, so the stored manifest digest is unchanged.
+            'generation_scope_id':_generation_scope_id(session,actor_id=actor_id,
+                assessment_id=assessment_id)})
     return {'adopted':True,'event_id':ident,'evidence_catalogue_adoption_id':catalogue_id,
         'manifest_sha256':manifest_sha256,'historical_releases_changed':False,'publication_authorized':False}

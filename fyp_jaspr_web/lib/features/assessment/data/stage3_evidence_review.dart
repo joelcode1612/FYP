@@ -181,10 +181,11 @@ Future<Stage3EvidenceReview> loadStage3EvidenceReview(
         };
       }
       final finalLink = await AppLocator.m2.linkForMarketplace(assessmentId);
-      if (finalLink?['m2_assessment_id'] != m2Id)
+      if (finalLink?['m2_assessment_id'] != m2Id) {
         throw StateError(
           'The questionnaire binding changed. Reload before reviewing.',
         );
+      }
       return Stage3EvidenceReview(
         assessmentId: assessmentId,
         propertyId: record.propertyId,

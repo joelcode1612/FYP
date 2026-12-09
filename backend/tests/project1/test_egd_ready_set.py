@@ -298,7 +298,7 @@ def test_owner_policy_preparation_does_not_approve_and_exact_adoption_is_separat
     expected=compile_confirmed_pool_design(c,candidates,revision=1,ready_set_policy=p)
     assert prepared['manifest']['compiled_design_digest']==transition_digest(expected)
     monkeypatch.setattr(service,'_execution_policy_draft',lambda *a:prepared)
-    monkeypatch.setattr(service,'_adopted_execution_policy',lambda *a:None)
+    monkeypatch.setattr(service,'_adopted_execution_policy',lambda *a,**k:None)
     events.clear()
     with pytest.raises(WorkflowHeld,match='EXPLICIT_CATALOGUE_APPROVAL_REQUIRED'):
         service.adopt_execution_policy(None,None,actor_id='unit',assessment_id='unit',expected_revision=1,

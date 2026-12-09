@@ -1383,11 +1383,19 @@
 }
 .s4d .s4d-ar .pattern-row .is-done { color: var(--sw-blue); }
 .s4d .s4d-ar .pattern-row .is-muted { color: var(--sw-muted); }
+/* "Cannot claim this" rows: the contract was not read, or the rules do not
+   establish the pattern. Same amber as the other is-warn treatments in this
+   file, so an unreadable status is never mistaken for an adopted one. */
+.s4d .s4d-ar .pattern-row .is-warn { color: #8a4b12; font-weight: 600; }
 
 .s4d .s4d-ar .message {
   border: 1px solid var(--sw-border); border-radius: 8px;
   padding: 11px 12px; display: grid; gap: 5px; font-size: 13px;
 }
+/* Recovery disclosure chip. Without these the chip inherits body colour and the
+   "cannot claim this" state is indistinguishable from ordinary copy. */
+.s4d .s4d-ar .message span.is-warn { color: #8a4b12; font-weight: 600; }
+.s4d .s4d-ar .message span.is-muted { color: var(--sw-muted); }
 .s4d .s4d-ar .message.warning {
   border-color: #efddb5; background: #fffbeb; color: #78520a;
 }

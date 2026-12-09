@@ -8,6 +8,54 @@ from sitewise.domain.customer_questionnaire import digest
 REQUIRED = {'retention_period','retention_unit','retention_start','purpose',
             'withdrawal','deletion','aggregates','access','disclosure'}
 
+#: The application's configured privacy terms (CP08-V3 CP02).
+#:
+#: This is the deployment's *existing* configuration -- retention of 24 MONTHS
+#: from submission -- promoted from a per-campaign draft to an application-level
+#: default, so a brand-new assessment no longer has to answer the same retention
+#: question again before it may distribute.
+#:
+#: It is a constant, deliberately not a management surface: there is no editor,
+#: no table, no delegation and no approval workflow behind it. ``version()`` is
+#: the content hash, so editing any term yields a new version and every release
+#: bound to the old one stays distinguishable.
+#:
+#: The ``purpose`` wording is assessment-neutral on purpose. The drafts it was
+#: taken from named one assessment ("the Setia Alam assessment"); reusing that
+#: text for every deployment would disclose a purpose that is not true of the
+#: questionnaire the respondent is answering.
+APPLICATION_TERMS = {
+    'retention_period': 24,
+    'retention_unit': 'MONTHS',
+    'retention_start': 'When the response is submitted',
+    'purpose': 'To measure customer demand for the assessed property use.',
+    'withdrawal': ('A respondent may withdraw from the questionnaire screen, or through '
+                   'the questionnaire withdrawal endpoint before the response is analysed.'),
+    'deletion': 'Responses are deleted when the retention period ends.',
+    'aggregates': ('Only aggregate figures are reported; individual responses are not '
+                   'published.'),
+    'access': 'Only the assessment owner and authorised research staff can read responses.',
+    'disclosure': 'Responses are not sold or disclosed to third parties.',
+}
+
+#: Stated wherever the application terms are bound, so the outstanding
+#: institutional decision travels with the terms instead of being implied complete.
+APPLICATION_DECISION_REFERENCE = (
+    'OD-08 owner decision: retention 24 MONTHS from submission, configured once for '
+    'the application. Institutional DPO/committee sign-off of OD-08 remains '
+    'outstanding; distribution is authorised separately by the entrepreneur\'s '
+    'Publish Questionnaire action.')
+
+
+def application_terms():
+    """The configured application privacy terms. Never campaign-specific."""
+    return dict(APPLICATION_TERMS)
+
+
+def application_version():
+    """Content hash of the configured terms; the policy's version identifier."""
+    return digest(APPLICATION_TERMS)
+
 
 def validate(terms):
     if (not isinstance(terms,dict) or not REQUIRED <= terms.keys()

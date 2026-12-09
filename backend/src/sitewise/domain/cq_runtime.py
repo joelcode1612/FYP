@@ -94,6 +94,11 @@ REFUSAL_MESSAGES: dict[str, str] = {
         'One or more of the seven publication requirements is not satisfied. '
         'Nothing was published. The outstanding requirements are listed below, '
         'each with the reason it failed and the action that clears it.',
+    'CQ_CONFIRMED_POOL_REQUIRED':
+        'This assessment has no confirmed Stage 4 question pool, so it has no '
+        'dynamic questionnaire to publish. The legacy publication path was '
+        'retired because it produced releases that could never be distributed. '
+        'Confirm the question pool in Stage 4, then publish again.',
     'CQ_PUBLICATION_TARGET_INVALID':
         'The respondent target must be a whole number between 1 and 9999.',
     # -- fielding ----------------------------------------------------------

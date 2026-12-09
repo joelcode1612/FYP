@@ -16,6 +16,19 @@ DEVELOPMENT_POLICY='S4-DEFERRED-RESEARCH-REVIEW/1'
 def adopted(conn):
     return conn.execute(text("SELECT to_regclass(:t)"), {'t': TABLE}).scalar() is not None
 
+
+def _selection_schema_adopted(conn):
+    """Probe the decision ledger without assuming a live SQLAlchemy connection.
+
+    A driver-less connection (offline verification, a test double) cannot answer
+    the catalogue probe at all, which means it has no selection ledger and
+    therefore no confirmed pool to retire.
+    """
+    try:
+        return bool(adopted(conn))
+    except (AttributeError, TypeError):
+        return False
+
 def current(engine, *, actor_id, assessment_id):
     source, provenance = build_input(engine, actor_id=actor_id,
                                     assessment_id=assessment_id, bank='customer')
@@ -23,6 +36,7 @@ def current(engine, *, actor_id, assessment_id):
 
 def rows(conn, *, actor_id, assessment_id):
     from sitewise.services.live_question_revision import annotate
+    from sitewise.services.qg_generation_scope import active_question_ids
     records=[dict(r) for r in conn.execute(text("""
       SELECT q.*, r.execution_mode, r.model_provider, r.model_requested, r.bcb_fingerprint,
              r.context_packet_hash, r.receipt_json
@@ -31,6 +45,13 @@ def rows(conn, *, actor_id, assessment_id):
        WHERE q.assessment_id=:a AND q.owner_user_id=:u AND a.owner_user_id=:u
        ORDER BY q.created_at, q.question_row_id
     """), {'a': str(assessment_id), 'u': str(actor_id)}).mappings()]
+    # A full regeneration opens a new campaign, so the questions of an earlier
+    # campaign are history: they must not be re-selected, counted, routed,
+    # composed or published. ``None`` means this assessment has no campaign
+    # history at all, and every row stays in scope.
+    active=active_question_ids(conn, actor_id=actor_id, assessment_id=assessment_id)
+    if active is not None:
+        records=[r for r in records if str(r['question_row_id']) in active]
     return annotate(conn,records,assessment_id)
 
 def events(conn, assessment_id):
@@ -318,6 +339,61 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
            's':row['question_sha256'],'action':action,'codes':json.dumps(codes),'why':rationale})
     return {'event_id':event_id,'question_id':'v7:'+str(row_id),'action':action,
             'fielding_authorized':False,'scientifically_accepted':False}
+
+
+def reset_confirmed_pool(engine, *, actor_id, assessment_id, revision, confirmation_id,
+                         context_packet_hash, rationale):
+    """Retire the previous active confirmed pool without deleting anything.
+
+    A full regeneration reuses the same confirmation and revision, so the
+    owner's earlier SELECT/CONFIRM events would otherwise still satisfy the
+    confirmed pool for questions that belong to the previous campaign. Appending
+    DESELECT events is the existing, append-only way to make that selection stop
+    being current; every question row, decision event and published
+    questionnaire is preserved for audit and version history.
+
+    Only a full regeneration may call this. A targeted retry keeps the parent's
+    generation scope and must not discard questions it did not ask for.
+    """
+    import json
+    with engine.begin() as conn:
+        if not _selection_schema_adopted(conn):
+            return {'deselected':0,'schema_adopted':False}
+        _bind(conn,actor_id)
+        a=conn.execute(text('SELECT revision,confirmed_revision FROM public.m2_assessments WHERE id=:a AND owner_user_id=:u FOR UPDATE'),
+            {'a':str(assessment_id),'u':str(actor_id)}).mappings().first()
+        if not a or a['revision']!=revision or a['confirmed_revision']!=revision:
+            raise WorkflowHeld('V7_SELECTION_CONTEXT_STALE')
+        previous_events=events(conn,assessment_id)
+        if not previous_events:
+            return {'deselected':0,'schema_adopted':True}
+        # Read the digest directly: the selection projection is already scoped to
+        # the active generation, and the reset must be able to retire rows that
+        # the *new* campaign scope is about to exclude.
+        digests={str(r['question_row_id']):r['question_sha256']
+                 for r in conn.execute(text('SELECT question_row_id,question_sha256 '
+                     'FROM public.m2_qg_v7_questions WHERE assessment_id=:a'),
+                     {'a':str(assessment_id)}).mappings()}
+        deselected=0
+        for qid,previous in previous_events.items():
+            bound=(previous['assessment_revision']==revision
+                and str(previous['confirmation_id'])==str(confirmation_id)
+                and previous['context_packet_hash']==context_packet_hash)
+            if not bound or previous['action'] not in ('SELECT','CONFIRM'):
+                continue
+            if qid not in digests:
+                continue
+            conn.execute(text("""INSERT INTO public.m2_qg_v7_pool_decisions
+                (event_id,question_row_id,assessment_id,owner_user_id,confirmation_id,assessment_revision,
+                 context_packet_hash,question_sha256,action,expected_option_codes,rationale)
+                VALUES (:e,:q,:a,:u,:c,:r,:h,:s,'DESELECT',CAST(:codes AS jsonb),:why)"""),
+                {'e':str(uuid4()),'q':qid,'a':str(assessment_id),'u':str(actor_id),
+                 'c':str(confirmation_id),'r':revision,'h':context_packet_hash,
+                 's':digests[qid],
+                 'codes':json.dumps(list(previous.get('expected_option_codes') or [])),
+                 'why':rationale})
+            deselected+=1
+    return {'deselected':deselected,'schema_adopted':True}
 
 
 def pool_fingerprint(es,p):

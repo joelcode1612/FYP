@@ -65,7 +65,7 @@ def _result_is_current(result: dict, *, question_versions: dict, context_digest)
 
 
 def adaptive_execution_state(assessment_id, *, question_versions: dict,
-                             context_digest) -> dict:
+                             context_digest, generation_scope_id=None) -> dict:
     """Existing executions for this assessment, classified against one binding.
 
     ``current`` means the pool already has valid routing results, so a further
@@ -73,6 +73,12 @@ def adaptive_execution_state(assessment_id, *, question_versions: dict,
     exists for a different pool, question version or context and must not be
     treated as authority. ``in_flight`` means a consented call has not completed,
     which is what stops a second dispatch while one is running.
+
+    ``superseded`` is a *different* fact from ``outdated``: the result was
+    produced for an earlier generation scope (a previous full QG regeneration),
+    so it is history rather than a current artifact that has gone stale. It is
+    reported separately and never counts as outdated, because a new generation
+    has not started its Adaptive Design yet.
     """
     import json
     from datetime import datetime, timezone
@@ -80,8 +86,10 @@ def adaptive_execution_state(assessment_id, *, question_versions: dict,
     current: list[dict] = []
     outdated: list[dict] = []
     in_flight: list[dict] = []
+    superseded: list[dict] = []
     if not root.is_dir():
         return {'current': current, 'outdated': outdated, 'in_flight': in_flight,
+                'superseded': superseded,
                 'current_authorization_id': None, 'can_dispatch': True}
     for path in sorted(root.glob('*.result.json')):
         try:
@@ -94,6 +102,7 @@ def adaptive_execution_state(assessment_id, *, question_versions: dict,
         entry = {'authorization_id': path.name.removesuffix('.result.json'),
                  'assessment_revision': result.get('assessment_revision'),
                  'context_digest': result.get('context_digest'),
+                 'generation_scope_id': result.get('generation_scope_id'),
                  'validation': (result.get('transition_design') or {}).get('validation'),
                  'observed_at': result.get('observed_at'),
                  'category': (evaluation.get('evaluation') or {}).get('category'),
@@ -103,6 +112,21 @@ def adaptive_execution_state(assessment_id, *, question_versions: dict,
                  'recovery_path': (evaluation.get('recovery') or {}).get('automatic_action'),
                  'recovery_required': str((evaluation.get('evaluation') or {})
                                           .get('category') or '').startswith(_FAILED_CATEGORIES)}
+        stored_scope = result.get('generation_scope_id')
+        if (generation_scope_id and stored_scope
+                and str(stored_scope) != str(generation_scope_id)):
+            superseded.append(entry)
+            continue
+        # Results recorded before the scope stamp existed are judged by the
+        # questions they name. A result that shares no question with the current
+        # pool was produced for a different generation; one that still shares
+        # questions but disagrees about versions or context has genuinely gone
+        # stale and must keep reporting as outdated.
+        stored_ids = {str(k) for k in (result.get('question_bindings') or {})}
+        current_ids = {str(k) for k in (question_versions or {})}
+        if stored_ids and not (stored_ids & current_ids):
+            superseded.append(entry)
+            continue
         if _result_is_current(result, question_versions=question_versions,
                               context_digest=context_digest):
             current.append(entry)
@@ -131,8 +155,25 @@ def adaptive_execution_state(assessment_id, *, question_versions: dict,
                               'assessment_revision': authorization.get('assessment_revision'),
                               'expires_at': authorization.get('expires_at')})
     return {'current': current, 'outdated': outdated, 'in_flight': in_flight,
+            'superseded': superseded,
             'current_authorization_id': current[0]['authorization_id'] if current else None,
             'can_dispatch': not current and not in_flight}
+
+
+def generation_scope_id_for(engine, *, actor_id, assessment_id):
+    """The active QG generation scope this adaptive work belongs to.
+
+    Read from the same authoritative campaign history every question query uses,
+    so an artifact and the pool it describes cannot disagree about which
+    generation is current. ``None`` means no campaign history is recorded, and
+    nothing is stamped or compared.
+    """
+    from sitewise.services.qg_generation_scope import active_generation
+    from sitewise.services.qg_v7_generation import _bind
+    with engine.connect() as conn:
+        _bind(conn, actor_id)
+        scope = active_generation(conn, actor_id=actor_id, assessment_id=assessment_id)
+    return scope['scope_id'] if scope else None
 
 
 def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
@@ -198,6 +239,8 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     # call would regenerate an unchanged pool; an in-flight consent means one
     # call is already running. Both are reported, never guessed.
     pool_binding_info=pool_binding(pool,binding)
+    generation_scope=generation_scope_id_for(engine,actor_id=actor_id,
+                                             assessment_id=assessment_id)
     # A stored result is bound to the AR packet it was produced from, so currency
     # is judged against that packet's fingerprint. The business-context hash in the
     # binding identifies the BCB, which is a different digest: comparing it
@@ -205,7 +248,8 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     execution_state=adaptive_execution_state(str(assessment_id),
         question_versions=pool_binding_info['question_versions'],
         context_digest=(adaptive_packet['canonical_context_digest'] if adaptive_packet
-                        else pool_binding_info['context_digest']))
+                        else pool_binding_info['context_digest']),
+        generation_scope_id=generation_scope)
     if execution_state['in_flight']:
         blocked.append('RD_ADAPTIVE_EXECUTION_IN_PROGRESS')
     return {'contract_version':'routing-pool-integration/1','assessment_id':str(assessment_id),
@@ -249,6 +293,10 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
         # offering another generation.
         'reuse_existing_results':bool(execution_state['current']),
         'outdated_result_count':len(execution_state['outdated']),
+        # Results from an earlier full regeneration are history, not stale
+        # current work: a new generation has not started its Adaptive Design.
+        'superseded_result_count':len(execution_state['superseded']),
+        'generation_scope_id':generation_scope,
         # Recovery is offered only from a stored failure or unresolved outcome, and
         # names the path the evaluator already chose. It never dispatches.
         'recovery_required':any(row.get('recovery_required')
@@ -471,10 +519,13 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
     # become a second cloud call for a pool that already has valid results, or a
     # second concurrent call for the same pool.
     binding_info=pool_binding(pool,binding)
+    generation_scope=generation_scope_id_for(engine,actor_id=actor_id,
+                                             assessment_id=assessment_id)
     state=adaptive_execution_state(str(assessment_id),
         question_versions=binding_info['question_versions'],
         context_digest=(adaptive_packet['canonical_context_digest'] if adaptive_packet
-                        else binding_info['context_digest']))
+                        else binding_info['context_digest']),
+        generation_scope_id=generation_scope)
     current_id=state['current_authorization_id']
     if current_id and current_id != str(authorization_id):
         raise WorkflowHeld('RD_ADAPTIVE_RESULTS_ALREADY_CURRENT')
@@ -505,6 +556,10 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
     result={**record,'assessment_id':str(assessment_id),'assessment_revision':binding['revision'],
         'business_context_id':binding['context_id'],'question_bindings':versions,
         'pool_binding_digest':binding_info['binding_digest'],
+        # Which QG generation this result belongs to. A later full regeneration
+        # opens a new scope, so this result becomes history rather than a stale
+        # current artifact.
+        'generation_scope_id':generation_scope,
         'policy_adopted':False,'fielding_authorized':False,
         'adaptive_application':adaptive}
     if adaptive_packet is not None:

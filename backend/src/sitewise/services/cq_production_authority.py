@@ -67,12 +67,29 @@ def record_human_pretest(conn,*,actor_id,assessment_id,campaign_id,respondent_id
     return {'event_id':str(ident),'policy':policy,'production_fielding_authorized':False}
 
 def owner_notice(campaign_id):
-    """Configured disclosure; activation still requires an explicit FIELDING event."""
+    """The disclosure a release is bound to.
+
+    Two sources, in this order:
+
+    1. the campaign's own configured terms, when it has them -- a historical
+       campaign keeps exactly the notice it was published under, so an existing
+       FIELDING event still matches its ``notice_hash``;
+    2. the application's configured terms otherwise.
+
+    There is no third case and no refusal. CP08-V3 removed per-campaign privacy
+    configuration as a prerequisite, so a campaign that has never had a draft
+    configured is not a campaign that cannot distribute -- it is an ordinary
+    campaign. The notice shape is identical for both sources: adding a field here
+    would change ``notice_hash`` and invalidate every stored FIELDING binding.
+    """
     from pathlib import Path
-    from sitewise.services.cq_privacy_policy import validate
+    from sitewise.services.cq_privacy_policy import application_terms, validate
     path=Path(__file__).resolve().parents[3]/'var'/'privacy_drafts'/f'{campaign_id}.json'
-    if not path.exists():raise CqRefused('CQ_PRIVACY_CONFIGURATION_REQUIRED',409)
-    terms=json.loads(path.read_text(encoding='utf-8'))['terms'];validate(terms)
+    if path.exists():
+        terms=json.loads(path.read_text(encoding='utf-8'))['terms']
+    else:
+        terms=application_terms()
+    validate(terms)
     notice={'contract_version':'consent-notice/1','scope':'PRODUCTION',
         'approval_state':'APPROVED','approval_basis':'EXPLICIT_PROJECT_OWNER_FIELDING_DECISION_REQUIRED',
         'approved_for_scope':True,'blocked_decisions':[],'pending_disclosures':[],

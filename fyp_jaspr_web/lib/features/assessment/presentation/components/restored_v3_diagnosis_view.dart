@@ -132,8 +132,9 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
     final body = result['body'];
     if (body is Map) {
       final detail = body['detail'];
-      if (detail is Map && detail['code'] is String)
+      if (detail is Map && detail['code'] is String) {
         return detail['code'] as String;
+      }
     }
     return null;
   }
@@ -170,11 +171,12 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
     if (current == null || current['can_decide'] != true) return;
     final id = data['assessment_id'];
     _submittingFindingId = findingId;
-    if (mounted)
+    if (mounted) {
       setState(() {
         busy = findingId;
         error = null;
       });
+    }
     try {
       final saved = await _request(
         '/api/v1/m2/assessments/$id/restored-v3-justifications/$findingId/decision',
@@ -632,7 +634,7 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
               ],
             ),
           ]),
-        else if (!ready)
+        if (!unavailable && !ready)
           section(classes: 's3e-card', [
             span(classes: 's3e-tag', [Component.text('Review held')]),
             h3([Component.text('Restored V3 confirmation required')]),

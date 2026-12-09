@@ -61,6 +61,12 @@ abstract final class Stage5PublicationCodes {
   static const wholePoolRoutingRequired =
       'CQ_ADOPTED_WHOLE_POOL_ROUTING_REQUIRED';
 
+  /// The assessment has no confirmed Stage 4 question pool, so there is no
+  /// dynamic questionnaire to publish. The legacy publication path was retired
+  /// because its releases could never be distributed; the remedy is to confirm
+  /// the pool in Stage 4, not to retry.
+  static const confirmedPoolRequired = 'CQ_CONFIRMED_POOL_REQUIRED';
+
   /// The assessment is already bound to a different release. Rebinding it is a
   /// supersession decision, not something pressing Publish may do (DD-095).
   static const releaseSuperseded = 'CQ_PUBLICATION_RELEASE_SUPERSEDED';
@@ -134,6 +140,7 @@ bool isPublicationBlocked(String? code) =>
     code == Stage5PublicationCodes.noAuthorizedQuestions ||
     code == Stage5PublicationCodes.routingDesignStale ||
     code == Stage5PublicationCodes.wholePoolRoutingRequired ||
+    code == Stage5PublicationCodes.confirmedPoolRequired ||
     code == Stage5PublicationCodes.stalePreview ||
     code == Stage5PublicationCodes.releaseSuperseded ||
     code == Stage5PublicationCodes.targetUnverified ||
@@ -336,7 +343,7 @@ class Stage5FieldingApi {
       'action': authorize ? 'AUTHORIZE' : 'REVOKE',
       'expected_manifest_hash': manifestHash,
       if (authorize && noticeHash != null) 'expected_notice_hash': noticeHash,
-      if (reportMappings != null) 'report_mappings': reportMappings,
+      'report_mappings': ?reportMappings,
       'receipt': authorize
           ? 'Owner explicitly approved $thisScope for this published assessment version in Stage 5.'
           : 'Owner explicitly revoked $thisScope in Stage 5.',
@@ -352,8 +359,9 @@ class Stage5FieldingApi {
       method: body == null ? 'GET' : 'POST',
       body: body,
     );
-    if (r['ok'] == true && r['body'] is Map<String, dynamic>)
+    if (r['ok'] == true && r['body'] is Map<String, dynamic>) {
       return ApiResult.success(r['body'] as Map<String, dynamic>);
+    }
     return ApiResult.error(
       AssessmentFailure(
         status: r['status'] as int?,
@@ -364,24 +372,6 @@ class Stage5FieldingApi {
       ),
     );
   }
-
-  /// CP-02: the release-bound privacy terms the consent notice is built from.
-  ///
-  /// Without a configured draft the server cannot build a notice, so it refuses
-  /// even to read the authority state. Saving terms here is what makes an
-  /// owner fielding decision possible at all.
-  ///
-  /// [terms] is typed `dynamic` because the server validates `retention_period`
-  /// as an integer: sending the text-field value as a string is refused with
-  /// `CQ_PRIVACY_POLICY_TERMS_INVALID`, so the caller converts it.
-  Future<ApiResult<Map<String, dynamic>>> savePrivacyTerms(
-    String assessmentId,
-    String campaignId,
-    Map<String, dynamic> terms,
-  ) => _sendTo(
-    '/api/v1/cq/assessments/$assessmentId/campaigns/$campaignId/privacy-draft',
-    body: {'terms': terms},
-  );
 
   /// CP-02: invite a customer by the address the entrepreneur actually knows.
   Future<ApiResult<Map<String, dynamic>>> inviteByEmail(
@@ -421,8 +411,9 @@ class Stage5FieldingApi {
       method: body == null ? 'GET' : 'POST',
       body: body,
     );
-    if (r['ok'] == true && r['body'] is Map<String, dynamic>)
+    if (r['ok'] == true && r['body'] is Map<String, dynamic>) {
       return ApiResult.success(r['body'] as Map<String, dynamic>);
+    }
     return ApiResult.error(
       AssessmentFailure(
         status: r['status'] as int?,

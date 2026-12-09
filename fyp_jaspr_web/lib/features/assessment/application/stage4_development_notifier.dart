@@ -221,13 +221,12 @@ final class Stage4ActiveExecution {
 
   bool get isManual => kind == Stage4ExecutionKind.manualRecovery;
 
-  Stage4ActiveExecution copyWith({String? campaignId}) =>
-      Stage4ActiveExecution(
-        kind: kind,
-        quantity: quantity,
-        round: round,
-        campaignId: campaignId ?? this.campaignId,
-      );
+  Stage4ActiveExecution copyWith({String? campaignId}) => Stage4ActiveExecution(
+    kind: kind,
+    quantity: quantity,
+    round: round,
+    campaignId: campaignId ?? this.campaignId,
+  );
 }
 
 /// One question as the surface shows it.
@@ -615,10 +614,12 @@ final class Stage4DevelopmentState {
     priorCampaignId: clearPriorCampaignId
         ? null
         : (priorCampaignId ?? this.priorCampaignId),
-    generationScope:
-        clearGenerationScope ? null : (generationScope ?? this.generationScope),
-    executionStatus:
-        clearExecutionStatus ? null : (executionStatus ?? this.executionStatus),
+    generationScope: clearGenerationScope
+        ? null
+        : (generationScope ?? this.generationScope),
+    executionStatus: clearExecutionStatus
+        ? null
+        : (executionStatus ?? this.executionStatus),
     generationMessage: clearGenerationMessage
         ? null
         : (generationMessage ?? this.generationMessage),
@@ -683,8 +684,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     final handled = _handledChangeRevisions[assessmentId] ?? 0;
     if (handled <= 0) return false;
     _handledChangeRevisions.remove(assessmentId);
-    return handled >=
-        AssessmentChangeBus.instance.revisionOf(assessmentId);
+    return handled >= AssessmentChangeBus.instance.revisionOf(assessmentId);
   }
 
   /// Re-reads only the question list and the counts derived from it.
@@ -709,7 +709,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         return null;
       }
       if (!result.ok) {
-        final preserved = _project(state.questions.map((q) => q.candidate).toList());
+        final preserved = _project(
+          state.questions.map((q) => q.candidate).toList(),
+        );
         state = state.copyWith(
           questions: [
             for (final question in preserved)
@@ -776,11 +778,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     unawaited(() async {
       for (var i = 0; i < 40; i++) {
         await Future<void>.delayed(const Duration(seconds: 3));
-        if (!ref.mounted || state.binding != args || epoch != _pollEpoch)
+        if (!ref.mounted || state.binding != args || epoch != _pollEpoch) {
           return;
+        }
         await refreshQuestions();
-        if (!ref.mounted || state.binding != args || epoch != _pollEpoch)
+        if (!ref.mounted || state.binding != args || epoch != _pollEpoch) {
           return;
+        }
         // The epoch guards the response, not just the caller. A status read
         // that was already in flight when a retry finished must not publish a
         // pre-terminal report over the newer one.
@@ -837,8 +841,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
             marketplaceAssessmentId,
           );
           if (!ref.mounted ||
-              state.marketplaceAssessmentId != marketplaceAssessmentId)
+              state.marketplaceAssessmentId != marketplaceAssessmentId) {
             return;
+          }
           if (refreshed != null) {
             state = state.copyWith(binding: refreshed);
             await load();
@@ -874,8 +879,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       failure = 'The assessment binding could not be read: $error';
     }
     if (!ref.mounted ||
-        state.marketplaceAssessmentId != marketplaceAssessmentId)
+        state.marketplaceAssessmentId != marketplaceAssessmentId) {
       return;
+    }
     if (args == null) {
       // Missing declarations may invalidate the confirmation itself. Still show
       // authoritative required-input guidance without opening generation.
@@ -890,8 +896,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
                 await (_ports.stageFourFive as Stage4RequiredInputsPort)
                     .requiredInputs(id);
             if (!ref.mounted ||
-                state.marketplaceAssessmentId != marketplaceAssessmentId)
+                state.marketplaceAssessmentId != marketplaceAssessmentId) {
               return;
+            }
             state = state.copyWith(
               requiredInputs: inputs.ok
                   ? inputs.value!
@@ -903,8 +910,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           }
         } catch (_) {
           if (!ref.mounted ||
-              state.marketplaceAssessmentId != marketplaceAssessmentId)
+              state.marketplaceAssessmentId != marketplaceAssessmentId) {
             return;
+          }
           state = state.copyWith(
             requiredInputs: {
               'verified': false,
@@ -1226,15 +1234,18 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     }
     final data = result.value!;
     final campaignId = data['campaign_id'] as String?;
-    if (_dispatchInFlight && (campaignId == null || campaignId == _previousCampaign))
+    if (_dispatchInFlight &&
+        (campaignId == null || campaignId == _previousCampaign)) {
       return true;
+    }
     // While a newly authorized execution is being tracked, a status read for
     // the superseded campaign is history, not progress. It must not replace the
     // current execution's activity or its rounds.
     if (state.activeExecution != null &&
         _previousCampaign != null &&
-        campaignId == _previousCampaign)
+        campaignId == _previousCampaign) {
       return true;
+    }
     final unresolved = data['unresolved'] == true;
     final accounting = Map<String, dynamic>.from(
       data['accounting'] as Map? ?? {},
@@ -1250,7 +1261,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     // The cumulative scope is the only count that survives a manual retry.
     // Without it, fall back to the campaign receipt this status read describes.
     final count = scope?.originalRequested ?? campaignCount;
-    final saved = scope?.persistedUnique ??
+    final saved =
+        scope?.persistedUnique ??
         (accounting['persisted_count'] as num?)?.toInt() ??
         (data['persisted_questions'] as num?)?.toInt() ??
         0;
@@ -1262,7 +1274,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     var active = state.activeExecution;
     if (unresolved) {
       final current = report?.currentRound;
-      active = active?.copyWith(campaignId: campaignId) ??
+      active =
+          active?.copyWith(campaignId: campaignId) ??
           Stage4ActiveExecution(
             kind: current != null && current.isRecovery
                 ? Stage4ExecutionKind.automaticRecovery
@@ -1303,14 +1316,15 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         objectivesAttempted: 0,
         dispatchesModel: false,
       ),
-      generationFailed: data['status'] == 'COMPLETED_WITH_ERRORS' ||
+      generationFailed:
+          data['status'] == 'COMPLETED_WITH_ERRORS' ||
           data['status'] == 'STATUS_READ_FAILED',
       clearConsentGrantedFor: true,
       clearConsentQuantity: true,
       generationMessage: unresolved
           ? 'Checking the existing execution. No repeat request will be sent.'
           : '$saved new question${saved == 1 ? '' : 's'} saved. '
-              '$remaining still unresolved across the original request.',
+                '$remaining still unresolved across the original request.',
     );
     if (refresh) await refreshQuestions();
     return unresolved;
@@ -1407,8 +1421,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   // -- objective selection ---------------------------------------------------
 
   void toggleObjective(String objectiveId) {
-    if (state.generating || state.consentBusy || state.consentRequired != null)
+    if (state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null) {
       return;
+    }
     final objective = state.objectives.byId(objectiveId);
     if (objective == null || !objective.selectable) return;
     final next = {...state.selectedObjectiveIds};
@@ -1424,8 +1441,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// "Eligible" is the server's verdict, not the page's: an objective that would
   /// be refused is not selectable and is therefore not ticked.
   void selectAllObjectives() {
-    if (state.generating || state.consentBusy || state.consentRequired != null)
+    if (state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null) {
       return;
+    }
     state = state.copyWith(
       selectedObjectiveIds: {
         for (final objective in state.objectives.generatable)
@@ -1436,8 +1456,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   }
 
   void clearObjectives() {
-    if (state.generating || state.consentBusy || state.consentRequired != null)
+    if (state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null) {
       return;
+    }
     state = state.copyWith(
       selectedObjectiveIds: const {},
       clearGenerationMessage: true,
@@ -1445,8 +1468,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   }
 
   void setQuantity(int quantity) {
-    if (state.generating || state.consentBusy || state.consentRequired != null)
+    if (state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null) {
       return;
+    }
     // Clamped to the range the backend accepts today (1–20). This is the
     // generated-candidate request, not the 15-question final pool ceiling.
     final next = quantity.clamp(
@@ -1475,21 +1501,24 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (args == null) {
       state = state.copyWith(
         generationFailed: true,
-        generationMessage: 'This assessment has no current Stage 4 binding, so '
+        generationMessage:
+            'This assessment has no current Stage 4 binding, so '
             'no generation request can be addressed.',
       );
       return;
     }
     if (state.consentRequired != null) {
       state = state.copyWith(
-        generationMessage: 'Approve or close the displayed execution '
+        generationMessage:
+            'Approve or close the displayed execution '
             'disclosure before starting another generation.',
       );
       return;
     }
     if (state.generating || state.consentBusy) {
       state = state.copyWith(
-        generationMessage: 'A generation step is already running. No second '
+        generationMessage:
+            'A generation step is already running. No second '
             'request was sent.',
       );
       return;
@@ -1503,7 +1532,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (selected.isEmpty) {
       state = state.copyWith(
         generationFailed: true,
-        generationMessage: 'Tick at least one generatable research objective '
+        generationMessage:
+            'Tick at least one generatable research objective '
             'before requesting questions.',
       );
       return;
@@ -1577,17 +1607,19 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (selected.isEmpty) {
       state = state.copyWith(
         generationFailed: true,
-        generationMessage: 'No canonical objective was selected. No request '
+        generationMessage:
+            'No canonical objective was selected. No request '
             'was sent.',
       );
       return;
     }
     if (selected.any(
-          (o) => !o.generatable || o.objectiveId.startsWith('proposal:'),
-        )) {
+      (o) => !o.generatable || o.objectiveId.startsWith('proposal:'),
+    )) {
       state = state.copyWith(
         generationFailed: true,
-        generationMessage: 'At least one selected objective is not currently '
+        generationMessage:
+            'At least one selected objective is not currently '
             'generatable. Review its hold reason before requesting questions.',
       );
       return;
@@ -1681,10 +1713,18 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       ),
       // A manual retry starts a new campaign. Keep the previous campaign's
       // rounds and counts visible, but never let them claim this execution.
-      priorRecovery: kind == Stage4ExecutionKind.manualRecovery ? supersededReport : null,
-      clearPriorRecovery: kind == Stage4ExecutionKind.manualRecovery ? false : state.priorRecovery != null,
-      priorCampaignId: kind == Stage4ExecutionKind.manualRecovery ? supersededCampaign : null,
-      clearPriorCampaignId: kind == Stage4ExecutionKind.manualRecovery ? false : state.priorCampaignId != null,
+      priorRecovery: kind == Stage4ExecutionKind.manualRecovery
+          ? supersededReport
+          : null,
+      clearPriorRecovery: kind == Stage4ExecutionKind.manualRecovery
+          ? false
+          : state.priorRecovery != null,
+      priorCampaignId: kind == Stage4ExecutionKind.manualRecovery
+          ? supersededCampaign
+          : null,
+      clearPriorCampaignId: kind == Stage4ExecutionKind.manualRecovery
+          ? false
+          : state.priorCampaignId != null,
     );
     _dispatchInFlight = true;
     state = state.copyWith(clearBatch: true);
@@ -1775,12 +1815,15 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (args == null) {
       state = state.copyWith(
         generationFailed: true,
-        generationMessage: 'This assessment has no current Stage 4 binding. '
+        generationMessage:
+            'This assessment has no current Stage 4 binding. '
             'Rebind it before requesting a retry.',
       );
       return;
     }
-    if (state.generating || state.consentBusy || state.consentRequired != null) {
+    if (state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null) {
       state = state.copyWith(
         generationMessage: state.consentRequired != null
             ? 'Resolve the displayed execution disclosure before retrying.'
@@ -1813,12 +1856,15 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       objectiveIds = plan.objectiveIds;
       questionCounts = plan.questionCounts;
       requestPurposes = plan.requestPurposes;
-      recoveryOf = scope.activeCampaignId.isEmpty ? null : scope.activeCampaignId;
+      recoveryOf = scope.activeCampaignId.isEmpty
+          ? null
+          : scope.activeCampaignId;
       requested = scope.eligible;
       if (requested <= 0 || objectiveIds.isEmpty || recoveryOf == null) {
         state = state.copyWith(
           generationFailed: true,
-          generationMessage: 'Retry is not available for the remaining slots. '
+          generationMessage:
+              'Retry is not available for the remaining slots. '
               '${_retryBlockReason(state)}',
         );
         return;
@@ -1829,7 +1875,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       if (report == null) {
         state = state.copyWith(
           generationFailed: true,
-          generationMessage: 'No campaign could be reconciled, so there is no '
+          generationMessage:
+              'No campaign could be reconciled, so there is no '
               'authoritative retry scope.',
         );
         return;
@@ -1855,7 +1902,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       if (objectiveIds.isEmpty) {
         state = state.copyWith(
           generationFailed: true,
-          generationMessage: 'Retry is not available for the remaining '
+          generationMessage:
+              'Retry is not available for the remaining '
               'questions. ${_retryBlockReason(state)}',
         );
         return;
@@ -1884,7 +1932,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         generating: false,
         generationFailed: true,
         executionStatus: 'RETRY_SCOPE_REFUSED',
-        generationMessage: preview.failure?.message ??
+        generationMessage:
+            preview.failure?.message ??
             'The retry scope could not be verified. No request was sent.',
       );
       return;
@@ -1893,8 +1942,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     final manifest = preview.value!;
     // The disclosure wraps the plan in `manifest`; reading calls from the
     // wrapper would count the wrapper rather than the planned calls.
-    final disclosure =
-        Map<String, dynamic>.from(manifest['manifest'] as Map? ?? {});
+    final disclosure = Map<String, dynamic>.from(
+      manifest['manifest'] as Map? ?? {},
+    );
     final calls = (disclosure['calls'] as List? ?? []).length;
     // One governed call persists at most one question. The disclosure also
     // includes automatic recovery slots, so never let its call count widen the
@@ -1966,7 +2016,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (scope != null) {
       final reasons = <String>{};
       for (final slot in scope.outstandingSlots) {
-        final text = (slot.reason?.trim().isNotEmpty == true
+        final text =
+            (slot.reason?.trim().isNotEmpty == true
                 ? slot.reason
                 : slot.label ?? slot.category) ??
             '';
@@ -1982,7 +2033,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           '${scope.blocked - scope.terminal} are otherwise blocked.';
     }
     final report = state.recovery;
-    if (report == null) return 'The server reported no eligible remaining slot.';
+    if (report == null)
+      return 'The server reported no eligible remaining slot.';
     final reasons = <String>{};
     for (final round in report.rounds.reversed) {
       for (final verdict in round.verdicts) {
@@ -2004,12 +2056,16 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   }
 
   String _retryNotReadyMessage(Map<String, dynamic> preview) {
-    final disclosure = Map<String, dynamic>.from(preview['manifest'] as Map? ?? {});
+    final disclosure = Map<String, dynamic>.from(
+      preview['manifest'] as Map? ?? {},
+    );
     final held = disclosure['held'] as List? ?? const [];
     final reasons = <String>{};
     for (final row in held) {
       if (row is! Map) continue;
-      final text = (row['reason'] ?? row['code'] ?? row['scope'])?.toString().trim();
+      final text = (row['reason'] ?? row['code'] ?? row['scope'])
+          ?.toString()
+          .trim();
       if (text != null && text.isNotEmpty) reasons.add(text);
     }
     if (reasons.isEmpty) {
@@ -2113,7 +2169,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         _consentObjectives.isEmpty ||
         _consentRequestId == null) {
       state = state.copyWith(
-        consentError: 'The disclosure is no longer bound to this request. '
+        consentError:
+            'The disclosure is no longer bound to this request. '
             'Close it and prepare a fresh one.',
         clearConsentRequired: true,
       );
@@ -2170,8 +2227,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (state.confirming ||
         question == null ||
         (!question.eligibleForSelection &&
-            !state.selectedQuestionIds.contains(candidateId)))
+            !state.selectedQuestionIds.contains(candidateId))) {
       return;
+    }
     final next = {...state.selectedQuestionIds};
     if (!next.remove(candidateId)) next.add(candidateId);
     state = state.copyWith(selectedQuestionIds: next, confirmed: false);
@@ -2262,8 +2320,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
 
   Future<void> reviewV7Question(String candidateId, String decision) async {
     final args = state.binding;
-    if (args == null || state.busyQuestionId != null || state.confirming)
+    if (args == null || state.busyQuestionId != null || state.confirming) {
       return;
+    }
     final reviewPort = _ports.stageFourFive;
     if (reviewPort is! Stage4QuestionReviewPort) return;
     state = state.copyWith(busyQuestionId: candidateId);
@@ -2441,10 +2500,10 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           expectedOptionCodes: question.intendedAnswer,
         );
         if (!ref.mounted) return;
-        if (!result.ok)
+        if (!result.ok) {
           errors[question.candidateId] =
               result.failure?.message ?? 'Removal refused.';
-        else {
+        } else {
           _announcePersistedChange('stage4-question-deselected');
           lines.add(
             '${question.candidateId}: removed from the current selection.',

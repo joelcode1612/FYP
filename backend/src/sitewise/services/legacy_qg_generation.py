@@ -641,6 +641,19 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         if parent_context and parent_context!=str(context_id):raise WorkflowHeld('QG_RECOVERY_SCOPE_BINDING_MISMATCH')
         scope_id=str((parent_summary or {}).get('scope_id') or recovery_parent)
     root=base/str(assessment_id)/campaign_id
+    if not recovery_parent:
+        # A full regeneration starts a clean active workflow: the previous
+        # campaign's confirmed selection is retired with append-only DESELECT
+        # events, so historical questions cannot satisfy the new pool, and the
+        # owner must confirm the questions this attempt produces. A targeted
+        # retry keeps the parent's scope and must not discard valid work.
+        from sitewise.services import v7_question_selection as selection
+        scope_binding=requests[0][0].binding
+        selection.reset_confirmed_pool(engine,actor_id=actor_id,assessment_id=assessment_id,
+            revision=scope_binding.revision,confirmation_id=scope_binding.confirmation_id,
+            context_packet_hash=scope_binding.bcb_fingerprint,
+            rationale=('Full Question Generation regeneration: the previous active confirmed '
+                       'pool is retired and the newly generated questions must be confirmed.'))
     root.mkdir(parents=True,exist_ok=False)
     def save(path,value):
         path.write_text(json.dumps(value,ensure_ascii=False,indent=2,default=str),encoding='utf-8')

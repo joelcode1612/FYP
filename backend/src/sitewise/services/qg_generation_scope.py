@@ -217,9 +217,9 @@ def _campaigns(root: Path, rows, confirmation_id, context_id):
                                 or (summary or {}).get('confirmation_id') or '')
         plan_context = str((plan or {}).get('context_id')
                            or (summary or {}).get('context_id') or '')
-        if plan_confirmation and plan_confirmation != str(confirmation_id):
+        if confirmation_id and plan_confirmation and plan_confirmation != str(confirmation_id):
             continue
-        if plan_context and plan_context != str(context_id):
+        if context_id and plan_context and plan_context != str(context_id):
             continue
         recovery_of = str((summary or {}).get('recovery_of_campaign_id') or '')
         fallback = recovery_of or folder.name
@@ -242,17 +242,36 @@ def _campaigns(root: Path, rows, confirmation_id, context_id):
     return campaigns
 
 
+def _superseded_predicate(conn) -> str:
+    """SQL fragment that excludes a question a recorded revision supersedes.
+
+    ``superseded_by_question_id`` is not a column on ``m2_qg_v7_questions``; it
+    is a *derived annotation* that ``live_question_revision.annotate`` adds from
+    the append-only lineage table (``parent_question_id`` -> ``child_question_id``).
+    Selecting it directly raised ``UndefinedColumn`` and took the whole
+    generation-status read down with it. The lineage table is additive, so an
+    older deployment without it simply has nothing superseded.
+    """
+    from sitewise.services.live_question_revision import adopted
+    if not adopted(conn):
+        return ''
+    # The corrected child row shares its parent's run, so excluding only the
+    # parent keeps exactly one current version per persisted question.
+    return ('AND NOT EXISTS (SELECT 1 FROM public.m2_qg_live_question_revisions l'
+            ' WHERE l.parent_question_id = q.question_row_id)')
+
+
 def _persisted_by_authorization(conn, campaigns):
     ids = sorted({i for c in campaigns for i in c['ids']})
     if not ids:
         return {}
-    statement = text("""
+    statement = text(f"""
         SELECT r.qg_authorization_id AS authorization_id,
                q.question_row_id AS question_id
           FROM public.m2_qg_v7_runs r
           JOIN public.m2_qg_v7_questions q ON q.run_id = r.run_id
          WHERE r.qg_authorization_id IN :ids
-           AND q.superseded_by_question_id IS NULL
+           {_superseded_predicate(conn)}
     """).bindparams(bindparam('ids', expanding=True))
     result = {}
     for row in conn.execute(statement, {'ids': ids}).mappings().all():
@@ -388,3 +407,78 @@ def read(conn, *, actor_id, assessment_id, confirmation_id, context_id, rows):
         return None
     return compute(campaigns, persisted_by_authorization=_persisted_by_authorization(
         conn, campaigns))
+
+
+def _root(assessment_id) -> Path:
+    return (Path(__file__).resolve().parents[3] / 'var' / 'legacy_qg_individual'
+            / str(assessment_id))
+
+
+def _assessment_authorizations(conn, *, actor_id, assessment_id):
+    """Every owner-issued QG authorization for this assessment.
+
+    The generation scope is a property of the assessment's campaign history, not
+    of one confirmation binding: a full regeneration reuses the same
+    ``confirmation_id`` and ``assessment_revision``, so only the campaign can
+    tell attempt *n* from attempt *n+1*.
+    """
+    return conn.execute(text("""
+        SELECT authorization_id, issued_at
+          FROM public.m2_qg_authorizations
+         WHERE assessment_id = :a AND issued_by = :u
+         ORDER BY issued_at, authorization_id
+    """), {'a': str(assessment_id), 'u': str(actor_id)}).mappings().all()
+
+
+def active_generation(conn, *, actor_id, assessment_id):
+    """The one active generation scope, or ``None`` when none is recorded.
+
+    ``None`` means the assessment has no campaign artifacts at all (a synthetic
+    or pre-campaign assessment). Callers must then leave their query unscoped
+    rather than treat every question as historical.
+
+    A full regeneration opens its own campaign, so its ``scope_id`` differs from
+    every earlier one and the newest campaign group *is* the active generation.
+    A targeted retry joins the parent's ``scope_id`` and therefore keeps the
+    questions it did not ask for. This is the same grouping ``read`` reports as
+    the cumulative account, so the dashboard and the question scope cannot
+    disagree about which attempt is current.
+    """
+    root = _root(assessment_id)
+    if not root.is_dir():
+        return None
+    rows = _assessment_authorizations(conn, actor_id=actor_id,
+                                      assessment_id=assessment_id)
+    campaigns = _campaigns(root, rows, None, None)
+    if not campaigns:
+        return None
+    scope = compute(campaigns, persisted_by_authorization={})
+    members = set(scope['campaign_ids'])
+    scope['authorization_ids'] = sorted(
+        {i for c in campaigns if c['campaign_id'] in members for i in c['ids']})
+    return scope
+
+
+def active_question_ids(conn, *, actor_id, assessment_id):
+    """Question-row ids that belong to the active generation, or ``None``.
+
+    ``None`` propagates "this assessment has no generation history", which every
+    caller must interpret as "do not filter". An empty set is a real answer: the
+    new campaign exists but has persisted nothing yet.
+    """
+    scope = active_generation(conn, actor_id=actor_id, assessment_id=assessment_id)
+    if scope is None:
+        return None
+    ids = scope['authorization_ids']
+    if not ids:
+        return set()
+    statement = text("""
+        SELECT q.question_row_id AS question_id
+          FROM public.m2_qg_v7_questions q
+          JOIN public.m2_qg_v7_runs r ON r.run_id = q.run_id
+         WHERE q.assessment_id = :a
+           AND (r.qg_authorization_id IN :ids OR r.qg_authorization_id IS NULL)
+    """).bindparams(bindparam('ids', expanding=True))
+    return {str(row['question_id'])
+            for row in conn.execute(statement, {'a': str(assessment_id),
+                                                'ids': ids}).mappings().all()}

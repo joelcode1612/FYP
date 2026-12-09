@@ -86,7 +86,7 @@ class AdaptivePreparationPanelV2 extends StatelessComponent {
             Component.text('Maximum 15 questions per questionnaire.'),
           ]),
           div(classes: 's4d-v2__actions', [
-            if (generateControl != null) generateControl!,
+            ?generateControl,
           ]),
         ],
         if (isBusy) ...[

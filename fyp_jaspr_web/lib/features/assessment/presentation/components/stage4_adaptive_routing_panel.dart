@@ -14,11 +14,14 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/adaptive_pattern_status.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/adaptive_recovery_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/readiness_blocker_copy.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_pattern_rows.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_recovery_disclosure.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
 /// Which half of the routing panel a dashboard section renders. The provider
@@ -157,6 +160,10 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       if (routingSection == Stage4RoutingSection.design) ...[
         _preparation(state, notifier, questionsConfirmed),
         _execution(state, notifier),
+        // The recovery the evaluator already recorded is part of the result
+        // readback, so it sits with the execution section rather than with the
+        // policy acts.
+        _recovery(state),
         _review(state, notifier),
       ],
       // `routingSection`, not `section`: the latter is the DOM builder function,
@@ -669,47 +676,39 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       wholePoolReady: state.wholePoolReady,
       contractReadFailed: state.sourceErrors.containsKey('contract'),
     );
-    Component row(String label, String status, String detail) => div(
-      classes: 'pattern-row',
-      attributes: {'title': detail},
-      [
-        span([Component.text(label)]),
-        span(
-          classes: status == 'Not applicable' ? 'is-muted' : 'is-done',
-          [Component.text(status)],
-        ),
-      ],
+    // Row composition lives in AdaptivePatternStatusRows so that a render test
+    // drives the same path the UI uses. The tone is chosen from the derived
+    // semantic state, never from the description text.
+    return AdaptivePatternStatusRows(status: status);
+  }
+
+  /// Read-only disclosure of the Adaptive Routing recovery the backend already
+  /// recorded. It never dispatches, never retries and never claims completion:
+  /// the payload is classified by `deriveAdaptiveRecovery`, which reads only the
+  /// `confirmed-pool-input` fields the client already holds.
+  Component _recovery(Stage4AdaptiveRoutingState state) {
+    final view = deriveAdaptiveRecovery(
+      state.poolInput,
+      loading: state.loading,
     );
-    return div(classes: 'flow-block', [
-      div([
-        row('P01 — Screen-out', status.p01ScreenOut,
-            'SCREEN_OUT adopted in the execution contract ledger; a prepared manifest alone never counts as adopted.'),
-        row(
-          'P02 — Conditional branching',
-          status.p02ConditionalBranching,
-          'Answer-option branch points from applied rules\' structured transition evidence.',
-        ),
-        row(
-          'P03 — Skip logic',
-          status.p03SkipLogic,
-          'Applied question-exclusion gates from the same structured evidence, reported separately from P02.',
-        ),
-        row('P04 — Early completion', status.p04EarlyCompletion,
-            'EARLY_COMPLETE adopted in the execution contract ledger.'),
-        row(
-          'P05 — Normal completion',
-          status.p05NormalCompletion,
-          'NORMAL_COMPLETE completion authority comes from the adopted ready-set policy, not pool readiness alone.',
-        ),
-        if (status.independentConfirmedCount > 0)
-          row('Confirmed independent questions',
-              '${status.independentConfirmedCount}',
-              'Independent applicability is confirmed separately; never counted as conditional rules.'),
-        if (status.branchPointParents.isNotEmpty)
-          row('Branch parents', status.branchPointParents.join(', '),
-              'Parent questions whose answer options gate different downstream questions.'),
-      ]),
-    ]);
+    if (!view.isDisclosure) {
+      // "Not required" and "not evaluated" are ordinary states. Rendering them
+      // as a section would imply a problem where the backend reports none.
+      return div(classes: 's4d-ar__stage', [
+        p(classes: 'muted', [
+          Component.text(
+            view.state == AdaptiveRecoveryState.notRequired
+                ? 'Adaptive Routing recovery: not required — ${view.description}'
+                : view.state == AdaptiveRecoveryState.loading
+                ? view.description
+                : 'Adaptive Routing recovery: ${view.description}',
+          ),
+        ]),
+      ]);
+    }
+    // Disclosure composition lives in AdaptiveRecoveryDisclosure so that a
+    // render test drives the same path the UI uses.
+    return AdaptiveRecoveryDisclosure(view: view);
   }
 
   Component _egdPolicy(

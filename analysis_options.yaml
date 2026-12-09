@@ -1,0 +1,9 @@
+# Repository-level Dart static analysis configuration.
+#
+# Historical reference-preservation files are retained for
+# documentation and architectural comparison only.
+# They are not part of the executable application.
+
+analyzer:
+  exclude:
+    - backend/reports/**/reference_preservation/**

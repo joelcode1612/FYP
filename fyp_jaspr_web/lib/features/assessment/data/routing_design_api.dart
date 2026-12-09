@@ -108,8 +108,9 @@ class RoutingDesignSummary {
       }
       inForce++;
       final questionId = row['question_id'];
-      if (questionId is String && questionId.isNotEmpty)
+      if (questionId is String && questionId.isNotEmpty) {
         questions.add(questionId);
+      }
     }
 
     final notInForce =

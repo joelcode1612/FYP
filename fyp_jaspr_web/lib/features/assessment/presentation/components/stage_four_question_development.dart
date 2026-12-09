@@ -103,7 +103,6 @@ class StageFourQuestionDevelopment extends StatefulComponent {
 class _StageFourQuestionDevelopmentState
     extends State<StageFourQuestionDevelopment>
     with AssessmentChangeSync<StageFourQuestionDevelopment> {
-
   /// The stable campaign outcome already offered to the owner.
   ///
   /// This is local UI acknowledgement, not a completion claim: it prevents a
@@ -166,7 +165,8 @@ class _StageFourQuestionDevelopmentState
       return;
     }
     final scopes = scopesFor(reason);
-    final narrow = scopes.contains(ChangeScope.questions) &&
+    final narrow =
+        scopes.contains(ChangeScope.questions) &&
         !scopes.contains(ChangeScope.record);
     if (!narrow) {
       await onAssessmentChanged();
@@ -542,10 +542,10 @@ class _StageFourQuestionDevelopmentState
       Stage4ExecutionState.completed => AdaptivePreparationViewV2.validated,
       Stage4ExecutionState.unavailable ||
       Stage4ExecutionState.unknown => AdaptivePreparationViewV2.unavailable,
-      Stage4ExecutionState.notStarted => state.error != null ||
-              state.questionsError != null
-          ? AdaptivePreparationViewV2.unavailable
-          : AdaptivePreparationViewV2.idle,
+      Stage4ExecutionState.notStarted =>
+        state.error != null || state.questionsError != null
+            ? AdaptivePreparationViewV2.unavailable
+            : AdaptivePreparationViewV2.idle,
     };
   }
 
@@ -640,7 +640,8 @@ class _StageFourQuestionDevelopmentState
     // reported as an empty pool — and must not be, because that would turn a
     // verified policy into an invented "not ready".
     final raw = routing.poolInput?['confirmed_question_count'];
-    final versions = (routing.poolPolicy?['bundle'] as Map?)?['question_versions'];
+    final versions =
+        (routing.poolPolicy?['bundle'] as Map?)?['question_versions'];
     final confirmed = raw is int
         ? raw
         : versions is Map
@@ -712,9 +713,7 @@ class _StageFourQuestionDevelopmentState
         ul(classes: 's4d-dash__gaps', [
           for (final row in readiness.breakdown)
             li([
-              span(classes: 's4d-dash__gap-label', [
-                Component.text(row.label),
-              ]),
+              span(classes: 's4d-dash__gap-label', [Component.text(row.label)]),
               strong([Component.text('${row.count}')]),
             ]),
         ]),
@@ -775,15 +774,14 @@ class _StageFourQuestionDevelopmentState
     }
     final report = state.recovery;
     final scope = state.generationScope;
-    final remaining =
-        scope?.outstanding ?? report?.remaining ?? 0;
+    final remaining = scope?.outstanding ?? report?.remaining ?? 0;
     final eligible = scope?.eligible ?? _recoveryEligibleQuantity(state);
     if (remaining > 0) {
       final retryLabel = scope != null
           ? 'Retry $eligible eligible missing question'
-              '${eligible == 1 ? '' : 's'}'
+                '${eligible == 1 ? '' : 's'}'
           : 'Retry $remaining missing question'
-              '${remaining == 1 ? '' : 's'}';
+                '${remaining == 1 ? '' : 's'}';
       return [
         div(classes: 's4d-dash__primary', [
           p([
@@ -811,7 +809,7 @@ class _StageFourQuestionDevelopmentState
             Component.text(
               state.generationMessage ??
                   'Question generation incomplete. The generation request did '
-                  'not initialize; nothing was dispatched or spent.',
+                      'not initialize; nothing was dispatched or spent.',
             ),
           ]),
           button(
@@ -832,16 +830,14 @@ class _StageFourQuestionDevelopmentState
               Component.text(
                 selected.isEmpty
                     ? 'Review the saved questions, record decisions and '
-                        'intended responses, then confirm your selection.'
+                          'intended responses, then confirm your selection.'
                     : 'Finish reviewing your selection and confirm it to '
-                        'continue.',
+                          'continue.',
               ),
             ]),
-            a(
-              href: '#s4d-generated-questions',
-              classes: 'primary btn',
-              [Component.text('Review generated questions')],
-            ),
+            a(href: '#s4d-generated-questions', classes: 'primary btn', [
+              Component.text('Review generated questions'),
+            ]),
           ]),
         ];
       }
@@ -856,11 +852,9 @@ class _StageFourQuestionDevelopmentState
               'records your selection; it does not authorize fielding.',
             ),
           ]),
-          a(
-            href: '#s4d-generated-questions',
-            classes: 'primary btn',
-            [Component.text('Confirm questions')],
-          ),
+          a(href: '#s4d-generated-questions', classes: 'primary btn', [
+            Component.text('Confirm questions'),
+          ]),
         ]),
       ];
     }
@@ -893,7 +887,8 @@ class _StageFourQuestionDevelopmentState
   Component _adaptivePreparationPanel(Stage4DevelopmentState state) {
     final view = _preparationView(state);
     final counts = _generationCounts(state);
-    final readyToGenerate = state.selectedObjectiveIds.isNotEmpty &&
+    final readyToGenerate =
+        state.selectedObjectiveIds.isNotEmpty &&
         !state.generating &&
         !state.consentBusy &&
         state.consentRequired == null;
@@ -901,7 +896,8 @@ class _StageFourQuestionDevelopmentState
     return AdaptivePreparationPanelV2(
       view: view,
       statusLabel: _preparationStatusLabel(view),
-      quantityControl: (view == AdaptivePreparationViewV2.idle ||
+      quantityControl:
+          (view == AdaptivePreparationViewV2.idle ||
               view == AdaptivePreparationViewV2.validated)
           ? _quantityControlV2(state)
           : null,
@@ -941,7 +937,8 @@ class _StageFourQuestionDevelopmentState
       // The dashboard header carries the single primary action (retry /
       // initialization retry). No in-card duplicate is drawn.
       fixControl: null,
-      activity: (view == AdaptivePreparationViewV2.busy ||
+      activity:
+          (view == AdaptivePreparationViewV2.busy ||
               view == AdaptivePreparationViewV2.unavailable)
           ? _preparationActivity(state)
           : null,
@@ -955,9 +952,8 @@ class _StageFourQuestionDevelopmentState
   }
 
   Component _quantityControlV2(Stage4DevelopmentState state) {
-    final locked = state.generating ||
-        state.consentBusy ||
-        state.consentRequired != null;
+    final locked =
+        state.generating || state.consentBusy || state.consentRequired != null;
     return div([
       label(
         attributes: const {'for': 's4d-quantity'},
@@ -968,8 +964,7 @@ class _StageFourQuestionDevelopmentState
           attributes: {
             'type': 'button',
             'aria-label': 'Decrease quantity',
-            if (locked ||
-                state.quantity <= kStage4GenerationRequestMinimum)
+            if (locked || state.quantity <= kStage4GenerationRequestMinimum)
               'disabled': 'true',
           },
           events: events(
@@ -1000,8 +995,7 @@ class _StageFourQuestionDevelopmentState
           attributes: {
             'type': 'button',
             'aria-label': 'Increase quantity',
-            if (locked ||
-                state.quantity >= kStage4GenerationRequestMaximum)
+            if (locked || state.quantity >= kStage4GenerationRequestMaximum)
               'disabled': 'true',
           },
           events: events(
@@ -1022,7 +1016,8 @@ class _StageFourQuestionDevelopmentState
       mode: LoadingMode.inline,
       classes: 's4d-v2__activity',
     ),
-    if (state.consentRequired != null) _consentPanel(state, state.consentRequired!),
+    if (state.consentRequired != null)
+      _consentPanel(state, state.consentRequired!),
     if (state.consentError != null && state.consentRequired == null)
       p(classes: 'status-text error', [Component.text(state.consentError!)]),
     if (state.error != null)
@@ -1068,23 +1063,18 @@ class _StageFourQuestionDevelopmentState
   Component _preparationValidatedSummary(Stage4DevelopmentState state) =>
       div(classes: 's4d-v2__metrics', [
         _preparationMetric('Questions', '${state.questions.length}'),
-        _preparationMetric(
-          'Selected',
-          '${state.selectedQuestionIds.length}',
-        ),
+        _preparationMetric('Selected', '${state.selectedQuestionIds.length}'),
         _preparationMetric(
           'Review required',
           '${state.questions.length - state.selectedQuestionIds.length}',
         ),
       ]);
 
-  Component _preparationMetric(String label, String value) => div(
-    classes: 's4d-v2__metric',
-    [
-      strong([Component.text(value)]),
-      span([Component.text(label)]),
-    ],
-  );
+  Component _preparationMetric(String label, String value) =>
+      div(classes: 's4d-v2__metric', [
+        strong([Component.text(value)]),
+        span([Component.text(label)]),
+      ]);
 
   String _questionCount(int count) => switch (count) {
     0 => 'No question',
@@ -1107,8 +1097,8 @@ class _StageFourQuestionDevelopmentState
     final report = state.recovery;
     final badge = report == null
         ? state.generating
-            ? ('Running', 'is-running')
-            : ('Not started', 'is-neutral')
+              ? ('Running', 'is-running')
+              : ('Not started', 'is-neutral')
         : switch (report.outcome) {
             'COMPLETE' => ('Complete', 'is-complete'),
             'PARTIAL' => ('Partial', 'is-partial'),
@@ -1119,9 +1109,7 @@ class _StageFourQuestionDevelopmentState
     return div(classes: 'subpanel s4d-gen', [
       div(classes: 'section-title', [
         h3([Component.text('Question Generation')]),
-        span(classes: 's4d-gen__badge ${badge.$2}', [
-          Component.text(badge.$1),
-        ]),
+        span(classes: 's4d-gen__badge ${badge.$2}', [Component.text(badge.$1)]),
       ]),
       p(classes: 'hint', [
         Component.text(
@@ -1141,12 +1129,10 @@ class _StageFourQuestionDevelopmentState
               counts.requested == 0
                   ? 'No generation requested yet'
                   : '${counts.generated} of ${counts.requested} '
-                      'question${counts.requested == 1 ? '' : 's'} generated',
+                        'question${counts.requested == 1 ? '' : 's'} generated',
             ),
           ]),
-          strong([
-            Component.text(counts.percent == null ? '—' : '$percent%'),
-          ]),
+          strong([Component.text(counts.percent == null ? '—' : '$percent%')]),
         ]),
         div(
           classes: 'meter s4d-gen__meter',
@@ -1229,8 +1215,7 @@ class _StageFourQuestionDevelopmentState
           attributes: {
             'type': 'button',
             'aria-label': 'Decrease quantity',
-            if (locked ||
-                state.quantity <= kStage4GenerationRequestMinimum)
+            if (locked || state.quantity <= kStage4GenerationRequestMinimum)
               'disabled': 'true',
           },
           events: events(
@@ -1261,8 +1246,7 @@ class _StageFourQuestionDevelopmentState
           attributes: {
             'type': 'button',
             'aria-label': 'Increase quantity',
-            if (locked ||
-                state.quantity >= kStage4GenerationRequestMaximum)
+            if (locked || state.quantity >= kStage4GenerationRequestMaximum)
               'disabled': 'true',
           },
           events: events(
@@ -1346,13 +1330,11 @@ class _StageFourQuestionDevelopmentState
     );
   }
 
-  Component _generationMetric(String label, String value) => div(
-    classes: 's4d-gen__metric',
-    [
-      strong([Component.text(value)]),
-      span([Component.text(label)]),
-    ],
-  );
+  Component _generationMetric(String label, String value) =>
+      div(classes: 's4d-gen__metric', [
+        strong([Component.text(value)]),
+        span([Component.text(label)]),
+      ]);
 
   /// One campaign-round row.
   ///
@@ -1372,12 +1354,14 @@ class _StageFourQuestionDevelopmentState
       _ => null,
     };
     final isActive = activeRound == round;
-    final ran = report?.rounds.where((r) => r.round == round).toList() ?? const [];
+    final ran =
+        report?.rounds.where((r) => r.round == round).toList() ?? const [];
     final QgGenerationRound? entry = ran.isEmpty ? null : ran.last;
 
     // A round record alone is not success. Terminal evidence is a stop reason,
     // classified verdicts/outcomes, or a server-reported zero shortfall.
-    final hasTerminalEvidence = entry != null &&
+    final hasTerminalEvidence =
+        entry != null &&
         (entry.stoppedBecause != null ||
             entry.verdicts.isNotEmpty ||
             entry.outcomeCounts.isNotEmpty ||
@@ -1401,25 +1385,16 @@ class _StageFourQuestionDevelopmentState
       final recoverable = entry.verdicts.any((v) => v.recoverable);
       final remaining = report?.remaining ?? 0;
       if (stopReason == 'TARGET_MET' ||
-          (remaining == 0 && (entry.persisted > 0 || report?.outcome == 'COMPLETE'))) {
-        return (
-          label: label,
-          status: 'Completed',
-          tone: 'blue',
-          active: false,
-        );
+          (remaining == 0 &&
+              (entry.persisted > 0 || report?.outcome == 'COMPLETE'))) {
+        return (label: label, status: 'Completed', tone: 'blue', active: false);
       }
       if (stopReason == 'UNRESOLVED_EXECUTION') {
         // An initial round that saved something but stopped on unknown provider
         // outcomes has a terminal *partial* result, not a pending status. Any
         // later round with this stop reason was blocked before dispatch.
         if (round == 0 && entry.persisted > 0 && (report?.remaining ?? 0) > 0) {
-          return (
-            label: label,
-            status: 'Partial',
-            tone: 'warn',
-            active: false,
-          );
+          return (label: label, status: 'Partial', tone: 'warn', active: false);
         }
         return (
           label: label,
@@ -1474,14 +1449,23 @@ class _StageFourQuestionDevelopmentState
       );
     }
     if (report == null) {
-      return (label: label, status: 'Not started', tone: 'neutral', active: false);
+      return (
+        label: label,
+        status: 'Not started',
+        tone: 'neutral',
+        active: false,
+      );
     }
-    final priorStops = report.rounds
-        .where((entry) => entry.round < round && entry.stoppedBecause != null)
-        .toList()
-      ..sort((a, b) => b.round.compareTo(a.round));
+    final priorStops =
+        report.rounds
+            .where(
+              (entry) => entry.round < round && entry.stoppedBecause != null,
+            )
+            .toList()
+          ..sort((newer, older) => older.round.compareTo(newer.round));
     final stoppedBeforeThisRound = priorStops.isNotEmpty;
-    final blockingStop = stoppedBeforeThisRound &&
+    final blockingStop =
+        stoppedBeforeThisRound &&
         priorStops.first.stoppedBecause == 'UNRESOLVED_EXECUTION';
     if (blockingStop) {
       // Round 1 was prevented by the unresolved initial outcomes; later rounds
@@ -1509,14 +1493,18 @@ class _StageFourQuestionDevelopmentState
     if (report.exhausted) {
       return (label: label, status: 'Blocked', tone: 'warn', active: false);
     }
-    return (label: label, status: 'Not started', tone: 'neutral', active: false);
+    return (
+      label: label,
+      status: 'Not started',
+      tone: 'neutral',
+      active: false,
+    );
   }
 
   /// A manual retry is a new authorized execution, so it gets its own row.
   /// The original campaign's rows keep their terminal states.
-  ({String label, String status, String tone, bool active}) _manualRecoveryActivity(
-    Stage4DevelopmentState state,
-  ) {
+  ({String label, String status, String tone, bool active})
+  _manualRecoveryActivity(Stage4DevelopmentState state) {
     const label = 'Manual recovery';
     final active = state.activeExecution;
     if (active != null && active.isManual) {
@@ -1532,7 +1520,12 @@ class _StageFourQuestionDevelopmentState
     }
     final previous = state.priorRecovery;
     if (previous == null) {
-      return (label: label, status: 'Not started', tone: 'neutral', active: false);
+      return (
+        label: label,
+        status: 'Not started',
+        tone: 'neutral',
+        active: false,
+      );
     }
     final current = state.recovery;
     final scope = state.generationScope;
@@ -1566,9 +1559,7 @@ class _StageFourQuestionDevelopmentState
   }
 
   List<({String label, String status, String tone, bool active})>
-      _generationActivities(
-    Stage4DevelopmentState state,
-  ) {
+  _generationActivities(Stage4DevelopmentState state) {
     final rows = [
       _generationActivity('Initial generation', 0, state),
       _generationActivity('Automatic recovery — Round 1', 1, state),
@@ -1587,10 +1578,9 @@ class _StageFourQuestionDevelopmentState
       return 'Manual recovery of ${active!.quantity} eligible question'
           '${active.quantity == 1 ? '' : 's'} is running.';
     }
-    final int? round =
-        active?.kind == Stage4ExecutionKind.automaticRecovery
-            ? active!.round
-            : state.recovery?.currentRound?.round;
+    final int? round = active?.kind == Stage4ExecutionKind.automaticRecovery
+        ? active!.round
+        : state.recovery?.currentRound?.round;
     if (round == null) return 'Preparing the generation campaign.';
     return round > 0
         ? 'Automatic recovery round $round is running.'
@@ -1607,7 +1597,7 @@ class _StageFourQuestionDevelopmentState
     final savedSentence = counts.generated == 0
         ? 'No generated questions are saved.'
         : 'Your ${counts.generated} generated '
-            'question${counts.generated == 1 ? ' is' : 's are'} saved.';
+              'question${counts.generated == 1 ? ' is' : 's are'} saved.';
     final blocked = canRetry ? '' : _recoveryBlockReason(state);
     return div(
       classes: 's4d-gen__notice',
@@ -1629,9 +1619,7 @@ class _StageFourQuestionDevelopmentState
           Component.text(_outcomeSentence(report)),
         ]),
         if (blocked.isNotEmpty)
-          p(classes: 's4d-gen__notice-reason', [
-            Component.text(blocked),
-          ]),
+          p(classes: 's4d-gen__notice-reason', [Component.text(blocked)]),
         if (report.failureCategories.isNotEmpty)
           details(classes: 's4d-gen__notice-details', [
             summary([Component.text('Why these questions are missing')]),
@@ -1728,14 +1716,11 @@ class _StageFourQuestionDevelopmentState
   }
 
   bool _canStartRecovery(Stage4DevelopmentState state) =>
-      !state.generating &&
-      !state.consentBusy &&
-      state.consentRequired == null;
+      !state.generating && !state.consentBusy && state.consentRequired == null;
 
   String _recoveryBlockReason(Stage4DevelopmentState state) {
-    final outstanding = state.generationScope?.outstanding ??
-        state.recovery?.remaining ??
-        0;
+    final outstanding =
+        state.generationScope?.outstanding ?? state.recovery?.remaining ?? 0;
     if (outstanding <= 0 || _recoveryEligibleQuantity(state) > 0) return '';
     final scope = state.generationScope;
     if (scope != null) {
@@ -1753,7 +1738,7 @@ class _StageFourQuestionDevelopmentState
       if (slotReasons.isNotEmpty) parts.add(slotReasons.join('; '));
       return parts.isEmpty
           ? 'The server reports $outstanding unresolved slots but no eligible '
-              'scope for another request.'
+                'scope for another request.'
           : 'The remaining slots cannot be retried: ${parts.join('; ')}.';
     }
     final report = state.recovery;
@@ -1845,7 +1830,7 @@ class _StageFourQuestionDevelopmentState
             Component.text(
               state.generationMessage ??
                   'The generation request was refused by the server before a '
-                  'campaign was created.',
+                      'campaign was created.',
             ),
           ]),
           p([
@@ -1865,10 +1850,12 @@ class _StageFourQuestionDevelopmentState
             button(
               classes: 'primary',
               attributes: const {'type': 'button'},
-              events: events(onClick: () {
-                _closeRecoveryPopup();
-                _notifier.generate();
-              }),
+              events: events(
+                onClick: () {
+                  _closeRecoveryPopup();
+                  _notifier.generate();
+                },
+              ),
               [Component.text('Retry generation')],
             ),
           ]),
@@ -1883,10 +1870,10 @@ class _StageFourQuestionDevelopmentState
     final ineligible = outstanding - eligible;
     final savedSentence = generated == 0
         ? 'No generated questions are saved. Retrying will only target the '
-            'remaining eligible questions.'
+              'remaining eligible questions.'
         : 'Your $generated saved question${generated == 1 ? '' : 's'} will be '
-            'preserved. Retrying will only target the remaining eligible '
-            'question${eligible == 1 ? '' : 's'}.';
+              'preserved. Retrying will only target the remaining eligible '
+              'question${eligible == 1 ? '' : 's'}.';
     final partialScope = eligible < outstanding
         ? div(classes: 's4d-recovery__scope', [
             p([
@@ -1932,11 +1919,11 @@ class _StageFourQuestionDevelopmentState
           Component.text(
             state.generationScope != null
                 ? 'You requested $requested questions. Across every campaign so '
-                    'far, $generated questions have been successfully generated '
-                    'and saved.'
+                      'far, $generated questions have been successfully generated '
+                      'and saved.'
                 : 'You requested $requested questions. After automatic '
-                    'recovery, $generated questions have been successfully '
-                    'generated and saved.',
+                      'recovery, $generated questions have been successfully '
+                      'generated and saved.',
           ),
         ]),
         div(classes: 's4d-recovery__metrics', [
@@ -1951,9 +1938,9 @@ class _StageFourQuestionDevelopmentState
         ActionButton(
           state.generationScope != null
               ? 'Retry $eligible eligible missing '
-                  'question${eligible == 1 ? '' : 's'}'
+                    'question${eligible == 1 ? '' : 's'}'
               : 'Retry $eligible missing '
-                  'question${eligible == 1 ? '' : 's'}',
+                    'question${eligible == 1 ? '' : 's'}',
           onClick: _retryRecovery,
           variant: 'accent',
         ),
@@ -2006,7 +1993,8 @@ class _StageFourQuestionDevelopmentState
     return switch (category) {
       'TRANSIENT_PROVIDER' => 'Provider was temporarily unavailable',
       'UNKNOWN_OUTCOME' => 'Execution outcome unknown',
-      'CORRECTABLE_VALIDATION' => 'Response did not meet the measurement contract',
+      'CORRECTABLE_VALIDATION' =>
+        'Response did not meet the measurement contract',
       'DUPLICATE' => 'Measurement already exists',
       'STIMULUS_HELD' => 'Required business information is missing',
       'OBJECTIVE_HELD' => 'Objective is not eligible for generation',
@@ -2202,8 +2190,7 @@ class _StageFourQuestionDevelopmentState
     final expectedCompleted = state.selectedQuestions
         .where((question) => question.hasIntendedAnswer)
         .length;
-    final withinMaximum =
-        selected <= kStage4ConfirmedQuestionnaireMaximum;
+    final withinMaximum = selected <= kStage4ConfirmedQuestionnaireMaximum;
     final canConfirm =
         selected > 0 &&
         withinMaximum &&
@@ -2255,114 +2242,116 @@ class _StageFourQuestionDevelopmentState
             'information remains in the existing question details.',
           ),
         ]),
-      div(
-        classes: 'qsummary',
-        attributes: const {'aria-live': 'polite'},
-        [
-          p([Component.text('Saved question count: $total')]),
-          p([
-            Component.text(
-              'Selected questions: $selected / '
-              '$kStage4ConfirmedQuestionnaireMaximum',
-            ),
-          ]),
-          p([
-            Component.text(
-              'Expected responses completed: $expectedCompleted / $selected',
-            ),
-          ]),
-        ],
-      ),
-      if (state.questionsError != null)
         div(
-          classes: 'status-text error',
-          attributes: const {'role': 'alert'},
+          classes: 'qsummary',
+          attributes: const {'aria-live': 'polite'},
           [
-            Component.text(
-              'Saved questions could not be refreshed. ${state.questionsError!}',
-            ),
-            button(
-              attributes: const {'type': 'button'},
-              events: events(onClick: () => _notifier.refreshQuestions()),
-              [Component.text('Retry')],
-            ),
+            p([Component.text('Saved question count: $total')]),
+            p([
+              Component.text(
+                'Selected questions: $selected / '
+                '$kStage4ConfirmedQuestionnaireMaximum',
+              ),
+            ]),
+            p([
+              Component.text(
+                'Expected responses completed: $expectedCompleted / $selected',
+              ),
+            ]),
           ],
         ),
-      div(classes: 'tools', [
-        label([
-          input(
-            checked: allSelected,
+        if (state.questionsError != null)
+          div(
+            classes: 'status-text error',
+            attributes: const {'role': 'alert'},
+            [
+              Component.text(
+                'Saved questions could not be refreshed. ${state.questionsError!}',
+              ),
+              button(
+                attributes: const {'type': 'button'},
+                events: events(onClick: () => _notifier.refreshQuestions()),
+                [Component.text('Retry')],
+              ),
+            ],
+          ),
+        div(classes: 'tools', [
+          label([
+            input(
+              checked: allSelected,
+              attributes: {
+                'type': 'checkbox',
+                if (eligible.isEmpty) ...{
+                  'disabled': 'true',
+                  'title': 'No question is currently eligible for selection.',
+                },
+              },
+              events: events(
+                onChange: (_) => allSelected
+                    ? _notifier.clearQuestions()
+                    : _notifier.selectAllQuestions(),
+              ),
+            ),
+            Component.text('Select all eligible'),
+          ]),
+          button(
             attributes: {
-              'type': 'checkbox',
-              if (eligible.isEmpty) ...{
+              'type': 'button',
+              if (selected == 0) ...{
                 'disabled': 'true',
-                'title': 'No question is currently eligible for selection.',
+                'title': 'Nothing is ticked yet.',
               },
             },
-            events: events(
-              onChange: (_) => allSelected
-                  ? _notifier.clearQuestions()
-                  : _notifier.selectAllQuestions(),
-            ),
+            events: events(onClick: _notifier.clearQuestions),
+            [Component.text('Clear selection')],
           ),
-          Component.text('Select all eligible'),
+          if (state.confirmed)
+            button(
+              attributes: {'type': 'button'},
+              events: events(onClick: _notifier.editConfirmedSelection),
+              [Component.text('Edit confirmed selection')],
+            ),
         ]),
+        if (state.loading && total == 0)
+          div(classes: 'empty', [
+            strong([Component.text('Loading questions…')]),
+          ])
+        else if (total == 0)
+          div(classes: 'empty', [
+            strong([Component.text('No questions generated yet')]),
+            Component.text(
+              state.hasBatch
+                  ? 'No new questions were generated. Review the generation '
+                        'results above.'
+                  : 'Choose research objectives and click Generate questions.',
+            ),
+          ])
+        else
+          ..._questionGroups(state),
         button(
+          classes: 'primary full',
           attributes: {
             'type': 'button',
-            if (selected == 0) ...{
-              'disabled': 'true',
-              'title': 'Nothing is ticked yet.',
-            },
+            if (!canConfirm) ...{'disabled': 'true', 'title': confirmBlock},
           },
-          events: events(onClick: _notifier.clearQuestions),
-          [Component.text('Clear selection')],
+          events: events(
+            onClick: () async {
+              await _notifier.confirmSelected();
+              if (!mounted) return;
+              // CP19: the confirmation (or its refusal) changed persisted state.
+              // Refresh the authoritative readiness so 'Questionnaire preparation
+              // completed' and the shared stepper cannot go stale.
+              await component.onStage4StateChanged?.call();
+            },
+          ),
+          [Component.text('Confirm questions')],
         ),
-        if (state.confirmed)
-          button(
-            attributes: {'type': 'button'},
-            events: events(onClick: _notifier.editConfirmedSelection),
-            [Component.text('Edit confirmed selection')],
-          ),
-      ]),
-      if (state.loading && total == 0)
-        div(classes: 'empty', [
-          strong([Component.text('Loading questions…')]),
-        ])
-      else if (total == 0)
-        div(classes: 'empty', [
-          strong([Component.text('No questions generated yet')]),
-          Component.text(
-            state.hasBatch
-                ? 'No new questions were generated. Review the generation '
-                      'results above.'
-                : 'Choose research objectives and click Generate questions.',
-          ),
-        ])
-      else
-        ..._questionGroups(state),
-      button(
-        classes: 'primary full',
-        attributes: {
-          'type': 'button',
-          if (!canConfirm) ...{'disabled': 'true', 'title': confirmBlock},
-        },
-        events: events(onClick: () async {
-          await _notifier.confirmSelected();
-          if (!mounted) return;
-          // CP19: the confirmation (or its refusal) changed persisted state.
-          // Refresh the authoritative readiness so 'Questionnaire preparation
-          // completed' and the shared stepper cannot go stale.
-          await component.onStage4StateChanged?.call();
-        }),
-        [Component.text('Confirm questions')],
-      ),
-      // Only a real blocker is named. An empty draft selection is a normal
-      // starting state, and the disabled button already explains it on hover.
-      if (!canConfirm &&
-          confirmBlock.isNotEmpty &&
-          (selected > 0 || state.confirming))
-        p(classes: 'status-text error', [Component.text(confirmBlock)]),
+        // Only a real blocker is named. An empty draft selection is a normal
+        // starting state, and the disabled button already explains it on hover.
+        if (!canConfirm &&
+            confirmBlock.isNotEmpty &&
+            (selected > 0 || state.confirming))
+          p(classes: 'status-text error', [Component.text(confirmBlock)]),
         if (state.confirmLines.isNotEmpty)
           div(
             classes: 'confirm-lines',
@@ -2474,9 +2463,7 @@ class _StageFourQuestionDevelopmentState
         ]),
         div(classes: 'qbody', [
           // Reference `.question-label`: the stem is the card's primary text.
-          h4(classes: 'question-label', [
-            Component.text(candidate.question),
-          ]),
+          h4(classes: 'question-label', [Component.text(candidate.question)]),
           div(classes: 'qmeta', [
             span([Component.text(_groupTitle(state, question.objectiveId))]),
             span([
@@ -2883,11 +2870,13 @@ class _StageFourQuestionDevelopmentState
   };
 
   String _executionLine(QgCandidate candidate) {
-    if (candidate.manualRevision.isNotEmpty)
+    if (candidate.manualRevision.isNotEmpty) {
       return 'Owner-revised version of an AI-generated question';
+    }
     if (candidate.executionMode == 'DETERMINISTIC' ||
-        candidate.modelRequested == 'deterministic-fixture')
+        candidate.modelRequested == 'deterministic-fixture') {
       return 'Deterministic test question';
+    }
     if (candidate.isSimulated) return 'Simulated test question';
     if (!candidate.dispatched) return 'Generation origin not verified';
     return 'AI-generated · ${candidate.modelProvider.isEmpty ? "Provider not recorded" : candidate.modelProvider}';
@@ -2959,7 +2948,7 @@ class _StageFourQuestionDevelopmentState
 
   List<Component> _requiredInputDisplay(Stage4DevelopmentState state) {
     final data = state.requiredInputs;
-    if (data == null || data['verified'] != true)
+    if (data == null || data['verified'] != true) {
       return [
         p(classes: 'hint', [
           Component.text(
@@ -2967,15 +2956,17 @@ class _StageFourQuestionDevelopmentState
           ),
         ]),
       ];
+    }
     final rows = (data['missing_inputs'] as List? ?? [])
         .whereType<Map>()
         .toList();
-    if (rows.isEmpty)
+    if (rows.isEmpty) {
       return [
         p(classes: 'required-inputs-complete', [
           Component.text('✓ All required inputs completed'),
         ]),
       ];
+    }
     return [
       h3([Component.text('Missing required inputs (${rows.length})')]),
       for (final row in rows)
@@ -3019,7 +3010,15 @@ class _StageFourQuestionDevelopmentState
         span(
           classes: 'completion-indicator mark',
           attributes: {'aria-hidden': 'true'},
-          [Component.text(complete ? '✓' : active ? '…' : '–')],
+          [
+            Component.text(
+              complete
+                  ? '✓'
+                  : active
+                  ? '…'
+                  : '–',
+            ),
+          ],
         ),
         span(classes: 'checklist-label', [Component.text(label)]),
         small(classes: 'check-state', [Component.text(status)]),
@@ -3153,8 +3152,8 @@ class _StageFourQuestionDevelopmentState
           _checklistRow(
             'Authoritative Stage 4 readiness',
             preparationComplete,
-            active: !preparationComplete &&
-                (state.generating || state.confirming),
+            active:
+                !preparationComplete && (state.generating || state.confirming),
           ),
         ],
       ),
@@ -3226,7 +3225,9 @@ class _StageFourQuestionDevelopmentState
           ),
           _railRow(
             'Completed executable requests',
-            planned == null ? 'Awaiting campaign status' : '$terminal / $planned',
+            planned == null
+                ? 'Awaiting campaign status'
+                : '$terminal / $planned',
           ),
           _railRow(
             'Newly persisted questions',

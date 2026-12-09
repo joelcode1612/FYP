@@ -176,6 +176,7 @@ def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
 
 
 def read(engine, *, actor_id, assessment_id) -> dict:
+    out_of_scope = 0
     with engine.connect() as conn:
         _bind(conn, actor_id)
         runs = conn.execute(text("""
@@ -196,7 +197,18 @@ def read(engine, *, actor_id, assessment_id) -> dict:
         """), {'a': str(assessment_id)}).mappings().all()
         from sitewise.services.live_question_revision import annotate
         questions=annotate(conn,questions,assessment_id)
+        # Only the active generation's rows are the owner's current questions.
+        # A previous campaign's rows stay in the database for audit and version
+        # history but must not be reviewed, confirmed or counted again. They are
+        # reported as a count, never silently dropped.
+        from sitewise.services.qg_generation_scope import active_question_ids
+        active=active_question_ids(conn, actor_id=actor_id, assessment_id=assessment_id)
+        if active is not None:
+            in_scope=[q for q in questions if str(q['question_row_id']) in active]
+            out_of_scope=len(questions)-len(in_scope)
+            questions=in_scope
     return {'runs': [dict(r) for r in runs],
+            'previous_generation_question_count': out_of_scope,
             'questions': [{**dict(q),
                            'question_json': (json.loads(q['question_json'])
                                              if isinstance(q['question_json'], str)

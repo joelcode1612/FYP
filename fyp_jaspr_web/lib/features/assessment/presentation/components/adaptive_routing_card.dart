@@ -134,8 +134,9 @@ class AdaptiveRoutingCard extends StatelessComponent {
     if (confirmedIndependentCount > 0) {
       return 'Independent decisions are adopted. Publication and customer fielding remain separate decisions.';
     }
-    if (independentCount > 0)
+    if (independentCount > 0) {
       return 'Independent decisions are proposed; adoption is required before use.';
+    }
     if (summary.testOnlyRules > 0) {
       // Stated because a test rule exists only so the runtime can be exercised.
       // It is never a scientific adoption, and the server does not return it to

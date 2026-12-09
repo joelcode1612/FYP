@@ -250,6 +250,13 @@ key.properties
 !/backend/tests/project1/test_bcb_qg_consumption.py
 !/backend/tests/project1/test_ic01_pool_subset.py
 !/backend/tests/project1/test_egd_ready_set.py
+# CP08-V3/V4 publication and distribution regression: the only tests that assert
+# a brand-new assessment distributes without a prior campaign or privacy draft,
+# and that the retired legacy path is no longer used to publish.
+!/backend/tests/cp08/
+!/backend/tests/cp08/*
+!/backend/tests/cp08/test_cp08_v3_publication_distribution.py
+!/backend/tests/cp08/test_cp08_v4_publication_paths.py
 # Questionnaire delivery accounting and integration regressions.
 !/backend/tests/test_qg_budget_reservations.py
 !/backend/tests/test_compact_qg_citations.py

@@ -108,17 +108,14 @@ class DynamicPublicationService:
 
     def _report(self,source,actor,state='PREVIEW',campaign=None,*,
                 assignments=None,already_published=None,requirements=None):
-        manifest,policy,binding,notice=source
+        manifest,policy,binding,_notice=source
         blockers=[];fielding_blockers=[]
-        from sitewise.project1.consent_notice import require_approved
-        # Once a campaign exists, the authoritative answer is the production
-        # authority read -- owner-configured notice plus the FIELDING event --
-        # not the contract-derived notice, whose retention disclosure is
-        # structurally NOT_APPROVED (SD-11) even after the owner has configured
-        # terms and authorised fielding. Reporting the structural answer after
-        # that point told the owner "not authorised" while respondents could
-        # already answer. Before publication there is no campaign, so the
-        # structural check is the only answer available.
+        # Distribution is automatic on publication (CP08-V3 CP03). The only thing
+        # worth reporting here is the ledger's actual state for a campaign that
+        # exists: authorised, revoked, or unreadable. There is deliberately no
+        # pre-publication privacy or fielding check -- both were removed as
+        # prerequisites, and re-deriving them here would reinstate them as
+        # blockers the write path no longer honours.
         fielding_authorized=False
         campaign_id=(campaign or {}).get('id') if isinstance(campaign,dict) else None
         if campaign_id:
@@ -128,17 +125,13 @@ class DynamicPublicationService:
                     assessment_id=binding['assessment_id'],campaign_id=campaign_id,
                     owner_user_id=actor)
                 fielding_authorized=status.get('fielding')=='AUTHORIZE'
-                if not fielding_authorized:
-                    code=('CQ_PRIVACY_POLICY_NOT_CONFIGURED'
-                          if status.get('privacy_policy')=='OUTSTANDING'
-                          else 'CQ_FIELDING_AUTHORIZATION_REQUIRED')
-                    fielding_blockers.append({'code':code,'message':code,'blockers':[]})
-            except Exception:  # noqa: BLE001 - degrade to the structural answer
-                try:require_approved(notice)
-                except CqRefused as exc:fielding_blockers.append({'code':exc.code,'message':str(exc),'blockers':[]})
-        else:
-            try:require_approved(notice)
-            except CqRefused as exc:fielding_blockers.append({'code':exc.code,'message':str(exc),'blockers':[]})
+                if status.get('fielding')=='REVOKE':
+                    fielding_blockers.append({'code':'CQ_FIELDING_REVOKED',
+                        'message':'Distribution was revoked for this questionnaire.',
+                        'blockers':[]})
+            except Exception as exc:  # noqa: BLE001 - reporting must not fail a preview
+                fielding_blockers.append({'code':'CQ_DISTRIBUTION_STATUS_UNAVAILABLE',
+                    'message':type(exc).__name__,'blockers':[]})
         # Publication freezes the instrument; respondent collection has separate controls.
         #
         # ``publication_eligible`` is the seven-requirement verdict and nothing
@@ -186,17 +179,25 @@ class DynamicPublicationService:
 
     def preview(self,aid,actor,*,synthetic_run_id=None):
         from sitewise.services import publication_readiness_v2 as readiness
-        if not is_dynamic_assessment(aid,actor):return self.legacy.preview(aid,actor)
         # The verdict is read first and independently of resolution. A document
         # that cannot be resolved is *not* an HTTP failure: it is a 200 whose
         # requirements say why. Raising here is what made the Stage 5 panel show
         # a single refusal sentence instead of seven rows.
         verdict=readiness.verify(actor_id=actor,assessment_id=aid)
+        if not is_dynamic_assessment(aid,actor):
+            # CP08-V4 CP01: the legacy C0 path is retired from the active
+            # entrepreneur workflow. It is reported, not hidden -- the seven
+            # requirements still come back, so Stage 5 shows the real outstanding
+            # item instead of a bare refusal.
+            return self._verification_only(actor,aid,verdict,
+                refusal=CqRefused('CQ_CONFIRMED_POOL_REQUIRED',409))
         try:
             source=self._source(aid,actor,synthetic_run_id=synthetic_run_id)
         except CqRefused as exc:
             return self._verification_only(actor,aid,verdict,refusal=exc)
-        if source is None:return self.legacy.preview(aid,actor)
+        if source is None:
+            return self._verification_only(actor,aid,verdict,
+                refusal=CqRefused('CQ_CONFIRMED_POOL_REQUIRED',409))
         with self.store.open(actor if isinstance(actor,UUID) else UUID(str(actor)),role=PUBLICATION_ROLE) as unit:
             existing=unit.release_by_manifest_hash(digest(source[0]))
             campaign=unit.campaign_for_release(existing['id']) if existing else None
@@ -239,8 +240,23 @@ class DynamicPublicationService:
     def publish(self,aid,actor,*,expected_revision=None,expected_manifest_hash=None,synthetic_run_id=None,**options):
         from sitewise.services import publication_readiness_v2 as readiness
         if not is_dynamic_assessment(aid,actor):
-            return self.legacy.publish(aid,actor,expected_revision=expected_revision,
-                expected_manifest_hash=expected_manifest_hash,**options)
+            # CP08-V4 CP01: retired, not silently downgraded. The legacy C0 path
+            # classified every release as SYNTHETIC_FIXTURE and could therefore
+            # never be fielded, so publishing through it produced an instrument
+            # the entrepreneur could not distribute. The refusal carries the
+            # seven requirements so the owner can see what is actually missing
+            # (a confirmed Stage 4 pool) rather than a single opaque code.
+            verdict=readiness.verify(actor_id=actor,assessment_id=aid,
+                revision=expected_revision,confirmation_id=None)
+            raise CqRefused('CQ_CONFIRMED_POOL_REQUIRED',409,
+                blockers=verdict['blockers'],
+                detail={'requirements':verdict['requirements'],
+                        'requirement_summary':{
+                            'satisfied':verdict['satisfied_count'],
+                            'total':verdict['total'],
+                            'verdict':verdict['verdict'],
+                            'outstanding':verdict['outstanding']},
+                        'verification':verdict['verification']})
         if options:raise CqRefused('CQ_PUBLICATION_OPTIONS_UNAUTHORISED',409)
         # Revalidate the seven requirements *first*, inside the write path, so a
         # client that cached a PREVIEW response cannot publish a document that has
@@ -300,10 +316,12 @@ class DynamicPublicationService:
                             assignments=committed_assignments,
                             already_published=existing is not None,
                             requirements=verdict)
-        # CP08H/CP08: distribution is a separate concern from the frozen
-        # instrument. A failure here must not un-publish a release that was
-        # already committed, so it is reported, never raised -- the owner can
-        # retry from the Retry Distribution action.
+        # CP08-V3 CP03: publication and distribution are one workflow. The
+        # entrepreneur's publish action authorises distribution of *this*
+        # release, so distribution runs here automatically instead of waiting
+        # for a separate fielding decision. A failure must not un-publish a
+        # release that is already committed, so it is reported, never raised --
+        # the owner can repair it from Retry Distribution.
         try:
             from sitewise.services import cq_distribution
             report['distribution']=cq_distribution.run_post_publication(

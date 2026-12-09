@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import '../lib/features/assessment/data/question_charts.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart';
 void main() {
  final raw=jsonDecode(File('../backend/var/stage5_ar_20261203/synthetic_sixty_eleven/REPORT_CHART_READBACK.json').readAsStringSync()) as Map<String,dynamic>;
  final dynamicRows=(raw['questions'] as List).where((r)=>r['question_id'].startsWith('v7:')).toList();

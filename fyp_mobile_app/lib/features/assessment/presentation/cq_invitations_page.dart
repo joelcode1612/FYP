@@ -93,7 +93,7 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
         // versus this respondent not being authorized.
         const reasons = {
           'CQ_FIELDING_AUTHORIZATION_REQUIRED':
-              'The questionnaire is published, but the owner has not enabled customer participation.',
+              'This questionnaire has not been distributed yet. The owner can retry distribution from the questionnaire screen.',
           'CQ_CONSENT_NOTICE_NOT_APPROVED':
               'Customer participation is held until the privacy notice and retention policy are authorized.',
           'CQ_PRODUCTION_CONSENT_VERSION_STALE':

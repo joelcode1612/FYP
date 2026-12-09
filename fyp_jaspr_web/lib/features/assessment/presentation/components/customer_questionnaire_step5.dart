@@ -183,13 +183,12 @@ class _CustomerQuestionnaireStep5State
   /// it. Derived from the server's code and status, never asserted locally.
   PublicationBlock _publishBlock = PublicationBlock.unknown;
 
-  // -- customer participation (CP-02) ---------------------------------------
+  // -- customer participation (CP-02, CP08-V3) ------------------------------
   //
-  // Publication and customer fielding are two separate authorities. The server
-  // has always exposed the fielding decision, but nothing in this screen could
-  // reach it, so every campaign stayed on the isolated development path. These
-  // fields hold the read-back of that authority and the owner's own decision.
-  // Nothing here grants authority locally: every value is the server's answer.
+  // Publishing the questionnaire authorises distribution of that release, so
+  // there is no separate fielding decision to make here. These fields hold the
+  // server's read-back of what actually happened: which release is bound, and
+  // how many respondents were assigned. Nothing here grants authority locally.
   Map<String, dynamic>? _participation;
   String? _participationNote;
   String? _participationCode;
@@ -199,10 +198,6 @@ class _CustomerQuestionnaireStep5State
   /// the client; they are the committed participant/session totals.
   Map<String, dynamic>? _distribution;
   bool _distributionBusy = false;
-
-  /// The owner's explicit approval of the displayed privacy notice. The
-  /// authorize control stays disabled until this is true.
-  bool _fieldingAck = false;
 
   String _inviteEmail = '';
   String? _inviteNote;
@@ -217,25 +212,6 @@ class _CustomerQuestionnaireStep5State
     'R01', 'R02', 'R03', 'R04', 'R05', 'R06',
     'R07', 'R08', 'R09', 'R10', 'R11', 'R12',
   ];
-
-  /// Release-bound privacy terms. These are the owner's configuration, not a
-  /// research decision, and they are saved before any fielding authority exists.
-  final Map<String, String> _privacyTerms = <String, String>{
-    'retention_period': '24',
-    'retention_unit': 'MONTHS',
-    'retention_start': 'When the response is submitted',
-    'purpose': 'To measure customer demand for the assessed property use.',
-    'withdrawal':
-        'A respondent may withdraw before submission from the questionnaire screen.',
-    'deletion': 'Responses are deleted when the retention period ends.',
-    'aggregates':
-        'Only aggregate figures are reported; individual responses are not published.',
-    'access':
-        'Only the assessment owner and authorised research staff can read responses.',
-    'disclosure': 'Responses are not sold or disclosed to third parties.',
-  };
-  /// True while the on-screen terms differ from what the server has stored.
-  bool _privacyEdited = true;
 
   // -- respondent target -----------------------------------------------------
   //
@@ -1900,12 +1876,12 @@ class _CustomerQuestionnaireStep5State
     ],
   );
 
-  /// CP-02: the customer-participation authority, and the controls that reach it.
+  /// CP-02 / CP08-V3: the distribution outcome, and the controls that change it.
   ///
-  /// Publication writes a release. Fielding authority is a second, separate
-  /// owner decision recorded against that release. This card is the only place
-  /// in the application that can make it, so without it every campaign stayed on
-  /// the isolated development path no matter how many times it was published.
+  /// Publication writes a release *and* authorises distribution of it. This
+  /// card therefore reports what the server did, and offers only the two
+  /// actions that still exist: invite one more respondent, or revoke
+  /// distribution for this release.
   // Retained as a backend capability adapter for a future dedicated access
   // surface. The simplified Stage 5 does not mount it.
   // ignore: unused_element
@@ -1915,13 +1891,12 @@ class _CustomerQuestionnaireStep5State
     if (campaignId == null) return const Component.empty();
     final state = _participation;
     final authorized = state?['fielding_authorized'] == true;
-    final notice = state?['privacy_notice'];
     final blockers = state?['fielding_blockers'];
     return details(classes: 'cqr-participation', [
       summary(classes: 'cqr-ready__summary', [
         Component.text('Respondent access'),
         span(classes: 'cqr-ready__count', [
-          Component.text(authorized ? 'Authorised' : 'Not authorised'),
+          Component.text(authorized ? 'Distributed' : 'Not distributed'),
         ]),
       ]),
       div(classes: 'cqr-pad cqr-participation__body', [
@@ -1929,7 +1904,9 @@ class _CustomerQuestionnaireStep5State
           Component.text(
             authorized
                 ? 'Invited customers can answer this published questionnaire.'
-                : 'Set the privacy notice below, then authorise respondent access.',
+                : 'Distribution has not completed for this questionnaire. '
+                      'Publishing distributes it automatically; retry if the '
+                      'assignment did not finish.',
           ),
         ]),
         if (blockers is List && blockers.isNotEmpty)
@@ -1953,11 +1930,18 @@ class _CustomerQuestionnaireStep5State
               'target ${_distribution!['counts']?['target'] ?? '—'}',
             ),
           ]),
-          if (_distribution!['fielding'] != 'AUTHORIZE')
+          if (_distribution!['fielding'] == 'REVOKE')
             p(classes: 'cqr-participation__note', [
               Component.text(
-                'Distribution is held until fielding is authorised'
-                '${_distribution!['privacy_policy'] == 'OUTSTANDING' ? ' and a privacy policy is configured' : ''}.',
+                'Distribution was revoked for this questionnaire. Retrying '
+                'does not re-authorise it; publish a new release instead.',
+              ),
+            ])
+          else if (_distribution!['fielding'] != 'AUTHORIZE')
+            p(classes: 'cqr-participation__note', [
+              Component.text(
+                'Distribution has not completed. Retry to assign the '
+                'remaining eligible respondents.',
               ),
             ]),
           button(
@@ -1978,25 +1962,23 @@ class _CustomerQuestionnaireStep5State
             ],
           ),
         ],
-        if (!authorized) ...[
-          h4([Component.text('Privacy notice terms')]),
-          for (final entry in _privacyTerms.entries)
-            label(classes: 'cqr-participation__field', [
-              span([Component.text(_privacyLabel(entry.key))]),
-              input(
-                attributes: {
-                  'type': 'text',
-                  'value': entry.value,
-                  'aria-label': _privacyLabel(entry.key),
-                },
-                events: events<String>(
-                  onInput: (value) => setState(() {
-                    _privacyTerms[entry.key] = value;
-                    _privacyEdited = true;
-                  }),
-                ),
-              ),
-            ]),
+        // CP08-V3: there is no privacy-terms editor and no authorisation
+        // checkbox here. Publishing the questionnaire authorises distribution
+        // of that release, so the only owner actions left are the ones that
+        // change distribution after the fact.
+        h4([Component.text('Invite a customer')]),
+        div(classes: 'cqr-participation__invite', [
+          input(
+            attributes: {
+              'type': 'email',
+              'value': _inviteEmail,
+              'aria-label': 'Customer email address',
+              'placeholder': 'customer@example.com',
+            },
+            events: events<String>(
+              onInput: (value) => setState(() => _inviteEmail = value),
+            ),
+          ),
           button(
             classes: 'cq-secondary',
             attributes: {
@@ -2006,103 +1988,28 @@ class _CustomerQuestionnaireStep5State
             events: events(
               onClick: _participationBusy
                   ? null
-                  : () => _savePrivacyTerms(campaignId),
+                  : () => _inviteRespondent(campaignId),
             ),
-            [
-              Component.text(
-                _participationBusy
-                    ? 'Saving…'
-                    : _privacyEdited
-                    ? 'Save privacy terms'
-                    : 'Update privacy terms',
-              ),
-            ],
+            [Component.text('Invite')],
           ),
-          if (notice is Map) ...[
-            h4([Component.text('Authorisation')]),
-            label(classes: 'cqr-participation__ack', [
-              input(
-                attributes: {
-                  'type': 'checkbox',
-                  if (_fieldingAck) 'checked': '',
-                },
-                events: events(
-                  onChange: (_) => setState(() => _fieldingAck = !_fieldingAck),
-                ),
-              ),
-              span([
-                Component.text(
-                  'I have read the privacy notice above and authorise customer '
-                  'participation for this published release.',
-                ),
-              ]),
-            ]),
-            button(
-              classes: 'cq-publish',
-              attributes: {
-                'type': 'button',
-                if (!_fieldingAck || _participationBusy) 'disabled': '',
-              },
-              events: events(
-                onClick: !_fieldingAck || _participationBusy
-                    ? null
-                    : () => _decideFielding(campaignId, authorize: true),
-              ),
-              [
-                Component.text(
-                  _participationBusy
-                      ? 'Authorising…'
-                      : 'Authorise customer participation',
-                ),
-              ],
-            ),
-          ],
-        ] else ...[
-          h4([Component.text('Invite a customer')]),
-          div(classes: 'cqr-participation__invite', [
-            input(
-              attributes: {
-                'type': 'email',
-                'value': _inviteEmail,
-                'aria-label': 'Customer email address',
-                'placeholder': 'customer@example.com',
-              },
-              events: events<String>(
-                onInput: (value) => setState(() => _inviteEmail = value),
-              ),
-            ),
-            button(
-              classes: 'cq-secondary',
-              attributes: {
-                'type': 'button',
-                if (_participationBusy) 'disabled': '',
-              },
-              events: events(
-                onClick: _participationBusy
-                    ? null
-                    : () => _inviteRespondent(campaignId),
-              ),
-              [Component.text('Invite')],
-            ),
+        ]),
+        if (_inviteNote != null)
+          p(classes: 'cqr-participation__note', [
+            Component.text(_inviteNote!),
           ]),
-          if (_inviteNote != null)
-            p(classes: 'cqr-participation__note', [
-              Component.text(_inviteNote!),
-            ]),
-          button(
-            classes: 'cq-secondary',
-            attributes: {
-              'type': 'button',
-              if (_participationBusy) 'disabled': '',
-            },
-            events: events(
-              onClick: _participationBusy
-                  ? null
-                  : () => _decideFielding(campaignId, authorize: false),
-            ),
-            [Component.text('Revoke customer participation')],
+        button(
+          classes: 'cq-secondary',
+          attributes: {
+            'type': 'button',
+            if (_participationBusy) 'disabled': '',
+          },
+          events: events(
+            onClick: _participationBusy
+                ? null
+                : () => _revokeFielding(campaignId),
           ),
-        ],
+          [Component.text('Revoke customer participation')],
+        ),
         // CP-01: scientific acceptance and report mapping are separate
         // authorizations. They are shown even while fielding is held, because
         // their absence is a legitimate blocker rather than a UI error.
@@ -2262,8 +2169,9 @@ class _CustomerQuestionnaireStep5State
     }
     final report = _publication;
     if (report == null) return 'Checking publication status…';
-    if (report.isAlreadyPublished || report.receiptVerified)
+    if (report.isAlreadyPublished || report.receiptVerified) {
       return 'Successfully published';
+    }
     if (report.isPublishable) return 'Ready to publish';
     if (report.requirements.isNotEmpty) {
       return '${report.requirementsSatisfied} of '
@@ -2411,13 +2319,16 @@ class _CustomerQuestionnaireStep5State
   /// a separate note, so the warning survives without contradicting the
   /// control.
   String _publishCaption(ComposedQuestionnaire? document) {
-    if (_publishing)
+    if (_publishing) {
       return 'Please wait while this questionnaire version is published.';
-    if (_checkingPublication)
+    }
+    if (_checkingPublication) {
       return 'Checking whether this version can be published.';
+    }
     if (_publishCode != null) return _publishCaptionForCode(_publishCode!);
-    if (_publishNote != null)
+    if (_publishNote != null) {
       return 'Publication status could not be checked. Try checking again.';
+    }
     if (document == null) return 'Load the questionnaire before publishing.';
     final report = _publication;
     if (report == null) return 'Publication status has not been checked yet.';
@@ -2427,8 +2338,9 @@ class _CustomerQuestionnaireStep5State
           : '';
       return 'This questionnaire version has already been published. Publishing again will not create a duplicate.$stamp';
     }
-    if (report.isPublished)
+    if (report.isPublished) {
       return 'Publication could not be verified. Check publication status before trying again.';
+    }
     if (!report.isPublishable) {
       if (report.requirements.isNotEmpty) {
         return '${report.requirementsSatisfied} of '
@@ -2438,8 +2350,9 @@ class _CustomerQuestionnaireStep5State
       }
       return 'Resolve the questionnaire requirements below, then check publication status again.';
     }
-    if (document.publicationReadiness.testOnly)
+    if (document.publicationReadiness.testOnly) {
       return 'TEST ONLY: this creates a test release, not approval to collect customer responses.${_documentCompletionNote(document)}';
+    }
     return 'Publishing finalizes this version. It does not enable customer collection.${_documentCompletionNote(document)}';
   }
 
@@ -2475,10 +2388,10 @@ class _CustomerQuestionnaireStep5State
   // ignore: unused_element
   String _fieldingNote(PublicationReport report) {
     if (report.productionFieldingAuthorized && report.runtimeActivated) {
-      return ' Response collection authorized.';
+      return ' Respondents can answer this questionnaire.';
     }
-    return ' The questionnaire is published, but customers cannot answer it '
-        'yet.';
+    return ' Distribution runs automatically after publishing. If it did not '
+        'finish, retry it from Respondent access.';
   }
 
   /// Document completion, reported beside the publication decision and never
@@ -2530,8 +2443,9 @@ class _CustomerQuestionnaireStep5State
       final result = await component.publication.preview(assessmentId: m2Id);
       if (!mounted ||
           request != _loadRequest ||
-          ticket != _publicationTicket)
+          ticket != _publicationTicket) {
         return;
+      }
       setState(() {
         _publication = result.ok ? result.value : null;
         _publishCode = result.ok ? null : result.failure?.code;
@@ -2550,8 +2464,9 @@ class _CustomerQuestionnaireStep5State
     } on Object catch (error) {
       if (!mounted ||
           request != _loadRequest ||
-          ticket != _publicationTicket)
+          ticket != _publicationTicket) {
         return;
+      }
       setState(() {
         _publication = null;
         _publishCode = null;
@@ -2560,27 +2475,29 @@ class _CustomerQuestionnaireStep5State
         _publishNote = 'Publication status could not be checked: $error';
       });
     } finally {
-      if (mounted && request == _loadRequest && ticket == _publicationTicket)
+      if (mounted && request == _loadRequest && ticket == _publicationTicket) {
         setState(() => _checkingPublication = false);
+      }
     }
   }
 
-  // -- customer participation (CP-02) ---------------------------------------
+  // -- customer participation (CP-02, CP08-V3) ------------------------------
 
-  /// Reads the owner-scoped fielding authority for the published campaign.
+  /// Reads the distribution outcome for the published campaign.
   ///
-  /// `CQ_PRIVACY_CONFIGURATION_REQUIRED` is not a failure of this screen: it
-  /// means the release-bound privacy terms have not been configured yet, which
-  /// is exactly the step the participation card asks the owner to take first.
+  /// There is no "privacy terms not configured" failure to special-case: the
+  /// disclosure is bound from the application configuration, so reading this
+  /// authority cannot be blocked by a missing per-campaign decision.
   Future<void> _loadParticipation(String m2Id, int request) async {
     final campaignId = _publication?.campaignId;
     if (campaignId == null) {
-      if (mounted && request == _loadRequest)
+      if (mounted && request == _loadRequest) {
         setState(() {
           _participation = null;
           _participationCode = null;
           _participationNote = null;
         });
+      }
       return;
     }
     try {
@@ -2591,12 +2508,8 @@ class _CustomerQuestionnaireStep5State
         _participationCode = result.ok ? null : result.failure?.code;
         _participationNote = result.ok
             ? null
-            : result.failure?.code == 'CQ_PRIVACY_CONFIGURATION_REQUIRED'
-            ? 'No release-bound privacy notice is configured for this campaign '
-                  'yet. Review the terms below and save them before authorising '
-                  'customer participation.'
             : result.failure?.message ??
-                  'Customer participation authority could not be read.';
+                  'Distribution status could not be read.';
       });
     } on Object catch (error) {
       if (!mounted || request != _loadRequest) return;
@@ -2647,68 +2560,17 @@ class _CustomerQuestionnaireStep5State
     await _loadParticipation(m2Id, _loadRequest);
   }
 
-  static String _privacyLabel(String key) => switch (key) {
-    'retention_period' => 'Retention period',
-    'retention_unit' => 'Retention unit (DAYS, MONTHS, YEARS)',
-    'retention_start' => 'Retention starts',
-    'purpose' => 'Purpose',
-    'withdrawal' => 'Withdrawal',
-    'deletion' => 'Deletion',
-    'aggregates' => 'Reporting / aggregates',
-    'access' => 'Who can access responses',
-    'disclosure' => 'Disclosure to third parties',
-    _ => key,
-  };
-
-  Future<void> _savePrivacyTerms(String campaignId) async {
+  /// Revoke distribution for this release.
+  ///
+  /// The only fielding decision left on this screen. Authorisation is not a
+  /// control: it is the publish action itself (CP08-V3 CP03). Revocation is
+  /// kept because a distribution that was wrong must be reversible, and because
+  /// an explicit revoke has to outrank a later retry.
+  Future<void> _revokeFielding(String campaignId) async {
     final m2Id = _m2Id;
     if (m2Id == null || _participationBusy) return;
-    setState(() {
-      _participationBusy = true;
-      _participationNote = null;
-    });
-    try {
-      // `retention_period` is validated as an integer server-side, so the text
-      // field is converted here rather than sent as a string.
-      final terms = <String, dynamic>{
-        for (final entry in _privacyTerms.entries)
-          entry.key: entry.key == 'retention_period'
-              ? int.tryParse(entry.value.trim()) ?? 0
-              : entry.value,
-      };
-      final result = await const Stage5FieldingApi().savePrivacyTerms(
-        m2Id,
-        campaignId,
-        terms,
-      );
-      if (!mounted) return;
-      if (!result.ok) {
-        setState(() {
-          _participationNote =
-              result.failure?.message ?? 'The privacy terms were refused.';
-          _participationCode = result.failure?.code;
-        });
-        return;
-      }
-      setState(() => _privacyEdited = false);
-      await _loadParticipation(m2Id, _loadRequest);
-    } finally {
-      if (mounted) setState(() => _participationBusy = false);
-    }
-  }
-
-  Future<void> _decideFielding(
-    String campaignId, {
-    required bool authorize,
-  }) async {
-    final m2Id = _m2Id;
-    if (m2Id == null || _participationBusy) return;
-    final notice = _participation?['privacy_notice'];
     final manifestHash =
-        _participation?['manifest_hash'] as String? ??
-        _publication?.manifestHash;
-    if (authorize && (!_fieldingAck || notice is! Map || manifestHash == null))
-      return;
+        _participation?['manifest_hash'] as String? ?? _publication?.manifestHash;
     setState(() {
       _participationBusy = true;
       _participationNote = null;
@@ -2718,8 +2580,7 @@ class _CustomerQuestionnaireStep5State
         m2Id,
         campaignId,
         manifestHash: manifestHash ?? '',
-        authorize: authorize,
-        noticeHash: notice is Map ? notice['notice_hash'] as String? : null,
+        authorize: false,
       );
       if (!mounted) return;
       if (!result.ok) {
@@ -2730,7 +2591,6 @@ class _CustomerQuestionnaireStep5State
         });
         return;
       }
-      setState(() => _fieldingAck = false);
       _announce('customer-participation-changed');
       await _loadParticipation(m2Id, _loadRequest);
     } finally {
@@ -2816,8 +2676,9 @@ class _CustomerQuestionnaireStep5State
     setState(() => _collectionLoading = true);
     try {
       final result = await component.collection.read(assessmentId: m2Id);
-      if (!mounted || request != _loadRequest || ticket != _collectionTicket)
+      if (!mounted || request != _loadRequest || ticket != _collectionTicket) {
         return;
+      }
       setState(() {
         _collection = result.ok ? result.value : null;
         _collectionCode = result.failure?.code;
@@ -2828,8 +2689,9 @@ class _CustomerQuestionnaireStep5State
         if (!_candidateEdited) _candidateDraft = '${_candidateTarget ?? 100}';
       });
     } on Object catch (_) {
-      if (!mounted || request != _loadRequest || ticket != _collectionTicket)
+      if (!mounted || request != _loadRequest || ticket != _collectionTicket) {
         return;
+      }
       setState(() {
         _collection = null;
         _collectionCode = null;
@@ -2837,8 +2699,9 @@ class _CustomerQuestionnaireStep5State
             'The target service could not be reached. Try reloading the questionnaire.';
       });
     } finally {
-      if (mounted && request == _loadRequest && ticket == _collectionTicket)
+      if (mounted && request == _loadRequest && ticket == _collectionTicket) {
         setState(() => _collectionLoading = false);
+      }
     }
   }
 
@@ -2942,14 +2805,16 @@ class _CustomerQuestionnaireStep5State
       );
       if (!mounted ||
           request != _loadRequest ||
-          ticket != _reportEligibilityTicket)
+          ticket != _reportEligibilityTicket) {
         return;
+      }
       setState(() => _reportEligibility = result.ok ? result.value : null);
     } on Object {
       if (!mounted ||
           request != _loadRequest ||
-          ticket != _reportEligibilityTicket)
+          ticket != _reportEligibilityTicket) {
         return;
+      }
       setState(() => _reportEligibility = null);
     } finally {
       if (mounted &&
@@ -2989,8 +2854,9 @@ class _CustomerQuestionnaireStep5State
         _collectionBusy ||
         _collectionLoading ||
         _collection == null ||
-        _collection!.isEnded)
+        _collection!.isEnded) {
       return;
+    }
     final request = _loadRequest;
     setState(() {
       _collectionBusy = true;
@@ -3041,14 +2907,16 @@ class _CustomerQuestionnaireStep5State
         _announce('collection-target-saved');
       }
     } on Object catch (_) {
-      if (mounted && request == _loadRequest)
+      if (mounted && request == _loadRequest) {
         setState(
           () => _collectionNote =
               'The target service could not be reached. Your draft has been kept.',
         );
+      }
     } finally {
-      if (mounted && request == _loadRequest)
+      if (mounted && request == _loadRequest) {
         setState(() => _collectionBusy = false);
+      }
     }
   }
 

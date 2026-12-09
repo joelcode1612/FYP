@@ -1647,10 +1647,11 @@ final class StageFourFiveApi
         'questions': questions,
       },
     );
-    if (response['ok'] == true)
+    if (response['ok'] == true) {
       return ApiResult.success(
         Map<String, dynamic>.from(response['body'] as Map),
       );
+    }
     final body = response['body'];
     final detail = body is Map ? body['detail'] : null;
     final blockers = detail is Map ? detail['blockers'] : null;
@@ -2042,6 +2043,7 @@ final class StageFourFiveApi
         .toList(),
   );
 
+  @override
   Future<ApiResult<Map<String, dynamic>>> v7Review({
     required String assessmentId,
     required String candidateId,

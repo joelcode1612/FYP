@@ -127,7 +127,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
               ActionButton('Try again', onClick: _reload),
             ]);
           }
-          if (data.restoredReview != null)
+          if (data.restoredReview != null) {
             return RestoredV3DiagnosisView(
               initial: data.restoredReview!,
               marketplaceAssessmentId: component.assessmentId,
@@ -136,6 +136,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
               // the authoritative decision returned by the backend.
               onReviewReconciled: _reload,
             );
+          }
           return _review(data);
         },
       ),

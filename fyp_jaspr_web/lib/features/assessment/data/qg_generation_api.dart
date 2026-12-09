@@ -877,7 +877,7 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     final r = await WebAuth.requestDetailed(
       '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/generation-status?$query',
     );
-    if (r['ok'] != true)
+    if (r['ok'] != true) {
       return ApiResult.error(
         AssessmentFailure(
           status: r['status'] as int?,
@@ -886,6 +886,7 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
               r['message'] as String? ?? 'Execution status could not be read.',
         ),
       );
+    }
     return ApiResult.success(r['body'] as Map<String, dynamic>);
   }
 

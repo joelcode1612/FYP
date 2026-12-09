@@ -34,16 +34,29 @@ by this code:
   the bound actor owns, so publishing against somebody else's assessment is
   refused by the row policy, not by a branch in this file.
 
+Retired from the active entrepreneur workflow (CP08-V4 CP01)
+------------------------------------------------------------
+``DynamicPublicationService`` no longer delegates to this class. An assessment
+with no confirmed v7 pool is refused with ``CQ_CONFIRMED_POOL_REQUIRED`` instead
+of being published here, because a release written on this path is classified
+``SYNTHETIC_FIXTURE`` and can therefore never be fielded -- publishing produced
+an instrument the entrepreneur could not distribute.
+
+The class is retained for the synthetic scripts and for historical
+compatibility. That retention is also why ``source_class`` stays
+``SYNTHETIC_FIXTURE``: with the entrepreneur path removed, every remaining caller
+*is* producing a synthetic fixture, so the constant now describes its actual
+callers rather than mislabelling a genuine questionnaire.
+
 What publication does not authorise
 -----------------------------------
 Publication is not fielding. ``source_class`` is derived here -- never supplied
-by a caller -- and is ``SYNTHETIC_FIXTURE`` for as long as customer fielding is
-disabled, which keeps ``CustomerQuestionnaireService._release`` in
-``ISOLATED_TEST`` and makes ``PRODUCTION`` scope unreachable
-(``customer_questionnaire_service.py:41`` requires ``source_class='ADOPTED'``).
-``cq_runtime_enabled`` is not consulted and is not changed: the respondent
-route keeps answering ``503 PRODUCTION_FIELDING_HOLD`` after a successful
-publication.
+by a caller -- and is ``SYNTHETIC_FIXTURE``, which keeps
+``CustomerQuestionnaireService._release`` in ``ISOLATED_TEST`` and makes
+``PRODUCTION`` scope unreachable (``customer_questionnaire_service.py:41``
+requires ``source_class='ADOPTED'``). ``cq_runtime_enabled`` is not consulted and
+is not changed: the respondent route keeps answering
+``503 PRODUCTION_FIELDING_HOLD`` after a successful publication.
 
 Campaign identity is the release, not the assessment
 ----------------------------------------------------
@@ -77,9 +90,11 @@ from sitewise.services import cq_release_builder as builder
 
 CONTRACT_VERSION = 'cq-publication/1'
 
-#: The release class this path produces while customer fielding is disabled.
-#: Derived, never accepted from a request: ``ADOPTED`` would unlock
-#: ``PRODUCTION`` scope in ``customer_questionnaire_service``.
+#: The release class this path produces. Derived, never accepted from a request:
+#: ``ADOPTED`` would unlock ``PRODUCTION`` scope in
+#: ``customer_questionnaire_service``. CP08-V4 retired this path from the
+#: entrepreneur workflow, so every remaining caller is a synthetic script -- the
+#: constant now names its actual callers.
 SOURCE_CLASS = 'SYNTHETIC_FIXTURE'
 
 #: Fixed for the same reason. A publication that could set its own consent text
@@ -738,10 +753,10 @@ class PublicationService:
             unit.commit()
             report = self._report(unit, prepared, aid, actor, state=published['state'],
                                   published=published, campaign=campaign)
-            # CP08H/CP08: inherit the privacy policy, authorise fielding when it is
-            # already established, and distribute to eligible customers. Reported,
-            # never raised, so a distribution failure cannot un-publish a release
-            # that is already committed.
+            # CP08-V3 CP03: publication authorises distribution of the release it
+            # just wrote, so distribution runs here instead of after a separate
+            # fielding decision. Reported, never raised, so a distribution
+            # failure cannot un-publish a release that is already committed.
             try:
                 from sitewise.services import cq_distribution
                 report['distribution'] = cq_distribution.run_post_publication(

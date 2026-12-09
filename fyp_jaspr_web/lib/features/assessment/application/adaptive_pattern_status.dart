@@ -4,6 +4,13 @@
 /// Every status is derived from backend evidence the Stage 4 panel already
 /// mounts — never from question wording, never from generic card counts.
 ///
+/// **Semantic state, not display text.** Each pattern resolves to an
+/// [AdaptivePatternState] plus a human-readable [AdaptivePatternStateView.description].
+/// Presentation reads the state; the description is for the reader only. No
+/// consumer may decide a colour, a chip or an icon by comparing the description
+/// to an English phrase — that is what made an earlier version paint
+/// "Contract not read" with the same "done" treatment as "Adopted".
+///
 /// The evidence sources, and what each is authoritative for:
 ///
 /// - **Adopted terminal-policy kinds** (`execution_contract` →
@@ -19,20 +26,20 @@
 ///   confirmed independent questions are structurally excluded because they
 ///   carry no conditions by definition.
 /// - **P02 vs P03 are different facts about the same rules.** An applied
-///   conditional rule is an *exclusion gate* (P03 evidence: the gated question
-///   is not asked when the predicate fails). A *branch point* (P02 evidence)
-///   additionally requires one parent question's answer options to gate two or
-///   more different downstream questions — different responses leading to
-///   different subsequent questions. P03 can be present without P02; P02
-///   cannot be present without P03. They are reported separately and neither
-///   is inferred from the other's count.
+///   conditional rule is an *exclusion gate* only when its routing effect is
+///   `ADMIT` (P03 evidence: the gated question is not asked when the predicate
+///   fails). A *branch point* (P02 evidence) additionally requires one parent
+///   question's answer options to gate two or more different downstream
+///   questions — different responses leading to different subsequent questions.
+///   P03 can be present without P02; P02 cannot be present without P03. They
+///   are reported separately and neither is inferred from the other's count.
 /// - **P05** distinguishes engine capability from completion authority: only
 ///   an adopted ready-set policy with its stopping policy binds the
 ///   questionnaire's completion condition. Pool readiness alone is reported
 ///   as "policy not yet adopted".
 ///
-/// A failed contract read makes terminal statuses "Not read" — never
-/// "not adopted", which would be a claim the panel cannot stand behind.
+/// A failed contract read makes terminal statuses [AdaptivePatternState.unavailable]
+/// — never "not adopted", which would be a claim the panel cannot stand behind.
 library;
 
 import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.dart';
@@ -42,6 +49,20 @@ import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.d
 extension _FirstOrNull<T> on Iterable<T> {
   T? get firstOrNull => isEmpty ? null : first;
 }
+
+/// The routing effect vocabulary the backend contract defines
+/// (`backend/src/sitewise/project1/routing_design_contract.py`: `EFFECTS`).
+///
+/// [unknown] covers a missing, empty or unrecognised value. It is never folded
+/// into [admit]: an effect this build cannot read is not evidence of anything.
+enum RoutingEffect { admit, withhold, unknown }
+
+/// Parses the stored effect verbatim. No case folding, no guessing.
+RoutingEffect routingEffectOf(String raw) => switch (raw) {
+  'ADMIT' => RoutingEffect.admit,
+  'WITHHOLD' => RoutingEffect.withhold,
+  _ => RoutingEffect.unknown,
+};
 
 /// One resolved condition from a design card's provenance.
 class TransitionCondition {
@@ -138,15 +159,28 @@ class AppliedConditionalRule {
     required this.designId,
     required this.targetQuestionId,
     required this.effect,
+    required this.rawEffect,
     required this.conditions,
   });
 
   final String designId;
   final String targetQuestionId;
 
-  /// `ADMIT` (shown when conditions hold) or `WITHHOLD`.
-  final String effect;
+  /// The parsed routing effect. Only [RoutingEffect.admit] justifies an
+  /// exclusion-gate claim; [RoutingEffect.withhold] inverts the gate and
+  /// [RoutingEffect.unknown] carries no meaning this build can rely on.
+  final RoutingEffect effect;
+
+  /// The stored value, kept verbatim so an unrecognised effect can be reported
+  /// rather than silently discarded.
+  final String rawEffect;
+
   final List<TransitionCondition> conditions;
+
+  /// Whether this rule excludes a question when its predicate fails — the only
+  /// semantics P03 may claim. The confirmed-design validator currently pins
+  /// `ADMIT`, but the derivation must not depend on that invariant holding.
+  bool get isExclusionGate => effect == RoutingEffect.admit;
 
   /// Answer conditions that reference a *different* question than the one this
   /// rule governs — the only conditions that can create a branch.
@@ -159,6 +193,81 @@ class AppliedConditionalRule {
     (c) => c.isAffirmativeAnswerCondition && c.questionId != targetQuestionId,
   );
 }
+
+/// What a derived status actually asserts.
+///
+/// This is the authoritative basis for presentation. Adding a value here is a
+/// deliberate act; nothing may be inferred from wording.
+enum AdaptivePatternState {
+  /// Adopted in the execution contract's adoption ledger.
+  adopted,
+
+  /// Applied and evidenced by the design cards (rules, gates, branch points).
+  applied,
+
+  /// Present in a prepared manifest that has not been adopted.
+  prepared,
+
+  /// A validated pool is ready, but no terminal policy has been adopted.
+  validated,
+
+  /// The pattern is absent from the current design.
+  notPresent,
+
+  /// A policy is adopted, but it does not include this pattern.
+  notConfigured,
+
+  /// The evidence could not be read, so no claim can be made.
+  unavailable,
+
+  /// The runtime supports the pattern; this questionnaire does not use it.
+  supportedOnly,
+
+  /// Evidence exists but this build cannot classify it.
+  unknown,
+}
+
+/// A semantic state with the sentence the panel shows for it.
+///
+/// The description is *derived from* the state, never the other way round: a
+/// consumer that needs a colour reads [state].
+class AdaptivePatternStateView {
+  const AdaptivePatternStateView(this.state, this.description);
+
+  final AdaptivePatternState state;
+  final String description;
+
+  @override
+  String toString() => '${state.name}: $description';
+}
+
+/// Visual weight a state warrants. Framework-free on purpose: the presentation
+/// layer maps it to a CSS class, and no other layer needs to know the mapping.
+enum AdaptivePatternTone {
+  /// Adopted, or applied with evidence.
+  done,
+
+  /// A claim cannot be made, or a near-state is likely to be misread.
+  attention,
+
+  /// Nothing to report.
+  muted,
+}
+
+/// Maps a semantic state to its tone. Exhaustive by construction, so a new
+/// state cannot silently inherit a "done" treatment.
+AdaptivePatternTone adaptivePatternTone(AdaptivePatternState state) =>
+    switch (state) {
+      AdaptivePatternState.adopted || AdaptivePatternState.applied =>
+        AdaptivePatternTone.done,
+      AdaptivePatternState.prepared ||
+      AdaptivePatternState.unavailable ||
+      AdaptivePatternState.unknown => AdaptivePatternTone.attention,
+      AdaptivePatternState.validated ||
+      AdaptivePatternState.notPresent ||
+      AdaptivePatternState.notConfigured ||
+      AdaptivePatternState.supportedOnly => AdaptivePatternTone.muted,
+    };
 
 /// The five pattern statuses plus the counts behind them.
 class AdaptivePatternStatus {
@@ -174,11 +283,11 @@ class AdaptivePatternStatus {
     required this.adoptedTerminalKinds,
   });
 
-  final String p01ScreenOut;
-  final String p02ConditionalBranching;
-  final String p03SkipLogic;
-  final String p04EarlyCompletion;
-  final String p05NormalCompletion;
+  final AdaptivePatternStateView p01ScreenOut;
+  final AdaptivePatternStateView p02ConditionalBranching;
+  final AdaptivePatternStateView p03SkipLogic;
+  final AdaptivePatternStateView p04EarlyCompletion;
+  final AdaptivePatternStateView p05NormalCompletion;
 
   final List<AppliedConditionalRule> appliedConditionalRules;
 
@@ -218,7 +327,7 @@ List<AppliedConditionalRule> appliedConditionalRulesOf(
       if (parsed != null) conditions.add(parsed);
     }
     if (conditions.isEmpty) continue;
-    var effect = '';
+    var rawEffect = '';
     final effects = design.provenance['routing_effects'];
     if (effects is List) {
       for (final row in effects) {
@@ -228,7 +337,7 @@ List<AppliedConditionalRule> appliedConditionalRulesOf(
                 design.questions.contains(row['question_id']) ||
                 (design.questions.isNotEmpty &&
                     row['question_id'] == design.questions.first))) {
-          effect = row['effect'] as String;
+          rawEffect = row['effect'] as String;
           break;
         }
       }
@@ -243,7 +352,8 @@ List<AppliedConditionalRule> appliedConditionalRulesOf(
     rules.add(AppliedConditionalRule(
       designId: design.designId,
       targetQuestionId: target,
-      effect: effect,
+      effect: routingEffectOf(rawEffect),
+      rawEffect: rawEffect,
       conditions: conditions,
     ));
   }
@@ -275,19 +385,41 @@ AdaptivePatternStatus deriveAdaptivePatternStatus({
       if (raw is Map && raw['kind'] is String) raw['kind'] as String,
   ];
 
-  String terminalStatus(String kind) {
+  AdaptivePatternStateView terminalStatus(String kind) {
     if (adoptedKinds.contains(kind)) {
-      return 'Adopted terminal policy for this questionnaire';
+      return const AdaptivePatternStateView(
+        AdaptivePatternState.adopted,
+        'Adopted terminal policy for this questionnaire',
+      );
     }
     if (preparedKinds.contains(kind)) {
-      return 'Prepared — not adopted';
+      return const AdaptivePatternStateView(
+        AdaptivePatternState.prepared,
+        'Prepared — not adopted',
+      );
     }
-    if (contractReadFailed) return 'Contract not read';
-    if (policyAdopted) return 'Not part of the adopted policy';
+    if (contractReadFailed) {
+      return const AdaptivePatternStateView(
+        AdaptivePatternState.unavailable,
+        'Contract not read',
+      );
+    }
+    if (policyAdopted) {
+      return const AdaptivePatternStateView(
+        AdaptivePatternState.notConfigured,
+        'Not part of the adopted policy',
+      );
+    }
     if (wholePoolReady) {
-      return 'Validated pool ready — terminal policy not adopted';
+      return const AdaptivePatternStateView(
+        AdaptivePatternState.validated,
+        'Validated pool ready — terminal policy not adopted',
+      );
     }
-    return 'Not present in this design yet';
+    return const AdaptivePatternStateView(
+      AdaptivePatternState.notPresent,
+      'Not present in this design yet',
+    );
   }
 
   final rules = appliedConditionalRulesOf(designs);
@@ -305,6 +437,10 @@ AdaptivePatternStatus deriveAdaptivePatternStatus({
   // different target questions. A direct answer-option condition and a derived
   // applicability fact over the same question are different signatures and can
   // therefore form a genuine branch.
+  //
+  // Branching is polarity-agnostic: a withholding rule still makes one answer
+  // lead somewhere a different answer does not, so P02 counts every applied
+  // rule. P03 is the claim that depends on the effect, and is computed below.
   final conditionsByParent = <String, Map<String, Set<String>>>{};
   for (final rule in rules) {
     if (rule.targetQuestionId.isEmpty) continue;
@@ -332,43 +468,95 @@ AdaptivePatternStatus deriveAdaptivePatternStatus({
         if (condition.kind == 'DERIVED_FACT') condition.derivedFactId,
   }.whereType<String>().toList()..sort();
 
-  String p02;
+  AdaptivePatternStateView p02;
   if (rules.isEmpty) {
-    p02 = designs.isEmpty
-        ? 'No design recorded'
-        : 'No applied conditional rules';
+    p02 = AdaptivePatternStateView(
+      AdaptivePatternState.notPresent,
+      designs.isEmpty ? 'No design recorded' : 'No applied conditional rules',
+    );
   } else if (branchParents.isEmpty) {
-    p02 =
-        'Applied: ${rules.length} exclusion rule(s); no branch point — no '
-        'single prerequisite question differentiates two downstream questions';
+    final allExclusion = rules.every((r) => r.isExclusionGate);
+    p02 = AdaptivePatternStateView(
+      AdaptivePatternState.applied,
+      'Applied: ${rules.length} ${allExclusion ? 'exclusion rule(s)' : 'rule(s)'}; '
+      'no branch point — no single prerequisite question differentiates two '
+      'downstream questions',
+    );
   } else {
-    p02 =
-        'Applied: ${rules.length} rule(s) with ${branchParents.length} '
-        'branch point(s)'
-        '${derivedFactConditions.isEmpty ? '' : ' (${derivedFactConditions.length} derived applicability fact(s) read)'}';
+    p02 = AdaptivePatternStateView(
+      AdaptivePatternState.applied,
+      'Applied: ${rules.length} rule(s) with ${branchParents.length} '
+      'branch point(s)'
+      '${derivedFactConditions.isEmpty ? '' : ' (${derivedFactConditions.length} derived applicability fact(s) read)'}',
+    );
   }
 
-  String p03;
+  final exclusionGates = rules.where((r) => r.isExclusionGate).toList();
+  final withholding =
+      rules.where((r) => r.effect == RoutingEffect.withhold).toList();
+  final unverified =
+      rules.where((r) => r.effect == RoutingEffect.unknown).toList();
+
+  AdaptivePatternStateView p03;
   if (rules.isEmpty) {
-    p03 = 'Not present in this design yet';
+    p03 = const AdaptivePatternStateView(
+      AdaptivePatternState.notPresent,
+      'Not present in this design yet',
+    );
+  } else if (exclusionGates.isEmpty) {
+    // No rule carries the semantics the exclusion-gate claim requires, so the
+    // claim is not made. An unreadable effect is reported, never absorbed.
+    final reasons = [
+      if (withholding.isNotEmpty)
+        '${withholding.length} withholding rule(s) hide a question when the '
+            'predicate holds, which is the inverse of an exclusion gate',
+      if (unverified.isNotEmpty)
+        '${unverified.length} rule(s) carry a routing effect this build does '
+            'not recognise${unverified.first.rawEffect.isEmpty ? ' (none stored)' : ' (${unverified.first.rawEffect})'}',
+    ].join('; ');
+    p03 = AdaptivePatternStateView(
+      AdaptivePatternState.unknown,
+      'Applied rules do not establish skip logic: $reasons',
+    );
   } else {
-    p03 =
-        'Applied: ${rules.length} question gate(s) — non-applicable questions '
-        'are excluded without removing required evidence';
+    final excluded = [
+      if (withholding.isNotEmpty)
+        '${withholding.length} withholding rule(s) not counted here',
+      if (unverified.isNotEmpty)
+        '${unverified.length} rule(s) with an unrecognised routing effect not '
+            'counted here',
+    ].join('; ');
+    p03 = AdaptivePatternStateView(
+      AdaptivePatternState.applied,
+      'Applied: ${exclusionGates.length} question gate(s) — non-applicable '
+      'questions are excluded without removing required evidence'
+      '${excluded.isEmpty ? '' : ' ($excluded)'}',
+    );
   }
 
   final stoppingPolicy = executionContract?['adopted_stopping_policy_id'];
-  String p05;
+  AdaptivePatternStateView p05;
   if (contractReadFailed) {
-    p05 = 'Contract not read';
+    p05 = const AdaptivePatternStateView(
+      AdaptivePatternState.unavailable,
+      'Contract not read',
+    );
   } else if (policyAdopted && adoptedKinds.contains('NORMAL_COMPLETE')) {
-    p05 =
-        'Adopted policy — completes when all applicable mandatory evidence is '
-        'resolved${stoppingPolicy is String ? ' ($stoppingPolicy)' : ''}';
+    p05 = AdaptivePatternStateView(
+      AdaptivePatternState.adopted,
+      'Adopted policy — completes when all applicable mandatory evidence is '
+      'resolved${stoppingPolicy is String ? ' ($stoppingPolicy)' : ''}',
+    );
   } else if (wholePoolReady) {
-    p05 = 'Pool fully dispositioned — execution policy not yet adopted';
+    p05 = const AdaptivePatternStateView(
+      AdaptivePatternState.validated,
+      'Pool fully dispositioned — execution policy not yet adopted',
+    );
   } else {
-    p05 = 'Supported capability; pool not fully dispositioned yet';
+    p05 = const AdaptivePatternStateView(
+      AdaptivePatternState.supportedOnly,
+      'Supported capability; pool not fully dispositioned yet',
+    );
   }
 
   return AdaptivePatternStatus(

@@ -67,9 +67,79 @@ cb292d496fc713a6fa7565f6b14433aa3103791b9ad976e512fb433ec7e944cf  backend/tests/
 7b250ac9a1ff6f58350ea3eb7290e43791692f016ef0e2f0a65e03a40d7d7438  backend/tests/project1/test_governed_derived_facts_compiler.py
 8a33547f0cf2436260c185e9f6896a9a439c00a1c1d655bd1ef5e01570e9e0fe  fyp_jaspr_web/lib/features/assessment/data/routing_design_api.dart
 ba9e46718e5c2c45edbedd47635247a01667f9876ef385e15000c2180d7a986d  fyp_jaspr_web/lib/features/assessment/presentation/components/adaptive_assessment_panels.dart
-d4aabf7f43f335dd9b083bcb7dcfd4c6c60e22abf7068fcd81ffe5f562cb3ca6  fyp_jaspr_web/lib/features/assessment/presentation/components/customer_questionnaire_step5.dart
+d4aabf7f43f335dd9b083bcb7dcfd4c6c60e22abf7068fcd81ffe5f562cb3ca6  fyp_jaspr_web/lib/features/assessment/presentation/components/customer_questionnaire_step5.dart.reference
 04cc22f6d183f39ebf168ecd84436b8eec61fb4dc64f0be71769d672c40ad3cf  fyp_jaspr_web/lib/features/assessment/presentation/components/stage4_adaptive_routing_panel.dart
-aa75d848a2e12c4667f561d70d6afe2ab088097bfc746b2087883fdcc479d094  fyp_jaspr_web/lib/features/assessment/presentation/components/stage_four_question_development.dart
+aa75d848a2e12c4667f561d70d6afe2ab088097bfc746b2087883fdcc479d094  fyp_jaspr_web/lib/features/assessment/presentation/components/stage_four_question_development.dart.reference
 c1dae9fb219499160f39be6d6d87499912afda0863119377abbea9b96f0face7  fyp_jaspr_web/test/adaptive_pattern_status_test.dart
 775f8157b793506d48c82736188171a16c18b04473a719c9829445e32b269d2e  fyp_jaspr_web/web/adaptive_panels.css
 ```
+
+## Frontend prototype status: RETIRED (2026-12-10, CP-02)
+
+The four preserved frontend components in this snapshot are **retired**. They are
+retained as evidence and rollback material only. They are not an implementation
+target, not a repair target, and not an import path.
+
+Retired files (byte-for-byte unchanged; see the SHA-256 inventory above):
+
+- `fyp_jaspr_web/lib/features/assessment/presentation/components/adaptive_assessment_panels.dart`
+- `fyp_jaspr_web/lib/features/assessment/presentation/components/customer_questionnaire_step5.dart.reference`
+- `fyp_jaspr_web/lib/features/assessment/presentation/components/stage4_adaptive_routing_panel.dart`
+- `fyp_jaspr_web/lib/features/assessment/presentation/components/stage_four_question_development.dart.reference`
+
+Integrity is asserted by `fyp_jaspr_web/test/adaptive_pattern_semantics_test.dart`
+(TC-21), which recomputes these four digests on every test run.
+
+### Why they are retired
+
+**1. The live implementation supersedes them.** The adaptive Stage 4/Stage 5
+capability was rebuilt in `fyp_jaspr_web/` on the current architecture:
+`application/adaptive_pattern_status.dart` (authoritative P01–P05 derivation),
+`application/adaptive_recovery_status.dart` (recovery classification),
+`presentation/components/adaptive_routing_card.dart`,
+`adaptive_design_cards.dart`, `adaptive_preparation_panel_v2.dart`, and
+`application/stage4_adaptive_routing_notifier.dart`. The live
+`customer_questionnaire_step5.dart` is 3,283 lines against the prototype's 1,472
+and already carries the adaptive routing card; `adaptive_assessment_panels.dart`
+has no live counterpart because its five panels were replaced, not ported.
+
+**2. The prototype depends on a backend contract that was never integrated.**
+Both prototype call sites read `execution_contract.adaptive_patterns`:
+
+- `customer_questionnaire_step5.dart:212`
+- `stage4_adaptive_routing_panel.dart:404`
+
+`execution_contract_readiness`
+(`backend/src/sitewise/services/confirmed_routing_policy.py:307-346`) emits
+`adopted_terminal_policy_kinds`, `ready_set_policy_adopted`,
+`adopted_stopping_policy_id` and `prepared_policy` — and no `adaptive_patterns`
+key. The module that computed that array, `adaptive_execution_policy.py`, is
+recorded above as preserved but not integrated. Consequently the prototype's
+P01–P05 section renders `Adaptive pattern status has not been read.`
+permanently, in both Stage 4 and Stage 5. Repairing it would require
+re-deriving the five statuses a second time, which
+`backend/reports/stage4_adaptive_20261209/PATTERN_STATUS_DATA_CONTRACT.md`
+forbids.
+
+**3. The prototype's Stage 4 metrics mix units.**
+
+- "Confirmed" was `RoutingDesignSummary.adoptedInForce + confirmedIndependentCount`
+  — adopted *rules* plus confirmed *questions*, presented as one question count.
+- "Validated rules" was `designs.where((d) => d.applied).length`, which includes
+  fixed-core and independent cards, not only conditional rules.
+- `lengthLabel` was hard-coded to `null` in Stage 4, and in Stage 5 was set to
+  the composed document's *total* count under the label "Applicable
+  questionnaire length", which is only true when no rule excludes a question.
+
+### What was verified before retiring
+
+- No active entrypoint imports or mounts the preserved components:
+  `grep -rn "adaptive_assessment_panels" fyp_jaspr_web/lib` returns nothing, and
+  the live component directory contains no file of that name.
+- Every capability the prototype displayed has a live equivalent, with one
+  documented exception that the prototype did not solve either: the Adaptive
+  Routing recovery plan. The prototype's `recoveryDetail` renders **QG
+  generation** recovery (`stage_four_question_development.dart:397`), not the AR
+  evaluation's `recovery_path`. That gap is now addressed by
+  `adaptive_recovery_status.dart` in the live tree.
+

@@ -275,11 +275,12 @@ def distribution_read(assessment_id:UUID,campaign_id:UUID,user:Owner,response:Re
 
 @router.post('/assessments/{assessment_id}/campaigns/{campaign_id}/distribution/retry')
 def distribution_retry(assessment_id:UUID,campaign_id:UUID,user:Owner,response:Response):
-    """CP08 Retry Distribution: idempotent re-run of inheritance + distribution.
+    """CP08 Retry Distribution: idempotent re-run of authorisation + distribution.
 
     Reuses the same transaction boundary and principal as the publish path, so a
     retry can only add missing participant rows -- never a duplicate, never a
-    second FIELDING event.
+    second FIELDING event. An explicitly revoked campaign is reported as revoked
+    and is not re-authorised.
     """
     from sitewise.services import cq_distribution
     def run():
@@ -969,7 +970,16 @@ def explanation_context_bundle(user, service=None, *, m2_id, campaign_id, snapsh
     second implementation of the same binding rules. ``None`` means at least one
     authoritative input is unavailable or mismatched; the caller then refuses.
     """
-    if not settings.cq_synthetic_preview_enabled or not m2_id or not campaign_id:
+    # CP08-V4 CP03: this used to return None unless ``cq_synthetic_preview_enabled``
+    # was on. That flag defaults to false, and this function is called by the
+    # *production* explanation writer (``Ee01ExplanationService.explain``), which
+    # turns a None into ``EXPLANATION_CONTEXT_EXECUTION_BINDING_INVALID``. The
+    # effect was that real campaigns could not generate explanations at all
+    # unless synthetic testing was switched on -- a test-only switch gating
+    # application functionality. The synthetic controls that legitimately remain
+    # are the endpoint-level gates on the chart-preview and synthetic-inspection
+    # routes, which serve developer diagnostics rather than respondents.
+    if not m2_id or not campaign_id:
         return None
     actor = user.user_id
     from sqlalchemy import text
