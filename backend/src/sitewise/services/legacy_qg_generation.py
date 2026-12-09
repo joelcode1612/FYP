@@ -415,9 +415,21 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
                 continue
             scope_request_input(source,oid,purpose)
             from sitewise.project1.qg_contract import ABSTENTION_CODES,MISSING_FACT_CODES
+            # An authoritative plan row outranks the catalogue's coarse role
+            # vocabulary: it is the only place a conditional follow-up and its
+            # prerequisite can be declared. Without such a row the measurement
+            # stays independent, which is the correct default rather than an
+            # invented dependency.
+            from sitewise.project1.questionnaire_measurement_plan import declared_plan_for_intent
+            declared = declared_plan_for_intent(intent_id)
+            declared_role = (declared or {}).get('measurement_role')
+            if declared_role == 'CONDITIONAL_FOLLOW_UP' and not (declared or {}).get('applicability_prerequisites'):
+                raise WorkflowHeld('QG_CONDITIONAL_FOLLOW_UP_PREREQUISITE_REQUIRED')
             source.payload['individual_request']={'request_number':number,'objective_request_number':ordinal+1,
                 'maximum_questions':1,'question_purpose':purpose,'measurement_intent':intent,
-                'measurement_intent_id':intent_id,'measurement_role':selected_intent['role'] if selected_intent else None,
+                'measurement_intent_id':intent_id,
+                'measurement_role':declared_role or (selected_intent['role'] if selected_intent else None),
+                'declared_measurement_plan':declared,
                 'instructions':(
                     'Return one legacy candidate. Generate DRAFT with fixed_measurement whenever a grounded, answerable measurement within this objective and purpose remains possible. '
                     'Unknown customer preferences are research targets, not missing business prerequisites. EXPLORATION may use relevant explicitly hypothetical products, services, features and occasions; never assert they are confirmed offerings. '
@@ -676,6 +688,10 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
                 receipt={'context_id':str(context_id),'context_packet_hash':p['bcb_fingerprint'],
                     'prompt_version':prompt.version,'prompt_sha256':prompt.fingerprint,'input_adapter':active_service_version(),'restored_decision_id':auth.get('restored_decision_id'),
                     'measurement_intent_id':info.get('measurement_intent_id'),
+                    # Server-owned plan provenance. Persisted because the QG
+                    # response contract never echoes the measurement role, and
+                    # the confirmed pool must be able to state it authoritatively.
+                    'measurement_plan':record.get('measurement_plan'),
                     'validation':digest({'candidate':raw,'validation_result':record['validation_result']}),
                     'generation_contract':'P1-QG-FIXED-OPTION-1.0','validator':'validate_fixed_candidate',
                     'request':info,'campaign_id':campaign_id,'round':info.get('round',0),'raw_response':raw,'validation_result':record['validation_result'],

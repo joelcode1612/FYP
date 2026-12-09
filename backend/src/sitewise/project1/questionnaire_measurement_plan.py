@@ -175,6 +175,40 @@ PLANS: dict[str, QuestionnaireMeasurementPlan] = {
 }
 
 
+def declared_plan_for_intent(intent_id: str) -> dict | None:
+    """Server-owned plan row for one catalogue intent, searched across plans.
+
+    Used by the QG request planner so a measurement whose authoritative plan row
+    declares ``CONDITIONAL_FOLLOW_UP`` is dispatched as a conditional follow-up
+    instead of being flattened to ``INDEPENDENT``. Returns ``None`` when no plan
+    declares the intent, which keeps undeclared measurements independent rather
+    than inventing a dependency for them.
+    """
+    if not intent_id:
+        return None
+    for plan in PLANS.values():
+        row = next((m for m in plan.measurements if m.intent_id == intent_id), None)
+        if row is not None:
+            return {
+                'plan_id': plan.plan_id,
+                'measurement_id': row.measurement_id,
+                'measurement_role': row.measurement_role,
+                'purpose': row.purpose,
+                'construct': row.construct,
+                'target_population': row.target_population,
+                'applicability': row.applicability,
+                'evidence_tier': row.evidence_tier,
+                'applicability_prerequisites': [
+                    {
+                        'primary_measurement_id': p.primary_measurement_id,
+                        'relationship': p.relationship,
+                        'derived_fact_id': p.derived_fact_id,
+                        'nonresponse_rule': p.nonresponse_rule,
+                    } for p in row.prerequisites],
+            }
+    return None
+
+
 def get_plan(plan_id: str) -> QuestionnaireMeasurementPlan:
     try:
         return PLANS[plan_id]

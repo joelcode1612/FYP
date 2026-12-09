@@ -45,6 +45,11 @@ CONTRACT = 'sitewise-application-adaptive-full-pool-ar/1'
 POOL_CONTRACT = 'sitewise-confirmed-question-pool/1'
 PROMPT_VERSION = 'AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-1'
 STRICT_PROMPT_VERSION = 'AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-STRICTDEP-1'
+# A pool with no governed applicability fact carries a different instruction, so
+# it carries a different registered version. One version string must never cover
+# two different prompt bodies.
+INDEPENDENT_PROMPT_VERSION = (
+    'AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-STRICTDEP-INDEPENDENT-1')
 MAX_PROPOSALS = 4
 
 FULL_POOL_AMENDMENT = (
@@ -68,6 +73,20 @@ STRICT_DEPENDENCY_AMENDMENT = (
     'the derived fact used in cause_conditions, copied exactly. A proposal with '
     'an empty declared_dependencies array is invalid. If you cannot identify a '
     'source question for a derived fact, do not emit that proposal.'
+)
+
+# Applied only when the confirmed pool declares no governed applicability fact.
+# A pool of independent measurements is a legitimate scientific result, not a
+# contract failure, so the packet still has to be buildable and the only valid
+# disposition for every question is a declared independence.
+NO_CONDITIONAL_AMENDMENT = (
+    '\nNO GOVERNED APPLICABILITY FACT: This confirmed pool declares no '
+    'conditional follow-up, so derived_facts and condition_fact_ids are empty. '
+    'There is therefore no executable condition in this packet and no proposal '
+    'is possible. Return one ABSTAIN_NEEDS_REVIEW entry per substantive '
+    'question, each with abstention_code INDEPENDENT_QUESTION and that exact '
+    'question id. Do not invent a dependency, do not propose a rule, and do not '
+    'treat a negative or non-substantive answer as a screening condition.'
 )
 
 _STOPWORDS = frozenset({
@@ -151,6 +170,27 @@ def _rules(item: dict) -> dict:
     rules = question.get('measurement_rules') or {}
     if not isinstance(rules, dict):
         raise WorkflowHeld('AR_APPLICATION_MEASUREMENT_RULES_INVALID')
+    plan = item.get('server_owned_plan')
+    if isinstance(plan, dict) and plan.get('measurement_role'):
+        # Server-owned planning metadata wins over nothing: the canonical v7
+        # rule set has no field for a role, so the persisted planner row is the
+        # only authority. Never synthesized from the question text.
+        rules = {**rules,
+                 'planned_measurement_role': plan['measurement_role'],
+                 'target_population': rules.get('target_population')
+                 or plan.get('target_population'),
+                 'planned_construct': rules.get('planned_construct')
+                 or plan.get('construct'),
+                 'applicability': rules.get('applicability')
+                 or plan.get('applicability'),
+                 'evidence_tier': rules.get('evidence_tier')
+                 or plan.get('evidence_tier'),
+                 'planned_approval_ref': plan.get('approval_ref')}
+        declared = plan.get('applicability_prerequisites')
+        if declared and not rules.get('applicability_prerequisites'):
+            # A declared prerequisite is the only way a follow-up becomes
+            # applicable-conditional; it is never inferred here.
+            rules['applicability_prerequisites'] = list(declared)
     return rules
 
 
@@ -180,7 +220,12 @@ def _substantive_codes(item: dict) -> list[str]:
 
 
 def _role(item: dict) -> str:
-    return _text(_rules(item).get('planned_measurement_role')).upper()
+    rules = _rules(item)
+    declared = _text(rules.get('planned_measurement_role'))
+    if not declared:
+        # The canonical v7 question record carries the role at question level.
+        declared = _text((item.get('v7_question') or {}).get('measurement_role'))
+    return declared.upper()
 
 
 def _follow_text(item: dict) -> str:
@@ -190,7 +235,8 @@ def _follow_text(item: dict) -> str:
     them would create false source matches. The target population is the
     server-owned declaration of *who* receives the follow-up.
     """
-    return _text(_rules(item).get('target_population'))
+    return _text(_rules(item).get('target_population')
+                 or _rules(item).get('population'))
 
 
 def build_application_plan(pool: dict) -> dict:
@@ -207,7 +253,8 @@ def build_application_plan(pool: dict) -> dict:
             raise WorkflowHeld('AR_APPLICATION_POOL_QUESTION_UNBOUND')
         objectives.add(objective)
         construct = _text(rules.get('planned_construct') or rules.get('construct'))
-        population = _text(rules.get('target_population'))
+        population = _text(rules.get('target_population')
+                           or rules.get('population'))
         if not construct or not population:
             raise WorkflowHeld('AR_APPLICATION_PLAN_GOVERNING_EVIDENCE_MISSING')
         row = {
@@ -401,9 +448,10 @@ def _compact_ar_context(context: dict) -> dict:
     compact = copy.deepcopy(context)
     rule_keys = (
         'construct', 'response_format', 'planned_measurement_role',
-        'target_population', 'applicability', 'evidence_tier',
+        'target_population', 'population', 'applicability', 'evidence_tier',
         'denominator_codes', 'non_substantive_codes', 'exclusive_codes',
         'authority', 'planned_objective_id', 'planned_construct',
+        'planned_approval_ref',
     )
     questions = []
     for question in context.get('questions') or []:
@@ -484,8 +532,13 @@ def build_application_full_pool_prompt(pool: dict, *,
     facts, metadata = derive_application_derived_facts(pool)
     plan = _attach_fact_blueprints(build_application_plan(pool), metadata)
     context, _ = build_application_context(pool)
-    if not context.derived_facts:
-        raise WorkflowHeld('AR_APPLICATION_DERIVED_FACTS_MISSING')
+    # A confirmed pool whose measurements are all independent is a legitimate
+    # scientific outcome, not a contract failure. Refusing here made the whole
+    # adaptive path unreachable for such a pool, while the classifier already
+    # carries LEGITIMATELY_INDEPENDENT for exactly this result. The packet is
+    # still built, with an empty fact set, so validation has nothing to accept
+    # and the only admissible disposition is a declared independence.
+    no_conditional = not facts
     # In this governed packet raw option-code facts are visible under questions
     # but are not executable condition inputs. Only server-owned derived facts
     # may be used by AR.
@@ -501,12 +554,19 @@ def build_application_full_pool_prompt(pool: dict, *,
     instruction = pool_instruction(POOL_PROMPT_VERSION) + FULL_POOL_AMENDMENT
     if strict_dependencies:
         instruction += STRICT_DEPENDENCY_AMENDMENT
+    if no_conditional:
+        instruction += NO_CONDITIONAL_AMENDMENT
     schema = _strict_dependency_schema(
         narrow_abstention_reason(base['response_schema']),
         [question.question_id for question in context.questions]) if strict_dependencies \
         else narrow_abstention_reason(base['response_schema'])
-    schema['properties']['proposals']['maxItems'] = MAX_PROPOSALS
-    version = STRICT_PROMPT_VERSION if strict_dependencies else PROMPT_VERSION
+    # With no executable condition a proposal is impossible by construction:
+    # cap it at zero rather than trusting the instruction alone.
+    schema['properties']['proposals']['maxItems'] = 0 if no_conditional else MAX_PROPOSALS
+    if no_conditional:
+        version = INDEPENDENT_PROMPT_VERSION
+    else:
+        version = STRICT_PROMPT_VERSION if strict_dependencies else PROMPT_VERSION
     body = {
         'prompt_version': version,
         'contract_version': base['contract_version'],
@@ -538,6 +598,7 @@ def build_application_full_pool_prompt(pool: dict, *,
         'measurement_plan': plan,
         'pool_fingerprint': _pool_fingerprint(pool),
         'strict_dependencies': bool(strict_dependencies),
+        'no_conditional_relationships': no_conditional,
     }
 
 

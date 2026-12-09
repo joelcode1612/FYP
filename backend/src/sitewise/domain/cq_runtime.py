@@ -72,6 +72,11 @@ REFUSAL_MESSAGES: dict[str, str] = {
         'No question survived authorisation, so the release would be empty.',
     'CQ_PUBLICATION_ROUTING_DESIGN_STALE':
         'An adopted routing design could not be applied to this instrument.',
+    'CQ_ADOPTED_WHOLE_POOL_ROUTING_REQUIRED':
+        'Every confirmed question needs exactly one current owner routing '
+        'disposition before this questionnaire can be published. The blocked '
+        'questions are listed below; each needs its routing candidate reviewed '
+        'and adopted, or its independence confirmed.',
     'CQ_PUBLICATION_OPTIONS_UNAUTHORISED':
         'The requested publication options are owner decisions that have not '
         'been taken.',

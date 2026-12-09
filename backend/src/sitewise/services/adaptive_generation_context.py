@@ -83,12 +83,16 @@ def application_measurement_plan(source, info: dict) -> dict:
                         or individual.get('objective_request_number')) or '1'
         intent_id = f'{objective_id}-{purpose}-{ordinal}'
 
+    declared = individual.get('declared_measurement_plan')
+    declared = declared if isinstance(declared, dict) else {}
     construct = _text(individual.get('planned_construct')
+                      or declared.get('construct')
                       or info.get('measurement_intent')
                       or individual.get('measurement_intent'))
     if not construct:
         construct = _text(getattr(getattr(source, 'facts', None), 'objective_text', ''))
     population = _text(individual.get('planned_target_population')
+                       or declared.get('target_population')
                        or info.get('target_population')) or ALL_ELIGIBLE
     if not construct or not population:
         raise WorkflowHeld('QG_APPLICATION_PLAN_GOVERNING_EVIDENCE_REQUIRED')
@@ -113,6 +117,12 @@ def application_measurement_plan(source, info: dict) -> dict:
         'requested_format': _text(info.get('response_format'))
         or _text(individual.get('response_format')),
     }
+    if declared.get('applicability_prerequisites'):
+        # Only a declared prerequisite may make a measurement applicable-
+        # conditional. Nothing here is inferred from the construct text.
+        specification['applicability'] = declared.get('applicability')
+        specification['applicability_prerequisites'] = list(
+            declared['applicability_prerequisites'])
     specification = {k: v for k, v in specification.items() if v not in (None, '', [])}
     artifacts = {
         'plan_id': f'QAMP-STAGE4-{objective_id}-{purpose}-{intent_id}',
@@ -158,10 +168,19 @@ def inject_application_plan(source, info: dict) -> dict:
         'planned_applicability_prerequisites': row['applicability_prerequisites'],
         'planned_response_semantics': row['expected_response_semantics'],
     })
+    # The provenance returned here is persisted with the run receipt and is the
+    # only place the server-owned role, population and applicability survive.
+    # The QG response contract deliberately does not echo them, so a caller must
+    # never try to recover them from the generated question body.
     return {k: v for k, v in planned.items() if k not in ('automated', 'row')} | {
         'plan_id': plan['plan']['plan_id'],
         'measurement_role': row['measurement_role'],
         'evidence_tier': row['evidence_tier'],
+        'construct': row['construct'],
+        'target_population': row['target_population'],
+        'applicability': row['applicability'],
+        'applicability_prerequisites': list(row['applicability_prerequisites'] or ()),
+        'expected_response_semantics': row['expected_response_semantics'],
         'planned_measurements': plan['summary']['planned_measurements'],
         'requires_owner_classification_stage': False,
     }

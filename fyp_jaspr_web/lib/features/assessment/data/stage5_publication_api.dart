@@ -55,6 +55,12 @@ abstract final class Stage5PublicationCodes {
   /// questions the design withholds.
   static const routingDesignStale = 'CQ_PUBLICATION_ROUTING_DESIGN_STALE';
 
+  /// A confirmed question has no current owner routing disposition. Publication
+  /// is refused per question until each is reviewed and adopted, or its
+  /// independence confirmed.
+  static const wholePoolRoutingRequired =
+      'CQ_ADOPTED_WHOLE_POOL_ROUTING_REQUIRED';
+
   /// The assessment is already bound to a different release. Rebinding it is a
   /// supersession decision, not something pressing Publish may do (DD-095).
   static const releaseSuperseded = 'CQ_PUBLICATION_RELEASE_SUPERSEDED';
@@ -127,6 +133,7 @@ bool isPublicationBlocked(String? code) =>
     code == Stage5PublicationCodes.slotsUnresolved ||
     code == Stage5PublicationCodes.noAuthorizedQuestions ||
     code == Stage5PublicationCodes.routingDesignStale ||
+    code == Stage5PublicationCodes.wholePoolRoutingRequired ||
     code == Stage5PublicationCodes.stalePreview ||
     code == Stage5PublicationCodes.releaseSuperseded ||
     code == Stage5PublicationCodes.targetUnverified ||

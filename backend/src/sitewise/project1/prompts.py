@@ -1395,9 +1395,19 @@ PROMPTS['ROUTING_DESIGN_POOL'] = Prompt(
 # fresh confirmed-pool consent. Registration alone grants no adoption, fielding
 # authority or publication permission.
 from sitewise.services.adaptive_full_pool_ar import (  # noqa: E402
-    FULL_POOL_AMENDMENT, STRICT_DEPENDENCY_AMENDMENT, STRICT_PROMPT_VERSION,
+    FULL_POOL_AMENDMENT, INDEPENDENT_PROMPT_VERSION, NO_CONDITIONAL_AMENDMENT,
+    STRICT_DEPENDENCY_AMENDMENT, STRICT_PROMPT_VERSION,
 )
 PROMPTS['ADAPTIVE_APPLICATION_POOL'] = Prompt(
     STRICT_PROMPT_VERSION, _routing_design.POOL_ROLE,
     _routing_design.pool_instruction(_routing_design.POOL_PROMPT_VERSION)
     + FULL_POOL_AMENDMENT + STRICT_DEPENDENCY_AMENDMENT)
+
+# A confirmed pool that declares no conditional follow-up has no executable
+# condition, so its instruction differs and it is registered under its own
+# version. Dispatch selects this key when the derived fact set is empty.
+PROMPTS['ADAPTIVE_APPLICATION_POOL_INDEPENDENT'] = Prompt(
+    INDEPENDENT_PROMPT_VERSION, _routing_design.POOL_ROLE,
+    _routing_design.pool_instruction(_routing_design.POOL_PROMPT_VERSION)
+    + FULL_POOL_AMENDMENT + STRICT_DEPENDENCY_AMENDMENT
+    + NO_CONDITIONAL_AMENDMENT)

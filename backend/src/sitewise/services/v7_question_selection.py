@@ -115,6 +115,43 @@ def advisory_reasons(row,source,provenance,conn=None,requirement=None):
             if r in DEFERRED_RESEARCH_RULES]
 
 
+def _server_owned_plan(row):
+    """The planner's authoritative role/population/applicability for this row.
+
+    Read from the run receipt, never from the generated question body: the QG
+    response contract is instructed not to echo measurement-plan fields, so the
+    body can never be the source of truth for them. A row generated before the
+    plan was persisted simply has no plan, and the adaptive layer must then treat
+    it as undeclared rather than guessing a role.
+    """
+    receipt = row.get('receipt_json')
+    if isinstance(receipt, str):
+        try:
+            import json
+            receipt = json.loads(receipt)
+        except ValueError:
+            return None
+    if not isinstance(receipt, dict):
+        return None
+    plan = receipt.get('measurement_plan')
+    if not isinstance(plan, dict) or not plan.get('measurement_role'):
+        return None
+    return {
+        'plan_id': plan.get('plan_id'),
+        'intent_id': plan.get('intent_id'),
+        'objective_id': plan.get('objective_id'),
+        'purpose': plan.get('purpose'),
+        'measurement_role': plan.get('measurement_role'),
+        'evidence_tier': plan.get('evidence_tier'),
+        'construct': plan.get('construct'),
+        'target_population': plan.get('target_population'),
+        'applicability': plan.get('applicability'),
+        'applicability_prerequisites': list(plan.get('applicability_prerequisites') or ()),
+        'planned_measurements': plan.get('planned_measurements'),
+        'approval_ref': 'QG_APPLICATION_PLAN/' + str(plan.get('plan_id')),
+    }
+
+
 def project(row, event, source, provenance, conn=None, requirement=None):
     all_reasons=_all_reasons(row,source,provenance,conn,requirement)
     blocked=[r for r in all_reasons if r not in DEFERRED_RESEARCH_RULES]
@@ -168,6 +205,7 @@ def project(row, event, source, provenance, conn=None, requirement=None):
         'compatibility':compatible,
         'confirmation_blockers':blocked, 'research_advisories':advisory,
         'development_only':bool(advisory),'publication_authorized':False,
+        'server_owned_plan':_server_owned_plan(row),
         'eligible_for_selection':not selectable, 'selection_blockers':selectable,
         'fielding_authorized':False, 'scientifically_accepted':False}
 

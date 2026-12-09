@@ -62,7 +62,12 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     )
     if adaptive:
         from sitewise.project1.prompts import PROMPTS
-        registration_key='ADAPTIVE_APPLICATION_POOL'
+        from sitewise.services.adaptive_full_pool_ar import INDEPENDENT_PROMPT_VERSION
+        # One version string never covers two prompt bodies, so the no-fact
+        # contract is registered and selected separately.
+        registration_key=('ADAPTIVE_APPLICATION_POOL_INDEPENDENT'
+                          if prompt and prompt.get('prompt_version')==INDEPENDENT_PROMPT_VERSION
+                          else 'ADAPTIVE_APPLICATION_POOL')
         registered=(registration_key in PROMPTS and bool(prompt)
                     and PROMPTS[registration_key].version==prompt['prompt_version'])
     else:
@@ -93,6 +98,11 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
             'registered':registered},
         'adaptive_application':adaptive,
         'adaptive_prompt_sha256':adaptive_packet['prompt_sha256'] if adaptive_packet else None,
+        # The adaptive packet keeps its provider messages beside the body so the
+        # preview can serialise the exact request. The legacy prompt already
+        # carries them inside the prompt dict.
+        'prompt_messages':(adaptive_packet['messages'] if adaptive_packet else
+                           (prompt.get('messages') if isinstance(prompt,dict) else None)),
         'adaptive_context_digest':(adaptive_packet['canonical_context_digest']
                                    if adaptive_packet else None),
         'derived_fact_count':len(adaptive_packet['derived_facts']) if adaptive_packet else 0,
@@ -188,7 +198,9 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
     request_bytes=None
     if prompt:
         # Same serialization and structured response wrapper as TokenHarbor.
-        payload={'model':provider.MODEL,'messages':prompt['messages'],'temperature':0,
+        messages=(prompt.get('messages') if isinstance(prompt,dict) else None) \
+                 or result.get('prompt_messages')
+        payload={'model':provider.MODEL,'messages':messages,'temperature':0,
             'max_tokens':manifest['maximum_output_tokens'],'stream':False,
             'response_format':{'type':'json_schema',
             'json_schema':{'name':'RoutingDesignResponse','strict':True,'schema':prompt['response_schema']}}}

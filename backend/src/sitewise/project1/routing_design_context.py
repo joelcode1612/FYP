@@ -347,9 +347,23 @@ def build_confirmed_pool_context(pool: dict, derived_facts=()) -> DesignContext:
             objective=catalogue_identity(item['objective_id'])
         except ObjectiveIdentityError as exc:
             raise WorkflowHeld(exc.code) from None
+        rules=dict(body['measurement_rules'])
+        plan=item.get('server_owned_plan')
+        if isinstance(plan,dict) and plan.get('measurement_role'):
+            # Server-owned planning metadata, projected under the names the
+            # adaptive application contract reads. These values come from the
+            # planner row persisted with the run; they are never inferred from
+            # the generated question text.
+            rules.setdefault('target_population',plan.get('target_population'))
+            rules.setdefault('planned_construct',plan.get('construct'))
+            rules['planned_measurement_role']=plan['measurement_role']
+            rules.setdefault('applicability',plan.get('applicability'))
+            rules.setdefault('evidence_tier',plan.get('evidence_tier'))
+            rules['planned_approval_ref']=plan.get('approval_ref')
+            rules['planned_prerequisites']=list(plan.get('applicability_prerequisites') or ())
         questions.append(DesignQuestion(qid,'CONFIRMED',body['response_format'],body['stem'],codes,
             (objective,),question_version=version,measurement_specification={
-                'rules':body['measurement_rules'],'question_purpose':body.get('question_purpose'),
+                'rules':rules,'question_purpose':body.get('question_purpose'),
                 'obligation':body.get('obligation'),
                 'legacy_measurement':(body.get('legacy_candidate') or {}).get('fixed_measurement'),
                 'options':body['options'],'selection_limits':[
