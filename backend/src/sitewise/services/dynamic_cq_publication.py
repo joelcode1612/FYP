@@ -15,14 +15,28 @@ from sitewise.services.cq_publication_service import PUBLICATION_ROLE
 
 
 def require_publishable_pool(pool, *, synthetic_run_id=None):
-    # A reviewed development pool may be frozen into the existing isolated
-    # synthetic release. It remains ineligible for a production release; the
-    # exact adopted EGD policy and per-run execution grants are checked below
-    # and again by the respondent runtime.
+    """Research advisories are reported, never enforced as a publication gate.
+
+    Owner decision 2026-12-10: external online research is disabled in this
+    system, so a deferred research review cannot independently block an
+    otherwise valid questionnaire. This function used to raise
+    ``CQ_DEFERRED_RESEARCH_REVIEW_REQUIRED`` whenever any accepted question
+    carried a research advisory, which made the whole pool synthetic-only and
+    made every production publication refuse for a reason the owner had already
+    decided against.
+
+    What still gates publication is unchanged and lives elsewhere:
+    ``confirmed_question_pool.build`` excludes questions with structural,
+    compatibility, answerability or routing defects before this point, and the
+    routing/EGD adoption requirements remain in
+    ``publication_readiness_v2``. Advisories travel with the pool
+    (``research_advisories``) so later evidence interpretation can cite them.
+
+    The only thing enforced here is the shape of an explicitly requested
+    synthetic run: a malformed run id must not reach a release.
+    """
     if synthetic_run_id is not None:
         UUID(str(synthetic_run_id))
-    if pool.get('development_only') and synthetic_run_id is None:
-        raise CqRefused('CQ_DEFERRED_RESEARCH_REVIEW_REQUIRED',409,blockers=pool.get('deferred_research_review',[]))
 
 
 def is_dynamic_assessment(aid, actor) -> bool:

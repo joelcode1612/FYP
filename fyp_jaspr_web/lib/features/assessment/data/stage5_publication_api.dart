@@ -10,12 +10,12 @@
 ///
 /// * the path parameter is the **M2** assessment id, the same id the composed
 ///   questionnaire route takes — not the marketplace assessment id;
-/// * publication is **not** gated on `CQ_RUNTIME_ENABLED`. Fielding and
+/// * publication is **not** gated on any runtime switch (the former
+///   `CQ_RUNTIME_ENABLED` flag was retired on 2026-12-10). Fielding and
 ///   publication are separate decisions held by separate principals, so a
 ///   successful publish does not mean respondents can start. [PublicationReport]
-///   therefore carries `runtimeActivated` and `productionFieldingAuthorized`
-///   and the screen renders both, rather than letting "published" imply
-///   "fielding".
+///   therefore carries `productionFieldingAuthorized` and the screen renders it,
+///   rather than letting "published" imply "fielding".
 ///
 /// Failures are [ApiResult] values, not thrown errors: the screen must tell
 /// "this questionnaire is not publishable" (a state of the document) apart from
@@ -437,7 +437,6 @@ class PublicationReport {
     required this.sourceClass,
     required this.principal,
     required this.productionFieldingAuthorized,
-    required this.runtimeActivated,
     this.releaseState,
     this.assignments,
     this.campaignId,
@@ -468,10 +467,10 @@ class PublicationReport {
   /// is the separation this route exists to provide.
   final String principal;
 
-  /// Both false by construction while customer fielding is disabled. They are
-  /// fields rather than assumptions so the screen cannot imply otherwise.
+  /// Reported by the server, never assumed. Fielding is a separate axis from
+  /// publication: a published release that carries no FIELDING event is
+  /// publishable and not yet servable, and the screen must say so.
   final bool productionFieldingAuthorized;
-  final bool runtimeActivated;
 
   final String? releaseState;
   final int? assignments;
@@ -566,7 +565,7 @@ class PublicationReport {
   /// `ALREADY_PUBLISHED` and writes nothing. Excluding it made a published
   /// questionnaire render as "Not publishable" with the button disabled, which
   /// is the opposite of the truth. Fielding is a separate axis, reported by
-  /// [productionFieldingAuthorized] and [runtimeActivated].
+  /// [productionFieldingAuthorized].
   bool get isPublishable =>
       publicationEligible == true &&
       (state == 'PREVIEW' || state == 'ALREADY_PUBLISHED');
@@ -593,7 +592,6 @@ class PublicationReport {
       principal: json['principal'] as String? ?? '',
       productionFieldingAuthorized:
           json['production_fielding_authorized'] == true,
-      runtimeActivated: json['runtime_activated'] == true,
       releaseState: json['release_state'] as String?,
       assignments: (json['assignments'] as num?)?.toInt(),
       campaignId: campaign is Map<String, dynamic>

@@ -231,7 +231,11 @@ def project(row, event, source, provenance, conn=None, requirement=None):
         'source_bcb_fingerprint':row['bcb_fingerprint'],
         'compatibility':compatible,
         'confirmation_blockers':blocked, 'research_advisories':advisory,
-        'development_only':bool(advisory),'publication_authorized':False,
+        # An advisory is an evidence limitation, not a classification of the
+        # question as development-only (owner decision 2026-12-10). Validity is
+        # decided by `confirmation_blockers`, which still carries every genuine
+        # structural, compatibility, answerability and routing defect.
+        'development_only':False,'publication_authorized':False,
         'server_owned_plan':_server_owned_plan(row),
         'eligible_for_selection':not selectable, 'selection_blockers':selectable,
         'fielding_authorized':False, 'scientifically_accepted':False}
@@ -342,7 +346,7 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
 
 
 def reset_confirmed_pool(engine, *, actor_id, assessment_id, revision, confirmation_id,
-                         context_packet_hash, rationale):
+                         context_packet_hash, rationale, dry_run=False):
     """Retire the previous active confirmed pool without deleting anything.
 
     A full regeneration reuses the same confirmation and revision, so the
@@ -354,6 +358,15 @@ def reset_confirmed_pool(engine, *, actor_id, assessment_id, revision, confirmat
 
     Only a full regeneration may call this. A targeted retry keeps the parent's
     generation scope and must not discard questions it did not ask for.
+
+    ``dry_run`` performs the identical validation and reports what would be
+    retired, writing nothing. Generation uses it as a pre-flight so a stale
+    revision is refused *before* provider tokens are spent, and then performs
+    the real retirement only once the replacement campaign has actually
+    persisted a question. Retiring earlier would leave the previous generation
+    active (it is still the newest group that persisted questions) while its
+    confirmed selections had already been withdrawn -- a failed attempt must
+    leave the previous pool exactly as it was.
     """
     import json
     with engine.begin() as conn:
@@ -374,7 +387,7 @@ def reset_confirmed_pool(engine, *, actor_id, assessment_id, revision, confirmat
                  for r in conn.execute(text('SELECT question_row_id,question_sha256 '
                      'FROM public.m2_qg_v7_questions WHERE assessment_id=:a'),
                      {'a':str(assessment_id)}).mappings()}
-        deselected=0
+        retire=[]
         for qid,previous in previous_events.items():
             bound=(previous['assessment_revision']==revision
                 and str(previous['confirmation_id'])==str(confirmation_id)
@@ -383,6 +396,10 @@ def reset_confirmed_pool(engine, *, actor_id, assessment_id, revision, confirmat
                 continue
             if qid not in digests:
                 continue
+            retire.append((qid,previous))
+        if dry_run:
+            return {'deselected':0,'would_deselect':len(retire),'schema_adopted':True,'dry_run':True}
+        for qid,previous in retire:
             conn.execute(text("""INSERT INTO public.m2_qg_v7_pool_decisions
                 (event_id,question_row_id,assessment_id,owner_user_id,confirmation_id,assessment_revision,
                  context_packet_hash,question_sha256,action,expected_option_codes,rationale)
@@ -392,8 +409,7 @@ def reset_confirmed_pool(engine, *, actor_id, assessment_id, revision, confirmat
                  's':digests[qid],
                  'codes':json.dumps(list(previous.get('expected_option_codes') or [])),
                  'why':rationale})
-            deselected+=1
-    return {'deselected':deselected,'schema_adopted':True}
+    return {'deselected':len(retire),'schema_adopted':True}
 
 
 def pool_fingerprint(es,p):

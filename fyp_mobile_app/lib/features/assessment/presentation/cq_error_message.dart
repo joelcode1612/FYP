@@ -14,9 +14,9 @@ import 'package:shared_logic/shared_logic.dart';
 /// Anything else falls back to [fallback]. The technical detail still reaches
 /// [logCqFailure], which writes to the debug console only.
 const _byBackendCode = <String, String>{
-  // Availability.
-  'CQ_RUNTIME_DISABLED':
-      'Questionnaires are not available right now. Please try again later.',
+  // Availability. There is no "feature switched off" code: the respondent
+  // runtime has no deployment switch, so a refusal here is always about this
+  // account's authorisation rather than about the server being disabled.
   'PRODUCTION_FIELDING_HOLD':
       'Questionnaires are not open yet. They will appear here once they have '
           'been approved.',

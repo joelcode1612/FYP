@@ -266,6 +266,16 @@ def publication_metadata(actor_id, assessment_id) -> dict:
             published_at_revision, is_current = publication_revision(
                 assignment, current_revision)
 
+            # Derived from the same append-only ledger the authority adapter
+            # reads, so the owner's Stage 5 panel and the respondent's route
+            # cannot disagree about whether this release is fielding.
+            fielding_authorized = bool(conn.execute(text(
+                "SELECT EXISTS(SELECT 1 FROM public.cq_release_authority_events "
+                " WHERE campaign_id = :cid AND release_id = :rid "
+                "   AND scope = 'FIELDING' AND action = 'AUTHORIZE')"),
+                {'cid': str(row['campaign_id']),
+                 'rid': str(row['release_id'])}).scalar())
+
             return {
                 'contract_version': CONTRACT_VERSION,
                 'state': 'AVAILABLE',
@@ -313,8 +323,11 @@ def publication_metadata(actor_id, assessment_id) -> dict:
                     'published_at_revision': published_at_revision,
                     'current_revision': current_revision,
                     'is_current_for_revision': is_current,
-                    # Fielding authority is a deployment flag, not a row.
-                    'fielding_enabled': bool(settings.cq_runtime_enabled),
+                    # Fielding authority is a release-bound ledger event, not a
+                    # deployment flag. It used to read the retired
+                    # `cq_runtime_enabled` switch, which reported the whole
+                    # deployment's state as if it were this release's.
+                    'fielding_enabled': fielding_authorized,
                 }},
             }
     except CqRefused as exc:

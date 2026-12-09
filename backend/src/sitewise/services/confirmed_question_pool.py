@@ -326,8 +326,15 @@ def build(*, session, actor_id, assessment_id, revision,
         'assessment_revision': int(revision),
         'resolution': resolution,
         'questions': accepted,
-        'development_only':any(q.get('development_only') for q in accepted),
-        'deferred_research_review':[{'question_id':q['candidate_id'],'advisories':q.get('research_advisories',[])} for q in accepted if q.get('development_only')],
+        # Research advisories are evidence limitations, not publication gates
+        # (owner decision 2026-12-10: external online research is disabled).
+        # They are carried with provenance so later interpretation can cite
+        # them, and they no longer classify a valid confirmed pool as
+        # synthetic-only -- which is what `development_only: any(advisory)` did.
+        'development_only':False,
+        'research_advisories':[{'question_id':q['candidate_id'],
+            'advisories':q.get('research_advisories',[])}
+            for q in accepted if q.get('research_advisories')],
         'quantity_control': quantity,
         'scientifically_accepted':False,'fielding_authorized':False,
         'context_packet_hash': packet_hash,

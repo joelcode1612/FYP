@@ -1023,9 +1023,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   ///
   /// The campaign is taken from the report's own measurement association, not
   /// from `/explanations/binding`. Two reasons, both learned from the running
-  /// system rather than assumed: the binding route answers `503` while
-  /// `cq_runtime_enabled` is off, so a client that depended on it would never
-  /// issue the preview request at all; and the association is already the
+  /// system rather than assumed: the binding route used to answer `503` while a
+  /// now-retired runtime flag was off, so a client that depended on it would
+  /// never issue the preview request at all; and the association is already the
   /// section-05 identity the preview sits under, so reading it here means the
   /// chart cannot describe a different campaign from the one the hold names.
   /// The endpoint still refuses a campaign that is not this assessment's own.

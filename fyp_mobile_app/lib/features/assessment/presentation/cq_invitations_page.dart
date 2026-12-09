@@ -88,9 +88,9 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
       if (!mounted) return;
       setState(() {
         invitations = result.invitations;
-        // Plain language on purpose. `reason` separates the two causes the API
-        // used to collapse into one `held` state: the feature being switched off
-        // versus this respondent not being authorized.
+        // Plain language on purpose. `reason` names which authorisation step
+        // refused this account, so the respondent is not told "not approved"
+        // when the real cause is that distribution never reached them.
         const reasons = {
           'CQ_FIELDING_AUTHORIZATION_REQUIRED':
               'This questionnaire has not been distributed yet. The owner can retry distribution from the questionnaire screen.',
@@ -104,11 +104,8 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
         message =
             reasons[result.reason] ??
             (result.state == 'held'
-                ? result.reason == 'CQ_RUNTIME_DISABLED'
-                      ? 'Questionnaires are not available right now. '
-                            'Please try again later.'
-                      : 'Questionnaires are not open yet. They will appear here '
-                            'once they have been approved.'
+                ? 'Questionnaires are not open for this account yet. They will '
+                      'appear here once they have been distributed.'
                 : result.state == 'empty'
                 ? 'You have no questionnaires to answer right now.'
                 : null);

@@ -427,7 +427,11 @@ def test_CQ09_revoked_authority_default_hold_and_withdrawal(lab):
     override=lab['app'].dependency_overrides.pop(get_cq_authority)
     try:
         got=lab['request']('GET','/sessions/'+s['session_id'],503);assert got['detail']['code']=='PRODUCTION_FIELDING_HOLD'
-        assert lab['request']('GET','/availability')['production_fielding_authorized'] is False
+        # Availability is derived, never asserted: with no authority grant the
+        # answer is an authorisation state, not a hardcoded hold.
+        probe=lab['request']('GET','/availability')
+        assert probe['production_fielding_authorized'] is False
+        assert probe['state'] in ('unauthorized','unavailable','empty')
     finally: lab['app'].dependency_overrides[get_cq_authority]=override
     with lab['db'].begin() as c: c.execute(text('UPDATE test_cq_authority SET enabled=false WHERE release_id=:id'),{'id':s['release_id']})
     lab['request']('GET','/sessions/'+s['session_id'],503)
@@ -435,11 +439,13 @@ def test_CQ09_revoked_authority_default_hold_and_withdrawal(lab):
     with lab['db'].connect() as c:
         assert c.execute(text('SELECT count(answer_event_id) FROM cq_effective_answers WHERE session_id=:id'),{'id':s['session_id']}).scalar_one()==0
         assert c.execute(text('SELECT count(*) FROM cq_submission_receipts WHERE session_id=:id'),{'id':s['session_id']}).scalar_one()==1
-    settings.cq_runtime_enabled=False
-    try:
-        assert lab['request']('GET','/invitations')['invitations']==[]
-        lab['request']('GET','/manifests/'+s['release_id'],503)
-    finally: settings.cq_runtime_enabled=True
+    # The respondent runtime has no deployment switch. Owner decision
+    # 2026-12-10 retired `cq_runtime_enabled`; a stale CQ_RUNTIME_ENABLED line is
+    # now refused at startup, so no setting exists that could silently hold
+    # invitations or manifests for every respondent.
+    from sitewise.core.config import REMOVED_SETTINGS
+    assert 'CQ_RUNTIME_ENABLED' in REMOVED_SETTINGS
+    assert not hasattr(settings,'cq_runtime_enabled')
 
 
 def test_CQ20_withdrawal_current_answers_and_session_identity_guard(lab):

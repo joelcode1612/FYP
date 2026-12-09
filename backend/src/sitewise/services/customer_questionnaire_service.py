@@ -136,9 +136,10 @@ class CustomerQuestionnaireService:
                     'production_fielding_authorized':grant.production_fielding_authorized})
             return {'contract_version':'cq-invitations/1','state':'ready' if result else 'held' if held else 'empty',
                 'code':'PRODUCTION_FIELDING_HOLD' if held and not result else None,
-                # Additive: says the runtime IS enabled but the authority refused
-                # this respondent, which is the opposite cause from the
-                # route-level CQ_RUNTIME_DISABLED.
+                # Additive: names the authorisation step that refused this
+                # respondent. There is no "runtime switched off" cause: the
+                # former CQ_RUNTIME_ENABLED flag was retired on 2026-12-10, so
+                # a `held` state is always an authorisation answer.
                 'reason':holds[0]['code'] if held and not result else 'NO_INVITATION_FOR_ACCOUNT' if not result else None,
                 'availability_blockers':list({h['code']:h for h in holds}.values()),
                 'invitations':result}

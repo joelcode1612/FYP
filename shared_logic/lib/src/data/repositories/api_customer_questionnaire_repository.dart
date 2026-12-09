@@ -18,10 +18,11 @@ class ApiCustomerQuestionnaireRepository {
   }) : allowIsolatedTesting = true,
        syntheticRunId = runId,
        basePath = '/api/v1/cq/developer-imports/${Uri.encodeComponent(runId)}';
-  /// [reason] is the additive discriminator the API added for the `held` state:
-  /// `CQ_RUNTIME_DISABLED` (feature switched off) versus `AUTHORIZATION_DENIED`
-  /// (runtime on, this respondent refused). It is null when absent, so an older
-  /// backend still parses.
+  /// [reason] names which authorisation step refused this account while the
+  /// runtime itself is operational — for example `CQ_FIELDING_AUTHORIZATION_REQUIRED`
+  /// or `NO_INVITATION_FOR_ACCOUNT`. It is null when absent, so an older
+  /// backend still parses. The former `CQ_RUNTIME_DISABLED` discriminator is
+  /// gone: the respondent runtime has no deployment switch to report.
   Future<({String state, String? reason, List<CqInvitation> invitations})>
   invitations() async {
     final d = await client.get('$basePath/invitations');

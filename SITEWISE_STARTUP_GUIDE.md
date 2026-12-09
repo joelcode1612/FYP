@@ -165,7 +165,7 @@ profile is `backend/var/e2e/pg18/app_pg18.env`.
 | M2 routes | `app_pg18.env` | `M2_UPSTREAM_ENABLED` (L141) | `true` | edit L141 | receipt reports the registered route count |
 | Workflow routes | `app_pg18.env` | `PROJECT1_WORKFLOW_ENABLED` (L153) | `true` | edit L153 | receipt reports the registered route count |
 | LLM provider | `app_pg18.env` | `TOKENHARBOR_ENABLED` (L166) | `true` (armed) | edit L166; `false` disarms every live route | a call additionally needs a per-attempt authorization receipt; receipt reports `ARMED` |
-| CQ respondent runtime | `app_pg18.env` | `CQ_RUNTIME_ENABLED` (**absent**) | unset = disabled | add only with owner authorisation | absence keeps the respondent route on its fielding hold |
+| CQ respondent runtime | — | **no switch** | always operational | — | the former `CQ_RUNTIME_ENABLED` flag was retired 2026-12-10; a stale line now fails startup. Whether a respondent may participate is decided per release by the release-bound FIELDING event, campaign revocation and the respondent's invitation |
 | Supabase identity | `app_pg18.env` | `SUPABASE_URL` (L176), `SUPABASE_PUBLISHABLE_KEY` (L177), `SUPABASE_SECRET_KEY` (L178), `SUPABASE_JWKS_URL` (L179) | real project | edit together | must agree with the frontend's `auth-config.json`, or every authenticated call 401s |
 | Log level | `app_pg18.env` | `LOG_LEVEL` (L183) | `info` | edit L183 | — |
 | CORS origins | derived | `CORS_ORIGINS`, set by `apply_runtime_origin` (`serve_profile.py:200`) | from the resolved port | **do not set in the profile** | derived so it cannot drift from the port in use |

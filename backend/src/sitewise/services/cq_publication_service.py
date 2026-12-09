@@ -54,9 +54,12 @@ Publication is not fielding. ``source_class`` is derived here -- never supplied
 by a caller -- and is ``SYNTHETIC_FIXTURE``, which keeps
 ``CustomerQuestionnaireService._release`` in ``ISOLATED_TEST`` and makes
 ``PRODUCTION`` scope unreachable (``customer_questionnaire_service.py:41``
-requires ``source_class='ADOPTED'``). ``cq_runtime_enabled`` is not consulted and
-is not changed: the respondent route keeps answering
-``503 PRODUCTION_FIELDING_HOLD`` after a successful publication.
+requires ``source_class='ADOPTED'``). No runtime switch is consulted, because the
+former ``cq_runtime_enabled`` flag was retired on 2026-12-10: what keeps this
+class's releases in ``ISOLATED_TEST`` is their own ``source_class``, not a
+deployment toggle. A release published here still cannot be fielded as
+production, and a genuine ``ADOPTED`` release is fielded on its own release-bound
+FIELDING event.
 
 Campaign identity is the release, not the assessment
 ----------------------------------------------------
@@ -1000,7 +1003,6 @@ class PublicationService:
             },
             # Stated so a caller cannot read this as fielding authority.
             'production_fielding_authorized': False,
-            'runtime_activated': False,
         }
         if existing_campaign is not None:
             report['campaign'] = {

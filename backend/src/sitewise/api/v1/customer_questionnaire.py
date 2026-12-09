@@ -28,8 +28,8 @@ def get_cq_authority():
 
 
 def get_cq_service(authority=Depends(get_cq_authority)):
-    if not settings.cq_runtime_enabled:
-        raise HTTPException(503,detail={'code':'PRODUCTION_FIELDING_HOLD','message':'Customer questionnaires are not activated.'})
+    # There is no runtime switch: whether this caller may participate is decided
+    # per release by the authority adapter inside the service, not here.
     from sitewise.repositories.cq_repository import PostgresCqStore,get_cq_engine
     from sitewise.services.customer_questionnaire_service import CustomerQuestionnaireService
     # The CQ write principal, not the M2 read-only login. See DD-CQ-11.
@@ -149,16 +149,16 @@ def _compile_routing_gates(*, policy, assessment_id, revision, question_ids,
 
 
 def get_publication_service():
-    """Publication, deliberately independent of ``cq_runtime_enabled``.
+    """Publication, deliberately independent of respondent participation.
 
-    The respondent route is held by ``CQ_RUNTIME_ENABLED`` because customer
-    fielding is not authorised. Publication is a different operation with a
-    different principal: it writes the instrument, it does not field it. Gating
-    it on the respondent switch is what made the Publish Questionnaire button
-    permanently dead (DD-096). The real gate is
-    ``get_publication_engine()``, which refuses unless the DSN names
-    ``p1_cq_publisher`` and the declared database, so a deployment without the
-    principal fails closed with ``CQ_PUBLICATION_TARGET_UNVERIFIED``.
+    Publication and fielding are different operations with different
+    principals: publication writes the instrument, it does not field it. Gating
+    publication on a respondent switch is what made the Publish Questionnaire
+    button permanently dead (DD-096), and the switch itself was retired on
+    2026-12-10. The real gate is ``get_publication_engine()``, which refuses
+    unless the DSN names ``p1_cq_publisher`` and the declared database, so a
+    deployment without the principal fails closed with
+    ``CQ_PUBLICATION_TARGET_UNVERIFIED``.
     """
     from sitewise.repositories.cq_repository import PostgresCqStore,get_publication_engine
     from sitewise.services.cq_publication_service import PublicationService
@@ -314,7 +314,7 @@ def publication_set_target(assessment_id:UUID,body:PublicationTargetRequest,
                            user:Owner,response:Response):
     """Persist the respondent target before publication (PUB-V2-07).
 
-    Deliberately independent of ``cq_runtime_enabled`` for the same reason
+    Deliberately independent of respondent participation for the same reason
     publication is: configuring how many respondents a study needs is a planning
     act, not fielding. It writes one row and starts nothing.
     """
@@ -523,24 +523,69 @@ class CollectionEnd(Strict):
 
 
 @router.get('/availability')
-def availability(user:Actor,response:Response):
+def availability(user:Actor,service:Service,response:Response):
+    """Whether customer participation is open, and whether this account has one.
+
+    Derived at request time, never asserted. The previous body returned a
+    constant ``held / PRODUCTION_FIELDING_HOLD``, so a questionnaire that had
+    been published and distributed still reported customer participation as
+    unavailable -- the endpoint answered a policy question from 2026-11 that the
+    release-bound authority has since superseded.
+
+    The two questions are answered separately because they have different
+    causes and different remedies:
+
+    * runtime reachability -- is the CQ store answering at all?
+    * account eligibility -- does this respondent hold an invitation that the
+      release authority currently accepts?
+
+    ``state`` therefore distinguishes the four cases the caller must not
+    conflate: ``available`` (at least one usable invitation), ``empty`` (runtime
+    fine, this account was never invited), ``unauthorized`` (invited, but the
+    authority refuses -- for example a revoked campaign or a release whose
+    FIELDING event was withdrawn) and ``unavailable`` (the store or authority
+    could not answer).
+    """
     response.headers['Cache-Control']='no-store'
-    return {'contract_version':'cq-availability/1','state':'held','code':'PRODUCTION_FIELDING_HOLD',
-        'message':'Customer participation requires an approved instrument, bank, scientific policy, consent and fielding authorization.',
-        'production_fielding_authorized':False}
+    base={'contract_version':'cq-availability/2','production_fielding_authorized':False}
+    try:
+        listing=service.invitations(user.user_id)
+    except CqRefused as exc:
+        return {**base,'state':'unavailable','code':exc.code,
+            'message':'Customer participation could not be determined from the current release state.',
+            'invitation_count':0,'blockers':[exc.code]}
+    except SQLAlchemyError:
+        # A status probe must answer with a state, not an unhandled 500, but it
+        # must not pretend the answer is "held" either: the store being
+        # unreachable says nothing about whether fielding is authorised.
+        logger.exception('CQ availability probe failed')
+        return {**base,'state':'unavailable','code':'CQ_RUNTIME_UNAVAILABLE',
+            'message':'The customer questionnaire store is unreachable.',
+            'invitation_count':0,'blockers':['CQ_RUNTIME_UNAVAILABLE']}
+    invitations=listing.get('invitations') or []
+    if invitations:
+        # Every element survived `_release(...,'participate')`, so a non-empty
+        # list is exactly "this account can open a questionnaire".
+        return {**base,'state':'available','code':None,
+            'message':'A questionnaire is available to this account.',
+            'invitation_count':len(invitations),
+            'production_fielding_authorized':any(
+                bool(i.get('production_fielding_authorized')) for i in invitations),
+            'blockers':[]}
+    blockers=[b.get('code') for b in (listing.get('availability_blockers') or []) if b.get('code')]
+    if listing.get('state')=='held' or blockers:
+        # Invited (or once invited) but refused: an authorisation answer, not a
+        # runtime one, and not the same as never being invited.
+        return {**base,'state':'unauthorized','code':blockers[0] if blockers else listing.get('code'),
+            'message':'Customer participation is not authorised for this account.',
+            'invitation_count':0,'blockers':blockers}
+    return {**base,'state':'empty','code':'NO_INVITATION_FOR_ACCOUNT',
+        'message':'No questionnaire has been distributed to this account.',
+        'invitation_count':0,'blockers':[]}
 
 
 @router.get('/invitations')
 def invitations(user:Actor,response:Response,authority=Depends(get_cq_authority)):
-    if not settings.cq_runtime_enabled:
-        response.headers['Cache-Control']='no-store'
-        # `state` and `code` are unchanged so existing consumers keep working.
-        # `reason` is the additive field that separates "the feature is switched
-        # off" from "this respondent is not authorized": both used to report
-        # PRODUCTION_FIELDING_HOLD, which made them indistinguishable.
-        return {'contract_version':'cq-invitations/1','state':'held',
-            'code':'PRODUCTION_FIELDING_HOLD','reason':'CQ_RUNTIME_DISABLED',
-            'invitations':[]}
     return call(response,lambda:get_cq_service(authority).invitations(user.user_id))
 
 
@@ -661,9 +706,9 @@ def withdraw(session_id:UUID,body:Submit,user:Actor,service:WithdrawalService,re
 def collection_state(assessment_id:UUID,user:Owner,service:Collection,response:Response):
     """The respondent target and the collection lifecycle for this assessment.
 
-    Deliberately independent of ``cq_runtime_enabled``: reading one's own target
-    is not customer fielding, and gating it on the respondent switch is what made
-    the Publish button dead (DD-096).
+    Deliberately independent of respondent participation: reading one's own
+    target is not customer fielding, and gating it on a respondent switch is what
+    made the Publish button dead (DD-096).
     """
     return call(response,lambda:service.read(user.user_id,assessment_id))
 

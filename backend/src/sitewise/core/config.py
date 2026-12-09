@@ -23,12 +23,22 @@ REMOVED_SETTINGS: dict[str, str] = {
     'CQ_PUBLICATION_ENABLED': (
         'Publication is gated by the p1_cq_publisher DSN '
         '(CQ_PUBLICATION_DATABASE_URL); delete the line.'),
+    'CQ_RUNTIME_ENABLED': (
+        'Customer questionnaires are operational without a runtime switch; '
+        'fielding authority is release-bound. Delete the line.'),
     'TOKENHARBOR_ENABLED': (
         'The provider is enabled by the presence of TOKENHARBOR_API_KEY; '
         'delete the line.'),
     'PROJECT1_BCB_CONFIRMATION_VALIDITY_DAYS': (
         'BCB confirmation validity is bound to the confirmed revision; '
         'delete the line.'),
+    'ROUTING_DATABASE_URL': (
+        'Routing persistence resolves to DATABASE_URL and establishes the '
+        'restricted sitewise_e2e principal per transaction; delete the line.'),
+    'ROUTING_EXPECTED_DATABASE': (
+        'The routing target is derived from DATABASE_URL; delete the line.'),
+    'ROUTING_EXPECTED_PORT': (
+        'The routing target is derived from DATABASE_URL; delete the line.'),
 }
 
 
@@ -154,8 +164,14 @@ class Settings(BaseSettings):
     m2_pool_size: int = 5
     m2_pool_max_overflow: int = 5
     m2_pool_recycle_seconds: int = 1800
-    # CQ engineering adapter is separate from scientific/fielding authorization.
-    cq_runtime_enabled: bool = False
+    # There is no respondent-runtime switch. Owner decision 2026-12-10: the
+    # former `cq_runtime_enabled` flag is retired, because it made customer
+    # participation depend on a deployment toggle rather than on the release's
+    # own authority. Whether a respondent may participate is decided by
+    # `ProductionCqAuthority` from the release-bound FIELDING event, the
+    # campaign's revocation state and the respondent's invitation -- never by a
+    # boolean here. A stale `CQ_RUNTIME_ENABLED` line is refused at startup; see
+    # REMOVED_SETTINGS.
     # Owner-approved 2026-12-08: the maintained QG/AR path uses the verified
     # adaptive-aware prompt, planner and strict full-pool AR prompt. The switch
     # covers both stages so a deployment cannot run half-adaptive generation.
@@ -173,11 +189,12 @@ class Settings(BaseSettings):
     # model did not declare it, so pydantic discarded the value and every one of
     # those checks raised AttributeError instead of refusing. DD-128.
     ee01_expected_database: str = ''
-    # Routing persistence has its own explicit nonprivileged connector. Never
-    # fall back to the primary application/admin engine when unconfigured.
-    routing_database_url: SecretStr = SecretStr('')
-    routing_expected_database: str = ''
-    routing_expected_port: int = 0
+    # Routing persistence no longer has its own target. It always resolves to
+    # DATABASE_URL, the single source of truth, and establishes the restricted
+    # ``sitewise_e2e`` principal transaction-locally. The former
+    # ROUTING_DATABASE_URL / ROUTING_EXPECTED_DATABASE / ROUTING_EXPECTED_PORT
+    # triple only ever repeated the primary target, so it was removed rather than
+    # kept as a second place for the same fact to disagree with itself.
     # Candidate-only explanation surface. Default-off; the route stays mounted
     # so the hold is discoverable, but generation returns 503 until an admitted
     # measurement, disclosure adapter and reviewed attempt ledger row exist.
@@ -201,8 +218,8 @@ class Settings(BaseSettings):
     # --- CQ publication (DD-096) -------------------------------------------
     # Publication is a distinct operation from respondent runtime, performed by
     # a distinct database principal (`p1_cq_publisher`). Publication never
-    # implies fielding authority: `cq_runtime_enabled` stays false while
-    # publication works, and fielding needs its own authorisation.
+    # implies fielding authority: publishing writes the instrument, and fielding
+    # still needs its own release-bound authorisation event.
     #
     # There is no publication switch. The real gate is the database principal:
     # `cq_publication_database_url` is empty by default, so
