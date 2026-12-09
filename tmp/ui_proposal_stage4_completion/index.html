@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stage 4 — Visible Completion Indicators (proposal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block"
+/>
+<!-- The real Stage 4 + global SiteWise stylesheets. -->
+<link rel="stylesheet" href="../../fyp_jaspr_web/web/styles.css" />
+<link rel="stylesheet" href="../../fyp_jaspr_web/web/sitewise_stage4_question_development.css" />
+
+<style>
+  /* ======================================================================
+     PROPOSAL OVERLAY — only these rules are new.
+     Scoped to .pv-after so the "before" column stays exactly as it ships.
+     ====================================================================== */
+
+  body { background: #eef1f6; margin: 0; }
+
+  .pv-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 26px 20px 60px;
+    font: 16px/1.5 system-ui, 'Segoe UI', sans-serif;
+    color: #182438;
+  }
+  .pv-page > h1 { font-size: 20px; margin: 0 0 4px; }
+  .pv-page > p.lede { margin: 0 0 8px; color: #475569; font-size: 13px; }
+
+  .pv-label { display: flex; align-items: baseline; gap: 10px; margin: 30px 0 10px; }
+  .pv-label h2 { font-size: 13px; margin: 0; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+  .pv-label span { font-size: 12px; color: #94a3b8; }
+
+  .pv-note {
+    font-size: 12px; color: #475569; margin: 8px 0 0;
+    padding-left: 12px; border-left: 2px solid #cbd5e1;
+  }
+  .pv-note code { font-size: 11px; }
+
+  /* ---- 1. Header becomes one centred row, status pushed right --------- */
+  .pv-after .s4d-dash__section > summary {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ---- 2. The status block ------------------------------------------- */
+  .pv-after .s4d-dash__summary-state {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .pv-after .s4d-dash__summary-state .ms { font-size: 17px; line-height: 1; }
+
+  /* Completed: the only state that is blue and iconified. */
+  .pv-after .s4d-dash__summary-state--done {
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .pv-after .s4d-dash__summary-state--done .ms {
+    font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+
+  /* Non-completed states keep today's muted text. */
+  .pv-after .s4d-dash__summary-state--muted { color: #475569; font-weight: 400; }
+  .pv-after .s4d-dash__summary-state--warn  { color: #8a4b12; font-weight: 400; }
+  .pv-after .s4d-dash__summary-state--fail  { color: #b42318; font-weight: 400; }
+
+  /* ---- 3. Restore the card's declared horizontal padding --------------
+     `.s4d details { padding: 12px 0 }` (0,1,1) currently beats
+     `.s4d-dash__section { padding: 0.75rem 1rem }` (0,1,0), so these cards
+     render flush to the border. This rule puts the author's own value back. */
+  .pv-padded .s4d-dash__section { padding: 0.75rem 1rem; }
+
+  /* ---- 4. Expanded panel badge: blue "done" tone ---------------------- */
+  .pv-after .s4d-ar__badge--done {
+    background: #eff6ff; border-color: #93c5fd; color: #1d4ed8;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pv-after .s4d-ar__badge--done .ms { font-size: 15px; }
+
+  /* ---- Layout helpers ------------------------------------------------- */
+  .pv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 780px) { .pv-grid { grid-template-columns: 1fr; } }
+
+  .pv-col-head {
+    font-size: 11px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; margin: 0 0 6px;
+  }
+  .pv-col-head.is-before { color: #b42318; }
+  .pv-col-head.is-after  { color: #1d4ed8; }
+
+  .pv-states { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; overflow: hidden; }
+  .pv-states th, .pv-states td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 13px; vertical-align: middle; }
+  .pv-states th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #64748b; background: #f8fafc; }
+  .pv-states tr:last-child td { border-bottom: 0; }
+  .pv-states td.pv-when { color: #475569; font-size: 12px; }
+  .pv-states code { font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="pv-page">
+
+  <h1>Stage 4 — visible completion indicators</h1>
+  <p class="lede">
+    Rendered from the shipped <code>styles.css</code> and
+    <code>sitewise_stage4_question_development.css</code>. Only the status block
+    on the right of each header is new. No panel, card or control is added.
+  </p>
+
+  <!-- ================= 1. BEFORE / AFTER ================= -->
+  <div class="pv-label">
+    <h2>1 · Collapsed sections — before and after</h2>
+    <span>completion must be readable without expanding anything</span>
+  </div>
+
+  <div class="pv-grid">
+    <div class="pv-col">
+      <p class="pv-col-head is-before">Before — grey text, no indicator</p>
+      <div class="s4d">
+        <details class="s4d-dash__section">
+          <summary>
+            <span>1 · Generated questions</span>
+            <span class="s4d-dash__summary-state">12 saved · selection confirmed</span>
+          </summary>
+        </details>
+        <details class="s4d-dash__section">
+          <summary>
+            <span>2 · Adaptive design</span>
+            <span class="s4d-dash__summary-state">all dispositions resolved</span>
+          </summary>
+        </details>
+        <details class="s4d-dash__section">
+          <summary>
+            <span>3 · EGD-CS execution policy</span>
+            <span class="s4d-dash__summary-state">execution policy adopted</span>
+          </summary>
+        </details>
+      </div>
+    </div>
+
+    <div class="pv-col">
+      <p class="pv-col-head is-after">After — blue check + Completed, right aligned</p>
+      <div class="s4d pv-after pv-padded">
+        <details class="s4d-dash__section">
+          <summary>
+            <span>1 · Generated questions</span>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span>
+              <span>Completed</span>
+            </span>
+          </summary>
+        </details>
+        <details class="s4d-dash__section">
+          <summary>
+            <span>2 · Adaptive design</span>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span>
+              <span>Completed</span>
+            </span>
+          </summary>
+        </details>
+        <details class="s4d-dash__section">
+          <summary>
+            <span>3 · EGD-CS execution policy</span>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span>
+              <span>Completed</span>
+            </span>
+          </summary>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <p class="pv-note">
+    The check renders an existing verdict — it never creates one. Section 1 reads
+    the confirmed selection; Section 2 requires
+    <code>confirmed-pool-policy</code> → <code>ready=true</code> with no blockers;
+    Section 3 requires <code>ready_set_policy_adopted=true</code> on the current
+    revision. Generated rows merely existing never produces a check.
+  </p>
+
+  <!-- ================= 2. PADDING DECISION ================= -->
+  <div class="pv-label">
+    <h2>2 · One decision for you — card padding</h2>
+    <span>found while measuring; affects where the indicator sits</span>
+  </div>
+
+  <div class="pv-grid">
+    <div class="pv-col">
+      <p class="pv-col-head is-before">Option A — indicator only (no layout change)</p>
+      <div class="s4d pv-after">
+        <details class="s4d-dash__section">
+          <summary>
+            <span>2 · Adaptive design</span>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span><span>Completed</span>
+            </span>
+          </summary>
+        </details>
+        <details class="s4d-dash__section">
+          <summary>
+            <span>3 · EGD-CS execution policy</span>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span><span>Completed</span>
+            </span>
+          </summary>
+        </details>
+      </div>
+      <p class="pv-note" style="margin-top:8px">
+        The check sits flush against the card border. This is how the cards render
+        today: <code>.s4d details { padding: 12px 0 }</code> outranks
+        <code>.s4d-dash__section { padding: 0.75rem 1rem }</code>, so the declared
+        16px side padding has never applied.
+      </p>
+    </div>
+
+    <div class="pv-col">
+      <p class="pv-col-head is-after">Option B — restore the declared padding (recommended)</p>
+      <div class="s4d pv-after pv-padded">
+        <details class="s4d-dash__section">
+          <summary>
+            <span>2 · Adaptive design</span>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span><span>Completed</span>
+            </span>
+          </summary>
+        </details>
+        <details class="s4d-dash__section">
+          <summary>
+            <span>3 · EGD-CS execution policy</span>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span><span>Completed</span>
+            </span>
+          </summary>
+        </details>
+      </div>
+      <p class="pv-note" style="margin-top:8px">
+        One rule, <code>.s4d .s4d-dash__section { padding: 0.75rem 1rem }</code>,
+        restores the value the stylesheet already declares. Only these three
+        section cards change; nothing else in Stage 4 moves.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= 3. MIXED PROGRESS ================= -->
+  <div class="pv-label">
+    <h2>3 · Mixed progress — the common case</h2>
+    <span>one done, one awaiting adoption, one blocked</span>
+  </div>
+
+  <div class="s4d pv-after pv-padded">
+    <details class="s4d-dash__section">
+      <summary>
+        <span>1 · Generated questions</span>
+        <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+          <span class="ms ms--sm ms--fill">check_circle</span><span>Completed</span>
+        </span>
+      </summary>
+    </details>
+
+    <details class="s4d-dash__section">
+      <summary>
+        <span>2 · Adaptive design</span>
+        <span class="s4d-dash__summary-state s4d-dash__summary-state--warn">
+          <span class="ms ms--sm">pending_actions</span>
+          <span>Awaiting adoption — 3 of 12</span>
+        </span>
+      </summary>
+    </details>
+
+    <details class="s4d-dash__section">
+      <summary>
+        <span>3 · EGD-CS execution policy</span>
+        <span class="s4d-dash__summary-state s4d-dash__summary-state--muted">
+          <span>Waiting — routing dispositions</span>
+        </span>
+      </summary>
+    </details>
+  </div>
+
+  <p class="pv-note">
+    Only <strong>Completed</strong> is blue and iconified, so it is the single
+    thing that stands out in a scan. The other states keep today's muted text;
+    amber and red are the tones the dashboard chips already use.
+  </p>
+
+  <!-- ================= 4. STATE VOCABULARY ================= -->
+  <div class="pv-label">
+    <h2>4 · The eight states, and what each may mean</h2>
+    <span>wording standardised; the evidence behind each does not change</span>
+  </div>
+
+  <div class="s4d pv-after">
+    <table class="pv-states">
+      <thead>
+        <tr>
+          <th style="width:210px">Header shows</th>
+          <th style="width:250px">Shown when</th>
+          <th>Authoritative evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+              <span class="ms ms--sm ms--fill">check_circle</span><span>Completed</span>
+            </span>
+          </td>
+          <td class="pv-when">The section's requirement is satisfied for the current revision</td>
+          <td class="pv-when">S1 selection confirmed · S2 <code>ready=true</code>, no blockers · S3 <code>ready_set_policy_adopted=true</code></td>
+        </tr>
+        <tr>
+          <td><span class="s4d-dash__summary-state s4d-dash__summary-state--muted">Not started</span></td>
+          <td class="pv-when">Nothing has been recorded for this section</td>
+          <td class="pv-when">No confirmed pool / no candidate rows / no policy draft</td>
+        </tr>
+        <tr>
+          <td><span class="s4d-dash__summary-state s4d-dash__summary-state--muted">Waiting — routing dispositions</span></td>
+          <td class="pv-when">A prerequisite in an earlier section is unmet</td>
+          <td class="pv-when"><code>assemble()</code> → <code>ready=false</code> with blockers</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--muted">
+              <span class="ms ms--sm">progress_activity</span><span>Processing</span>
+            </span>
+          </td>
+          <td class="pv-when">A read or an owner action is in flight</td>
+          <td class="pv-when">Notifier <code>busy</code> / <code>loading</code> is set</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--warn">
+              <span class="ms ms--sm">pending_actions</span><span>Awaiting adoption — 3 of 12</span>
+            </span>
+          </td>
+          <td class="pv-when">Dispositions exist but an owner act remains</td>
+          <td class="pv-when">Blockers whose candidate rows are <code>UNDER_REVIEW</code> or independence unconfirmed</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--warn">
+              <span class="ms ms--sm">update</span><span>Outdated — earlier results superseded</span>
+            </span>
+          </td>
+          <td class="pv-when">Results exist but bind a different pool, version or context</td>
+          <td class="pv-when"><code>outdated_result_count &gt; 0</code> / <code>STALE</code> candidates</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--fail">
+              <span class="ms ms--sm">error</span><span>Failed — readiness could not be read</span>
+            </span>
+          </td>
+          <td class="pv-when">The authoritative read returned an error</td>
+          <td class="pv-when"><code>sourceErrors['policy' | 'contract']</code></td>
+        </tr>
+        <tr>
+          <td>
+            <span class="s4d-dash__summary-state s4d-dash__summary-state--muted">
+              <span class="ms ms--sm">cloud_off</span><span>Unavailable</span>
+            </span>
+          </td>
+          <td class="pv-when">The verdict has not been observed at all</td>
+          <td class="pv-when">No assessment binding, or the section has never been read</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="pv-note">
+    <strong>Failed</strong> and <strong>Unavailable</strong> stay apart on
+    purpose: a failed read is an observed error, an unavailable verdict is the
+    absence of an observation. Neither ever renders as Completed.
+  </p>
+
+  <!-- ================= 5. EXPANDED SYNC ================= -->
+  <div class="pv-label">
+    <h2>5 · Expanded header — synchronised with the collapsed status</h2>
+    <span>replaces the hardcoded “Preparation required” badge</span>
+  </div>
+
+  <div class="s4d pv-after pv-padded">
+    <details class="s4d-dash__section" open>
+      <summary>
+        <span>2 · Adaptive design</span>
+        <span class="s4d-dash__summary-state s4d-dash__summary-state--done">
+          <span class="ms ms--sm ms--fill">check_circle</span><span>Completed</span>
+        </span>
+      </summary>
+
+      <div class="s4d-ar__head">
+        <div>
+          <p class="muted" style="margin:0 0 4px;font-size:12px;color:#475569">Section 2 — Adaptive design generation and review</p>
+          <h3>Adaptive Routing design</h3>
+          <p class="muted" style="margin:0;font-size:13px;color:#475569">
+            Prepare the confirmed question pool, review the exact execution
+            disclosure, then review and adopt each routing disposition separately.
+          </p>
+        </div>
+        <span class="s4d-ar__badge s4d-ar__badge--done">
+          <span class="ms ms--sm ms--fill">check_circle</span>
+          Completed
+        </span>
+      </div>
+    </details>
+  </div>
+
+  <p class="pv-note">
+    The badge reads the same status object as the collapsed summary, so the two
+    cannot disagree. It replaces the current three-way fallback
+    (<code>Preparation required</code> / <code>Pool routing complete</code> /
+    <code>Execution policy adopted</code>) with the same vocabulary used above.
+  </p>
+
+</div>
+</body>
+</html>

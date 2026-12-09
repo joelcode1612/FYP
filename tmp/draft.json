@@ -1,0 +1,157 @@
+{
+ "contract_version": "egd-execution-policy-draft/1",
+ "policy": {
+  "version": "egd-cs-policy/1",
+  "selection_policy_id": "CONFIRMED_POOL_ORDER/1",
+  "stopping_policy_id": "ALL_APPLICABLE_RESOLVED/1",
+  "catalogue_id": "CONFIRMED-POOL-EVIDENCE-CATALOGUE",
+  "catalogue_version": "1",
+  "catalogue_digest": "5971ab9d5fbef72a9b2938ae12b45689ce666c047005d930d95d4871423284bf",
+  "catalogue_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14",
+  "requirements": [
+   {
+    "requirement_id": "EV_O01",
+    "construct": "Hypothetical situation in which the proposed fast-food concept would be most useful to the respondent, including a meaningful none option.",
+    "population": "All eligible respondents in the confirmed study population.",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O02",
+    "construct": "Stated single most-preferred product category among the four confirmed planned categories, including no preference, uncertainty and refusal.",
+    "population": "All eligible respondents in the confirmed study population (target customers: families).",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O03",
+    "construct": "Stated price information a respondent would need before judging the value of a meal at a hypothetical fast-food outlet; not an exact-offer acceptance judgment.",
+    "population": "All eligible respondents in the confirmed Setia Alam study population; family-segment membership is unverified at item level and applied only at analysis.",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O04",
+    "construct": "Stated preference between the confirmed service formats (dine-in, takeaway) for a family social visit to the described caf\u00e9.",
+    "population": "All eligible respondents in the confirmed study population (families in the selected Setia Alam study area).",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O05",
+    "construct": "Stated importance of quick collection, the confirmed convenience feature, to eligible respondents considering the proposed fast-food outlet.",
+    "population": "Eligible adult respondents in the confirmed study area, including the confirmed family target segment.",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O06",
+    "construct": "Self-reported household interest in the described fast-food concept for a family social outing, intended for later comparison across respondent segments.",
+    "population": "All eligible respondents in the confirmed study population; family-segment membership is unverified at item level and applied only at analysis.",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_FACT_DERIVED_APPLICATION_6CEC4F230642",
+    "construct": "Server-owned routing fact DERIVED_APPLICATION_6CEC4F230642 derived from v7:10becdb2-bbee-5035-a1f8-113da5499dcd; observed either way.",
+    "population": "Respondents who answer the question this fact is derived from.",
+    "mandatory": false,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_FACT_DERIVED_APPLICATION_F9591B0F1A43",
+    "construct": "Server-owned routing fact DERIVED_APPLICATION_F9591B0F1A43 derived from v7:10becdb2-bbee-5035-a1f8-113da5499dcd; observed either way.",
+    "population": "Respondents who answer the question this fact is derived from.",
+    "mandatory": false,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   }
+  ],
+  "mappings": [
+   {
+    "question_id": "v7:7ad395db-bfe6-5a78-8099-c1b4c60cf8e3",
+    "requirement_id": "EV_O05",
+    "substantive_codes": [
+     "NOT_AT_ALL_IMPORTANT",
+     "SLIGHTLY_IMPORTANT",
+     "MODERATELY_IMPORTANT",
+     "VERY_IMPORTANT",
+     "EXTREMELY_IMPORTANT"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+   },
+   {
+    "question_id": "v7:463ce9d2-5e31-55c6-be53-a99e2f4ac810",
+    "requirement_id": "EV_O06",
+    "substantive_codes": [
+     "VI",
+     "SI",
+     "NINU",
+     "SU",
+     "NI"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+   },
+   {
+    "question_id": "v7:42ff5705-392f-5038-8cb0-7bf189750d17",
+    "requirement_id": "EV_O04",
+    "substantive_codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EITHER_EQUALLY"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+   },
+   {
+    "question_id": "v7:ff6cf053-593b-52db-b2a8-2466ef0d0a9c",
+    "requirement_id": "EV_O02",
+    "substantive_codes": [
+     "OTHER_BEVERAGES",
+     "COFFEE_TEA",
+     "BREAD_PASTRIES",
+     "CAKES_DESSERTS",
+     "NO_PREF",
+     "NOT_SURE"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+   },
+   {
+    "question_id": "v7:efdc3664-3d57-5ff7-8ba3-cbad197b7777",
+    "requirement_id": "EV_O02",
+    "substantive_codes": [
+     "OTHER_BEVERAGES",
+     "COFFEE_TEA",
+     "BREAD_PASTRIES",
+     "CAKES_DESSERTS",
+     "NO_PREFERENCE"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+   },
+   {
+    "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+    "requirement_id": "EV_O04",
+    "substantive_codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EQUAL_PREFERENCE",
+     "NEITHER"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 14"
+   },
+   {
+    "question_id": "v7:dd55dcc3-7517-5959-

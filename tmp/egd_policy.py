@@ -30,7 +30,7 @@ PREPARE_RECEIPT = ('Acceptance run ARL-11: prepare the deterministic EGD-CS poli
 # preparation and adoption; the receipt names the exact catalogue digest and
 # states that no fielding or publication authority follows from it.
 ADOPT_RECEIPT = ('ARL-11 owner instruction: approve the exact EGD-CS evidence catalogue '
-                 'c600e5f5 for revision 14 and adopt its prepared policy. No fielding or '
+                 '5971ab9d for revision 14 and adopt its prepared policy. No fielding or '
                  'publication authority.')
 
 
