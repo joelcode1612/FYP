@@ -118,6 +118,74 @@ def _dynamic_readiness(composed: dict, *, assessment_id: UUID, revision: int,
     return composed
 
 
+def _canonical_objective_id(value) -> str:
+    """Mirror the client's canonical spelling without redefining identity."""
+    text = str(value or '').strip()
+    if len(text) == 2 and text[0] == 'O' and text[1] in '123456':
+        return f'O0{text[1]}'
+    return text
+
+
+def _objective_authority(resolution: dict, coverage: dict) -> dict:
+    """Additive, authoritative objective view for both composition branches.
+
+    The dynamic branch used to return before the legacy branch attached
+    ``objective_resolution`` and ``objective_coverage``. That made the same
+    route answer two different contracts depending on whether the instrument
+    was fixed-core or confirmed-pool. This helper reuses the *existing* resolver
+    and coverage authority; it does not classify objectives independently.
+
+    ``objective_scope`` is a diagnostic projection of that same authority. Its
+    ``status`` distinguishes a verified empty additional set from a read that
+    did not yield an authoritative resolution, so a failed read cannot be
+    presented as "zero approved additional objectives".
+    """
+    rows = list(resolution.get('objectives') or ())
+    fixed_ids = [
+        _canonical_objective_id(row.get('objective_id'))
+        for row in rows
+        if row.get('kind') == 'FIXED' and row.get('in_scope') is True
+    ]
+    additional_ids = [
+        _canonical_objective_id(row.get('qg_identity') or row.get('objective_id'))
+        for row in rows
+        if (row.get('kind') == 'ADDITIONAL'
+            and row.get('in_scope') is True
+            and row.get('applicable') is True
+            and row.get('decision') == 'APPROVED')
+    ]
+    known = set(fixed_ids) | set(additional_ids)
+    verified = bool(resolution.get('contract_version')) and bool(rows)
+    return {
+        'objective_resolution': {
+            'contract_version': resolution.get('contract_version'),
+            'counts': resolution.get('counts'),
+            'objectives': [
+                {k: row.get(k) for k in
+                 ('objective_id', 'kind', 'topic_code', 'disposition',
+                  'evidence_requirement', 'applicable', 'measurement_ready')}
+                for row in rows
+            ],
+        },
+        'objective_coverage': {
+            'contract_version': coverage.get('contract_version'),
+            'complete': coverage.get('complete'),
+            'counts': coverage.get('counts'),
+            'blockers': coverage.get('blockers'),
+        },
+        'objective_scope': {
+            'contract_version': 'stage5-objective-scope/1',
+            'status': 'VERIFIED' if verified else 'UNAVAILABLE',
+            'permanent_objective_ids': fixed_ids,
+            'approved_additional_objective_ids': additional_ids,
+            'counts': {
+                'permanent': len(fixed_ids),
+                'approved_additional': len(additional_ids),
+            },
+        },
+    }
+
+
 @router.get('/assessments/{assessment_id}/stage5/composed-questionnaire')
 def composed_questionnaire(
         assessment_id: UUID,
@@ -201,9 +269,14 @@ def composed_questionnaire(
     )
 
     if pool['questions'] and all(q.get('v7_question') for q in pool['questions']):
+        composed = composition.compose_confirmed_dynamic(
+            pool, revision=expected_revision, confirmation_id=confirmation_id)
+        # CP-S5-06: the dynamic branch must carry the same authoritative
+        # objective view as the legacy branch. It is additive and uses the
+        # resolver/coverage values already derived above.
+        composed.update(_objective_authority(resolution, objective_coverage))
         return _dynamic_readiness(
-            composition.compose_confirmed_dynamic(pool,revision=expected_revision,
-                                                 confirmation_id=confirmation_id),
+            composed,
             assessment_id=assessment_id, revision=expected_revision,
             actor_id=user.user_id, confirmation_id=confirmation_id)
     try:
@@ -264,26 +337,10 @@ def composed_questionnaire(
 
     composed.update({
         'admitted_objective_count': admitted_count,
-        # CP-INT-01: the resolver's own view, and the per-objective coverage
-        # derived from it. Additive: the document above is unchanged, but a
-        # consumer can now see which objectives exist, which are applicable, and
-        # which are covered, from the same authority Stage 4 reads.
-        'objective_resolution': {
-            'contract_version': resolution.get('contract_version'),
-            'counts': resolution.get('counts'),
-            'objectives': [
-                {k: row.get(k) for k in
-                 ('objective_id', 'kind', 'topic_code', 'disposition',
-                  'evidence_requirement', 'applicable', 'measurement_ready')}
-                for row in resolution.get('objectives') or ()
-            ],
-        },
-        'objective_coverage': {
-            'contract_version': objective_coverage.get('contract_version'),
-            'complete': objective_coverage.get('complete'),
-            'counts': objective_coverage.get('counts'),
-            'blockers': objective_coverage.get('blockers'),
-        },
+        # CP-INT-01 / CP-S5-06: the resolver's own view and coverage, now
+        # attached by one helper so the dynamic and legacy branches cannot
+        # disagree about the response contract.
+        **_objective_authority(resolution, objective_coverage),
         # Per-requirement readiness: status, the predicate it was judged on, what
         # is missing, and what the owner can do. This is the answer to "why is
         # this not ready" that a single boolean could not give.

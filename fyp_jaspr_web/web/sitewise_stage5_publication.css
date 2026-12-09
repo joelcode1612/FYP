@@ -26,9 +26,16 @@
 
 /* Layout ------------------------------------------------------------------ */
 
+/* Both columns are grid children with an explicit top edge. The former fixed
+   296px rail floor pushed the main column into horizontal overflow at narrower
+   desktop widths, so the rail now shrinks with the viewport. */
 .cq5 .cqr-layout {
-  grid-template-columns: minmax(0, 1fr) minmax(296px, 320px);
+  grid-template-columns: minmax(0, 1fr) clamp(288px, 24vw, 320px);
   gap: 14px;
+  align-items: start;
+}
+.cq5 .cqr-layout > * {
+  min-width: 0;
 }
 
 .cq5 .cqr-loading-card {
@@ -39,12 +46,45 @@
   padding: 12px 18px;
 }
 
+/* Header: Stage 4's approved page-head typography, carried into the component
+   so the two stages read as one workspace family. */
+.cq5 .cqr-head {
+  align-items: flex-start;
+  padding: 4px 2px 14px;
+}
+.cq5 .cqr-head h2 {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+}
+.cq5 .cqr-head__sub {
+  max-width: 72ch;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 /* Summary cards: the base sheet already defines the three-card grid. These
-   rules only keep the parent from painting a fourth empty panel. */
+   rules keep the parent from painting a fourth panel and give each cell an
+   identical three-row track so labels and numbers align across all three. */
 .cq5 .cqr-meta {
   background: transparent;
   border: 0;
   padding: 0;
+}
+.cq5 .cqr-meta__cell {
+  height: 100%;
+  min-height: 108px;
+  align-content: start;
+  grid-template-rows: 28px auto 1fr;
+  padding: 14px 16px;
+}
+.cq5 .cqr-meta__v {
+  margin-top: 2px;
+}
+.cq5 .cqr-meta__sub {
+  align-self: start;
 }
 
 /* Questionnaire list ------------------------------------------------------ */
@@ -77,15 +117,41 @@
   overflow-wrap: anywhere;
 }
 
+/* The row is a three-track grid: fixed number, shrinkable content, fixed
+   expansion control. A long stem wraps inside the middle track instead of
+   pushing the chevron out of the card. */
+.cq5 .cqr-row {
+  grid-template-columns: 44px minmax(0, 1fr) 28px;
+  align-items: start;
+  gap: 10px;
+}
+.cq5 .cqr-row > div {
+  min-width: 0;
+}
+.cq5 .cqr-chev {
+  justify-self: end;
+  align-self: start;
+  flex: 0 0 auto;
+}
+.cq5 .cqr-inline {
+  min-width: 0;
+  padding-left: 54px;
+  overflow-wrap: anywhere;
+}
+
 .cq5 .cqr-filter {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
   margin: 0 20px 8px;
   padding: 4px;
   border: 1px solid var(--cq-line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--cq-blue-soft);
+}
+.cq5 .cqr-filter button + button {
+  margin-left: 0;
 }
 
 .cq5 .cqr-filter button {
@@ -218,6 +284,9 @@
   min-width: 0;
   color: var(--cq-ink);
   overflow-wrap: anywhere;
+}
+.cq5 .cqr-flow__row {
+  align-items: start;
 }
 
 .cq5 .cqr-flow__foot {
@@ -395,7 +464,33 @@
   }
 }
 
+.cq5 .cqr-target__input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.cq5 #cq-respondent-target {
+  flex: 1 1 120px;
+  min-width: 0;
+  max-width: 100%;
+}
+.cq5 .cq-candidate__set {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cq5 .cqr-collection__metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.cq5 .cqr-ready__row,
+.cq5 .cqr-blocker__row {
+  align-items: start;
+}
 .cq5 .cqr-diagnostics {
+  box-sizing: border-box;
   max-width: 100%;
   margin: 10px 0;
   padding: 10px;
@@ -406,6 +501,22 @@
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.cq5 .cqr-scope-note {
+  margin: 0 20px 8px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--cq-blue);
+  border-radius: 0 6px 6px 0;
+  background: var(--cq-blue-soft);
+  color: var(--cq-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cq5 .cqr-scope-note.is-warn {
+  border-left-color: #d9a441;
+  background: #fdf8ee;
+  color: #7a5310;
 }
 
 /* Collection management is mounted only after a verified publication. */
@@ -441,7 +552,18 @@
 /* Compact inline controls ------------------------------------------------- */
 
 .cq5 .cqr-card__head {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--cq-line);
+}
+.cq5 .cqr-card__head h3 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .cq5 .cqr-card__head > button.cq-secondary,
@@ -507,6 +629,56 @@
 
   .cq5 .cqr-head {
     flex-direction: column;
+  }
+}
+
+/* Stage 5 shell: same approved treatment as Stage 4, scoped to this stage. */
+.asw-page--stage5 .page-head__title {
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.asw-page--stage5 .page-head__description {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.asw-stage5-journey .sw-assessment-journey {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.asw-stage5-journey .sw-assessment-journey__eyebrow,
+.asw-stage5-journey .sw-assessment-journey__heading,
+.asw-stage5-journey .sw-assessment-journey__hint,
+.asw-stage5-journey .sw-assessment-journey__sub,
+.asw-stage5-journey .sw-assessment-journey__progress,
+.asw-stage5-journey .sw-assessment-journey__percentage,
+.asw-stage5-journey .sw-assessment-journey__footer {
+  display: none;
+}
+.asw-stage5-journey .sw-assessment-journey__steps {
+  gap: 0;
+}
+.asw-stage5-journey .sw-assessment-journey__circle {
+  width: 30px;
+  height: 30px;
+}
+.asw-stage5-journey .sw-assessment-journey__step-title {
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .cq5 .cqr-scope-note,
+  .cq5 .cqr-filter {
+    margin-inline: 16px;
+  }
+  .cq5 .cqr-inline {
+    padding-left: 56px;
+  }
+  .cq5 .cqr-collection__metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

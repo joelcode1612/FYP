@@ -2862,19 +2862,27 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     // uses the stage line as its description. Both come from the same record
     // and workflow data as every other stage — nothing here is a fixture.
     final stageFour = selected.key == 'ai_explanation';
+    final stageFive = selected.key == 'assessment_report';
+    final referenceStage = stageFour || stageFive;
     return _shell(
       showHead: !_openedInPlace,
-      shellClass: stageFour ? 'asw-page--stage4' : '',
-      compactCrumbs: stageFour,
+      shellClass: stageFour
+          ? 'asw-page--stage4'
+          : stageFive
+          ? 'asw-page--stage5'
+          : '',
+      compactCrumbs: referenceStage,
       // The reference has no caption above the property name: the breadcrumb
-      // already supplies that context. Only Stage 4 drops the shared eyebrow.
-      eyebrow: stageFour ? '' : 'Assessment workspace',
-      title: stageFour && property != null
+      // already supplies that context. Stages 4 and 5 share that page head.
+      eyebrow: referenceStage ? '' : 'Assessment workspace',
+      title: referenceStage && property != null
           ? property.title
           : 'Location assessment',
       leaf: AssessmentJourneyStepper.displayLabel(selected.key, selected.title),
       subtitle: stageFour
           ? 'Stage 4 — Question Development & Preparation'
+          : stageFive
+          ? 'Stage 5 — Review & Publish Questionnaire'
           : property == null
           ? 'Property ${record.propertyId}'
           : '${property.title} · ${property.address}, ${property.city}',
@@ -2913,12 +2921,16 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
             ),
           ]),
 
-        // The same governed stepper is used by every stage. Stage 4's approved
-        // reference draws it as a compact rail, so only that stage is wrapped;
-        // the component, its readiness derivation and its navigation rules are
-        // unchanged.
+        // The same governed stepper is used by every stage. The approved Stage
+        // 4/5 reference draws it as a compact rail, so only those stages are
+        // wrapped; the component, its readiness derivation and its navigation
+        // rules are unchanged.
         div(
-          classes: stageFour ? 'asw-stage4-journey' : '',
+          classes: stageFour
+              ? 'asw-stage4-journey'
+              : stageFive
+              ? 'asw-stage5-journey'
+              : '',
           [
             AssessmentJourneyStepper(
               record: record,

@@ -195,6 +195,11 @@ class _CustomerQuestionnaireStep5State
   String? _participationCode;
   bool _participationBusy = false;
 
+  /// CP08: distribution status read from the server. Counts are never summed on
+  /// the client; they are the committed participant/session totals.
+  Map<String, dynamic>? _distribution;
+  bool _distributionBusy = false;
+
   /// The owner's explicit approval of the displayed privacy notice. The
   /// authorize control stays disabled until this is true.
   bool _fieldingAck = false;
@@ -641,6 +646,7 @@ class _CustomerQuestionnaireStep5State
       // so it is read after the campaign is known and never inferred from a
       // successful publish.
       unawaited(_loadParticipation(m2Id, request));
+      unawaited(_loadDistribution(m2Id, request));
 
       // Collection state was already requested before the composition gate (see
       // above), so there is nothing to do here. Re-reading it would only risk
@@ -1032,6 +1038,7 @@ class _CustomerQuestionnaireStep5State
             ],
           ),
       ]),
+      ..._scopeNotes(summary),
       if (visible.isEmpty)
         div(classes: 'cqr-pad', [
           p([
@@ -1055,21 +1062,66 @@ class _CustomerQuestionnaireStep5State
     ];
   }
 
-  /// A permanent-objective item must carry a canonical fixed objective id. An
-  /// unknown id is not silently promoted to "permanent".
-  static bool _isPermanentObjectiveItem(ComposedItem item) =>
-      RegExp(r'^O0?[1-6]$').hasMatch(
-        canonicalMappingId(item.objectiveId ?? ''),
+  /// Objective-scope diagnostics. These are view notes, not publication
+  /// blockers: they explain why a card is a dash or why a question appears only
+  /// under "All" without changing the composed document.
+  List<Component> _scopeNotes(Stage5ObjectiveSummary summary) {
+    final notes = <Component>[];
+    if (!summary.scopeVerified) {
+      notes.add(
+        div(classes: 'cqr-scope-note is-warn', [
+          Component.text(
+            _objectiveScopeNote ??
+                'Additional-objective scope is not verified; no additional '
+                'objective is counted as approved.',
+          ),
+        ]),
       );
-
-  /// Additional means either the composed document itself placed the item in
-  /// Section B, or its recorded objective id is an approved additional id.
-  /// A fixed-core item with no objective is neither permanent nor additional;
-  /// it remains available under "All" only.
-  static bool _isAdditionalObjectiveItem(ComposedItem item) {
-    final id = canonicalMappingId(item.objectiveId ?? '');
-    return item.isAdditional || RegExp(r'^AO0[1-7]$').hasMatch(id);
+    }
+    if (summary.unmappedItemCount > 0) {
+      notes.add(
+        div(classes: 'cqr-scope-note', [
+          Component.text(
+            '${summary.unmappedItemCount} question(s) have an unmapped or '
+            'unapproved objective and remain visible only under All.',
+          ),
+        ]),
+      );
+    }
+    if (summary.scopeVerified && summary.unverifiedItemCount > 0) {
+      notes.add(
+        div(classes: 'cqr-scope-note is-warn', [
+          Component.text(
+            '${summary.unverifiedItemCount} question(s) could not be verified '
+            'against the current objective scope.',
+          ),
+        ]),
+      );
+    }
+    return notes;
   }
+
+  /// A permanent-objective item must carry a canonical fixed objective id. The
+  /// document section is not consulted: O01–O06 stay permanent even when a
+  /// legacy composer filed them under SECTION_ADDITIONAL.
+  bool _isPermanentObjectiveItem(ComposedItem item) =>
+      classifyStage5Objective(
+        item,
+        _objectiveScope,
+        scopeVerified: _scopeVerified,
+      ).category ==
+      Stage5ObjectiveCategory.permanent;
+
+  /// Additional requires a canonical additional identity *and* an approved,
+  /// admitted objective in the current scope. A section label alone never
+  /// makes a question additional.
+  bool _isAdditionalObjectiveItem(ComposedItem item) =>
+      classifyStage5Objective(
+        item,
+        _objectiveScope,
+        scopeVerified: _scopeVerified,
+      ).category ==
+      Stage5ObjectiveCategory.additional;
 
   /// One card for every included question, whatever its historical class.
   Component _questionCard(int number, ComposedItem item, String objectiveName) {
@@ -1892,6 +1944,40 @@ class _CustomerQuestionnaireStep5State
           p(classes: 'cqr-participation__code', [
             Component.text(_participationCode!),
           ]),
+        if (_distribution != null) ...[
+          h4([Component.text('Distribution')]),
+          p([
+            Component.text(
+              '${_distribution!['counts']?['distributed'] ?? 0} assigned · '
+              '${_distribution!['counts']?['respondents'] ?? 0} started · '
+              'target ${_distribution!['counts']?['target'] ?? '—'}',
+            ),
+          ]),
+          if (_distribution!['fielding'] != 'AUTHORIZE')
+            p(classes: 'cqr-participation__note', [
+              Component.text(
+                'Distribution is held until fielding is authorised'
+                '${_distribution!['privacy_policy'] == 'OUTSTANDING' ? ' and a privacy policy is configured' : ''}.',
+              ),
+            ]),
+          button(
+            classes: 'cq-secondary',
+            attributes: {
+              'type': 'button',
+              if (_distributionBusy) 'disabled': '',
+            },
+            events: events(
+              onClick: _distributionBusy
+                  ? null
+                  : () => _retryDistribution(campaignId),
+            ),
+            [
+              Component.text(
+                _distributionBusy ? 'Retrying…' : 'Retry Distribution',
+              ),
+            ],
+          ),
+        ],
         if (!authorized) ...[
           h4([Component.text('Privacy notice terms')]),
           for (final entry in _privacyTerms.entries)
@@ -2521,6 +2607,44 @@ class _CustomerQuestionnaireStep5State
             'Customer participation authority could not be read: $error';
       });
     }
+  }
+
+  /// CP08: distribution counts and status, read from the server. Nothing is
+  /// derived from client-side totals.
+  Future<void> _loadDistribution(String m2Id, int request) async {
+    final campaignId = _publication?.campaignId;
+    if (campaignId == null) {
+      if (mounted && request == _loadRequest) {
+        setState(() => _distribution = null);
+      }
+      return;
+    }
+    try {
+      final result = await const Stage5FieldingApi().readDistribution(
+        m2Id,
+        campaignId,
+      );
+      if (!mounted || request != _loadRequest) return;
+      setState(() => _distribution = result.ok ? result.value : null);
+    } on Object {
+      if (!mounted || request != _loadRequest) return;
+      setState(() => _distribution = null);
+    }
+  }
+
+  /// CP08: Retry Distribution. The server call is idempotent, so pressing this
+  /// twice cannot duplicate a participant or write a second fielding event.
+  Future<void> _retryDistribution(String campaignId) async {
+    final m2Id = _m2Id;
+    if (m2Id == null || _distributionBusy) return;
+    setState(() => _distributionBusy = true);
+    try {
+      await const Stage5FieldingApi().retryDistribution(m2Id, campaignId);
+    } finally {
+      if (mounted) setState(() => _distributionBusy = false);
+    }
+    await _loadDistribution(m2Id, _loadRequest);
+    await _loadParticipation(m2Id, _loadRequest);
   }
 
   static String _privacyLabel(String key) => switch (key) {

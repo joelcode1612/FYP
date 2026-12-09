@@ -51,4 +51,59 @@ void main() {
     expect(mapping.mappedCount, 0);
     expect(mapping.unscopedItems.length, 3);
   });
+
+  test('composition section never overrides a permanent objective binding', () {
+    // The fixture item is stored in B_ADDITIONAL. A canonical O03 binding must
+    // still classify it as permanent; the section only describes the document.
+    final item = items('O03').single;
+    expect(item.isAdditional, isTrue);
+    final classification = classifyStage5Objective(item, const []);
+    expect(classification.category, Stage5ObjectiveCategory.permanent);
+
+    final summary = summarizeStage5Objectives([...items('O03'), ...items('O3')], []);
+    expect(summary.permanentObjectiveCount, 1);
+    expect(summary.permanentItemCount, 2);
+    expect(summary.additionalItemCount, 0);
+    expect(summary.unmappedItemCount, 0);
+  });
+
+  test('additional requires an approved admitted objective', () {
+    final approved = [
+      {'objective_id': 'AO03', 'approved': true, 'name': 'Access'},
+      {'objective_id': 'AO04', 'approved': false, 'name': 'Prepayment'},
+    ];
+    expect(
+      classifyStage5Objective(items('AO03').single, approved).category,
+      Stage5ObjectiveCategory.additional,
+    );
+    expect(
+      classifyStage5Objective(items('AO04').single, approved).category,
+      Stage5ObjectiveCategory.unmapped,
+    );
+    expect(
+      classifyStage5Objective(items('proposal:unknown').single, approved).category,
+      Stage5ObjectiveCategory.unmapped,
+    );
+  });
+
+  test('scope failure is not reported as zero approved additional objectives', () {
+    final summary = summarizeStage5Objectives(
+      [...items('O01'), ...items('AO03')],
+      const [],
+      scopeVerified: false,
+    );
+    expect(summary.scopeVerified, isFalse);
+    expect(summary.permanentObjectiveCount, 1);
+    expect(summary.additionalObjectiveCount, 0);
+    expect(summary.unverifiedItemCount, 1);
+    expect(summary.hasUnresolvedItems, isTrue);
+  });
+
+  test('verified empty scope is distinct from an unavailable scope', () {
+    final verified = summarizeStage5Objectives(items('O01'), const []);
+    expect(verified.scopeVerified, isTrue);
+    expect(verified.additionalObjectiveCount, 0);
+    expect(verified.unverifiedItemCount, 0);
+    expect(verified.hasUnresolvedItems, isFalse);
+  });
 }

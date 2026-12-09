@@ -4,6 +4,7 @@ from unittest.mock import Mock
 from sitewise.services import assessment_progress as progress
 from sitewise.services import confirmed_question_pool, questionnaire_composition
 from sitewise.cq_successor.preview_catalogue import PreviewQuestionCatalogue
+from sitewise.api.v1.project1_stage5_composed import _objective_authority
 
 
 def test_dynamic_progress_excludes_legacy_population_obligations(monkeypatch):
@@ -29,3 +30,32 @@ def test_dynamic_progress_excludes_legacy_population_obligations(monkeypatch):
     assert result["confirmed_questions"] == 1
     compose.assert_called_once()
     legacy.assert_not_called()
+
+
+def test_objective_authority_is_shared_and_distinguishes_unavailable():
+    resolution = {
+        "contract_version": "objective-resolution/1",
+        "counts": {"objectives": 3},
+        "objectives": [
+            {"objective_id": "O01", "kind": "FIXED", "in_scope": True},
+            {"objective_id": "AO03", "qg_identity": "AO03", "kind": "ADDITIONAL",
+             "in_scope": True, "applicable": True, "decision": "APPROVED"},
+            {"objective_id": "AO04", "qg_identity": "AO04", "kind": "ADDITIONAL",
+             "in_scope": True, "applicable": False, "decision": "APPROVED"},
+        ],
+    }
+    coverage = {"contract_version": "coverage/1", "counts": {"covered": 1},
+                "complete": False, "blockers": [{"code": "X"}]}
+    view = _objective_authority(resolution, coverage)
+    assert view["objective_scope"]["status"] == "VERIFIED"
+    assert view["objective_scope"]["permanent_objective_ids"] == ["O01"]
+    assert view["objective_scope"]["approved_additional_objective_ids"] == ["AO03"]
+    assert view["objective_coverage"] == {
+        "contract_version": "coverage/1", "counts": {"covered": 1},
+        "complete": False, "blockers": [{"code": "X"}]}
+    assert "O1" in view["objective_resolution"]["objectives"][0]["objective_id"] or \
+        view["objective_resolution"]["objectives"][0]["objective_id"] == "O01"
+
+    unavailable = _objective_authority({}, {})
+    assert unavailable["objective_scope"]["status"] == "UNAVAILABLE"
+    assert unavailable["objective_scope"]["approved_additional_objective_ids"] == []
