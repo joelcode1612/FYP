@@ -95,3 +95,48 @@ def test_explicit_acknowledgement_releases_hold_without_changing_outcome(monkeyp
     assert result['attempts'][0]['reason']=='E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN'
     assert result['dispatch_accounting']['consumed_reservations']==1
     assert result['automatic_retry_allowed'] is False
+
+
+def test_active_question_count_is_not_the_per_execution_saved_count(monkeypatch):
+    """A receipt's saved count is not the size of the active generation.
+
+    An assessment whose questions were saved across two consent grants reported
+    5 persisted questions while actually holding 11. ``persisted_questions``
+    sums only the attempts the receipt tracks, which is correct for a receipt
+    and wrong as a question count, so the two are now reported separately and
+    the basis is named.
+    """
+    now = datetime.now(timezone.utc)
+    older = dict(authorization_id='auth-old-1', objective_id='O01', issued_at=now,
+                 consumed_at=now, run_id='run-old-1', result='EXECUTION_FAILED',
+                 reason='PROVIDER_INCOMPLETE_RESPONSE', question_count=3, is_latest=False)
+    older2 = dict(older, authorization_id='auth-old-2', run_id='run-old-2',
+                  objective_id='O04', question_count=3)
+    latest = dict(older, authorization_id='auth-new', run_id='run-new',
+                  objective_id='O05', question_count=5, is_latest=True)
+
+    class Connection:
+        def execute(self, statement, params):
+            if 'SELECT 1 FROM' in str(statement):
+                return SimpleNamespace(scalar=lambda: 1)
+            return SimpleNamespace(
+                mappings=lambda: SimpleNamespace(all=lambda: [older, older2, latest]))
+
+    monkeypatch.setattr(status, '_bind', lambda *a: None)
+    monkeypatch.setattr(status, '_campaign', lambda *a: {'accounting': {
+        'terminal_executable': 1, 'planned_executable': 1, 'shortfall': 0,
+        'maximum_recovery_rounds': 2, 'recovery_rounds_used': 0, 'yield': None}})
+    engine = SimpleNamespace(connect=lambda: nullcontext(Connection()))
+
+    result = status.read(engine, actor_id='owner', assessment_id='assessment',
+                         confirmation_id='confirmation', context_id='context')
+
+    # The receipt number stays a receipt number: only the tracked grant counts.
+    assert result['persisted_questions'] == 5
+    # The binding-wide count is the one a question list must show.
+    assert result['active_question_count'] == 11
+    assert result['active_question_count'] != result['persisted_questions']
+    # No campaign artifacts here, so the scope is unknown rather than empty and
+    # the response says so instead of implying a proven generation.
+    assert result['question_count_basis'] == 'PERSISTED_PROVENANCE_NO_CAMPAIGN_ARTIFACTS'
+    assert 'generation_scope' not in result

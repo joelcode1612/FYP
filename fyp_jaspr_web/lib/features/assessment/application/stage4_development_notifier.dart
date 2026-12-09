@@ -1389,12 +1389,25 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         0;
     // The cumulative scope is the only count that survives a manual retry.
     // Without it, fall back to the campaign receipt this status read describes.
-    final count = scope?.originalRequested ?? campaignCount;
+    // ``persisted_questions`` is a per-execution measurement: it sums only the
+    // attempts the status receipt tracks, so an assessment whose questions were
+    // saved across two campaigns reported 5 while actually holding 11. The
+    // backend now reports the active-generation count separately, and that is
+    // the number this surface must show.
     final saved =
         scope?.persistedUnique ??
+        (data['active_question_count'] as num?)?.toInt() ??
         (accounting['persisted_count'] as num?)?.toInt() ??
         (data['persisted_questions'] as num?)?.toInt() ??
         0;
+    // With no campaign plan the requested total is unknown, and a receipt's
+    // reserved-attempt count can be smaller than the questions that actually
+    // persisted. Flooring the denominator at ``saved`` stops the panel reading
+    // "11 of 10 questions saved"; it invents no plan count, it only refuses a
+    // total below what was demonstrably saved.
+    final requestedFromScope = scope?.originalRequested;
+    final count =
+        requestedFromScope ?? (campaignCount < saved ? saved : campaignCount);
     final remaining = scope?.outstanding ?? (count - saved).clamp(0, count);
     // ``status`` is the backend's own verdict and the only thing that may claim
     // activity. ``unresolved`` is a different fact: work is outstanding and
@@ -2084,8 +2097,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       generationFailed: false,
       executionStatus: 'PREPARING_RECOVERY',
       generationMessage:
-          'Abandoning ${abandoned.length} dispatch'
-          '${abandoned.length == 1 ? '' : 'es'} whose outcome was never '
+          'Acknowledging ${abandoned.length} unresolved attempt'
+          '${abandoned.length == 1 ? '' : 's'} whose outcome was never '
           'confirmed. Their consumed authority is retained. Preparing the '
           'replacement request…',
     );
@@ -2107,7 +2120,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           executionStatus: 'RECOVERY_REFUSED',
           generationMessage:
               'The recovery request could not be prepared: $error. '
-              'Nothing was dispatched and nothing was abandoned.',
+              'Nothing was dispatched and nothing was acknowledged.',
         );
       }
       return;

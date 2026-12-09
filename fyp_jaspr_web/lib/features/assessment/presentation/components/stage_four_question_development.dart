@@ -1851,7 +1851,7 @@ class _StageFourQuestionDevelopmentState
         ]),
         p([
           Component.text(
-            'Abandoning them records that decision, keeps every receipt and '
+            'Acknowledging them records that decision, keeps every receipt and '
             'every consumed dispatch on the record, and prepares a replacement '
             'request. Nothing is sent until you review and authorize that '
             'replacement.',
@@ -1874,8 +1874,11 @@ class _StageFourQuestionDevelopmentState
               },
             ),
             [
+              // "Abandon" read as "throw the work away". What the control
+              // actually does is acknowledge an unconfirmed outcome and keep
+              // every receipt and consumed dispatch, so the label now says so.
               Component.text(
-                'Abandon and prepare a replacement',
+                'Acknowledge unresolved attempts',
               ),
             ],
           ),

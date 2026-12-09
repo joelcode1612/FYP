@@ -144,6 +144,29 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
             confirmation_id=confirmation_id,context_id=context_id,rows=all_rows,
             acknowledged_authorizations=acknowledged)
         if scope:result['generation_scope']=scope
+        # ``persisted_questions`` above is a *per-execution* measurement: it sums
+        # only the attempts this receipt tracks (the latest consent grant), which
+        # is what the approved counting policy calls "newly saved questions".
+        # It is not the size of the active generation, and reading it as one made
+        # Stage 4 show 5 questions for an assessment holding 11.
+        #
+        # So the active count is reported separately, and the basis is named so
+        # the two can never be confused again:
+        #
+        # * with campaign artifacts, the cumulative scope already proved which
+        #   question ids the active generation persisted — that is authoritative;
+        # * without them the scope is *unknown*, not empty, so the count falls
+        #   back to what the persisted binding proves: every question any
+        #   owner-issued authorization for this confirmation/context saved.
+        #   Nothing is invented, and the label says the generation is unproven
+        #   rather than silently treating every historical row as current.
+        if scope:
+            result['active_question_count']=len(scope.get('persisted_question_ids') or [])
+            result['question_count_basis']='ACTIVE_GENERATION_SCOPE'
+        else:
+            result['active_question_count']=sum(int(r['question_count'] or 0)
+                                                for r in all_rows)
+            result['question_count_basis']='PERSISTED_PROVENANCE_NO_CAMPAIGN_ARTIFACTS'
         campaign=_campaign(c,assessment_id,actor_id,confirmation_id,context_id,rows)
         if campaign:
             result.update(campaign)

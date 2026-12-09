@@ -145,13 +145,20 @@ def test_acknowledgement_must_name_exactly_the_blocking_dispatches(monkeypatch):
                'authorization_ids': [UNKNOWN[0]]}
     with pytest.raises(WorkflowHeld) as held:
         _prepare(partial)
-    assert str(held.value) == 'QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH'
+    assert str(held.value) == 'QG_RECOVERY_ACK_SCOPE_MISMATCH'
+    # The refusal must say what was wrong, not merely that something was: the
+    # owner otherwise cannot tell a stale id list from a wrong workflow.
+    assert held.value.detail['expected_count'] == 2
+    assert held.value.detail['supplied_count'] == 1
+    assert held.value.detail['missing'] == [UNKNOWN[1]]
+    assert held.value.detail['unexpected'] == []
 
     wider = {'decision': 'ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY',
              'authorization_ids': UNKNOWN + ['cccccccc-cccc-4ccc-8ccc-cccccccccccc']}
     with pytest.raises(WorkflowHeld) as held:
         _prepare(wider)
-    assert str(held.value) == 'QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH'
+    assert str(held.value) == 'QG_RECOVERY_ACK_SCOPE_MISMATCH'
+    assert held.value.detail['unexpected'] == ['cccccccc-cccc-4ccc-8ccc-cccccccccccc']
 
 
 def test_acknowledgement_is_refused_when_nothing_is_outstanding(monkeypatch):
@@ -172,7 +179,10 @@ def test_binding_named_by_the_caller_must_match_the_workflow(monkeypatch):
            'assessment_id': '99999999-9999-4999-8999-999999999999'}
     with pytest.raises(WorkflowHeld) as held:
         _prepare(ack)
-    assert str(held.value) == 'QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH'
+    assert str(held.value) == 'QG_RECOVERY_ACK_BINDING_MISMATCH'
+    # Which field disagreed, so a mis-pointed decision is not confused with a
+    # stale set of dispatches.
+    assert held.value.detail['field'] == 'assessment_id'
 
 
 def test_valid_acknowledgement_releases_the_hold_and_discloses_the_ceiling(monkeypatch):
@@ -202,6 +212,27 @@ def test_valid_acknowledgement_releases_the_hold_and_discloses_the_ceiling(monke
     assert stored['confirmation_id'] == CONFIRMATION
     assert stored['context_id'] == CONTEXT
     assert stored['authorization_ids'] == sorted(UNKNOWN)
+
+
+def test_a_recovery_may_ask_for_more_questions_than_it_has_requests(monkeypatch):
+    """``quantity`` counts questions; ``requests`` counts dispatch envelopes.
+
+    The two were compared directly, so any recovery whose question count
+    exceeded its request count was refused with BINDING_MISMATCH. That is the
+    ordinary shape of a plan — several questions per objective — so the refusal
+    was reachable by every real campaign, and it named the acknowledgement as
+    the fault. The owner then had no way to tell a wrong acknowledgement from a
+    wrong comparison, because both produced the same code.
+    """
+    _install(monkeypatch, unresolved=True, blocking=UNKNOWN, in_flight=[], reserved=16,
+             requests=1)
+    ack = {'decision': 'ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY',
+           'authorization_ids': list(UNKNOWN)}
+    result = _prepare(ack, quantity=5)
+    manifest = result['manifest']
+    assert manifest['requested_question_count'] == 5
+    assert len(manifest['requests']) == 1
+    assert result['ready_for_consent'] is True
 
 
 def test_acknowledgement_survives_into_the_consent_block(monkeypatch):

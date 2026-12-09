@@ -18,7 +18,21 @@ def digest(value) -> str:
 
 
 class WorkflowHeld(ValueError):
-    """Safe fixed reason only; never include raw provider/source exceptions."""
+    """Safe fixed reason only; never include raw provider/source exceptions.
+
+    ``detail`` carries non-sensitive diagnosis — counts, field names, the ids the
+    caller could have read from the status endpoint. It exists because a bare
+    code was not enough: four distinct validation failures in the recovery path
+    all surfaced as ``..._BINDING_MISMATCH``, so an owner who had supplied a
+    correct acknowledgement was told their acknowledgement was wrong. Nothing
+    provider-supplied may be put here; ``detail`` is echoed to the client.
+    """
+
+    def __init__(self, code: str, *, detail: dict | None = None, status: int = 409):
+        super().__init__(code)
+        self.code = code
+        self.detail = detail
+        self.status = status
 
 
 class StrictModel(BaseModel):

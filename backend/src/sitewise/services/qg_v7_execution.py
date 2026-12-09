@@ -285,15 +285,21 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
                                  ('context_id',str(_provenance['context_id'])),
                                  ('revision',_provenance['revision'])):
                 if ack.get(key) is not None and ack.get(key)!=expected:
-                    raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+                    raise WorkflowHeld('QG_RECOVERY_ACK_BINDING_MISMATCH',
+                                       detail={'field':key,'expected':expected,
+                                               'supplied':str(ack.get(key))})
                 ack[key]=expected
             if ack.get('decision')!='ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY':
-                raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+                raise WorkflowHeld('QG_RECOVERY_ACK_DECISION_INVALID',
+                                   detail={'supplied':str(ack.get('decision')),
+                                           'expected':('ABANDON_UNAVAILABLE_OUTPUTS'
+                                                       '_KEEP_CONSUMED_AUTHORITY')})
             if not expected_unknown:
                 # Nothing terminal and unknown is outstanding, so there is nothing
                 # this decision could release. Refusing keeps the acknowledgement
                 # a description of a real condition rather than a reusable token.
-                raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_NOT_APPLICABLE')
+                raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_NOT_APPLICABLE',
+                                   detail={'expected_unknown':0})
             # The decision is "these unavailable outputs are abandoned". It is one
             # decision about the campaign, not a per-slot menu, so it must name
             # exactly the dispatches still blocking: naming more would claim
@@ -301,7 +307,16 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
             # would leave the workflow held after a supposedly complete ack.
             ids=sorted({str(i) for i in (ack.get('authorization_ids') or [])})
             if ids!=expected_unknown:
-                raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+                # Named separately from the binding check because the two have
+                # different remedies: a binding mismatch means the decision was
+                # aimed at another workflow, a scope mismatch means it was aimed
+                # at the right workflow but a stale set of dispatches. Reporting
+                # both as BINDING_MISMATCH sent the owner hunting the wrong fault.
+                raise WorkflowHeld('QG_RECOVERY_ACK_SCOPE_MISMATCH', detail={
+                    'expected_count':len(expected_unknown),
+                    'supplied_count':len(ids),
+                    'missing':[i for i in expected_unknown if i not in ids],
+                    'unexpected':[i for i in ids if i not in expected_unknown]})
             ack['authorization_ids']=expected_unknown
         recovery_acknowledgement=ack
         remaining=None
@@ -365,10 +380,19 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
             ceiling=targeted_envelope
             recovery_acknowledgement=dict(recovery_acknowledgement,
                                           cumulative_dispatch_ceiling=ceiling)
+        # ``quantity`` is a count of *questions*; ``request_details`` is one entry
+        # per (objective, purpose) *request*. Comparing them was a unit error, and
+        # it refused every recovery whose question count exceeded its objective
+        # count — the ordinary case, because a plan asks several questions per
+        # objective. A six-objective recovery for ten questions therefore failed
+        # with BINDING_MISMATCH while carrying a perfectly correct acknowledgement.
+        # The ceiling alone bounds this plan, and it is derived from the plan, so
+        # no over-reach is possible without it.
         if (not isinstance(ceiling,int) or isinstance(ceiling,bool)
-                or ceiling not in (same_campaign_envelope,targeted_envelope)
-                or quantity>len(request_details)):
-            raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+                or ceiling not in (same_campaign_envelope,targeted_envelope)):
+            raise WorkflowHeld('QG_RECOVERY_ACK_CEILING_MISMATCH', detail={
+                'supplied':str(ceiling),
+                'allowed':[same_campaign_envelope,targeted_envelope]})
         remaining=max(0,ceiling-reserved)
         calls=sorted(calls,key=lambda call:call['round'])[:remaining]
     eligible=list(dict.fromkeys(info['objective_id'] for _,_,info in requests))
