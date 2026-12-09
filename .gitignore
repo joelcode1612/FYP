@@ -262,6 +262,9 @@ key.properties
 !/backend/tests/test_expanded64_recovery.py
 !/backend/tests/project1/test_adaptive_customer_service_paths.py
 !/backend/tests/project1/test_adaptive_prompt_version_compatibility.py
+# Publication requirements V2 (CP-PUB07): the seven-requirement contract and the
+# 23 refusal conditions it must independently enforce.
+!/backend/tests/test_publication_requirements_v2.py
 
 # ---------------------------------------------------------------------------
 # Residue rules, 2026-12-03.

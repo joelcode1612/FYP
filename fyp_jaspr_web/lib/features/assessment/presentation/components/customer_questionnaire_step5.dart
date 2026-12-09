@@ -103,6 +103,13 @@ class CustomerQuestionnaireStep5 extends StatefulComponent {
 /// Which of the mutually exclusive states the panel is in.
 enum _Phase { loading, ready, stale, blocked, failed }
 
+/// Whether the additional-objective scope read has answered.
+///
+/// An empty but successfully read scope is verified zero. A failed read is not
+/// zero: it must never lower the additional-objective count or make an
+/// unapproved identity look approved.
+enum _ObjectiveScopeState { pending, verified, unavailable }
+
 class _CustomerQuestionnaireStep5State
     extends State<CustomerQuestionnaireStep5> {
   _Phase _phase = _Phase.loading;
@@ -135,6 +142,14 @@ class _CustomerQuestionnaireStep5State
   int _objectiveFilter = 0;
 
   List<Map<String, dynamic>> _objectiveScope = const [];
+
+  /// Scope read state, kept apart from the rows themselves. `verified` with an
+  /// empty list is a real zero; `unavailable` is a diagnostic, not a count.
+  _ObjectiveScopeState _objectiveScopeState = _ObjectiveScopeState.pending;
+  String? _objectiveScopeNote;
+
+  bool get _scopeVerified =>
+      _objectiveScopeState == _ObjectiveScopeState.verified;
 
   /// Respondent preview dialog.
   bool _previewOpen = false;
@@ -241,6 +256,16 @@ class _CustomerQuestionnaireStep5State
   bool _checkingPublication = false;
   String? _diagnosticCopyNote;
 
+  /// Whether the Publication diagnostics disclosure is expanded.
+  ///
+  /// The element is `<details>`, whose open state lives in the DOM and not in
+  /// this component. Refreshing the verification replaces the report, which
+  /// rebuilds the body and — without this flag — dropped the panel shut under
+  /// the pointer, so the button appeared to do nothing except hide its own
+  /// output. Holding the state here makes the refresh leave the panel as the
+  /// owner left it.
+  bool _diagnosticsOpen = false;
+
   // -- adaptive routing (what is in force) -----------------------------------
 
   /// Reads the review queue and the rules in force for this assessment.
@@ -322,6 +347,10 @@ class _CustomerQuestionnaireStep5State
   // failure does not blank a document the server already composed.
   String _contextId = '';
 
+  /// The confirmation the current document was composed against. The scope
+  /// read is only applied while these bindings still match.
+  String _confirmationId = '';
+
   /// Guards the asynchronous read against a newer one. Switching assessment
   /// while a request is in flight must not paint the previous assessment's
   /// questionnaire under the new heading.
@@ -366,14 +395,41 @@ class _CustomerQuestionnaireStep5State
     String context,
     int request,
   ) async {
-    if (context.isEmpty) return;
+    if (!mounted || request != _loadRequest) return;
+    if (context.isEmpty) {
+      setState(() {
+        _objectiveScopeState = _ObjectiveScopeState.unavailable;
+        _objectiveScopeNote =
+            'Additional-objective scope cannot be read without a current '
+            'business context.';
+      });
+      return;
+    }
+    setState(() {
+      _objectiveScopeState = _ObjectiveScopeState.pending;
+      _objectiveScopeNote = null;
+    });
     try {
       final result = await WebAuth.requestDetailed(
         '/api/v1/m2/assessments/$id/qg-v7/objectives?confirmation_id=${Uri.encodeQueryComponent(confirmation)}&context_id=${Uri.encodeQueryComponent(context)}',
       );
-      if (!mounted || request != _loadRequest || id != _m2Id) return;
+      // A newer assessment load, confirmation, or context invalidates this
+      // response. Never let a slower read paint another document's scope.
+      if (!mounted ||
+          request != _loadRequest ||
+          id != _m2Id ||
+          confirmation != _confirmationId ||
+          context != _contextId) {
+        return;
+      }
       final body = result['body'];
       if (result['ok'] != true || body is! Map || body['objectives'] is! List) {
+        setState(() {
+          _objectiveScopeState = _ObjectiveScopeState.unavailable;
+          _objectiveScopeNote = result['message'] is String
+              ? 'Additional-objective scope could not be read: ${result['message']}'
+              : 'Additional-objective scope could not be read from the server.';
+        });
         return;
       }
       setState(() {
@@ -381,11 +437,19 @@ class _CustomerQuestionnaireStep5State
             .whereType<Map>()
             .map((r) => Map<String, dynamic>.from(r))
             .toList();
+        _objectiveScopeState = _ObjectiveScopeState.verified;
+        _objectiveScopeNote = null;
       });
-    } catch (_) {
-      // The composed mappings remain visible. A failed scope read must not be
-      // rendered as a lower objective count or as a publication blocker.
-      return;
+    } catch (error) {
+      if (!mounted || request != _loadRequest) return;
+      // The composed mappings remain visible. A failed scope read is reported
+      // as unavailable; it must never be rendered as a lower count or as a
+      // publication blocker.
+      setState(() {
+        _objectiveScopeState = _ObjectiveScopeState.unavailable;
+        _objectiveScopeNote =
+            'Additional-objective scope could not be read: $error';
+      });
     }
   }
 
@@ -397,7 +461,10 @@ class _CustomerQuestionnaireStep5State
       _message = null;
       _code = null;
       _objectiveScope = const [];
+      _objectiveScopeState = _ObjectiveScopeState.pending;
+      _objectiveScopeNote = null;
       _contextId = '';
+      _confirmationId = '';
       // Publication readiness belongs to the previous assessment until the new
       // one is read; keeping it would show one assessment's release id under
       // another assessment's heading.
@@ -482,6 +549,9 @@ class _CustomerQuestionnaireStep5State
       final confirmation = await AppLocator.m2.currentConfirmation(m2Id);
       if (!mounted || request != _loadRequest) return;
       final confirmationId = confirmation?['id'];
+      if (confirmationId is String && confirmationId.isNotEmpty) {
+        _confirmationId = confirmationId;
+      }
       if (confirmation == null ||
           confirmation['assessment_revision'] != draft.revision ||
           confirmationId is! String ||
@@ -669,16 +739,17 @@ class _CustomerQuestionnaireStep5State
   /// so a card reads icon/label → number → explanation in one vertical pass.
   Component _metaStrip() {
     final document = _document!;
-    final mapping = Stage5ObjectiveMapping(document.items, _objectiveScope);
-    final permanent = mapping.rows
-        .where(
-          (row) =>
-              RegExp(r'^O0?[1-6]$').hasMatch(row.id) && row.items.isNotEmpty,
-        )
-        .length;
-    final additional = mapping.rows
-        .where((row) => row.id.startsWith('AO') && row.items.isNotEmpty)
-        .length;
+    final summary = summarizeStage5Objectives(
+      document.items,
+      _objectiveScope,
+      scopeVerified: _scopeVerified,
+    );
+    final additionalValue = _scopeVerified
+        ? '${summary.additionalObjectiveCount}'
+        : '—';
+    final additionalSub = _scopeVerified
+        ? 'Approved objectives with included questions'
+        : 'Scope unverified — not counted as zero';
 
     return div(
       classes: 'cqr-meta',
@@ -691,13 +762,13 @@ class _CustomerQuestionnaireStep5State
         ),
         _metaCell(
           'Permanent objectives represented',
-          '$permanent',
-          sub: 'Questions mapped to fixed objectives',
+          '${summary.permanentObjectiveCount}',
+          sub: 'Distinct fixed objectives with questions',
         ),
         _metaCell(
           'Additional objectives represented',
-          '$additional',
-          sub: 'Questions mapped to additional objectives',
+          additionalValue,
+          sub: additionalSub,
         ),
       ],
     );
@@ -815,8 +886,16 @@ class _CustomerQuestionnaireStep5State
     final document = _document;
     if (document == null) return const Component.empty();
     final requirements = document.questionnaireReadiness.requirements;
-    final satisfied = requirements.isNotEmpty &&
-        requirements.every((requirement) => requirement.isSatisfied);
+    // The composition deliberately does not answer publication eligibility, so an
+    // empty requirement list means "not evaluated here", not "nothing is ready".
+    // When the authoritative verdict has answered, it is the one that decides
+    // this line: otherwise a published questionnaire rendered "requires action"
+    // immediately beside "Successfully published".
+    final publicationReady = _publication?.requirements.isNotEmpty == true &&
+        _publication!.requirements.every((requirement) => requirement.isSatisfied);
+    final satisfied = publicationReady ||
+        (requirements.isNotEmpty &&
+            requirements.every((requirement) => requirement.isSatisfied));
     final staleBinding = _preparationIdentityStale;
     return div(
       classes: 'cqr-prep',
@@ -897,7 +976,16 @@ class _CustomerQuestionnaireStep5State
   /// was composed and published.
   List<Component> _listView(ComposedQuestionnaire document) {
     final all = document.items;
-    final mapping = Stage5ObjectiveMapping(all, _objectiveScope);
+    final summary = summarizeStage5Objectives(
+      all,
+      _objectiveScope,
+      scopeVerified: _scopeVerified,
+    );
+    final mapping = Stage5ObjectiveMapping(
+      all,
+      _objectiveScope,
+      scopeVerified: _scopeVerified,
+    );
     final names = <String, String>{
       for (final row in mapping.rows) row.id: row.name,
     };
@@ -1380,19 +1468,23 @@ class _CustomerQuestionnaireStep5State
   Component _publicationDiagnosticsCard() {
     final report = _publication;
     final outstanding = report?.outstandingRequirements ?? const [];
-    return details(classes: 'cqr-pubdiag', [
-      summary(classes: 'cqr-pubdiag__summary', [
-        Component.text('Publication diagnostics'),
-        span(classes: 'cqr-pubdiag__count', [
-          Component.text(
-            report == null
-                ? 'Not verified'
-                : outstanding.isEmpty
-                ? 'All requirements satisfied'
-                : '${outstanding.length} outstanding',
-          ),
-        ]),
-      ]),
+    return details(classes: 'cqr-pubdiag', open: _diagnosticsOpen, [
+      summary(
+        classes: 'cqr-pubdiag__summary',
+        events: {'click': (_) => setState(() => _diagnosticsOpen = !_diagnosticsOpen)},
+        [
+          Component.text('Publication diagnostics'),
+          span(classes: 'cqr-pubdiag__count', [
+            Component.text(
+              report == null
+                  ? 'Not verified'
+                  : outstanding.isEmpty
+                  ? 'All requirements satisfied'
+                  : '${outstanding.length} outstanding',
+            ),
+          ]),
+        ],
+      ),
       div(classes: 'cqr-pubdiag__body', [
         if (report == null)
           p([

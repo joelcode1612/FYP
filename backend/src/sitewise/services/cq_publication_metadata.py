@@ -86,6 +86,12 @@ CAMPAIGN_SQL = """
       JOIN public.cq_manifest_releases r ON r.id = c.release_id
      WHERE c.assessment_id = :aid
        AND c.owner_user_id = :actor
+     -- An assessment accumulates one campaign per publication. Without an
+     -- order the read returned whichever row the planner emitted first, so a
+     -- republished assessment kept reporting its superseded release — the
+     -- current publication was invisible to the frontend even though it was
+     -- persisted with its own assignments. Newest campaign is the current one.
+     ORDER BY c.created_at DESC, c.id DESC
 """
 
 ASSIGNMENT_SQL = """
