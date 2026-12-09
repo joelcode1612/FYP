@@ -281,6 +281,11 @@ key.properties
 # 23 refusal conditions it must independently enforce.
 !/backend/tests/test_publication_requirements_v2.py
 
+# Minted session tokens are live credentials, never evidence. The verification
+# scripts under tmp/ are committed; the token files they read must not be.
+/tmp/*/token*.txt
+/tmp/*/token*.json
+
 # ---------------------------------------------------------------------------
 # Residue rules, 2026-12-03.
 #
