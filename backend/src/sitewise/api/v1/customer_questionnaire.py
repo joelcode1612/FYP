@@ -179,19 +179,40 @@ def get_collection_state_service():
     role, the same path ``get_cq_engine`` and ``bind_cq_principal`` already use
     for respondent sessions. Requiring the DSN username to literally be the
     role name made every collection read unavailable in the deployed database.
+
+    The *target* is not a second fact. ``CQ_EXECUTION_DATABASE_URL`` and
+    ``EE01_DATABASE_URL`` can only ever repeat ``DATABASE_URL``, and when both
+    were unset -- the normal local state -- every collection call refused with
+    ``CQ_COLLECTION_STATE_TARGET_UNVERIFIED`` even though the role existed and
+    the database was the same one. Reading progress, setting a respondent
+    target and End Collection were all unavailable for that reason alone.
+
+    So a configured DSN is still validated exactly as before and used, and
+    otherwise the authoritative ``DATABASE_URL`` is used and the principal is
+    assumed per transaction by ``bind_cq_principal``. Nothing is assumed about
+    *authority*: if ``p1_ee01_runtime`` cannot be assumed, the binding refuses
+    rather than reading or writing as the wrong principal.
     """
     from sqlalchemy.engine import make_url
     from sitewise.repositories.cq_repository import get_cq_engine
     from sitewise.services.cq_collection_state_service import CollectionStateService
     raw=(settings.cq_execution_database_url.get_secret_value()
          or settings.ee01_database_url.get_secret_value())
-    if not raw:
-        raise HTTPException(503,detail={'code':'CQ_COLLECTION_STATE_TARGET_UNVERIFIED'})
-    url=make_url(raw)
-    if (url.drivername!='postgresql+psycopg2'
-            or url.database!=settings.ee01_expected_database
-            or not url.username):
-        raise HTTPException(503,detail={'code':'CQ_COLLECTION_STATE_TARGET_UNVERIFIED'})
+    if raw:
+        try:
+            url=make_url(raw)
+        except (ValueError,TypeError):
+            raise HTTPException(503,detail={'code':'CQ_COLLECTION_STATE_TARGET_UNVERIFIED'}) from None
+        if (url.drivername!='postgresql+psycopg2'
+                or url.database!=settings.ee01_expected_database
+                or not url.username):
+            raise HTTPException(503,detail={'code':'CQ_COLLECTION_STATE_TARGET_UNVERIFIED'})
+    else:
+        from sitewise.db.targets import verified_research_url
+        try:
+            verified_research_url(settings.database_url)
+        except (ValueError,TypeError):
+            raise HTTPException(503,detail={'code':'CQ_COLLECTION_STATE_TARGET_UNVERIFIED'}) from None
     return CollectionStateService(get_cq_engine())
 
 

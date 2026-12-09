@@ -349,3 +349,9 @@ backend/var/
 # outdated adaptive artifacts).
 !/backend/tests/test_generation_scope_isolation.py
 !/backend/tests/test_qg_generation_scope_supersession.py
+
+# One database target. Pins the collection-state and publication derivations from
+# DATABASE_URL, and the refusal that must survive when the primary cannot be
+# verified. Neither derivation had a test, which is why a wholly unavailable End
+# Collection path survived behind CQ_COLLECTION_STATE_TARGET_UNVERIFIED.
+!/backend/tests/test_database_target_derivation.py
