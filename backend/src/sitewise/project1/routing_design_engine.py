@@ -886,6 +886,18 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
         if (rules[qid].availability!='AVAILABLE' or applicability[qid] is not True
             or not parents[qid]<=set(recorded)|skipped):
             raise TransitionRefused('AR_ANSWER_CONTEXT_UNVERIFIED')
+    # A gate no further answer can resolve: the derived fact is UNRESOLVED and the
+    # answer that would have settled it has already been given. Defined before the
+    # requirement loop because a requirement gated on such a fact is withheld too.
+    node_source={DERIVED_INTERNAL_PREFIX+str(r['fact_id']):str(r['source_question_id'])
+        for r in design.derived_facts}
+    def _permanently_unresolved(dependency):
+        return (dependency in internal and derived_states.get(dependency)==DERIVED_UNRESOLVED_STATE
+            and node_source.get(dependency) in recorded)
+    def _permanently_unresolved_gate(conditions):
+        gates={c.question_id for c in conditions
+            if c.question_id not in recorded and c.question_id not in skipped}
+        return bool(gates) and all(_permanently_unresolved(g) for g in gates)
     evidence=[];unresolved=set();mandatory=set()
     for requirement in sorted(p.requirements,key=lambda r:r.requirement_id):
         applicable=_ready_condition_state(requirement.applicability,recorded,questions,skipped)
@@ -896,10 +908,15 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
                 if (mapping.requirement_id==requirement.requirement_id and a and a.codes
                     and all(c in mapping.substantive_codes for c in a.codes)):
                     proof.append({'question_id':a.question_id,'event_id':a.event_id,'mapping_approval_ref':mapping.approval_ref})
+        # A requirement whose applicability the respondent permanently withheld is
+        # not an unmet obligation: it is not known to apply. Counting it as
+        # mandatory-unresolved made declining to judge an unfillable demand.
+        withheld_gate=applicable is None and _permanently_unresolved_gate(requirement.applicability)
         state=('INAPPLICABLE' if applicable is False else 'RESOLVED' if proof else
+            'APPLICABILITY_WITHHELD' if withheld_gate else
             'APPLICABILITY_UNRESOLVED' if applicable is None else
             'UNAVAILABLE' if requirement.unavailable_reason else 'UNRESOLVED')
-        if state not in {'INAPPLICABLE','RESOLVED'}:
+        if state not in {'INAPPLICABLE','RESOLVED','APPLICABILITY_WITHHELD'}:
             unresolved.add(requirement.requirement_id)
             if requirement.mandatory:mandatory.add(requirement.requirement_id)
         evidence.append({'requirement_id':requirement.requirement_id,'state':state,'mandatory':requirement.mandatory,
@@ -920,6 +937,35 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
     while pending:
         for source in parents[pending.pop()]:
             if source not in necessary:necessary.add(source);pending.append(source)
+    # Withheld applicability is permanent, and must not be an obligation.
+    #
+    # A conditional follow-up is gated on a derived fact whose only source is one
+    # partition question. When that source has already been answered with a
+    # non-substantive code (CANNOT_JUDGE, PREFER_NOT_TO_ANSWER, NEITHER), the
+    # derived fact is UNRESOLVED and no future answer can change it: the
+    # respondent declined to state the fact, and the engine is forbidden to
+    # manufacture it. Counting such a follow-up as an outstanding
+    # ASK_WHEN_APPLICABLE item made completion unreachable -- the run reached
+    # EVIDENCE_INSUFFICIENT with can_submit=false and no actionable question
+    # left, so declining to judge was a dead end rather than an outcome.
+    #
+    # The applicability stays unresolved and is reported as withheld, with the
+    # deciding code, rather than being coerced to inapplicable. Uncertainty
+    # (CANNOT_JUDGE) and refusal (PREFER_NOT_TO_ANSWER) therefore remain distinct
+    # from a definite "does not apply", and neither is turned into evidence.
+    withheld={}
+    for qid in sorted(questions):
+        if (rules[qid].item_obligation!='ASK_WHEN_APPLICABLE' or qid in recorded or qid in skipped
+            or (applicability[qid] is not None and parents[qid]<=set(recorded)|skipped)):
+            continue
+        gates={p for p in parents[qid] if p not in recorded and p not in skipped}
+        gates|={c.question_id for c in questions[qid].applicability
+            if c.question_id not in recorded and c.question_id not in skipped}
+        if not gates or not all(_permanently_unresolved(g) for g in gates):
+            continue
+        sources=sorted({node_source[g] for g in gates})
+        withheld[qid]={'source_question_ids':sources,
+            'deciding_codes':{s:list(recorded[s].codes) for s in sources}}
     eligibility={};ready=[]
     for qid in sorted(questions):
         mapped={m.requirement_id for m in p.mappings if m.question_id==qid}&unresolved
@@ -929,6 +975,7 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
         if derived_states.get(qid)==DERIVED_UNRESOLVED_STATE:state='APPLICABILITY_UNRESOLVED'
         elif qid in recorded:state='ATTEMPT_RESOLVED'
         elif qid in skipped:state='INAPPLICABLE'
+        elif qid in withheld:state='APPLICABILITY_UNRESOLVED'
         elif rules[qid].availability=='UNAVAILABLE':state='UNAVAILABLE'
         elif qid in blocked_questions:state='TEMPORARILY_BLOCKED'
         elif applicability[qid] is None or not parents[qid]<=set(recorded)|skipped:state='TEMPORARILY_BLOCKED'
@@ -959,6 +1006,10 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
             'derived_fact_states':dict(sorted(derived_states.items())),
             'catalogue_digest':p.catalogue_digest,'selection_policy_id':p.selection_policy_id,
             'stopping_policy_id':p.stopping_policy_id,'trace':trace}
+        # Only present when a respondent actually withheld applicability, so the
+        # execution digest of every ordinary completion is unchanged.
+        if withheld:
+            body['unresolved_applicability']=[{'question_id':q,**withheld[q]} for q in sorted(withheld)]
         return {**body,'execution_digest':transition_digest(transition_digest_input(body,authority))}
     permitted={t.policy_id:t for t in design.terminals if t.policy_id}
     for policy in authority.policies:
@@ -966,7 +1017,7 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
             if _ready_condition_state(policy.conditions,recorded,questions,skipped) is True:
                 return result('SCREEN_OUT',reason='INDEPENDENT_QUALIFICATION_POLICY',policy_id=policy.policy_id)
     outstanding_items={q for q in questions if rules[q].item_obligation=='ASK_WHEN_APPLICABLE'
-        and q not in recorded and q not in skipped}
+        and q not in recorded and q not in skipped and q not in withheld}
     if not mandatory and not outstanding_items and p.allow_supplementary_omission and p.evidence_completion_policy_id:
         authorized=next((a for a in authority.policies if a.kind=='EARLY_COMPLETE'
             and a.policy_id==p.evidence_completion_policy_id and a.policy_id in permitted),None)
@@ -982,10 +1033,20 @@ def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questi
     recoverable=any(q in necessary and q not in recorded and q not in skipped
         and rules[q].availability=='AVAILABLE' for q in blocked_questions)
     if recoverable:return result('HOLD_BLOCKED',reason='UNRESOLVED_HARD_PREREQUISITE')
-    unfinished={q for q in necessary if q not in recorded and q not in skipped}
+    # An internal governed fact is never an outstanding respondent question: it is
+    # computed from an answer the respondent already gave. Leaving it in this set
+    # made an UNRESOLVED derived fact an unfillable obligation in its own right.
+    unfinished={q for q in necessary if q not in recorded and q not in skipped
+        and q not in withheld and q not in internal}
     if mandatory or outstanding_items or unfinished:
         return result('EVIDENCE_INSUFFICIENT',reason='NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS')
     if blocked:return result('HOLD_BLOCKED',reason='UNRESOLVED_APPLICABILITY')
+    if withheld:
+        # Complete for everything the respondent could answer. The withheld
+        # applicability is carried in `unresolved_applicability`, so the
+        # completion is not reported as if the whole scope had been measured.
+        return result('NORMAL_COMPLETE',
+            reason='DECLARED_COLLECTION_SCOPE_COMPLETE_WITH_WITHHELD_APPLICABILITY')
     return result('NORMAL_COMPLETE',reason='DECLARED_COLLECTION_SCOPE_COMPLETE')
 
 

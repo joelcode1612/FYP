@@ -76,7 +76,7 @@ def _design(record=None):
                             mappings, rules, (('a', FACT_NODE),), 'DISABLED')
     policy = replace(policy, catalogue_digest=evidence_catalogue_digest(policy))
     questions = (
-        Q('a', ('YES', 'NO', 'UNSURE'), True, (), ('YES', 'NO')),
+        Q('a', ('YES', 'NO', 'UNSURE', 'PREFER_NOT_TO_ANSWER'), True, (), ('YES', 'NO')),
         Q(FACT_NODE, ('TRUE', 'FALSE'), False, (), ('TRUE', 'FALSE')),
         Q('b', ('X', 'Y'), True, (C(FACT_NODE, 'EQ', 'TRUE'),), ('X', 'Y')),
         Q('c', ('YES', 'NO'), True, (), ('YES', 'NO')),
@@ -118,7 +118,56 @@ def test_unresolved_fact_blocks_follow_up_but_independent_question_continues():
     assert result['next_question_id'] == 'c'
     assert result['derived_fact_states'][FACT_NODE] == 'UNRESOLVED'
     assert result['eligibility'][FACT_NODE] == 'APPLICABILITY_UNRESOLVED'
-    assert result['eligibility']['b'] == 'TEMPORARILY_BLOCKED'
+    # The block is permanent, not temporary: the only answer that could resolve
+    # the fact has already been given. The follow-up is still never asked and
+    # still never becomes eligible; only the state label is more precise.
+    assert result['eligibility']['b'] == 'APPLICABILITY_UNRESOLVED'
+    assert result['eligibility']['b'] not in ('ELIGIBLE', 'ATTEMPT_RESOLVED', 'INAPPLICABLE')
+
+
+def test_unresolved_fact_withholds_follow_up_instead_of_demanding_it():
+    """A respondent who cannot judge is not trapped: the withheld follow-up is
+    reported, never coerced to inapplicable, and never turned into evidence.
+
+    The only remaining obligation here is R_a -- the respondent's own mandatory
+    source answer was non-substantive. The gated follow-up no longer contributes
+    an unfillable demand, which is what made this a dead end before.
+    """
+    result = _run(_design(), (A('a', ('UNSURE',), 'evt-a'), A('c', ('YES',), 'evt-c')))
+    states = {e['requirement_id']: e['state'] for e in result['evidence']}
+    assert states['R_b'] == 'APPLICABILITY_WITHHELD'
+    assert result['unresolved_mandatory'] == ['R_a']
+    assert [w['question_id'] for w in result['unresolved_applicability']] == ['b']
+    assert result['unresolved_applicability'][0]['deciding_codes'] == {'a': ['UNSURE']}
+    assert result['derived_fact_states'][FACT_NODE] == 'UNRESOLVED'
+    assert result['eligibility']['b'] == 'APPLICABILITY_UNRESOLVED'
+
+
+def test_refusal_and_uncertainty_remain_distinct_when_withheld():
+    uncertain = _run(_design(), (A('a', ('UNSURE',), 'evt-a'), A('c', ('YES',), 'evt-c')))
+    refused = _run(_design(), (A('a', ('PREFER_NOT_TO_ANSWER',), 'evt-a'), A('c', ('YES',), 'evt-c')))
+    for result in (uncertain, refused):
+        states = {e['requirement_id']: e['state'] for e in result['evidence']}
+        assert states['R_b'] == 'APPLICABILITY_WITHHELD'
+        assert 'R_b' not in result['unresolved_mandatory']
+        assert result['eligibility']['b'] == 'APPLICABILITY_UNRESOLVED'
+    assert (uncertain['unresolved_applicability'][0]['deciding_codes']['a']
+            != refused['unresolved_applicability'][0]['deciding_codes']['a'])
+
+
+def test_unanswered_source_is_temporary_not_withheld():
+    """Nothing is withheld before the source is answered: the run waits."""
+    result = _run(_design())
+    assert result['status'] == 'AWAITING_ANSWER'
+    assert result['next_question_id'] == 'a'
+    assert 'unresolved_applicability' not in result
+
+
+def test_ordinary_completion_carries_no_withheld_applicability():
+    result = _run(_design(), (A('a', ('YES',), 'evt-a'), A('b', ('X',), 'evt-b'), A('c', ('YES',), 'evt-c')))
+    assert result['status'] == 'NORMAL_COMPLETE'
+    assert result['reason'] == 'DECLARED_COLLECTION_SCOPE_COMPLETE'
+    assert 'unresolved_applicability' not in result
 
 
 def test_internal_fact_cannot_be_supplied_as_a_respondent_answer():
