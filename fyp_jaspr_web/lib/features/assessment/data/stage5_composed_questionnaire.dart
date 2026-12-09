@@ -476,6 +476,43 @@ final class ComposedPublicationReadiness {
       );
 }
 
+/// Objective membership from the existing composition API, not generation eligibility.
+final class ComposedObjectiveScope {
+  const ComposedObjectiveScope({
+    required this.verified,
+    required this.permanentIds,
+    required this.approvedAdditionalIds,
+  });
+
+  final bool verified;
+  final List<String> permanentIds;
+  final List<String> approvedAdditionalIds;
+
+  static ComposedObjectiveScope? fromJson(Object? raw) {
+    if (raw == null) return null;
+    if (raw is! Map) {
+      return const ComposedObjectiveScope(
+        verified: false, permanentIds: [], approvedAdditionalIds: [],
+      );
+    }
+    final permanent = raw['permanent_objective_ids'];
+    final additional = raw['approved_additional_objective_ids'];
+    List<String> ids(Object? value) => value is List
+        ? List<String>.unmodifiable(value.whereType<String>()) : const [];
+    final valid = raw['contract_version'] == 'stage5-objective-scope/1' &&
+        raw['status'] == 'VERIFIED' &&
+        permanent is List && permanent.every((id) => id is String && id.trim().isNotEmpty) &&
+        additional is List && additional.every((id) => id is String && id.trim().isNotEmpty);
+    return ComposedObjectiveScope(
+      verified: valid,
+      permanentIds: valid
+          ? ids(permanent) : const [],
+      approvedAdditionalIds: valid
+          ? ids(additional) : const [],
+    );
+  }
+}
+
 /// The whole composed document for one assessment at one revision.
 final class ComposedQuestionnaire {
   const ComposedQuestionnaire({
@@ -500,6 +537,7 @@ final class ComposedQuestionnaire {
     required this.validation,
     required this.publicationReadiness,
     this.questionnaireReadiness = QuestionnaireReadiness.unknown,
+    this.objectiveScope,
     required this.fieldingAuthorized,
     required this.publicationAuthorized,
     required this.scientificallyAccepted,
@@ -541,6 +579,10 @@ final class ComposedQuestionnaire {
   /// Absent on a server that predates `questionnaire-readiness/1`; the default
   /// reports nothing rather than inventing four satisfied requirements.
   final QuestionnaireReadiness questionnaireReadiness;
+
+  /// Optional authoritative scope returned with the composed document.
+  /// Null means the response did not contain the scope contract.
+  final ComposedObjectiveScope? objectiveScope;
 
   final bool fieldingAuthorized;
   final bool publicationAuthorized;
@@ -659,6 +701,7 @@ final class ComposedQuestionnaire {
             ? Map<String, dynamic>.from(json['publication_readiness'] as Map)
             : const <String, dynamic>{},
       ),
+      objectiveScope: ComposedObjectiveScope.fromJson(json['objective_scope']),
       questionnaireReadiness: QuestionnaireReadiness.fromJson(
         json['questionnaire_readiness'] is Map
             ? Map<String, dynamic>.from(json['questionnaire_readiness'] as Map)

@@ -147,6 +147,10 @@ def questions(assessment_id: UUID, user: Owner, engine: M2Engine,
     except WorkflowHeld as exc:
         raise _refused(exc) from None
     return {'assessment_id': str(assessment_id),
+            # Rows from an earlier generation scope are kept for audit but are
+            # not current questions. Reported as a count so the exclusion is
+            # visible rather than a silent disappearance.
+            'previous_generation_question_count': data.get('previous_generation_question_count', 0),
             'runs': [{k: (str(v) if k in ('run_id', 'confirmation_id', 'created_at') else v)
                       for k, v in run.items()} for run in data['runs']],
             'questions': [{**{k: (str(v) if k in ('question_row_id', 'run_id', 'decided_by')

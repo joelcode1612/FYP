@@ -2033,8 +2033,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           '${scope.blocked - scope.terminal} are otherwise blocked.';
     }
     final report = state.recovery;
-    if (report == null)
+    if (report == null) {
       return 'The server reported no eligible remaining slot.';
+    }
     final reasons = <String>{};
     for (final round in report.rounds.reversed) {
       for (final verdict in round.verdicts) {

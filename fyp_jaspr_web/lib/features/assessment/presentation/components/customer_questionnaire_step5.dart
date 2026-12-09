@@ -198,6 +198,10 @@ class _CustomerQuestionnaireStep5State
   /// the client; they are the committed participant/session totals.
   Map<String, dynamic>? _distribution;
   bool _distributionBusy = false;
+  bool _distributionLoading = false;
+  String? _distributionNote;
+  int _distributionTicket = 0;
+  String? _distributionCampaignId;
 
   String _inviteEmail = '';
   String? _inviteNote;
@@ -377,59 +381,68 @@ class _CustomerQuestionnaireStep5State
     int request,
   ) async {
     if (!mounted || request != _loadRequest) return;
+    final composedScope = _document?.objectiveScope;
+    // The composed snapshot owns membership. QG provides labels, not a second
+    // admission decision. Only older payloads without a scope use QG fallback.
+    if (composedScope != null && !composedScope.verified) return;
+    final fallback = composedScope == null;
     if (context.isEmpty) {
-      setState(() {
-        _objectiveScopeState = _ObjectiveScopeState.unavailable;
-        _objectiveScopeNote =
-            'Additional-objective scope cannot be read without a current '
-            'business context.';
-      });
+      if (fallback) {
+        setState(() {
+          _objectiveScopeState = _ObjectiveScopeState.unavailable;
+          _objectiveScopeNote = 'Objective scope could not be read without a current business context.';
+        });
+      }
       return;
     }
-    setState(() {
-      _objectiveScopeState = _ObjectiveScopeState.pending;
-      _objectiveScopeNote = null;
-    });
     try {
       final result = await WebAuth.requestDetailed(
         '/api/v1/m2/assessments/$id/qg-v7/objectives?confirmation_id=${Uri.encodeQueryComponent(confirmation)}&context_id=${Uri.encodeQueryComponent(context)}',
       );
-      // A newer assessment load, confirmation, or context invalidates this
-      // response. Never let a slower read paint another document's scope.
-      if (!mounted ||
-          request != _loadRequest ||
-          id != _m2Id ||
-          confirmation != _confirmationId ||
-          context != _contextId) {
+      if (!mounted || request != _loadRequest || id != _m2Id ||
+          confirmation != _confirmationId || context != _contextId) {
         return;
       }
       final body = result['body'];
-      if (result['ok'] != true || body is! Map || body['objectives'] is! List) {
-        setState(() {
-          _objectiveScopeState = _ObjectiveScopeState.unavailable;
-          _objectiveScopeNote = result['message'] is String
-              ? 'Additional-objective scope could not be read: ${result['message']}'
-              : 'Additional-objective scope could not be read from the server.';
-        });
+      if (result['ok'] != true || body is! Map || body['objectives'] is! List ||
+          body['assessment_id'] != id || body['confirmation_id'] != confirmation ||
+          body['context_id'] != context || body['revision'] != _confirmedDesignRevision) {
+        if (fallback) {
+          setState(() {
+            _objectiveScopeState = _ObjectiveScopeState.unavailable;
+            _objectiveScopeNote = 'Objective scope could not be verified for this questionnaire.';
+          });
+        }
         return;
       }
+      final rows = (body['objectives'] as List)
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row)).toList();
       setState(() {
-        _objectiveScope = (body['objectives'] as List)
-            .whereType<Map>()
-            .map((r) => Map<String, dynamic>.from(r))
-            .toList();
-        _objectiveScopeState = _ObjectiveScopeState.verified;
-        _objectiveScopeNote = null;
+        if (fallback) {
+          _objectiveScope = rows;
+          _objectiveScopeState = _ObjectiveScopeState.verified;
+          _objectiveScopeNote = null;
+        } else {
+          final names = <String, String>{
+            for (final row in rows)
+              if (row['name'] is String)
+                canonicalMappingId('${row['objective_id'] ?? ''}'): row['name'] as String,
+          };
+          _objectiveScope = [
+            for (final row in _objectiveScope)
+              <String, dynamic>{
+                ...row,
+                'name': names[canonicalMappingId('${row['objective_id'] ?? ''}')],
+              },
+          ];
+        }
       });
-    } catch (error) {
-      if (!mounted || request != _loadRequest) return;
-      // The composed mappings remain visible. A failed scope read is reported
-      // as unavailable; it must never be rendered as a lower count or as a
-      // publication blocker.
+    } on Object {
+      if (!mounted || request != _loadRequest || !fallback) return;
       setState(() {
         _objectiveScopeState = _ObjectiveScopeState.unavailable;
-        _objectiveScopeNote =
-            'Additional-objective scope could not be read: $error';
+        _objectiveScopeNote = 'Objective scope could not be read from the server.';
       });
     }
   }
@@ -441,6 +454,15 @@ class _CustomerQuestionnaireStep5State
       _document = null;
       _message = null;
       _code = null;
+      _objectiveFilter = 0;
+      _expanded.clear();
+      _previewOpen = false;
+      _previewIndex = 0;
+      _distribution = null;
+      _distributionCampaignId = null;
+      _distributionLoading = false;
+      _distributionBusy = false;
+      _distributionNote = null;
       _objectiveScope = const [];
       _objectiveScopeState = _ObjectiveScopeState.pending;
       _objectiveScopeNote = null;
@@ -608,6 +630,20 @@ class _CustomerQuestionnaireStep5State
       setState(() {
         _document = document;
         _phase = _Phase.ready;
+        final scope = document.objectiveScope;
+        if (scope != null) {
+          _objectiveScopeState = scope.verified
+              ? _ObjectiveScopeState.verified
+              : _ObjectiveScopeState.unavailable;
+          _objectiveScope = scope.verified
+              ? [
+                  for (final id in scope.approvedAdditionalIds)
+                    <String, dynamic>{'objective_id': id, 'approved': true},
+                ]
+              : const [];
+          _objectiveScopeNote = scope.verified
+              ? null : 'The server could not verify the objective scope.';
+        }
       });
 
       unawaited(_loadObjectiveScope(m2Id, confirmationId, _contextId, request));
@@ -730,8 +766,9 @@ class _CustomerQuestionnaireStep5State
         ? '${summary.additionalObjectiveCount}'
         : '—';
     final additionalSub = _scopeVerified
-        ? 'Approved objectives with included questions'
-        : 'Scope unverified — not counted as zero';
+        ? '${summary.additionalItemCount} included questions'
+        : _objectiveScopeState == _ObjectiveScopeState.pending
+            ? 'Reading objective scope…' : 'Objective scope unavailable';
 
     return div(
       classes: 'cqr-meta',
@@ -743,12 +780,12 @@ class _CustomerQuestionnaireStep5State
           sub: 'In the finalized questionnaire',
         ),
         _metaCell(
-          'Permanent objectives represented',
+          'Permanent objectives',
           '${summary.permanentObjectiveCount}',
-          sub: 'Distinct fixed objectives with questions',
+          sub: '${summary.permanentItemCount} included questions',
         ),
         _metaCell(
-          'Additional objectives represented',
+          'Additional objectives',
           additionalValue,
           sub: additionalSub,
         ),
@@ -983,7 +1020,7 @@ class _CustomerQuestionnaireStep5State
         // Accessible name for the list region, not a second visible heading.
         span(classes: 'sr-only', [Component.text('Customer Questionnaire')]),
         span(classes: 'cqr-list__count', [
-          Component.text('${all.length} included'),
+          Component.text('${visible.length} of ${all.length} included questions'),
         ]),
         span(classes: 'cqr-list__note', [Component.text('Finalized order')]),
       ]),
@@ -991,10 +1028,10 @@ class _CustomerQuestionnaireStep5State
         'role': 'group',
         'aria-label': 'Filter by objective category',
       }, [
-        for (final entry in const [
-          (0, 'All', 'All objectives'),
-          (1, 'Permanent', 'Permanent objectives'),
-          (2, 'Additional', 'Additional objectives'),
+        for (final entry in [
+          (0, 'All', 'All objectives', '${all.length}'),
+          (1, 'Permanent', 'Permanent objectives', '${summary.permanentItemCount}'),
+          (2, 'Additional', 'Additional objectives', _scopeVerified ? '${summary.additionalItemCount}' : '—'),
         ])
           button(
             classes: 'cq-secondary${_objectiveFilter == entry.$1 ? ' is-active' : ''}',
@@ -1008,7 +1045,7 @@ class _CustomerQuestionnaireStep5State
             ),
             [
               span(classes: 'cqr-filter__short', [
-                Component.text(entry.$2),
+                Component.text('${entry.$2} (${entry.$4})'),
               ]),
               span(classes: 'sr-only', [Component.text(entry.$3)]),
             ],
@@ -1019,8 +1056,9 @@ class _CustomerQuestionnaireStep5State
         div(classes: 'cqr-pad', [
           p([
             Component.text(
-              'No question in this questionnaire matches the selected '
-              'objective category.',
+              _objectiveFilter == 2 && !_scopeVerified
+                  ? 'Additional-objective scope is not yet verified. Use All to review every included question.'
+                  : 'No question in this questionnaire matches the selected objective category.',
             ),
           ]),
         ])
@@ -1031,7 +1069,9 @@ class _CustomerQuestionnaireStep5State
               all.indexOf(item) + 1,
               item,
               names[canonicalMappingId(item.objectiveId ?? '')] ??
-                  'Objective not recorded',
+                  ((item.objectiveId ?? '').trim().isEmpty
+                      ? 'Objective not recorded'
+                      : canonicalMappingId(item.objectiveId!)),
             ),
         ]),
       _flowSection(),
@@ -1043,7 +1083,7 @@ class _CustomerQuestionnaireStep5State
   /// under "All" without changing the composed document.
   List<Component> _scopeNotes(Stage5ObjectiveSummary summary) {
     final notes = <Component>[];
-    if (!summary.scopeVerified) {
+    if (!summary.scopeVerified && _objectiveScopeState != _ObjectiveScopeState.pending) {
       notes.add(
         div(classes: 'cqr-scope-note is-warn', [
           Component.text(
@@ -1064,7 +1104,7 @@ class _CustomerQuestionnaireStep5State
         ]),
       );
     }
-    if (summary.scopeVerified && summary.unverifiedItemCount > 0) {
+    if (summary.unverifiedItemCount > 0 && _objectiveScopeState != _ObjectiveScopeState.pending) {
       notes.add(
         div(classes: 'cqr-scope-note is-warn', [
           Component.text(
@@ -1102,13 +1142,20 @@ class _CustomerQuestionnaireStep5State
   /// One card for every included question, whatever its historical class.
   Component _questionCard(int number, ComposedItem item, String objectiveName) {
     final open = _expanded.contains(item.itemId);
+    final category = classifyStage5Objective(item, _objectiveScope, scopeVerified: _scopeVerified).category;
+    final categoryLabel = switch (category) {
+      Stage5ObjectiveCategory.permanent => 'Permanent',
+      Stage5ObjectiveCategory.additional => 'Additional',
+      Stage5ObjectiveCategory.unverified => 'Objective unverified',
+      Stage5ObjectiveCategory.unmapped => 'Objective unmapped',
+    };
     return div(classes: 'cqr-row-wrap', [
       div(classes: 'cqr-row', [
         span(classes: 'cqr-id', [Component.text('$number')]),
         div([
           p(classes: 'cqr-stem', [Component.text(item.stem)]),
           p(classes: 'cqr-qmeta', [
-            Component.text('$objectiveName · ${_shortFormat(item.responseFormat)}'),
+            Component.text('$categoryLabel · $objectiveName · ${_shortFormat(item.responseFormat)}'),
           ]),
         ]),
         button(
@@ -1252,16 +1299,6 @@ class _CustomerQuestionnaireStep5State
             if (published)
               div(classes: 'cqr-pad', [
                 p([Component.text(_publishCaption(document))]),
-                if (_items.isNotEmpty)
-                  button(
-                    classes: 'cq-secondary cqr-preview',
-                    attributes: const {'type': 'button'},
-                    events: events(onClick: _openPreview),
-                    [
-                      Icon('visibility', size: 'sm'),
-                      Component.text('View Published Questionnaire'),
-                    ],
-                  ),
               ])
             else if (_publishAvailable)
               div(classes: 'cqr-gate__act', [
@@ -1282,7 +1319,7 @@ class _CustomerQuestionnaireStep5State
                 classes: 'cq-secondary cqr-status-refresh',
                 attributes: const {'type': 'button'},
                 events: events(
-                  onClick: () => _loadPublication(_m2Id!, _loadRequest),
+                  onClick: () => _refreshPublicationStatus(),
                 ),
                 [Component.text('Refresh Status')],
               ),
@@ -1290,6 +1327,7 @@ class _CustomerQuestionnaireStep5State
           if (!pending) _publicationRequirementsCard(),
           if (!pending) _respondentTargetSection(published),
           if (!pending) _publicationDiagnosticsCard(),
+          if (!pending && published) _distributionStatusCard(),
         ]),
       ],
     );
@@ -1329,7 +1367,7 @@ class _CustomerQuestionnaireStep5State
               'cqr-pubreq__count'
               '${satisfied == total ? ' is-complete' : ''}',
           attributes: {'role': 'status'},
-          [Component.text('$satisfied of $total satisfied')],
+          [Component.text(report.requirements.isEmpty ? 'Not verified' : '$satisfied of $total satisfied')],
         ),
       ]),
       if (report.requirements.isEmpty)
@@ -1504,9 +1542,9 @@ class _CustomerQuestionnaireStep5State
           Component.text('Publication diagnostics'),
           span(classes: 'cqr-pubdiag__count', [
             Component.text(
-              report == null
+              report == null || report.requirements.isEmpty
                   ? 'Not verified'
-                  : outstanding.isEmpty
+                  : outstanding.isEmpty && report.publicationEligible == true
                   ? 'All requirements satisfied'
                   : '${outstanding.length} outstanding',
             ),
@@ -1523,10 +1561,14 @@ class _CustomerQuestionnaireStep5State
             ),
           ])
         else ...[
-          if (outstanding.isEmpty)
+          if (report.requirements.isEmpty)
+            p(classes: 'cqr-pubdiag__note', [
+              Component.text('Requirement details are unavailable. Refresh Status to verify them.'),
+            ])
+          else if (outstanding.isEmpty && report.publicationEligible == true)
             p(classes: 'cqr-pubdiag__note', [
               Component.text(
-                'All seven publication requirements are satisfied. The '
+                'All returned publication requirements are satisfied. The '
                 'verification is re-read from the backend on every refresh.',
               ),
             ])
@@ -2333,9 +2375,8 @@ class _CustomerQuestionnaireStep5State
     final report = _publication;
     if (report == null) return 'Publication status has not been checked yet.';
     if (report.isAlreadyPublished || report.receiptVerified) {
-      final stamp = document.publicationReadiness.testOnly
-          ? ' This is a TEST ONLY release.'
-          : '';
+      final stamp = report.sourceClass == 'SYNTHETIC_FIXTURE'
+          ? ' This is a test-only release.' : '';
       return 'This questionnaire version has already been published. Publishing again will not create a duplicate.$stamp';
     }
     if (report.isPublished) {
@@ -2350,10 +2391,10 @@ class _CustomerQuestionnaireStep5State
       }
       return 'Resolve the questionnaire requirements below, then check publication status again.';
     }
-    if (document.publicationReadiness.testOnly) {
-      return 'TEST ONLY: this creates a test release, not approval to collect customer responses.${_documentCompletionNote(document)}';
+    if (report.sourceClass == 'SYNTHETIC_FIXTURE') {
+      return 'This is a test-only release and cannot be distributed to respondents.';
     }
-    return 'Publishing finalizes this version. It does not enable customer collection.${_documentCompletionNote(document)}';
+    return 'Publishing finalizes this version and starts automatic distribution. Distribution status is checked separately.';
   }
 
   String _publishCaptionForCode(String code) {
@@ -2387,28 +2428,11 @@ class _CustomerQuestionnaireStep5State
   /// "published but not servable" rather than as a bare success.
   // ignore: unused_element
   String _fieldingNote(PublicationReport report) {
-    if (report.productionFieldingAuthorized && report.runtimeActivated) {
+    if (report.productionFieldingAuthorized) {
       return ' Respondents can answer this questionnaire.';
     }
     return ' Distribution runs automatically after publishing. If it did not '
         'finish, retry it from Respondent access.';
-  }
-
-  /// Document completion, reported beside the publication decision and never
-  /// as the reason the control is closed.
-  String _documentCompletionNote(ComposedQuestionnaire document) {
-    final blocking = document.blockingRequirements;
-    if (blocking.isNotEmpty) {
-      return blocking.length == 1
-          ? ' 1 questionnaire requirement remains unresolved. Publishing does '
-                'not complete this requirement.'
-          : ' ${blocking.length} questionnaire requirements remain unresolved. '
-                'Publishing does not complete these requirements.';
-    }
-    if (!document.isPublishable) {
-      return ' This questionnaire is for testing only.';
-    }
-    return '';
   }
 
   // -- candidate target -------------------------------------------------------
@@ -2522,42 +2546,112 @@ class _CustomerQuestionnaireStep5State
     }
   }
 
-  /// CP08: distribution counts and status, read from the server. Nothing is
-  /// derived from client-side totals.
+  Future<void> _refreshPublicationStatus() async {
+    final id = _m2Id;
+    final request = _loadRequest;
+    if (id == null) return;
+    if (!_distributionBusy) setState(() => _distributionNote = null);
+    await _loadPublication(id, request);
+    if (!mounted || request != _loadRequest) return;
+    await _loadDistribution(id, request);
+  }
+
+  /// Read-only status for the existing post-publication distribution API.
+  /// Do not mount the historical participation/approval form.
+  Component _distributionStatusCard() {
+    final campaignId = _publication?.campaignId;
+    final data = _distributionCampaignId == campaignId ? _distribution : null;
+    final counts = data?['counts'];
+    String count(String key) => counts is Map && counts[key] is num
+        ? '${counts[key]}' : '—';
+    final fielding = data?['fielding'];
+    final revoked = fielding == 'REVOKE';
+    final busy = _distributionLoading || _distributionBusy;
+    return section(classes: 'cqr-distribution', [
+      h4([Component.text('Respondent access')]),
+      if (campaignId == null)
+        p([Component.text('Campaign not available in the publication response.')])
+      else ...[
+        if (busy)
+          p([Component.text(_distributionBusy ? 'Retrying distribution…' : 'Reading distribution status…')])
+        else if (data == null)
+          p([Component.text('Distribution status unavailable. Refresh Status to check again.')])
+        else ...[
+          p([Component.text('Assigned: ${count('distributed')} · Started: ${count('respondents')} · Target: ${count('target')}')]),
+          p([Component.text(revoked ? 'Participation revoked.'
+              : fielding == 'AUTHORIZE' ? 'Participation authorised.'
+              : 'Participation authorization not confirmed.')]),
+        ],
+        if (_distributionNote != null) p([Component.text(_distributionNote!)]),
+        if (data != null && !revoked)
+          button(
+            classes: 'cq-secondary',
+            attributes: {'type': 'button', if (busy) 'disabled': ''},
+            events: events(onClick: busy ? null : () => _retryDistribution(campaignId)),
+            [Component.text('Retry Distribution')],
+          ),
+      ],
+    ]);
+  }
+
+  /// Read persisted counts; discard responses from a different campaign/load.
   Future<void> _loadDistribution(String m2Id, int request) async {
+    if (!mounted || request != _loadRequest) return;
+    final ticket = ++_distributionTicket;
     final campaignId = _publication?.campaignId;
     if (campaignId == null) {
-      if (mounted && request == _loadRequest) {
-        setState(() => _distribution = null);
-      }
+      setState(() { _distribution = null; _distributionLoading = false; });
       return;
     }
+    setState(() {
+      if (_distributionCampaignId != campaignId) _distribution = null;
+      _distributionCampaignId = campaignId;
+      _distributionLoading = true;
+    });
     try {
-      final result = await const Stage5FieldingApi().readDistribution(
-        m2Id,
-        campaignId,
-      );
-      if (!mounted || request != _loadRequest) return;
+      final result = await const Stage5FieldingApi().readDistribution(m2Id, campaignId);
+      if (!mounted || request != _loadRequest || ticket != _distributionTicket ||
+          _publication?.campaignId != campaignId) {
+        return;
+      }
       setState(() => _distribution = result.ok ? result.value : null);
     } on Object {
-      if (!mounted || request != _loadRequest) return;
+      if (!mounted || request != _loadRequest || ticket != _distributionTicket ||
+          _publication?.campaignId != campaignId) {
+        return;
+      }
       setState(() => _distribution = null);
+    } finally {
+      if (mounted && request == _loadRequest && ticket == _distributionTicket) {
+        setState(() => _distributionLoading = false);
+      }
     }
   }
 
-  /// CP08: Retry Distribution. The server call is idempotent, so pressing this
-  /// twice cannot duplicate a participant or write a second fielding event.
+  /// Reuse the server's existing idempotent retry. Never infer success locally.
   Future<void> _retryDistribution(String campaignId) async {
     final m2Id = _m2Id;
-    if (m2Id == null || _distributionBusy) return;
-    setState(() => _distributionBusy = true);
-    try {
-      await const Stage5FieldingApi().retryDistribution(m2Id, campaignId);
-    } finally {
-      if (mounted) setState(() => _distributionBusy = false);
+    final request = _loadRequest;
+    if (m2Id == null || _distributionBusy || _distributionLoading ||
+        _publication?.campaignId != campaignId || _distribution?['fielding'] == 'REVOKE') {
+      return;
     }
-    await _loadDistribution(m2Id, _loadRequest);
-    await _loadParticipation(m2Id, _loadRequest);
+    setState(() { _distributionBusy = true; _distributionNote = null; });
+    try {
+      final result = await const Stage5FieldingApi().retryDistribution(m2Id, campaignId);
+      if (!mounted || request != _loadRequest) return;
+      if (!result.ok) {
+        setState(() => _distributionNote = result.failure?.message ?? 'Distribution retry could not be completed.');
+      }
+      await _refreshPublicationStatus();
+      if (mounted && request == _loadRequest) await _loadParticipation(m2Id, request);
+    } on Object {
+      if (mounted && request == _loadRequest) {
+        setState(() => _distributionNote = 'Distribution retry outcome could not be verified. Refresh Status before retrying.');
+      }
+    } finally {
+      if (mounted && request == _loadRequest) setState(() => _distributionBusy = false);
+    }
   }
 
   /// Revoke distribution for this release.
@@ -2942,9 +3036,8 @@ class _CustomerQuestionnaireStep5State
   /// The server decides: it re-builds the manifest from the confirmed
   /// declaration, verifies it, and refuses if anything is unresolved. Nothing
   /// here constructs wording, and nothing here can grant fielding authority --
-  /// the response carries `runtimeActivated` and
-  /// `productionFieldingAuthorized`, both false while customer fielding is
-  /// disabled.
+  /// the response carries `productionFieldingAuthorized`, which reports the
+  /// release-bound FIELDING event rather than a deployment switch.
   Future<void> _publish() async {
     final m2Id = _m2Id;
     if (m2Id == null || _publishing) return;
@@ -2967,7 +3060,7 @@ class _CustomerQuestionnaireStep5State
         expectedRevision: previewed?.bindingRevision,
         expectedManifestHash: previewed?.manifestHash,
       );
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
       if (!result.ok) {
         final failure = result.failure!;
         setState(() {
@@ -2998,9 +3091,12 @@ class _CustomerQuestionnaireStep5State
       // And every other surface that reports stage progress is told: a
       // published instrument is what stage 5 completion reads, so the workspace
       // rail and the report gate must move with it.
+      if (!mounted || request != _loadRequest) return;
       _announce('questionnaire-published');
+      unawaited(_loadDistribution(m2Id, request));
+      unawaited(_loadParticipation(m2Id, request));
     } on Object catch (error) {
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
       setState(() {
         _publishing = false;
         _publishCode = null;

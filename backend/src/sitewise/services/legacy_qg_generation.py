@@ -641,19 +641,56 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         if parent_context and parent_context!=str(context_id):raise WorkflowHeld('QG_RECOVERY_SCOPE_BINDING_MISMATCH')
         scope_id=str((parent_summary or {}).get('scope_id') or recovery_parent)
     root=base/str(assessment_id)/campaign_id
+    previous_pool_retirement=None
     if not recovery_parent:
         # A full regeneration starts a clean active workflow: the previous
         # campaign's confirmed selection is retired with append-only DESELECT
         # events, so historical questions cannot satisfy the new pool, and the
         # owner must confirm the questions this attempt produces. A targeted
         # retry keeps the parent's scope and must not discard valid work.
+        #
+        # The retirement is *staged*, not performed here. Until this campaign has
+        # persisted a question the previous generation is still the active one
+        # (``active_generation`` only promotes a group that produced questions),
+        # so withdrawing its confirmed selections now would leave a failed
+        # attempt with an active generation and an empty pool. Activation and
+        # retirement therefore happen together, after the first persisted row;
+        # this call is the fail-fast check that the retirement will be legal at
+        # all, and it writes nothing.
         from sitewise.services import v7_question_selection as selection
         scope_binding=requests[0][0].binding
-        selection.reset_confirmed_pool(engine,actor_id=actor_id,assessment_id=assessment_id,
-            revision=scope_binding.revision,confirmation_id=scope_binding.confirmation_id,
-            context_packet_hash=scope_binding.bcb_fingerprint,
+        previous_pool_retirement=selection.reset_confirmed_pool(engine,actor_id=actor_id,
+            assessment_id=assessment_id,revision=scope_binding.revision,
+            confirmation_id=scope_binding.confirmation_id,
+            context_packet_hash=scope_binding.bcb_fingerprint,dry_run=True,
             rationale=('Full Question Generation regeneration: the previous active confirmed '
                        'pool is retired and the newly generated questions must be confirmed.'))
+        previous_pool_retirement['applied']=False
+    def retire_previous_pool_once():
+        """Withdraw the previous selection, but only once this campaign is real.
+
+        Called after every round that persisted at least one question, so the
+        replacement generation and the retirement of its predecessor become one
+        transition. A campaign that persists nothing leaves the previous pool
+        exactly as it was.
+        """
+        if previous_pool_retirement is None or previous_pool_retirement['applied'] or not persisted:
+            return
+        try:
+            applied=selection.reset_confirmed_pool(engine,actor_id=actor_id,
+                assessment_id=assessment_id,revision=scope_binding.revision,
+                confirmation_id=scope_binding.confirmation_id,
+                context_packet_hash=scope_binding.bcb_fingerprint,
+                rationale=('Full Question Generation regeneration: the previous active confirmed '
+                           'pool is retired and the newly generated questions must be confirmed.'))
+        except WorkflowHeld as exc:
+            # The binding moved while the campaign ran. The new generation is
+            # still authoritative for the pool (selection is scope-filtered), so
+            # the campaign's questions are not discarded; the unretired events
+            # are reported instead of being silently swallowed.
+            previous_pool_retirement.update(applied=True,retirement_refused=getattr(exc,'code',str(exc)))
+            return
+        previous_pool_retirement.update(applied,applied=True)
     root.mkdir(parents=True,exist_ok=False)
     def save(path,value):
         path.write_text(json.dumps(value,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
@@ -903,6 +940,10 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
                 'detail':'The execution consent for this round is no longer valid.',
                 'remaining_after':dict(remaining_by_objective(requested_by_objective,persisted_by_objective))})
             break
+        # The replacement generation now exists, so retiring its predecessor's
+        # confirmed selection is no longer a premature withdrawal. No-op on a
+        # round that persisted nothing, and after the first application.
+        retire_previous_pool_once()
         account=campaign_accounting(requested_round,held_round,results,plan_rows,finished=True)
         for outcome in account['outcomes']:
             if outcome['outcome']=='SUCCESSFULLY_PERSISTED':
@@ -982,6 +1023,9 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         'generated_count':len(all_questions),'shortfall':max(0,quantity-len(all_questions)),
         'questions':all_questions,'results':all_results,
         'held_objectives':held,'persisted_question_ids':persisted,'rounds':rounds,
+        # Evidence that activating this generation and retiring its predecessor
+        # were one transition: ``applied`` is false when nothing was persisted.
+        'previous_pool_retirement':previous_pool_retirement,
         'maximum_recovery_rounds':max_rounds,'execution':execution,'fielding_authorized':False}
     summary['accounting']=campaign_totals(quantity,rounds,held)
     summary['performance']=performance(all_results,wall_seconds=execution['total_seconds'])

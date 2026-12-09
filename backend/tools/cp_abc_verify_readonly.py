@@ -42,15 +42,15 @@ def main():
             item['note']='Readable TOC does not verify every data block or prove dump completion.'
         except Exception as exc:item['toc_error']=safe_error(exc)
         result['backup_files'].append(item)
-    raw=settings.routing_database_url.get_secret_value()
-    result['routing_configuration']={'dsn_present':bool(raw),'expected_database':settings.routing_expected_database,
-        'expected_port':settings.routing_expected_port}
-    if raw:
-        try:
-            u=make_url(raw)
-            result['routing_configuration'].update(driver=u.drivername,host=u.host,port=u.port,
-                database=u.database,username=u.username,password_present=bool(u.password))
-        except Exception:result['routing_configuration']['parse_status']='INVALID'
+    from sitewise.db.routing_session import routing_target
+    try:
+        target=make_url(routing_target())
+        result['routing_configuration']={'source':'DATABASE_URL','driver':target.drivername,
+            'host':target.host,'port':target.port,'database':target.database,
+            'username':target.username,'password_present':bool(target.password),
+            'separate_dsn_configured':False}
+    except Exception as exc:
+        result['routing_configuration']={'source':'DATABASE_URL','resolve_error':safe_error(exc)}
     engine=None
     try:
         u=make_url(settings.database_url)

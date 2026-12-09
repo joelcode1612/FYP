@@ -4,9 +4,13 @@ import 'stage5_composed_questionnaire.dart';
 /// Presentation of recorded mappings, never a scientific coverage evaluator.
 String canonicalMappingId(String id) {
   final value = id.trim();
-  return RegExp(r'^O[1-6]$').hasMatch(value)
-      ? 'O0${value.substring(1)}'
-      : value;
+  if (RegExp(r'^O[1-6]$').hasMatch(value)) {
+    return 'O0${value.substring(1)}';
+  }
+  if (RegExp(r'^AO[1-7]$').hasMatch(value)) {
+    return 'AO0${value.substring(2)}';
+  }
+  return value;
 }
 
 /// The research-objective category of one composed item.
@@ -29,6 +33,9 @@ bool _isPermanentObjectiveId(String id) =>
 
 bool _isAdditionalRegistryId(String id) =>
     RegExp(r'^AO0?[1-7]$').hasMatch(id);
+
+bool _isAdditionalIdentity(String id) =>
+    _isAdditionalRegistryId(id) || id.startsWith('proposal:');
 
 Set<String> _approvedAdditionalIds(List<Map<String, dynamic>> scope) => {
   for (final row in scope)
@@ -58,7 +65,7 @@ Stage5ObjectiveClassification classifyStage5Objective(
       id,
     );
   }
-  if (id.isEmpty || (!_isAdditionalRegistryId(id) && !id.startsWith('proposal:'))) {
+  if (id.isEmpty || !_isAdditionalIdentity(id)) {
     return Stage5ObjectiveClassification(Stage5ObjectiveCategory.unmapped, id);
   }
   if (!scopeVerified) {
@@ -174,8 +181,10 @@ final class Stage5ObjectiveMapping {
       final id = canonicalMappingId('${objective['objective_id'] ?? ''}');
       // Canonical readback already enforces current admission/applicability.
       // Generation readiness is separate and must not remove approved scope.
-      if (RegExp(r'^AO0?[1-7]$').hasMatch(id) && objective['approved'] == true) {
-        names[id] = '${objective['name'] ?? id}';
+      if (_scopeVerified && _isAdditionalIdentity(id) &&
+          objective['approved'] == true) {
+        final name = objective['name'];
+        names[id] = name is String && name.trim().isNotEmpty ? name : id;
       }
     }
     rows = [

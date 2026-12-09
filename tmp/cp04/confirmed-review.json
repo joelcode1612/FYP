@@ -1,0 +1,1 @@
+{"detail":[{"type":"missing","loc":["query","confirmation_id"],"msg":"Field required","input":null},{"type":"missing","loc":["query","expected_revision"],"msg":"Field required","input":null}]}

@@ -177,11 +177,19 @@ Optional, feature-specific:
 | `GOOGLE_MAPS_API_KEY` | Address preview and static maps degrade; geocoding is unavailable. |
 | `TOKENHARBOR_API_KEY` | Every cloud-LLM dispatch path holds with `PROVIDER_NOT_CONFIGURED`. Configuring a key authorises spend against it. |
 | `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Mobile Google Sign-In is unavailable; the generated mobile config still builds. |
-| `EE01_DATABASE_URL`, `ROUTING_DATABASE_URL`, `EXPLANATION_STORE_DATABASE_URL`, `CQ_*_DATABASE_URL`, `PROJECT1_*_DATABASE_URL` | The matching research feature holds with a named 503 / HELD code. These are deliberately off by default. |
+| `EE01_DATABASE_URL`, `EXPLANATION_STORE_DATABASE_URL`, `CQ_*_DATABASE_URL`, `PROJECT1_*_DATABASE_URL` | The matching research feature holds with a named 503 / HELD code. These are deliberately off by default. |
 | `SITEWISE_AGE_RASTER_DIR`, `SITEWISE_POPULATION_RASTER`, `SITEWISE_PU_GAP_DATA_ROOT` | The affected enrichment category reports "unavailable: not configured". |
 
 `GOOGLE_API_KEY` is obsolete: no application module reads it. It is retained in
 the template only so an existing local `.env` keeps loading.
+
+Adaptive Routing, Adaptive Design and EGD-CS have no database variable of their
+own. They write to `DATABASE_URL` and assume the restricted `sitewise_e2e`
+principal for the duration of each transaction (`SET LOCAL ROLE`), so row-level
+security applies to the effective principal rather than the login. The former
+`ROUTING_DATABASE_URL`, `ROUTING_EXPECTED_DATABASE` and `ROUTING_EXPECTED_PORT`
+variables are refused at startup with a "delete the line" message if an old
+`.env` still carries them.
 
 ### 6.2 Generated configuration
 

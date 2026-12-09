@@ -92,7 +92,7 @@ def assemble(session,engine,*,actor_id,assessment_id,expected_revision,include_e
             row,authority=eligible[0];selected[q.question_id]=validate_design_candidate(row['payload'],context,row['decision']);authority_ids.append(authority)
     if blockers:return {'ready':False,'blockers':blockers,'bundle':None}
     adopted=(_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision,
-        routing_adoption_ids=authority_ids) if include_execution_policy else None)
+        engine=engine,routing_adoption_ids=authority_ids) if include_execution_policy else None)
     try:design=compile_confirmed_pool_design(context,list(selected.values()),revision=expected_revision,
         ready_set_policy=adopted['policy'] if adopted else None,
         terminal_policies=adopted['compiled_terminal_policies'] if adopted else ())
@@ -250,15 +250,26 @@ def derive_default_execution_policy(session, engine, *, actor_id, assessment_id,
             'review_required':True,'adopted':False,'publication_authorized':False}
 
 
-def _generation_scope_id(session, *, actor_id, assessment_id):
-    """The active QG generation scope, from the same authority the pool uses."""
+def _generation_scope_id(engine, *, actor_id, assessment_id):
+    """The active QG generation scope, from the same authority the pool uses.
+
+    Read through the M2 engine, never through ``session``. The routing session is
+    deliberately restricted to ``project1.routing_design_*``; asking it about QG
+    campaign history raises ``permission denied for table m2_qg_authorizations``
+    and surfaces as a 503 storage error. Scope is an M2 fact, so it is read with
+    M2 credentials, exactly as ``routing_pool_integration.generation_scope_id_for``
+    already does.
+    """
     from sitewise.services.qg_generation_scope import active_generation
-    scope=active_generation(session,actor_id=actor_id,assessment_id=assessment_id)
+    from sitewise.services.qg_v7_generation import _bind
+    with engine.connect() as conn:
+        _bind(conn, actor_id)
+        scope=active_generation(conn,actor_id=actor_id,assessment_id=assessment_id)
     return scope['scope_id'] if scope else None
 
 
-def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,routing_adoption_ids=None,
-                              strict=True):
+def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,engine,
+                              routing_adoption_ids=None,strict=True):
     """Read an explicitly adopted future policy from the existing event ledger.
 
     No event is manufactured here. Absence preserves legacy mode; malformed or
@@ -284,7 +295,7 @@ def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,
     # preparation yet. Scope-mismatched authority therefore reads as absent,
     # while authority adopted inside *this* generation keeps the strict binding
     # checks below, so genuine incompatibility is still refused.
-    current_scope=_generation_scope_id(session,actor_id=actor_id,assessment_id=assessment_id)
+    current_scope=_generation_scope_id(engine,actor_id=actor_id,assessment_id=assessment_id)
     stored_scope=detail.get('generation_scope_id')
     if current_scope and stored_scope and str(stored_scope)!=str(current_scope):return None
     versions={q.question_id:q.question_version for q in context.questions}
@@ -328,7 +339,8 @@ def _adopted_execution_policy(session,context,actor_id,assessment_id,revision,*,
 def execution_contract_readiness(session,engine,*,actor_id,assessment_id,expected_revision):
     """Owner-scoped Stage 5 status; never adopts, publishes or calls a model."""
     context,pool=_pool(engine,actor_id,assessment_id,expected_revision,allow_empty=True)
-    adopted=_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision) if context else None
+    adopted=_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision,
+        engine=engine) if context else None
     questions=context.questions if context else ()
     routing_blockers=[]
     if adopted:
@@ -446,7 +458,8 @@ def adopt_execution_policy(session,engine,*,actor_id,assessment_id,expected_revi
         expected_revision=expected_revision,policy=manifest['policy'],terminal_policies=manifest['terminal_policies'],receipt=receipt,
         record_preparation=False)
     if refreshed['manifest_sha256']!=manifest_sha256:raise WorkflowHeld('AR_EGD_POLICY_DRAFT_BINDING_INVALID')
-    prior=_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision,strict=False)
+    prior=_adopted_execution_policy(session,context,actor_id,assessment_id,expected_revision,
+        engine=engine,strict=False)
     if prior and prior.get('manifest_sha256')==manifest_sha256:
         return {'adopted':True,'already_adopted':True,'event_id':prior['event_id'],'publication_authorized':False}
     catalogue_id=_policy_event(session,assessment_id=assessment_id,actor_id=actor_id,receipt=receipt,
@@ -458,7 +471,10 @@ def adopt_execution_policy(session,engine,*,actor_id,assessment_id,expected_revi
         detail={**manifest,'event_kind':'EGD_EXECUTION_POLICY_ADOPTED',
             'manifest_sha256':manifest_sha256,'evidence_catalogue_adoption_ids':[catalogue_id],
             # Sibling of the manifest, so the stored manifest digest is unchanged.
-            'generation_scope_id':_generation_scope_id(session,actor_id=actor_id,
-                assessment_id=assessment_id)})
+            # Provenance only: when no M2 engine is supplied the adoption is
+            # recorded unstamped, which the reader already treats as a legacy
+            # artifact rather than as authority for the current generation.
+            'generation_scope_id':(_generation_scope_id(engine,actor_id=actor_id,
+                assessment_id=assessment_id) if engine is not None else None)})
     return {'adopted':True,'event_id':ident,'evidence_catalogue_adoption_id':catalogue_id,
         'manifest_sha256':manifest_sha256,'historical_releases_changed':False,'publication_authorized':False}

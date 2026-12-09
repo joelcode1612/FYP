@@ -343,3 +343,9 @@ backend/var/
 !/backend/tests/test_dynamic_progress_composition.py
 !/backend/tests/project1/test_explanation_context.py
 !/backend/tests/test_objective_evidence_guard.py
+
+# QG generation-scope isolation: the phantom-column regression and the one
+# active-generation scope (full regeneration vs targeted retry, superseded vs
+# outdated adaptive artifacts).
+!/backend/tests/test_generation_scope_isolation.py
+!/backend/tests/test_qg_generation_scope_supersession.py

@@ -727,6 +727,7 @@
    finished". */
 .s4d .s4d-ar__badge--done { background: #eff6ff; border-color: #93c5fd; color: var(--blue); }
 .s4d .s4d-ar__badge--fail { background: #fef3f2; border-color: #fda29b; color: #b42318; }
+
 .s4d .s4d-ar__gate,
 .s4d .s4d-ar__errors,
 .s4d .s4d-ar__grant,
@@ -735,11 +736,22 @@
   margin: 14px 0; padding: 12px 14px; border-radius: 8px;
   border: 1px solid var(--line); background: #f8fafc; overflow-wrap: anywhere;
 }
-.s4d .s4d-ar__gate { border-left: 4px solid #d97706; background: #fffbeb; }
-.s4d .s4d-ar__errors { border-left: 4px solid #b91c1c; background: #fff5f5; }
+.s4d .s4d-ar__gate {
+  border-color: var(--asw-action-border, #bfdbfe);
+  border-left: 4px solid var(--asw-action, #1744bf);
+  background: var(--asw-action-soft, #edf3ff);
+  color: var(--asw-ink, #182235);
+}
+.s4d .s4d-ar__errors {
+  border-color: var(--asw-border-strong, #cbd5e1);
+  border-left: 4px solid var(--asw-faint, #5b6b85);
+  background: var(--asw-soft, #f7f9fd);
+  color: var(--asw-ink, #182235);
+}
 .s4d .s4d-ar__grant { border-left: 4px solid var(--blue); background: #f5f8ff; }
 .s4d .s4d-ar__blockers { border-left: 4px solid #d97706; background: #fffbeb; }
 .s4d .s4d-ar__blockers p { margin: 5px 0 0; font-size: 13px; }
+
 .s4d .s4d-ar__stage {
   margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
 }

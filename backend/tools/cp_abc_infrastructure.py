@@ -11,7 +11,6 @@ import json
 import os
 from pathlib import Path
 import re
-import secrets
 import subprocess
 import sys
 import time
@@ -200,30 +199,19 @@ def apply_file(raw, key):
 
 
 def configure(u, admin, result):
-    password = secrets.token_urlsafe(36)
-    raw = u.set(username='sitewise_routing_connector',password=password).render_as_string(hide_password=False)
-    envfile = ROOT/'backend/.env'
-    values = {'ROUTING_DATABASE_URL':raw,'ROUTING_EXPECTED_DATABASE':'Final_Location_Analysis','ROUTING_EXPECTED_PORT':'5432'}
-    lines = envfile.read_text(encoding='utf-8').splitlines()
-    found = set()
-    for i,line in enumerate(lines):
-        key = line.split('=',1)[0].strip()
-        if key in values:
-            require(key not in found,'DUPLICATE_ROUTING_ENV_KEY')
-            lines[i] = key+'='+values[key];found.add(key)
-    lines += [k+'='+v for k,v in values.items() if k not in found]
-    temp = envfile.with_suffix('.env.abc.tmp')
-    # Save secret before enabling login; never leave an enabled unknown password.
-    with temp.open('x',encoding='utf-8') as f:
-        f.write('\n'.join(lines)+'\n');f.flush();os.fsync(f.fileno())
-    with admin.begin() as c:
-        c.exec_driver_sql('ALTER ROLE sitewise_routing_connector PASSWORD %s', (password,))
-    os.replace(temp,envfile)
-    with admin.begin() as c:c.exec_driver_sql('ALTER ROLE sitewise_routing_connector LOGIN')
-    settings.routing_database_url = type(settings.routing_database_url)(raw)
-    settings.routing_expected_database = 'Final_Location_Analysis'
-    settings.routing_expected_port = 5432
-    result['private_configuration_written'] = True
+    """No private routing configuration exists to write any more.
+
+    Routing persists to DATABASE_URL and assumes the restricted ``sitewise_e2e``
+    principal per transaction, so the separate connector DSN, its expected
+    database and its expected port were removed. The historical
+    ``sitewise_routing_connector`` login is left in place rather than dropped:
+    removing a database principal is a separate destructive decision, and
+    nothing in the application reads it.
+    """
+    result['private_configuration_written'] = False
+    result['private_configuration_note'] = (
+        'Routing uses DATABASE_URL with SET LOCAL ROLE sitewise_e2e; '
+        'no routing DSN is written and no environment file is modified.')
 
 
 def verify(result):
@@ -232,7 +220,11 @@ def verify(result):
     with routing_session_for(OWNER,write=True) as s:
         identity(s)
         row = s.execute(text("SELECT session_user,current_user,current_setting('project1.actor_id'),pg_backend_pid()" )).one()
-        require(row[:3] == ('sitewise_routing_connector','sitewise_e2e',OWNER),'SCOPED_IDENTITY_MISMATCH')
+        # The effective principal is what row-level security is evaluated
+        # against, and it is the guarantee this tool exists to check. The login
+        # is now DATABASE_URL's own login, so asserting its name would assert
+        # the retired architecture instead of the protection.
+        require(row[1] == 'sitewise_e2e' and row[2] == OWNER,'SCOPED_IDENTITY_MISMATCH')
         result['restricted_identity'] = {'login':row[0],'role':row[1],'actor':row[2]}
         result['routing_principal_attributes']=[dict(x) for x in s.execute(text('''SELECT rolname,
             rolcanlogin,rolsuper,rolbypassrls,rolcreatedb,rolcreaterole,rolinherit,rolreplication

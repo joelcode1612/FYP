@@ -137,33 +137,54 @@ def get_cq_engine():
 
 
 def get_publication_engine():
-    """Engine for the publication principal, and only for it.
+    """Engine for the publication principal.
 
-    Stricter than ``get_cq_engine`` on purpose: there is no fallback. A
-    publication that silently ran as the M2 runtime, the EE-01 runtime or the
-    application login would defeat the separation the principal exists to
-    provide, and the failure would be invisible -- the write would succeed and
-    only the privilege audit would notice. So the DSN must name
-    ``p1_cq_publisher`` **and** the declared database, or this refuses.
+    The *principal* is the security boundary, not the login: every publication
+    transaction is switched to ``p1_cq_publisher`` by ``_bind_principal``
+    (``PostgresCqStore.open(..., role=PUBLICATION_ROLE)``) and the effective
+    role is verified there, including a refusal of any superuser or BYPASSRLS
+    principal. That is what keeps publishing physically unable to touch
+    respondent evidence, and it is unchanged.
 
-    Refusals are 503 rather than 500: an unconfigured publication path is a
+    What was redundant was the *target*. A separate DSN could only ever repeat
+    ``DATABASE_URL``, and when it was unset -- the normal local state -- the
+    endpoint refused with ``CQ_PUBLICATION_TARGET_UNVERIFIED`` even though the
+    role existed and the database was the same one. So:
+
+    * a configured ``CQ_PUBLICATION_DATABASE_URL`` is still validated exactly as
+      before and used, for deployments that genuinely publish through a
+      separate login;
+    * otherwise the authoritative ``DATABASE_URL`` is used and the principal is
+      assumed per transaction. Nothing is assumed about *authority*: if the role
+      cannot be assumed, the binding refuses with
+      ``CQ_RESTRICTED_PRINCIPAL_REQUIRED`` rather than writing as the wrong
+      principal.
+
+    Refusals are 503 rather than 500: an unusable publication path is a
     deployment state, not a bug in the request.
     """
     raw = settings.cq_publication_database_url.get_secret_value()
-    if not raw:
-        raise CqRefused('CQ_PUBLICATION_TARGET_UNVERIFIED', 503)
+    if raw:
+        try:
+            url = make_url(raw)
+        except (ValueError, TypeError):
+            raise CqRefused('CQ_PUBLICATION_TARGET_UNVERIFIED', 503) from None
+        expected = settings.cq_publication_expected_database
+        if (url.drivername != 'postgresql+psycopg2'
+                or not url.database
+                or url.username != PUBLICATION_ROLE
+                or not expected
+                or url.database != expected):
+            raise CqRefused('CQ_PUBLICATION_TARGET_UNVERIFIED', 503)
+        return _cq_engine(raw)
+    from sitewise.db.targets import verified_research_url
+
     try:
-        url = make_url(raw)
+        verified_research_url(settings.database_url)
     except (ValueError, TypeError):
         raise CqRefused('CQ_PUBLICATION_TARGET_UNVERIFIED', 503) from None
-    expected = settings.cq_publication_expected_database
-    if (url.drivername != 'postgresql+psycopg2'
-            or not url.database
-            or url.username != PUBLICATION_ROLE
-            or not expected
-            or url.database != expected):
-        raise CqRefused('CQ_PUBLICATION_TARGET_UNVERIFIED', 503)
-    return _cq_engine(raw)
+    from sitewise.db.m2_session import get_m2_engine
+    return get_m2_engine()
 
 
 def bind_cq_principal(connection, actor_id):

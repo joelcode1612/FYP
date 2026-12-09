@@ -430,6 +430,20 @@ def _assessment_authorizations(conn, *, actor_id, assessment_id):
     """), {'a': str(assessment_id), 'u': str(actor_id)}).mappings().all()
 
 
+def _has_persisted_questions(conn, *, assessment_id, authorization_ids):
+    if not authorization_ids:
+        return False
+    statement = text("""
+        SELECT 1
+          FROM public.m2_qg_v7_questions q
+          JOIN public.m2_qg_v7_runs r ON r.run_id = q.run_id
+         WHERE q.assessment_id = :a AND r.qg_authorization_id IN :ids
+         LIMIT 1
+    """).bindparams(bindparam('ids', expanding=True))
+    return conn.execute(statement, {'a': str(assessment_id),
+                                    'ids': list(authorization_ids)}).first() is not None
+
+
 def active_generation(conn, *, actor_id, assessment_id):
     """The one active generation scope, or ``None`` when none is recorded.
 
@@ -440,9 +454,12 @@ def active_generation(conn, *, actor_id, assessment_id):
     A full regeneration opens its own campaign, so its ``scope_id`` differs from
     every earlier one and the newest campaign group *is* the active generation.
     A targeted retry joins the parent's ``scope_id`` and therefore keeps the
-    questions it did not ask for. This is the same grouping ``read`` reports as
-    the cumulative account, so the dashboard and the question scope cannot
-    disagree about which attempt is current.
+    questions it did not ask for.
+
+    A campaign that persisted no question did not establish a generation: an
+    attempt that was refused, failed or is still running must not retroactively
+    erase the questions of the generation before it. Only a group that actually
+    produced questions can supersede an earlier one.
     """
     root = _root(assessment_id)
     if not root.is_dir():
@@ -452,11 +469,32 @@ def active_generation(conn, *, actor_id, assessment_id):
     campaigns = _campaigns(root, rows, None, None)
     if not campaigns:
         return None
-    scope = compute(campaigns, persisted_by_authorization={})
-    members = set(scope['campaign_ids'])
-    scope['authorization_ids'] = sorted(
-        {i for c in campaigns if c['campaign_id'] in members for i in c['ids']})
-    return scope
+    order = {c['campaign_id']: index for index, c in enumerate(campaigns)}
+    groups: dict[str, list] = {}
+    for campaign in campaigns:
+        groups.setdefault(campaign['scope_id'], []).append(campaign)
+    ordered = sorted(groups.items(),
+                     key=lambda item: max(order[m['campaign_id']] for m in item[1]),
+                     reverse=True)
+    chosen = None
+    for scope_id, members in ordered:
+        ids = sorted({i for m in members for i in m['ids']})
+        if _has_persisted_questions(conn, assessment_id=assessment_id,
+                                    authorization_ids=ids):
+            chosen = (scope_id, members, ids)
+            break
+    if chosen is None:
+        scope_id, members = ordered[0]
+        chosen = (scope_id, members, sorted({i for m in members for i in m['ids']}))
+    scope_id, members, ids = chosen
+    return {'scope_id': scope_id,
+            'active_campaign_id': members[-1]['campaign_id'],
+            'campaign_ids': [m['campaign_id'] for m in members],
+            'authorization_ids': ids,
+            'campaign_kind': MANUAL_RECOVERY if any(
+                m['kind'] == MANUAL_RECOVERY for m in members) else INITIAL,
+            'manual_recovery_campaigns': sum(
+                1 for m in members if m['kind'] == MANUAL_RECOVERY)}
 
 
 def active_question_ids(conn, *, actor_id, assessment_id):
