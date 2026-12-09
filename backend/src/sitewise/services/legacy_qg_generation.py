@@ -709,8 +709,19 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
                 source.execution_limits={**limits,'maximum_concurrency':max(1,min(10,len(round_requests)))}
                 if str(confirmation_id)!=p['confirmation_id'] or str(context_id)!=p['context_id']:
                     raise WorkflowHeld('LEGACY_QG_CONTEXT_MISMATCH')
+                # The configured identity policy must reach this adapter. It was
+                # omitted here, so the deployment's documented tolerance for the
+                # free-tier alias never applied to the QG dispatch path: every
+                # call to ``deepseek-v4.1-flash:free`` was answered by
+                # ``deepseek-v4.1-flash`` and refused as PROVIDER_MODEL_MISMATCH
+                # before the body was persisted. Measured live on
+                # fa3f8b7b-92df-45bb-9a38-e58e0764e40b: five slots, five
+                # refusals, zero questions. The sibling V7 path and ``qg_live``
+                # already pass it; this was the one construction site that did
+                # not, which is why the defect only appeared on real execution.
                 adapter=provider.TokenHarbor(config.settings.tokenharbor_api_key,enabled=True,model=model,
                     structured_mode=config.settings.tokenharbor_structured_mode,timeout=source.execution_limits['timeout_seconds'],
+                    identity_exception=config.settings.tokenharbor_model_identity_exception,
                     max_tokens=source.execution_limits['maximum_output_tokens'])
                 messages=prompt.messages(source.payload,CompactFixedOptionCandidate.model_json_schema())
                 payload=adapter.prepare_payload(messages,CompactFixedOptionCandidate)

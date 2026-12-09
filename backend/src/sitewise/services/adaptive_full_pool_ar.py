@@ -318,7 +318,19 @@ def _semantic_prerequisite(follow: dict, primaries: dict[str, dict]) -> dict:
     target = set(_tokens(_follow_text(follow)))
     scored: list[dict] = []
     for source_id, primary in primaries.items():
-        if _role(primary) != 'PRIMARY':
+        # A follow-up may never be its own source. The guard used to test for
+        # role == 'PRIMARY', but no pool item ever carries that role: the
+        # declared vocabulary is INDEPENDENT / CONDITIONAL_FOLLOW_UP, and
+        # ``primaries`` above is already built as "everything that is not a
+        # follow-up". The condition therefore skipped every candidate it was
+        # handed, ``scored`` stayed empty, and any pool containing a genuine
+        # conditional follow-up failed with
+        # AR_APPLICATION_PREREQUISITE_SOURCE_NOT_FOUND even though the matching
+        # primary was present. Measured on fa3f8b7b-92df-45bb-9a38-e58e0764e40b:
+        # O05 is a follow-up whose target population names "Dine-in, Takeaway"
+        # and O04 is an INDEPENDENT question whose substantive codes are exactly
+        # DINE_IN and TAKEAWAY.
+        if _role(primary) == 'CONDITIONAL_FOLLOW_UP':
             continue
         question = primary.get('v7_question') or {}
         options = [option for option in question.get('options', [])

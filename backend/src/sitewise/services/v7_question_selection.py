@@ -292,8 +292,17 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
                   if str(r['question_row_id'])==str(row_id)),None)
         if row is None: raise WorkflowHeld('V7_QUESTION_NOT_FOUND')
         req=requirements(conn,actor_id=actor_id,assessment_id=assessment_id)
-        if action!='DESELECT' and reasons(row,source,p,conn,req.get(row['objective_id']),confirmation=action=='CONFIRM'):
-            raise WorkflowHeld('V7_QUESTION_NOT_ELIGIBLE: '+ '; '.join(compatibility(row,source,p,conn)['reasons']))
+        blockers=reasons(row,source,p,conn,req.get(row['objective_id']),confirmation=action=='CONFIRM')
+        if action!='DESELECT' and blockers:
+            # Report the predicates that actually refused this question. The
+            # message used to join ``compatibility()['reasons']`` instead, which
+            # is a *different* list: a question that was perfectly compatible but
+            # not yet approved refused with an empty reason after the colon, so
+            # the owner saw "V7_QUESTION_NOT_ELIGIBLE: " and nothing else. The
+            # detail carries the same codes machine-readably.
+            raise WorkflowHeld('V7_QUESTION_NOT_ELIGIBLE: '+'; '.join(blockers),
+                               detail={'reasons':list(blockers),
+                                       'question_state':row.get('state')})
         codes=list(dict.fromkeys(expected_option_codes))
         body=GeneratedQuestion.model_validate(row['question_json'])
         if action!='DESELECT' and (not codes or not set(codes)<= {o.code for o in body.options}

@@ -367,6 +367,21 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         same_campaign_envelope=len(calls)
         targeted_envelope=reserved+len(calls)
         ceiling=recovery_acknowledgement.get('cumulative_dispatch_ceiling')
+        if inherited_acknowledgement:
+            # An inherited decision was made about an earlier plan, so its ceiling
+            # is that plan's envelope and can never equal one derived here. The
+            # two rules then contradict each other and every later campaign on the
+            # assessment died with QG_RECOVERY_ACK_CEILING_MISMATCH — measured on
+            # fa3f8b7b-92df-45bb-9a38-e58e0764e40b, where the first recovery
+            # succeeded and the next campaign could not be prepared at all.
+            # The ceiling exists to stop a *caller-supplied* number over-reaching;
+            # an inherited one is server-derived, so it is re-derived for this plan
+            # instead of being validated against it. Capacity was already checked
+            # before inheriting, and the granted slot count is still exactly the
+            # rows ``grant`` inserts, so this widens bookkeeping, not authority.
+            ceiling=targeted_envelope
+            recovery_acknowledgement=dict(recovery_acknowledgement,
+                                          cumulative_dispatch_ceiling=ceiling)
         if ceiling is None:
             # A preview cannot know the plan length before the plan is computed,
             # so requiring the ceiling as an input made the recovery path
