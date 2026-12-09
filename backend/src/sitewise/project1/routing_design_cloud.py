@@ -368,21 +368,33 @@ class RoutingDesignDispatcher:
         # call_id and therefore another request id.
         request_id = f'{call_id}:{prompt_body["prompt_sha256"]}'
 
-        # Consume before the socket. A crash after this point spends the attempt.
-        slot = budget.reserve(self.budget_path, BUDGET_SCENARIO,
-                              request_id=request_id)
-        self._mark_consumed(call_id)
-
         output_type = BoundResponseSchema(context)
+        # The schema the model is held to is the schema the digest covers. The
+        # adaptive packet narrows it (proposal ceiling, abstention reasons), and a
+        # digest taken over a different schema would describe a request that was
+        # never sent. For the legacy prompt the two are identical.
+        wire_schema = prompt_body.get('response_schema') or output_type.model_json_schema()
         # ``max_tokens`` is part of the request identity. R4-01 was truncated at
         # the deployment default of 4,000 because contract 1.2's required prose
         # fields outgrew it; two records that differ only in the ceiling are
         # different requests, and a digest that omitted it would let a call
         # approved at one ceiling be compared against a run made at another.
+        #
+        # Built before the reservation on purpose: a body that cannot be
+        # serialised is not a request, and a spent attempt must mean the socket
+        # may have been reached. The adaptive packet once reached this line
+        # without ``messages`` and consumed a consented attempt without leaving
+        # the process, which made an unmade call look like an unknown outcome.
         request_sha = digest({'messages': prompt_body['messages'], 'model': MODEL,
-                              'schema': output_type.model_json_schema(),
+                              'schema': wire_schema,
                               'mode': self.provider.mode,
                               'max_tokens': self.provider.effective_max_tokens()})
+
+        # Consume before the socket. A crash after this point spends the attempt.
+        slot = budget.reserve(self.budget_path, BUDGET_SCENARIO,
+                              request_id=request_id)
+        self._mark_consumed(call_id)
+
         started = time.monotonic()
         record = {
             'call_id': call_id,
@@ -430,12 +442,14 @@ class RoutingDesignDispatcher:
                 raw_path=self.evidence_path.with_suffix('.provider.json')
                 raw_path.parent.mkdir(parents=True,exist_ok=True)
                 self.provider.evidence_path=raw_path
-                raw=self.provider.complete(prompt_body['messages'],output_type)
+                raw=self.provider.complete(prompt_body['messages'],output_type,
+                                          schema=wire_schema)
                 envelope=json.loads(raw_path.read_text(encoding='utf-8'))
                 record['raw_response']=(envelope.get('choices') or [{}])[0].get('message',{}).get('content')
             else:
                 with _capture_content() as box:
-                    raw = self.provider.complete(prompt_body['messages'], output_type)
+                    raw = self.provider.complete(prompt_body['messages'], output_type,
+                                                 schema=wire_schema)
                 record['raw_response'] = box.get('content')
             record['parsed_response'] = raw
             record['validation'] = {'result': 'PARSED'}

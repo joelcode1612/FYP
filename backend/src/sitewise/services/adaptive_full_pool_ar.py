@@ -525,13 +525,36 @@ def build_application_context(pool: dict) -> tuple[object, list[DerivedBooleanFa
     return build_confirmed_pool_context(pool, facts), facts
 
 
+def application_pool_context(pool: dict):
+    """The exact ``DesignContext`` the adaptive packet is built from.
+
+    The packet does not use the context as ``build_application_context`` returns
+    it: raw option-code facts are not executable condition inputs, so the fact map
+    is replaced by the server-owned derived facts. That replacement changes the
+    context digest, and the digest is the identity every dispatched candidate is
+    bound to. Building the context in this shape in one place means the dispatch
+    side and the disposition side cannot disagree about which context a candidate
+    belongs to — they previously did, so every candidate compared as stale.
+
+    Returns ``(context, facts)`` where ``facts`` is the derived fact list.
+    """
+    facts, _metadata = derive_application_derived_facts(pool)
+    context, _ = build_application_context(pool)
+    context.facts = {}
+    for fact in facts:
+        spec = context_spec(fact)
+        context.facts[fact.fact_id] = FactSpec(
+            fact.fact_id, 'BOOLEAN', fact.source_question_id,
+            tuple(spec['domain']), spec['description'])
+    return context, facts
+
+
 def build_application_full_pool_prompt(pool: dict, *,
                                        strict_dependencies: bool = True) -> dict:
     """Build one complete-pool AR packet from current application state."""
     _assert_pool(pool)
     facts, metadata = derive_application_derived_facts(pool)
     plan = _attach_fact_blueprints(build_application_plan(pool), metadata)
-    context, _ = build_application_context(pool)
     # A confirmed pool whose measurements are all independent is a legitimate
     # scientific outcome, not a contract failure. Refusing here made the whole
     # adaptive path unreachable for such a pool, while the classifier already
@@ -539,15 +562,7 @@ def build_application_full_pool_prompt(pool: dict, *,
     # still built, with an empty fact set, so validation has nothing to accept
     # and the only admissible disposition is a declared independence.
     no_conditional = not facts
-    # In this governed packet raw option-code facts are visible under questions
-    # but are not executable condition inputs. Only server-owned derived facts
-    # may be used by AR.
-    context.facts = {}
-    for fact in facts:
-        spec = context_spec(fact)
-        context.facts[fact.fact_id] = FactSpec(
-            fact.fact_id, 'BOOLEAN', fact.source_question_id,
-            tuple(spec['domain']), spec['description'])
+    context, _facts = application_pool_context(pool)
     base = dict(build_base_prompt(context))
     canonical = base['context']
     provider = _compact_ar_context(canonical)
@@ -602,10 +617,55 @@ def build_application_full_pool_prompt(pool: dict, *,
     }
 
 
+def classifier_view(ar_record: dict) -> dict:
+    """Present an AR record in the one shape the classifier reads.
+
+    Two dispatchers can produce the same contract. The application dispatcher
+    returns ``outcome`` plus ``parsed.proposals`` already carrying ``validation``;
+    the confirmed-pool dispatcher returns ``parsed_response`` plus a separate
+    per-candidate ``structural_validation`` list. The classifier speaks the first
+    vocabulary only, so the translation belongs here rather than in the
+    classifier, which must stay the single place that decides a category.
+
+    Reading a dispatcher record without this translation made a correct pair of
+    accepted conditional proposals look like an empty response, and the pool was
+    classified MISSING_CONDITIONAL_MEASUREMENT with a targeted-regeneration
+    recovery that would have discarded valid routing.
+    """
+    if not isinstance(ar_record, dict) or ar_record.get('parsed') is not None:
+        return ar_record or {}
+    parsed_response = ar_record.get('parsed_response')
+    validation = ar_record.get('validation') or {}
+    if not isinstance(parsed_response, dict):
+        # A dispatch that never produced a parsed answer is a failure, not an empty
+        # response. Without this, a transport or schema failure was classified as a
+        # missing measurement and routed into regeneration of a valid pool.
+        if validation.get('result') == 'FAIL':
+            return {**ar_record,
+                    'outcome': validation.get('code') or 'AR_DISPATCH_FAILED',
+                    'reason': ar_record.get('reason') or str(validation.get('detail') or ''),
+                    'parsed': {'proposals': [], 'abstentions': []}}
+        return ar_record
+    verdicts = {row.get('candidate_id'): row
+                for row in (ar_record.get('structural_validation') or [])}
+    proposals = []
+    for raw in parsed_response.get('proposals') or []:
+        verdict = verdicts.get(raw.get('candidate_id')) or {}
+        proposals.append({**raw,
+                          'validation': verdict.get('outcome') or 'UNREVIEWED',
+                          'compiler_defects': list(verdict.get('defects') or [])})
+    complete = validation.get('result') == 'PARSED'
+    return {**ar_record,
+            'outcome': 'COMPLETE' if complete else (validation.get('code') or 'INCOMPLETE'),
+            'parsed': {'proposals': proposals,
+                       'abstentions': list(parsed_response.get('abstentions') or [])}}
+
+
 def evaluate_application_full_pool_ar(packet: dict, ar_record: dict) -> dict:
     """Classify an application AR record and derive its bounded recovery path."""
     facts = packet.get('derived_facts') or []
-    evaluation = classify_adaptive_evaluation(ar_record, expects_conditional=bool(facts))
+    evaluation = classify_adaptive_evaluation(classifier_view(ar_record),
+                                              expects_conditional=bool(facts))
     recovery = build_recovery_plan(
         evaluation.as_dict(),
         automated_plan=packet.get('measurement_plan') or {},

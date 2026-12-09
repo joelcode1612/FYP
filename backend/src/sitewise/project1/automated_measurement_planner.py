@@ -223,6 +223,7 @@ def build_automated_plan(artifacts: dict) -> AutomatedPlan:
         semantics = _response_semantics(intent, spec, prerequisite or None)
 
         prereq_row = None
+        dimension_scope = None
         if has_prerequisite:
             source_measurement_id = _text(
                 prerequisite.get('primary_measurement_id')
@@ -232,7 +233,39 @@ def build_automated_plan(artifacts: dict) -> AutomatedPlan:
             relationship = _text(prerequisite.get('relationship')
                                  or prerequisite.get('expected_relationship'))
             selector = prerequisite.get('trigger_selector') or prerequisite.get('applicability_selector')
-            if (not source_measurement_id or not fact_id or not approval_ref
+            dimension = _text(prerequisite.get('prerequisite_dimension')).upper()
+            if dimension and not source_measurement_id:
+                # A dimension-scoped opportunity: the planner has identified that
+                # this measurement is only interpretable within a value of a
+                # declared context dimension, but no confirmed question measures
+                # that dimension yet. The concrete primary and its answer codes
+                # are resolved against the actual pool by the adaptive routing
+                # contract, so nothing is guessed here and the measurement is not
+                # silently downgraded to an independent one.
+                trigger_values = [_text(v) for v in _as_list(prerequisite.get('trigger_values'))
+                                  if _text(v)]
+                if not fact_id or not approval_ref or not relationship or len(trigger_values) < 2:
+                    holds.append({
+                        'code': 'QG_PLAN_PREREQUISITE_INCOMPLETE',
+                        'intent_id': intent_id,
+                        'missing': [k for k, v in {
+                            'derived_fact_id': fact_id,
+                            'approval_ref': approval_ref,
+                            'relationship': relationship,
+                            'trigger_values': len(trigger_values) >= 2,
+                        }.items() if not v],
+                    })
+                    continue
+                dimension_scope = {
+                    'prerequisite_dimension': dimension,
+                    'trigger_values': trigger_values,
+                    'intended_applicability': _text(prerequisite.get('intended_applicability')),
+                    'intended_target_population': _text(
+                        prerequisite.get('intended_target_population')),
+                    'requires_owner_adoption': prerequisite.get('requires_owner_adoption') is True,
+                }
+                basis.append('applicability_opportunity:' + dimension)
+            elif (not source_measurement_id or not fact_id or not approval_ref
                     or not relationship or not selector):
                 holds.append({
                     'code': 'QG_PLAN_PREREQUISITE_INCOMPLETE',
@@ -247,32 +280,45 @@ def build_automated_plan(artifacts: dict) -> AutomatedPlan:
                         }.items() if not v],
                 })
                 continue
-            prereq_row = ApplicabilityPrerequisite(
-                primary_measurement_id=source_measurement_id,
-                relationship=relationship,
-                derived_fact_id=fact_id,
-                nonresponse_rule=_text(prerequisite.get('nonresponse_rule')) or NONRESPONSE_RULE,
-            )
-            blueprints.append({
-                'fact_id': fact_id,
-                'source_measurement_id': source_measurement_id,
-                'follow_up_intent_id': intent_id,
-                'relationship': relationship,
-                'trigger_selector': selector,
-                'trigger_code_hints': _as_list(prerequisite.get('trigger_codes')
-                                               or prerequisite.get('code_hints')
-                                               or prerequisite.get('trigger_words')),
-                'trigger_exclusion_hints': _as_list(
-                    prerequisite.get('trigger_exclude_words')
-                    or prerequisite.get('exclusion_words')),
-                'approval_ref': approval_ref,
-                'nonresponse_rule': prereq_row.nonresponse_rule,
-                'binding': 'AFTER_GENERATION_AGAINST_ACTUAL_OPTION_CODES',
-            })
-            basis.append('applicability_prerequisite:' + fact_id)
+            if dimension_scope is None:
+                prereq_row = ApplicabilityPrerequisite(
+                    primary_measurement_id=source_measurement_id,
+                    relationship=relationship,
+                    derived_fact_id=fact_id,
+                    nonresponse_rule=_text(prerequisite.get('nonresponse_rule')) or NONRESPONSE_RULE,
+                )
+                blueprints.append({
+                    'fact_id': fact_id,
+                    'source_measurement_id': source_measurement_id,
+                    'follow_up_intent_id': intent_id,
+                    'relationship': relationship,
+                    'trigger_selector': selector,
+                    'trigger_code_hints': _as_list(prerequisite.get('trigger_codes')
+                                                   or prerequisite.get('code_hints')
+                                                   or prerequisite.get('trigger_words')),
+                    'trigger_exclusion_hints': _as_list(
+                        prerequisite.get('trigger_exclude_words')
+                        or prerequisite.get('exclusion_words')),
+                    'approval_ref': approval_ref,
+                    'nonresponse_rule': prereq_row.nonresponse_rule,
+                    'binding': 'AFTER_GENERATION_AGAINST_ACTUAL_OPTION_CODES',
+                })
+                basis.append('applicability_prerequisite:' + fact_id)
             applicability = 'ANSWER_DRIVEN_CONDITIONAL_FOLLOW_UP'
         else:
             applicability = 'ALL_ELIGIBLE_RESPONDENTS'
+        if dimension_scope is not None:
+            # The identified dimension, its declared values and the fact identity
+            # travel with the measurement so the routing contract can resolve the
+            # concrete primary against the real pool and the owner can see what
+            # was proposed and why.
+            semantics = {**(semantics or {}),
+                         'applicability_opportunity': dimension_scope,
+                         'derived_fact_id': fact_id,
+                         'relationship': relationship,
+                         'approval_ref': approval_ref}
+            if dimension_scope['intended_target_population']:
+                population = dimension_scope['intended_target_population']
 
         row = MeasurementRow(
             measurement_id=measurement_id,

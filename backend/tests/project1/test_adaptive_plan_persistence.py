@@ -264,3 +264,73 @@ def test_declared_plan_exposes_a_real_conditional_follow_up():
 def test_declared_plan_is_none_for_undeclared_intents():
     assert declared_plan_for_intent('O01-NOT-PLANNED') is None
     assert declared_plan_for_intent('') is None
+
+
+# ------------------------------------------- assessment-scoped declaration
+
+ASSESSMENT = 'da774d86-2e75-41a5-8ab2-39bb96a7cd12'
+PREREQUISITE = 'v7:10becdb2-bbee-5035-a1f8-113da5499dcd'
+
+
+def _declared_source():
+    from types import SimpleNamespace
+    return SimpleNamespace(
+        objectives=[SimpleNamespace(objective_id='O05', eligible=lambda: True)],
+        bcb_packet={'measurement_readiness': []},
+        payload={'business_conflicts': []},
+        facts=SimpleNamespace(objective_text='Feature importance for the confirmed concept'),
+        question_purpose=None)
+
+
+def _plan_declared(monkeypatch, purposes, *, assessment=ASSESSMENT, objective='O05'):
+    from sitewise.services import legacy_qg_generation as legacy
+    monkeypatch.setattr(legacy, 'build_input', lambda *a, **k: (_declared_source(), {}))
+    monkeypatch.setattr(legacy, 'scope_request_input', lambda *a: None)
+    return legacy.prepare_requests(None, actor_id='fixture', assessment_id=assessment,
+                                   objective_ids=[objective], quantity=len(purposes),
+                                   request_purposes={objective: list(purposes)})
+
+
+def test_a_declared_conditional_follow_up_is_dispatched_by_intent(monkeypatch):
+    requests, held = _plan_declared(monkeypatch, ['VALIDATION', 'VALIDATION'])
+    assert not held
+    assert [r[2]['measurement_intent_id'] for r in requests] == [
+        'O05-SEATING-DINEIN', 'O05-QUICKCOLLECTION-TAKEAWAY']
+    plan = requests[0][0].payload['individual_request']['declared_measurement_plan']
+    assert plan['measurement_role'] == 'CONDITIONAL_FOLLOW_UP'
+    assert plan['applicability_prerequisites'][0]['primary_measurement_id'] == PREREQUISITE
+    assert plan['applicability_prerequisites'][0]['true_codes'] == [
+        'DINE_IN', 'EQUAL_PREFERENCE']
+
+
+def test_a_declared_measurement_reaches_the_request_with_its_prerequisite(monkeypatch):
+    requests, _ = _plan_declared(monkeypatch, ['VALIDATION'])
+    plan = requests[0][0].payload['individual_request']['declared_measurement_plan']
+    assert plan['applicability'] == 'RESPONDENTS_CHOOSING_DINE_IN'
+    assert plan['evidence_tier'] == 'CONDITIONALLY_MANDATORY_WHEN_APPLICABLE'
+    assert plan['target_population'].startswith('Respondents who report the dine-in')
+    # The declared prerequisite is carried, including its triggering codes.
+    assert plan['applicability_prerequisites'][0]['relationship'] == (
+        'SEATING_IMPORTANCE_AFTER_DINE_IN_PREFERENCE')
+    assert plan['applicability_prerequisites'][0]['derived_fact_id'] == (
+        'DERIVED_DINE_IN_OR_EQUAL_PREFERENCE')
+
+
+def test_a_purpose_the_declaration_does_not_define_is_refused(monkeypatch):
+    with pytest.raises(WorkflowHeld) as held:
+        _plan_declared(monkeypatch, ['EXPLORATION'])
+    assert str(held.value) == 'QG_DECLARED_MEASUREMENT_PURPOSE_MISMATCH'
+
+
+def test_an_undeclared_assessment_still_plans_from_the_catalogue(monkeypatch):
+    requests, held = _plan_declared(monkeypatch, ['VALIDATION'], assessment='fixture')
+    assert not held
+    assert requests[0][0].payload['individual_request']['declared_measurement_plan'] is None
+    assert requests[0][2]['measurement_intent_id'] is None
+
+
+def test_the_declaration_is_scoped_to_one_assessment():
+    from sitewise.project1 import assessment_measurement_declarations as declarations
+    assert declarations.load(ASSESSMENT)['group_id'] == 'ADAPTIVE-GROUP-SERVICE-FORMAT-1'
+    assert declarations.load('00000000-0000-4000-8000-000000000000') is None
+    assert declarations.plan_rows('00000000-0000-4000-8000-000000000000') == {}

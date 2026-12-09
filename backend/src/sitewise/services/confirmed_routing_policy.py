@@ -23,6 +23,16 @@ def _pool(engine,actor_id,assessment_id,expected_revision,*,allow_empty=False):
         pool=build(session=session,actor_id=actor_id,assessment_id=assessment_id,
             revision=expected_revision,confirmation_id=binding['confirmation_id'])
     if allow_empty and not pool['questions']:return None,pool
+    # The context must be the one the dispatch was bound to. In adaptive mode that
+    # is the context the packet is built from, whose fact map is the derived facts
+    # rather than the raw option-code facts; the legacy context has a different
+    # digest, so every candidate recorded by an adaptive run compared as stale and
+    # no disposition could be recorded at all.
+    from sitewise.services.routing_pool_integration import _adaptive_application_enabled
+    if _adaptive_application_enabled():
+        from sitewise.services.adaptive_full_pool_ar import application_pool_context
+        context,_facts=application_pool_context(pool)
+        return context,pool
     return build_confirmed_pool_context(pool),pool
 
 
@@ -170,6 +180,21 @@ def derive_default_execution_policy(session, engine, *, actor_id, assessment_id,
             item_obligation='ASK_WHEN_APPLICABLE',
             priority=None,
         ))
+    # Server-owned derived nodes are computed from the primary answer rather than
+    # asked, and the engine's derived-node contract requires each to carry an
+    # EVIDENCE_ONLY rule. Omitting them made every policy over an adaptive pool
+    # unsupportable at bind time, so an adaptive pool could never reach EGD-CS.
+    # They get no evidence mapping: a derived routing fact is not an equivalent
+    # measurement of a requirement, and mapping it would demand a false
+    # equivalence approval.
+    from sitewise.project1.routing_design_engine import DERIVED_INTERNAL_PREFIX
+    asked={q.question_id for q in questions}
+    design_nodes=((base.get('bundle') or {}).get('design') or {}).get('questions') or []
+    for node in design_nodes:
+        node_id=str(node.get('question_id') or '')
+        if node_id.startswith(DERIVED_INTERNAL_PREFIX) and node_id not in asked:
+            rules.append(ReadyQuestionRule(question_id=node_id,
+                                           item_obligation='EVIDENCE_ONLY',priority=None))
     policy=ReadySetPolicy(
         version='egd-cs-policy/1',
         selection_policy_id='CONFIRMED_POOL_ORDER/1',

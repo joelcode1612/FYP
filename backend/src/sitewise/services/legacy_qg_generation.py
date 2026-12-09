@@ -364,22 +364,56 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
             raise WorkflowHeld('LEGACY_QG_INVALID_REQUEST_PLAN')
     requests,held=[],[]
     number=0
+    purpose_ordinals={}
+    # Owner-approved, assessment-scoped adaptive measurements that have no
+    # persisted question yet. They are asked for by intent, so the request
+    # carries the declared role and applicability instead of being flattened to
+    # an unrelated independent item. Nothing here applies to another assessment.
+    from sitewise.project1 import assessment_measurement_declarations as declarations
+    from sitewise.project1.questionnaire_measurement_plan import declared_plan_for_intent
+    declared_pending=declarations.pending(assessment_id)
+    declared_plans=declarations.plan_rows(assessment_id)
     for oid in ids:
         probe,_=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,objective_ids=[oid])
         from sitewise.project1.additional_measurement_intents import coverage
         intent_rows = coverage(probe.objectives[0], probe.bcb_packet)
         intents = [(r['purpose'], r['instruction']) for r in intent_rows] or INTENTS.get(oid) or [
             ('VALIDATION', 'Measure the admitted objective as defined: '+probe.facts.objective_text)]
+        declared_for_objective=[m for m in declared_pending
+                                if str(m.get('objective_id'))==oid]
         if request_purposes is not None:
-            used = {}
-            plan = []
-            for purpose in request_purposes[oid]:
-                matches = [pair for pair in intents if pair[0] == purpose]
-                if not matches:
-                    raise WorkflowHeld('LEGACY_QG_INTENT_PURPOSE_NOT_SUPPORTED')
-                index = used.get(purpose, 0)
-                plan.append(matches[index % len(matches)])
-                used[purpose] = index + 1
+            if declared_for_objective:
+                # A declaration is the authoritative plan for this objective, so
+                # each named purpose consumes one declared measurement of that
+                # purpose. A purpose the declaration does not define is refused
+                # rather than satisfied with an invented construct; naming fewer
+                # purposes is how a targeted recovery asks for the remainder.
+                remaining=list(declared_for_objective)
+                plan=[]
+                for purpose in request_purposes[oid]:
+                    match=next((m for m in remaining if str(m['purpose'])==str(purpose)),None)
+                    if match is None:
+                        raise WorkflowHeld('QG_DECLARED_MEASUREMENT_PURPOSE_MISMATCH')
+                    remaining.remove(match)
+                    plan.append({'purpose':str(match['purpose']),
+                                 'intent':str(match['construct']),'declared':match})
+            else:
+                used = {}
+                plan = []
+                for purpose in request_purposes[oid]:
+                    matches = [pair for pair in intents if pair[0] == purpose]
+                    if not matches:
+                        raise WorkflowHeld('LEGACY_QG_INTENT_PURPOSE_NOT_SUPPORTED')
+                    index = used.get(purpose, 0)
+                    plan.append({'purpose':purpose,'intent':matches[index % len(matches)][1],
+                                 'declared':None})
+                    used[purpose] = index + 1
+        elif declared_for_objective:
+            # No purpose was named, so the declaration alone decides what this
+            # objective asks for; nothing outside it is invented for the
+            # objective, and no unrelated intent is substituted by position.
+            plan=[{'purpose':str(m['purpose']),'intent':str(m['construct']),'declared':m}
+                  for m in declared_for_objective]
         else:
             wanted=list(range(counts.get(oid,0)))
             # The caller named no purpose, so the first defined intent used to
@@ -399,15 +433,28 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
                 ordinals=authorized
             else:
                 ordinals=list(range(len(intents)))
-            plan=[intents[ordinals[i % len(ordinals)]] for i in wanted]
-        for ordinal,(purpose,intent) in enumerate(plan):
+            plan=[{'purpose':intents[ordinals[i % len(ordinals)]][0],
+                   'intent':intents[ordinals[i % len(ordinals)]][1],'declared':None}
+                  for i in wanted]
+        for ordinal,entry in enumerate(plan):
+            purpose,intent=entry['purpose'],entry['intent']
             number+=1
             source,p=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,objective_ids=[oid])
-            if ordinal >= len(intents):
-                intent += (' Develop a distinct, nonredundant measurement within this construct and purpose; '
-                    'do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains.')
-            selected_intent = next((r for r in intent_rows if r['purpose']==purpose and intent.startswith(r['instruction'])), None)
-            intent_id = selected_intent['intent_id'] if selected_intent else None
+            if entry['declared'] is not None:
+                # Declared measurements are dispatched by intent: the declared
+                # role, population, applicability and prerequisite are carried
+                # into the request instead of being flattened to an
+                # unrelated independent item.
+                intent_id=str(entry['declared']['intent_id'])
+                selected_intent=None
+                declared=declared_plans.get(intent_id) or declarations.plan_row(entry['declared'])
+            else:
+                if ordinal >= len(intents):
+                    intent += (' Develop a distinct, nonredundant measurement within this construct and purpose; '
+                        'do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains.')
+                selected_intent = next((r for r in intent_rows if r['purpose']==purpose and intent.startswith(r['instruction'])), None)
+                intent_id = selected_intent['intent_id'] if selected_intent else None
+                declared = declared_plan_for_intent(intent_id)
             reason = (selected_intent['blocker'] if selected_intent else None) or request_hold(source,oid,purpose)
             if reason:
                 held.append({'request_number':number,'objective_id':oid,'purpose':purpose,
@@ -420,8 +467,6 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
             # prerequisite can be declared. Without such a row the measurement
             # stays independent, which is the correct default rather than an
             # invented dependency.
-            from sitewise.project1.questionnaire_measurement_plan import declared_plan_for_intent
-            declared = declared_plan_for_intent(intent_id)
             declared_role = (declared or {}).get('measurement_role')
             if declared_role == 'CONDITIONAL_FOLLOW_UP' and not (declared or {}).get('applicability_prerequisites'):
                 raise WorkflowHeld('QG_CONDITIONAL_FOLLOW_UP_PREREQUISITE_REQUIRED')
@@ -440,7 +485,14 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
                 'accepted_abstention_codes':list(ABSTENTION_CODES),'accepted_missing_fact_codes':list(MISSING_FACT_CODES),
                 'abstention_instruction':'Abstain only if no scientifically meaningful, source-grounded and answerable measurement remains within this authorized objective and purpose. State the specific dependency and use an accepted code; uncertainty alone is not a reason to abstain.'}
             source.question_purpose=purpose
-            requests.append((source,p,{'request_number':number,'objective_id':oid,'purpose':purpose,'measurement_intent':intent,'measurement_intent_id':intent_id}))
+            # The slot descriptor needs an ordinal per (objective, purpose): two
+            # measurements of the same objective and purpose are otherwise
+            # indistinguishable, and the second would try to spend the first
+            # one's single-use consent.
+            slot_key=(oid,purpose)
+            ordinal=purpose_ordinals.get(slot_key,0)
+            purpose_ordinals[slot_key]=ordinal+1
+            requests.append((source,p,{'request_number':number,'objective_id':oid,'purpose':purpose,'measurement_intent':intent,'measurement_intent_id':intent_id,'ordinal':ordinal}))
     return requests,held
 
 
@@ -480,6 +532,7 @@ def project_candidate(candidate,source,*,key):
         'measurement_requirements':[],'source_refs':source.facts.source_refs,
         'measurement_intent_id':source.payload.get('individual_request',{}).get('measurement_intent_id'),
         'measurement_role':source.payload.get('individual_request',{}).get('measurement_role'),
+        'declared_measurement_plan':source.payload.get('individual_request',{}).get('declared_measurement_plan'),
         'restored_decision_id':next((o.decision_ref.removeprefix('decision:') for o in source.objectives
             if getattr(o,'decision_ref',None) and o.objective_id.startswith('AO')),None),
         'measurement_purpose':m.construct_name,'rationale':candidate.justification,'obligation':'OPTIONAL',

@@ -130,10 +130,16 @@ def _server_owned_plan(row):
             import json
             receipt = json.loads(receipt)
         except ValueError:
-            return None
+            receipt = None
     if not isinstance(receipt, dict):
-        return None
-    plan = receipt.get('measurement_plan')
+        receipt = {}
+    # A per-question snapshot outranks the run-level plan: one run can dispatch
+    # several measurements with different roles, so the run receipt alone cannot
+    # say which one this row is. The snapshot is the plan that was actually
+    # dispatched for this question.
+    plan = row.get('question_json', {}).get('declared_measurement_plan')
+    if not isinstance(plan, dict) or not plan.get('measurement_role'):
+        plan = receipt.get('measurement_plan')
     if not isinstance(plan, dict) or not plan.get('measurement_role'):
         return None
     return {

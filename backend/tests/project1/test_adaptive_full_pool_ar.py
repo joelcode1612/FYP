@@ -136,3 +136,67 @@ def test_application_ar_holds_ambiguous_prerequisite():
     with pytest.raises(WorkflowHeld) as exc:
         derive_application_derived_facts(pool)
     assert str(exc.value) == 'AR_APPLICATION_PREREQUISITE_AMBIGUOUS'
+
+
+def _dispatcher_record(packet, *, verdict='ACCEPTED', defects=(), result='PARSED'):
+    """The shape the confirmed-pool dispatcher actually returns.
+
+    ``parsed_response`` plus a separate ``structural_validation`` list, rather than
+    the classifier's ``parsed.proposals[].validation``. Both describe one contract.
+    """
+    follow_up = packet['canonical_context']['questions'][1]['question_id']
+    return {
+        'validation': {'result': result, 'code': 'AR_SCHEMA_INVALID' if result != 'PARSED' else None},
+        'parsed_response': {
+            'contract_version': 'p1-routing-design/1.2',
+            'proposals': [{
+                'candidate_id': 'candidate-1',
+                'related_questions': [follow_up],
+                'cause_conditions': [{'fact': packet['condition_fact_ids'][0],
+                                      'operator': 'IS_TRUE'}],
+            }],
+            'abstentions': [],
+        },
+        'structural_validation': [{'candidate_id': 'candidate-1', 'outcome': verdict,
+                                   'defects': list(defects)}],
+    }
+
+
+def test_a_dispatcher_record_is_classified_from_its_structural_validation():
+    # Reading the dispatcher record without translation made two accepted
+    # proposals look like an empty response, and a correct design was classified
+    # MISSING_CONDITIONAL_MEASUREMENT with a regeneration recovery.
+    pool = _pool(
+        [('TAKEAWAY', 'Takeaway'), ('DELIVERY', 'Delivery')],
+        'Respondents who selected takeaway as the service mode',
+    )
+    packet = build_application_full_pool_prompt(pool)
+    result = evaluate_application_full_pool_ar(packet, _dispatcher_record(packet))
+    assert result['evaluation']['category'] == 'VALID_CONDITIONAL_DESIGN'
+    assert result['recovery']['automatic_action'] == 'PREPARE_EGD_CS_INTEGRATION'
+    assert result['recovery']['full_regeneration'] is False
+
+
+def test_a_rejected_dispatcher_proposal_is_not_a_valid_design():
+    pool = _pool(
+        [('TAKEAWAY', 'Takeaway'), ('DELIVERY', 'Delivery')],
+        'Respondents who selected takeaway as the service mode',
+    )
+    packet = build_application_full_pool_prompt(pool)
+    result = evaluate_application_full_pool_ar(
+        packet, _dispatcher_record(packet, verdict='REJECTED', defects=['CONDITION_NOT_BOOLEAN']))
+    assert result['evaluation']['category'] != 'VALID_CONDITIONAL_DESIGN'
+    assert result['evaluation']['accepted_proposal_id'] is None
+
+
+def test_an_unparsed_dispatcher_record_is_a_provider_or_schema_failure():
+    pool = _pool(
+        [('TAKEAWAY', 'Takeaway'), ('DELIVERY', 'Delivery')],
+        'Respondents who selected takeaway as the service mode',
+    )
+    packet = build_application_full_pool_prompt(pool)
+    record = _dispatcher_record(packet, result='FAIL')
+    record['parsed_response'] = None
+    result = evaluate_application_full_pool_ar(packet, record)
+    assert result['evaluation']['category'] in ('AR_SCHEMA_FAILURE', 'AR_PROVIDER_FAILURE')
+    assert result['evaluation']['provider_failures'] == 1

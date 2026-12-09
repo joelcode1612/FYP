@@ -263,6 +263,11 @@ class GeneratedQuestion(QuestionBody):
     legacy_candidate: dict | None = None
     measurement_intent_id: str | None = None
     measurement_role: str | None = None
+    # Server-owned plan snapshot for this one measurement: role, construct,
+    # population, applicability and any applicability prerequisite. Persisted so
+    # the confirmed pool and the adaptive routing context read the plan the
+    # planner actually dispatched, instead of re-deriving it from question text.
+    declared_measurement_plan: dict | None = None
     restored_decision_id: str | None = None
     options: list[GeneratedOption] = Field(min_length=2)
     temp_key: str = Field(pattern=r'^TMP_[A-Z0-9_]{1,48}$')

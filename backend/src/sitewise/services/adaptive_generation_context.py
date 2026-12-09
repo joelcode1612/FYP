@@ -99,7 +99,30 @@ def application_measurement_plan(source, info: dict) -> dict:
 
     facts = _source_facts(source)
     refs = sorted(facts)
+    # No owner declaration covers this measurement, so the planner has to
+    # identify the applicability opportunity itself from the confirmed context.
+    # It only proposes; the routing contract resolves the concrete primary
+    # against the real pool and the owner still adopts the rule.
+    opportunities = ()
+    if not declared.get('applicability_prerequisites'):
+        from sitewise.project1.applicability_opportunities import (
+            derive as derive_opportunities)
+        definition = payload.get('objective_definition') or {}
+        definition_text = (' '.join(str(v) for v in (definition.get('registry') or {}).values())
+                           + ' '
+                           + ' '.join(str(v) for v in (definition.get('confirmed_bcb') or {}).values()))
+        opportunities = derive_opportunities(
+            payload, [{'intent_id': intent_id, 'construct': construct,
+                       'target_population': population}],
+            objective_id=objective_id, objective_definition=definition_text,
+            purpose=purpose)
     role = _role(info, individual)
+    if opportunities:
+        # The planner has identified that this measurement is only interpretable
+        # within a value of a declared context dimension. Recording that in the
+        # plan is what stops the conditional design from collapsing back to an
+        # independent measurement before the routing stage sees it.
+        role = CONDITIONAL_FOLLOW_UP
     tier = _evidence_tier(info, role)
     intent = {
         'intent_id': intent_id,
@@ -135,6 +158,33 @@ def application_measurement_plan(source, info: dict) -> dict:
         # this planner never treats a candidate as eligible before approval.
         'eligible_questions': [],
     }
+    if declared.get('applicability_prerequisites'):
+        # The automated planner reads a prerequisite from its own definition
+        # list, not from the measurement specification. Projecting the declared
+        # prerequisite here is what makes the plan itself conditional instead of
+        # silently collapsing the measurement back to an independent one.
+        artifacts['applicability_prerequisite_definitions'] = [
+            {
+                'follow_up_intent_id': intent_id,
+                'primary_measurement_id': _text(prerequisite.get('primary_measurement_id')),
+                'derived_fact_id': _text(prerequisite.get('derived_fact_id')),
+                'relationship': _text(prerequisite.get('relationship')),
+                'approval_ref': ('ASSESSMENT_MEASUREMENT_DECLARATION/'
+                                 + _text(declared.get('plan_id'))),
+                'trigger_selector': 'ANSWER_CODE_IN_TRIGGER_CODES',
+                'trigger_codes': [_text(code)
+                                  for code in (prerequisite.get('true_codes') or ())
+                                  if _text(code)],
+                'nonresponse_rule': _text(prerequisite.get('nonresponse_rule')),
+            } for prerequisite in declared['applicability_prerequisites']
+            if isinstance(prerequisite, dict)]
+    else:
+        if opportunities:
+            from sitewise.project1.applicability_opportunities import (
+                prerequisite_definitions)
+            artifacts['applicability_prerequisite_definitions'] = (
+                prerequisite_definitions(opportunities))
+            artifacts['applicability_opportunities'] = list(opportunities)
     automated = build_automated_plan(artifacts)
     if automated.summary.get('held_measurements'):
         raise WorkflowHeld('QG_APPLICATION_PLAN_HELD')

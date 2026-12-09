@@ -183,6 +183,17 @@ def call_binding(source, provenance, authority, model, objective_id=None, *,
     if call['objective_id'] not in PERMANENT:
         call['restored_decision_id'] = authority['decision_id']
         call['measurement_intent_id'] = source.payload['individual_request']['measurement_intent_id']
+    else:
+        # A permanent objective can still carry a declared measurement intent
+        # (for example an owner-approved conditional follow-up). The descriptor
+        # has to disclose it, because the persisted question records it and
+        # persistence re-verifies that this exact consent covered that exact
+        # measurement. Leaving it out of the descriptor made every such question
+        # unauthorizable.
+        intent_id = (source.payload.get('individual_request') or {}).get('measurement_intent_id')
+        if intent_id:
+            call['measurement_intent_id'] = intent_id
+            call['input_sha256'] = digest({'call_descriptor': call})
     return call
 
 

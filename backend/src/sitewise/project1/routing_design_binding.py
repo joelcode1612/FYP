@@ -147,10 +147,15 @@ def resolve(session, *, assessment, candidate) -> dict:
         current=prepare(get_m2_engine(),actor_id=assessment['owner_user_id'],
             assessment_id=assessment['id'],expected_revision=revision)
         prompt=current.get('prompt')
+        # An adaptive packet keeps its identity beside the body rather than inside
+        # it (the body's digest covers the semantic content only), so reading only
+        # ``prompt['context_digest']`` raised instead of comparing.
+        prompt_digest=((prompt or {}).get('context_digest')
+                       or current.get('adaptive_context_digest'))
         question=next((q for q in (current.get('context') or {}).get('questions',[])
                        if q['question_id']==question_id),None)
         if (not question or question['question_version']!=version
-            or not prompt or candidate.get('context_digest')!=prompt['context_digest']
+            or not prompt_digest or candidate.get('context_digest')!=prompt_digest
             or candidate.get('assessment_revision')!=revision):
             raise WorkflowHeld('RD_BINDING_CONFIRMED_POOL_STALE')
 

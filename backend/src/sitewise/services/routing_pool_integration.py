@@ -18,6 +18,123 @@ def _adaptive_application_enabled() -> bool:
     return bool(getattr(settings, 'adaptive_qg_enabled', False))
 
 
+def _authorization_root():
+    from pathlib import Path
+    return Path(__file__).resolve().parents[3]/'var'/'llm_campaign'/'confirmed_pool'
+
+
+def pool_binding(pool: dict, binding: dict) -> dict:
+    """The exact pool an AR execution speaks about.
+
+    Revision, context packet and every question version, digested. A stored
+    result is current only for the binding it was produced from, which is what
+    lets an unchanged pool reuse its results and a changed one mark them
+    outdated without guessing.
+    """
+    from sitewise.project1.contracts import digest
+    versions = {str(q['candidate_id']): digest(q['v7_question']) for q in pool['questions']}
+    return {'assessment_revision': binding['revision'],
+            'context_digest': binding['context_packet_hash'],
+            'question_count': len(versions),
+            'question_versions': versions,
+            'binding_digest': digest({'revision': binding['revision'],
+                                      'context': binding['context_packet_hash'],
+                                      'questions': sorted(versions.items())})}
+
+
+_FAILED_CATEGORIES = ('AR_PROVIDER_FAILURE', 'AR_SCHEMA_FAILURE', 'AR_VALIDATION_FAILURE')
+
+
+def _result_is_current(result: dict, *, question_versions: dict, context_digest) -> bool:
+    """A result counts only when it is valid for exactly this pool."""
+    if str(result.get('context_digest')) != str(context_digest):
+        return False
+    stored = {str(k): (v or {}).get('question_version')
+              for k, v in (result.get('question_bindings') or {}).items()}
+    if stored != question_versions:
+        return False
+    design = result.get('transition_design') or {}
+    if design.get('validation') != 'VALID':
+        return False
+    # The category is nested: the evaluator returns {'evaluation': {...}, 'recovery':
+    # {...}}. Reading it one level too high always produced an empty category, so a
+    # recorded provider or schema failure was never excluded by this check.
+    evaluation = (result.get('adaptive_evaluation') or {}).get('evaluation') or {}
+    category = str(evaluation.get('category') or '')
+    return not any(category.startswith(prefix) for prefix in _FAILED_CATEGORIES)
+
+
+def adaptive_execution_state(assessment_id, *, question_versions: dict,
+                             context_digest) -> dict:
+    """Existing executions for this assessment, classified against one binding.
+
+    ``current`` means the pool already has valid routing results, so a further
+    cloud call would regenerate an unchanged pool. ``outdated`` means a result
+    exists for a different pool, question version or context and must not be
+    treated as authority. ``in_flight`` means a consented call has not completed,
+    which is what stops a second dispatch while one is running.
+    """
+    import json
+    from datetime import datetime, timezone
+    root = _authorization_root()
+    current: list[dict] = []
+    outdated: list[dict] = []
+    in_flight: list[dict] = []
+    if not root.is_dir():
+        return {'current': current, 'outdated': outdated, 'in_flight': in_flight,
+                'current_authorization_id': None, 'can_dispatch': True}
+    for path in sorted(root.glob('*.result.json')):
+        try:
+            result = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if str(result.get('assessment_id')) != str(assessment_id):
+            continue
+        evaluation = (result.get('adaptive_evaluation') or {})
+        entry = {'authorization_id': path.name.removesuffix('.result.json'),
+                 'assessment_revision': result.get('assessment_revision'),
+                 'context_digest': result.get('context_digest'),
+                 'validation': (result.get('transition_design') or {}).get('validation'),
+                 'observed_at': result.get('observed_at'),
+                 'category': (evaluation.get('evaluation') or {}).get('category'),
+                 # The evaluator already derived the bounded recovery path. It was
+                 # stored and never read, so a client could not tell a retry from a
+                 # targeted measurement recovery without re-deriving the category.
+                 'recovery_path': (evaluation.get('recovery') or {}).get('automatic_action'),
+                 'recovery_required': str((evaluation.get('evaluation') or {})
+                                          .get('category') or '').startswith(_FAILED_CATEGORIES)}
+        if _result_is_current(result, question_versions=question_versions,
+                              context_digest=context_digest):
+            current.append(entry)
+        else:
+            outdated.append(entry)
+    now = datetime.now(timezone.utc)
+    for path in sorted(root.glob('*.json')):
+        name = path.name
+        if name.endswith(('.result.json', '.lock')) or '.evidence' in name:
+            continue
+        try:
+            authorization = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if str(authorization.get('assessment_id')) != str(assessment_id):
+            continue
+        if (root / (name.removesuffix('.json') + '.result.json')).exists():
+            continue
+        try:
+            expires = datetime.fromisoformat(str(authorization.get('expires_at')))
+        except ValueError:
+            continue
+        calls = authorization.get('calls') or {}
+        if expires > now and any(not (row or {}).get('consumed') for row in calls.values()):
+            in_flight.append({'authorization_id': name.removesuffix('.json'),
+                              'assessment_revision': authorization.get('assessment_revision'),
+                              'expires_at': authorization.get('expires_at')})
+    return {'current': current, 'outdated': outdated, 'in_flight': in_flight,
+            'current_authorization_id': current[0]['authorization_id'] if current else None,
+            'can_dispatch': not current and not in_flight}
+
+
 def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     binding=load_confirmed_context(engine,actor_id=actor_id,assessment_id=assessment_id)
     if expected_revision is not None and int(expected_revision)!=int(binding['revision']):
@@ -76,6 +193,21 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     if not registered: blocked.append('RD_CONFIRMED_POOL_PROMPT_NOT_REGISTERED_FOR_DISPATCH')
     if not questions: blocked.append('RD_CONFIRMED_POOL_EMPTY')
     blocked.append('RD_FRESH_EXECUTION_CONSENT_REQUIRED')
+    # Existing executions are classified against this exact pool. A current
+    # result means the pool already has valid routing dispositions, so a further
+    # call would regenerate an unchanged pool; an in-flight consent means one
+    # call is already running. Both are reported, never guessed.
+    pool_binding_info=pool_binding(pool,binding)
+    # A stored result is bound to the AR packet it was produced from, so currency
+    # is judged against that packet's fingerprint. The business-context hash in the
+    # binding identifies the BCB, which is a different digest: comparing it
+    # reported every valid result as outdated.
+    execution_state=adaptive_execution_state(str(assessment_id),
+        question_versions=pool_binding_info['question_versions'],
+        context_digest=(adaptive_packet['canonical_context_digest'] if adaptive_packet
+                        else pool_binding_info['context_digest']))
+    if execution_state['in_flight']:
+        blocked.append('RD_ADAPTIVE_EXECUTION_IN_PROGRESS')
     return {'contract_version':'routing-pool-integration/1','assessment_id':str(assessment_id),
         'revision':binding['revision'],'confirmation_id':binding['confirmation_id'],
         'context_packet_hash':binding['context_packet_hash'],'confirmed_question_count':len(questions),
@@ -110,6 +242,19 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
         'measurement_linkages':segment_interest_linkage(questions),
         'excluded_question_count':len(pool.get('excluded',[]))+len(pool.get('v7_excluded',[])),
         'blockers':blocked,'ready_for_cloud_dispatch':False,'adoption_is_automatic':False,
+        'pool_binding':pool_binding_info,
+        'adaptive_execution_state':execution_state,
+        # True only when this exact pool already has valid routing results. The
+        # client uses it to keep existing review and adoption controls instead of
+        # offering another generation.
+        'reuse_existing_results':bool(execution_state['current']),
+        'outdated_result_count':len(execution_state['outdated']),
+        # Recovery is offered only from a stored failure or unresolved outcome, and
+        # names the path the evaluator already chose. It never dispatches.
+        'recovery_required':any(row.get('recovery_required')
+                                for row in execution_state['outdated']),
+        'recovery_path':next((row.get('recovery_path') for row in execution_state['outdated']
+                              if row.get('recovery_required')),None),
         'fielding_authorized':False}
 
 
@@ -180,6 +325,10 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
     manifest={'owner_user_id':str(actor_id),'assessment_id':str(assessment_id),
         'assessment_revision':result['revision'],'confirmation_id':result['confirmation_id'],
         'context_digest':context_digest,
+        # The exact pool this call speaks about, so a granted consent can never
+        # be replayed for a different pool and a stored result can be judged
+        # current or outdated without inference.
+        'pool_binding_digest':(result.get('pool_binding') or {}).get('binding_digest'),
         'prompt_version':prompt['prompt_version'] if prompt else None,
         'request_prompt_sha256':prompt['prompt_sha256'] if prompt else None,
         'adaptive_application':bool(result.get('adaptive_application')),
@@ -194,6 +343,10 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
         'disclosure':terms,'disclosure_digest':consent.consent_digest(terms),
         'cost_estimate':None,'spending_limit_enforced':False}
     blocked=[b for b in result['blockers'] if b!='RD_FRESH_EXECUTION_CONSENT_REQUIRED']
+    if result.get('reuse_existing_results'):
+        # The pool already has valid routing results. Generating again would
+        # discard nothing and improve nothing, so the call is not offered.
+        blocked.append('RD_ADAPTIVE_RESULTS_ALREADY_CURRENT')
     import json
     request_bytes=None
     if prompt:
@@ -293,6 +446,11 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
     adaptive=_adaptive_application_enabled()
     if bool(auth.get('adaptive_application')) != adaptive:
         raise WorkflowHeld('RD_POOL_ADAPTIVE_MODE_MISMATCH')
+    # The packet is built before the duplicate check on purpose: the currency of a
+    # stored result is judged against the identity the call is bound to, which is
+    # the AR packet's own source fingerprint, not the business-context hash. Those
+    # are different digests, and comparing the wrong one reported every valid
+    # result as outdated and offered a redundant second cloud call.
     adaptive_packet=None
     if adaptive:
         from sitewise.services.adaptive_full_pool_ar import (
@@ -300,9 +458,29 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
         )
         context,_=build_application_context(pool)
         adaptive_packet=build_application_full_pool_prompt(pool, strict_dependencies=True)
-        prompt=adaptive_packet['prompt_body']
+        # The adaptive packet keeps its provider messages beside the body, but the
+        # dispatcher's contract is one prompt body that carries them: the request
+        # digest is taken over the exact messages sent, so a body without them is
+        # not dispatchable. Composing them here keeps the packet's own digest
+        # (which covers the semantic body only) unchanged.
+        prompt={**adaptive_packet['prompt_body'],'messages':adaptive_packet['messages']}
     else:
         context=build_confirmed_pool_context(pool);prompt=build_prompt(context)
+    # Backend duplicate-dispatch protection. A client can retry a request, a
+    # browser can reopen a tab, and a queue can redeliver; none of those may
+    # become a second cloud call for a pool that already has valid results, or a
+    # second concurrent call for the same pool.
+    binding_info=pool_binding(pool,binding)
+    state=adaptive_execution_state(str(assessment_id),
+        question_versions=binding_info['question_versions'],
+        context_digest=(adaptive_packet['canonical_context_digest'] if adaptive_packet
+                        else binding_info['context_digest']))
+    current_id=state['current_authorization_id']
+    if current_id and current_id != str(authorization_id):
+        raise WorkflowHeld('RD_ADAPTIVE_RESULTS_ALREADY_CURRENT')
+    if any(row['authorization_id'] != str(authorization_id) for row in state['in_flight']):
+        raise WorkflowHeld('RD_ADAPTIVE_EXECUTION_IN_PROGRESS')
+
     dispatcher=cloud.RoutingDesignDispatcher(authorization=auth,owner_id=str(actor_id),authorization_path=path,
         evidence_path=path.with_suffix('.evidence.jsonl'))
     record=dispatcher.dispatch(str(authorization_id),context=context,prompt_body=prompt,
@@ -326,6 +504,7 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
               for q in context.questions}
     result={**record,'assessment_id':str(assessment_id),'assessment_revision':binding['revision'],
         'business_context_id':binding['context_id'],'question_bindings':versions,
+        'pool_binding_digest':binding_info['binding_digest'],
         'policy_adopted':False,'fielding_authorized':False,
         'adaptive_application':adaptive}
     if adaptive_packet is not None:

@@ -207,6 +207,63 @@ def _current_status(session: Session, candidate_id: UUID) -> str:
         {'id': str(candidate_id)}).scalar_one()
 
 
+def _answer_option_labels(session: Session, assessment_id: UUID) -> dict:
+    """Authoritative option labels, keyed by question id and by question version.
+
+    A resolved routing condition names a source question and the exact answer
+    codes it triggers on. The codes are what the engine evaluates; the label is
+    what a reader needs. Both come from the same stored question version, so the
+    label can never describe a different wording than the code was reviewed
+    against.
+    """
+    rows = session.execute(
+        text("""
+            SELECT question_row_id, question_sha256, question_json
+              FROM public.m2_qg_v7_questions
+             WHERE assessment_id = CAST(:assessment_id AS uuid)
+               AND state <> 'REJECTED'
+        """), {'assessment_id': str(assessment_id)}).mappings().all()
+    by_question: dict[str, dict] = {}
+    by_version: dict[str, dict] = {}
+    for row in rows:
+        body = row['question_json'] or {}
+        labels = {str(o.get('code')): str(o.get('label') or '')
+                  for o in (body.get('options') or []) if isinstance(o, dict)}
+        if not labels:
+            continue
+        by_question['v7:' + str(row['question_row_id'])] = labels
+        by_question[str(row['question_row_id'])] = labels
+        if row['question_sha256']:
+            by_version[str(row['question_sha256'])] = labels
+    return {'by_question': by_question, 'by_version': by_version}
+
+
+def _annotate_conditions(conditions, labels: dict):
+    """Add the resolved label beside each condition value, never replacing it."""
+    if not isinstance(conditions, list):
+        return conditions
+    out = []
+    for condition in conditions:
+        if not isinstance(condition, dict):
+            out.append(condition)
+            continue
+        annotated = dict(condition)
+        source = str(condition.get('source_ref') or '')
+        codes = labels['by_question'].get(source)
+        basis = 'CONFIRMED_QUESTION'
+        if codes is None:
+            codes = labels['by_version'].get(source)
+            basis = 'CONFIRMED_QUESTION_VERSION'
+        codes = codes or {}
+        values = [str(v) for v in (condition.get('values') or [])]
+        resolved = [{'code': code, 'label': codes[code]} for code in values if code in codes]
+        if resolved:
+            annotated['value_labels'] = resolved
+            annotated['label_basis'] = basis
+        out.append(annotated)
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Reads
 # ---------------------------------------------------------------------------
@@ -290,7 +347,11 @@ def candidate_detail(
         'status': row['status'],
         'semantic_state': row['semantic_state'],
         'presentation': row['presentation'],
-        'conditions': row['conditions'],
+        # Codes stay authoritative; the label is added beside each resolved code
+        # from the same confirmed question version, so the review surface can say
+        # "Dine in at the outlet" without changing what the engine evaluates.
+        'conditions': _annotate_conditions(row['conditions'],
+                                           _answer_option_labels(session, assessment_id)),
         'logical_operator': row['logical_operator'],
         'routing_effects': row['routing_effects'],
         'validation_findings': row['validation_findings'],

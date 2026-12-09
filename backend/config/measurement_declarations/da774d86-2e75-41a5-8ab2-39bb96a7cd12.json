@@ -1,0 +1,64 @@
+{
+  "contract": "sitewise-assessment-measurement-declaration/1",
+  "assessment_id": "da774d86-2e75-41a5-8ab2-39bb96a7cd12",
+  "group_id": "ADAPTIVE-GROUP-SERVICE-FORMAT-1",
+  "approved_by": "OWNER_CHAT_DIRECTIVE_2026_12_09",
+  "prerequisite": {
+    "question_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+    "objective_id": "O04",
+    "measurement_role": "PRIMARY",
+    "note": "Existing confirmed O04 service-format question. Not regenerated.",
+    "resolution_codes": ["DINE_IN", "TAKEAWAY", "EQUAL_PREFERENCE", "NEITHER"],
+    "withheld_codes": ["CANNOT_JUDGE", "PREFER_NOT_TO_ANSWER"]
+  },
+  "applicability_contract": {
+    "DINE_IN": {"seating": true, "quick_collection": false},
+    "TAKEAWAY": {"seating": false, "quick_collection": true},
+    "EQUAL_PREFERENCE": {"seating": true, "quick_collection": true},
+    "NEITHER": {"seating": false, "quick_collection": false},
+    "CANNOT_JUDGE": {"seating": "WITHHELD", "quick_collection": "WITHHELD"},
+    "PREFER_NOT_TO_ANSWER": {"seating": "WITHHELD", "quick_collection": "WITHHELD"}
+  },
+  "measurements": [
+    {
+      "intent_id": "O05-SEATING-DINEIN",
+      "objective_id": "O05",
+      "purpose": "VALIDATION",
+      "measurement_role": "CONDITIONAL_FOLLOW_UP",
+      "construct": "Stated importance of the confirmed comfortable-seating feature, asked of respondents who report the dine-in format or an equal preference for dine-in and takeaway for a family social visit to the described outlet. Importance is measured inside the dine-in visit decision; it is not a general importance rating of every confirmed feature.",
+      "target_population": "Respondents who report the dine-in service format, or equal preference for dine-in and takeaway, for a family social visit to the described outlet.",
+      "applicability": "RESPONDENTS_CHOOSING_DINE_IN",
+      "evidence_tier": "CONDITIONALLY_MANDATORY_WHEN_APPLICABLE",
+      "requested_format": "SINGLE_CHOICE",
+      "prerequisites": [
+        {
+          "primary_measurement_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "relationship": "SEATING_IMPORTANCE_AFTER_DINE_IN_PREFERENCE",
+          "derived_fact_id": "DERIVED_DINE_IN_OR_EQUAL_PREFERENCE",
+          "true_codes": ["DINE_IN", "EQUAL_PREFERENCE"],
+          "nonresponse_rule": "MISSING_REFUSAL_OR_CANNOT_JUDGE_IS_UNRESOLVED"
+        }
+      ]
+    },
+    {
+      "intent_id": "O05-QUICKCOLLECTION-TAKEAWAY",
+      "objective_id": "O05",
+      "purpose": "VALIDATION",
+      "measurement_role": "CONDITIONAL_FOLLOW_UP",
+      "construct": "Stated importance of quick collection, the confirmed convenience feature, asked of respondents who report the takeaway format or an equal preference for dine-in and takeaway for a family social visit to the described outlet. Importance is measured inside the takeaway collection decision; it is not a general importance rating of every confirmed feature.",
+      "target_population": "Respondents who report the takeaway service format, or equal preference for dine-in and takeaway, for a family social visit to the described outlet.",
+      "applicability": "RESPONDENTS_CHOOSING_TAKEAWAY",
+      "evidence_tier": "CONDITIONALLY_MANDATORY_WHEN_APPLICABLE",
+      "requested_format": "SINGLE_CHOICE",
+      "prerequisites": [
+        {
+          "primary_measurement_id": "v7:10becdb2-bbee-5035-a1f8-113da5499dcd",
+          "relationship": "QUICK_COLLECTION_IMPORTANCE_AFTER_TAKEAWAY_PREFERENCE",
+          "derived_fact_id": "DERIVED_TAKEAWAY_OR_EQUAL_PREFERENCE",
+          "true_codes": ["TAKEAWAY", "EQUAL_PREFERENCE"],
+          "nonresponse_rule": "MISSING_REFUSAL_OR_CANNOT_JUDGE_IS_UNRESOLVED"
+        }
+      ]
+    }
+  ]
+}
