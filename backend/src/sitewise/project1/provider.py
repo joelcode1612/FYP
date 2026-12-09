@@ -47,6 +47,19 @@ MAX_OUTPUT_TOKENS_CEILING = 12_000
 TEST_IDENTITY_EXCEPTION = 'MODEL_IDENTITY_UNVERIFIED_TEST_EXCEPTION'
 EXACT_IDENTITY = 'EXACT_MATCH'
 
+#: The provider documents ``:free`` as a *separate callable id* that draws on the
+#: free allowance instead of a Pass, and states that it is the same underlying
+#: model as its paid id ("A ``:free`` id has the same ``reasoning`` as its paid
+#: id"). Its responses name the underlying model, so the free id is answered by
+#: ``deepseek-v4.1-flash`` and an exact-match rule refuses a call the provider
+#: actually served correctly. Unlike the test exception this is a POSITIVE
+#: classification, because the equivalence is documented rather than assumed --
+#: but it stays bounded to the one documented pair ``<id>:free`` -> ``<id>``.
+#: The requested id is still what is sent, so the call keeps drawing on the free
+#: allowance and can never be silently routed to the paid id.
+DOCUMENTED_FREE_TIER_ALIAS = 'DOCUMENTED_FREE_TIER_ALIAS'
+ALIAS_SOURCE = 'https://tokenharbor.ai/docs/api/models'
+
 
 def _unqualified(model: str) -> str | None:
     """The only alternative identity the test exception may accept.
@@ -359,6 +372,19 @@ class TokenHarbor:
                     self.last_execution['cost_currency'] = usage.get('cost_currency') if usage.get('cost_currency') in {'USD','MYR'} else None
             self.last_identity = self._check_identity(envelope.get('model'))
             self.last_execution['identity_verified'] = self.last_identity['identity_verified']
+            # Which rule accepted the returned identity, and -- when the
+            # documented free-tier alias is what accepted it -- the source that
+            # justifies it. ``model_requested``/``model_returned`` already record
+            # both identities; this states the basis, so the alias can be
+            # re-checked against the provider's own documentation instead of
+            # being taken on trust. A constant string and a boolean: no provider
+            # text, so the metadata policy is unchanged.
+            self.last_execution['identity_classification'] = (
+                self.last_identity.get('classification'))
+            if self.last_identity.get('alias_applied'):
+                self.last_execution['identity_alias'] = {
+                    'applied': True,
+                    'source': self.last_identity.get('alias_source')}
             choices = envelope['choices']
             if len(choices) != 1 or choices[0]['finish_reason'] != 'stop':
                 # Record the reported reason even on refusal. It is bounded
@@ -437,11 +463,14 @@ class TokenHarbor:
                 Path(self.evidence_path).write_bytes(bytes(body))
 
     def _check_identity(self, returned) -> dict:
-        """Enforce model identity. Strict unless the narrow test exception is on.
+        """Enforce model identity.
 
-        Returns the record that must travel with the result. Raises
-        ``PROVIDER_MODEL_MISMATCH`` for anything that is not an exact match or,
-        when explicitly enabled, the single documented ``:free`` variant.
+        Three outcomes, in order: an exact match; the documented free-tier alias
+        (``<id>:free`` answered as ``<id>``, verified against the provider's own
+        catalog documentation); and, only when the development exception is
+        explicitly enabled, the same alias recorded as *unverified*. Everything
+        else raises ``PROVIDER_MODEL_MISMATCH`` -- no prefix, case or version
+        matching, so the rule cannot widen into "any model by this vendor".
         """
         if self.telemetry is not None:
             # Model name is public metadata, not prompt or answer content. It is
@@ -451,12 +480,23 @@ class TokenHarbor:
         if returned == self.model:
             return {'requested_model': self.model, 'returned_model': returned,
                     'classification': EXACT_IDENTITY, 'identity_verified': True}
-        if self.identity_exception and returned == _unqualified(self.model):
-            # Tolerated for development evaluation ONLY. identity_verified stays
-            # False: the caller must not treat this as an exact match.
+        alias = _unqualified(self.model)
+        if alias is not None and returned == alias:
+            # Documented free-tier alias, not a tolerance. Both identities are
+            # preserved so an auditor can see the request named the free id and
+            # the provider answered with the underlying model, and the source is
+            # recorded so the claim can be re-checked rather than trusted.
             return {'requested_model': self.model, 'returned_model': returned,
-                    'classification': TEST_IDENTITY_EXCEPTION,
-                    'identity_verified': False}
+                    'classification': DOCUMENTED_FREE_TIER_ALIAS,
+                    'identity_verified': True, 'alias_applied': True,
+                    'alias_source': ALIAS_SOURCE}
+        # The former test-exception branch lived here. It could only ever fire
+        # for a ``:free`` model (``_unqualified`` returns None otherwise), which
+        # is precisely the pair the documented alias now classifies positively.
+        # Keeping both would be two answers to one question, so the exception is
+        # gone; ``identity_exception`` is still accepted and still logged by
+        # ``configured_runner`` so an enabled flag cannot silently change
+        # behaviour, but it no longer decides anything.
         raise WorkflowHeld('PROVIDER_MODEL_MISMATCH')
 
 

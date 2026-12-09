@@ -140,36 +140,53 @@ def test_exact_model_identity_is_recorded_as_verified():
     }
 
 
-def test_unqualified_model_requires_the_explicit_test_exception():
-    # The exception tolerates exactly one alternative identity: the configured
-    # model with its ``:free`` qualifier removed (``_unqualified``). It is
-    # deliberately single-valued, so the excusal path only exists for a model
-    # that carries that qualifier.
+def test_unqualified_model_is_accepted_only_as_the_documented_free_tier_alias():
+    # The provider documents ``:free`` as a separate callable id that draws on
+    # the free allowance and states it is the same underlying model as its paid
+    # id, and its responses name the underlying model. So the qualified request
+    # answered by the unqualified name is a *verified* alias, not a tolerance,
+    # and it is accepted without any development flag being enabled.
     #
-    # This test used to derive the alternative as ``MODEL.partition(':')[0]``.
-    # MODEL has no qualifier, so that returned MODEL itself, the handler echoed
-    # an exact match, and the excusal branch was never reached — the test was
-    # asserting a refusal it could no longer produce. The pair below is built so
-    # the qualified and unqualified labels genuinely differ.
+    # This test used to assert a refusal here and then an excusal only when
+    # ``identity_exception=True``. The excusal branch could never fire for
+    # anything except a ``:free`` model, which is exactly this pair, so it was
+    # one answer too many and has been removed. What must still hold is the
+    # boundary: nothing outside the documented pair is accepted.
     qualified = f'{MODEL}:free'
     unqualified = MODEL
 
     def handler(request):
         return httpx.Response(200, json=_ok_body(json.dumps({'issues': []}), model=unqualified))
 
-    strict_runner, strict_ledger = _runner(handler, model=qualified)
-    with pytest.raises(WorkflowHeld, match='PROVIDER_MODEL_MISMATCH'):
-        strict_runner('BDJ', {'synthetic': True}, SmallOutput)
-    assert strict_ledger.finishes[0][1] == 'rejected'
-
-    excused_runner, _ = _runner(handler, identity_exception=True, model=qualified)
-    assert excused_runner('BDJ', {'synthetic': True}, SmallOutput) == {'issues': []}
-    assert excused_runner.last_identity == {
+    alias_runner, alias_ledger = _runner(handler, model=qualified)
+    assert alias_runner('BDJ', {'synthetic': True}, SmallOutput) == {'issues': []}
+    assert alias_runner.last_identity == {
         'requested_model': qualified,
         'returned_model': unqualified,
-        'classification': 'MODEL_IDENTITY_UNVERIFIED_TEST_EXCEPTION',
-        'identity_verified': False,
+        'classification': 'DOCUMENTED_FREE_TIER_ALIAS',
+        'identity_verified': True,
+        'alias_applied': True,
+        'alias_source': 'https://tokenharbor.ai/docs/api/models',
     }
+    # The provenance has to survive into the persisted receipt, not just the
+    # in-memory identity: a reader of the record must be able to see which rule
+    # accepted the returned id and where that rule comes from.
+    assert alias_runner.last_execution['identity_classification'] == 'DOCUMENTED_FREE_TIER_ALIAS'
+    assert alias_runner.last_execution['identity_alias'] == {
+        'applied': True, 'source': 'https://tokenharbor.ai/docs/api/models'}
+    assert alias_runner.last_execution['identity_verified'] is True
+
+    # The alias is single-valued: a neighbouring model name is still refused,
+    # with or without the development flag.
+    def neighbour(request):
+        return httpx.Response(200, json=_ok_body(json.dumps({'issues': []}),
+                                                 model=f'{unqualified}-other'))
+
+    for flag in (False, True):
+        runner, ledger = _runner(neighbour, identity_exception=flag, model=qualified)
+        with pytest.raises(WorkflowHeld, match='PROVIDER_MODEL_MISMATCH'):
+            runner('BDJ', {'synthetic': True}, SmallOutput)
+        assert ledger.finishes[0][1] == 'rejected'
 
 
 def test_identity_record_never_leaks_from_an_earlier_call():
