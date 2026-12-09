@@ -465,6 +465,10 @@ def _attach_fact_blueprints(plan: dict, metadata: list[dict]) -> dict:
     blueprints = plan.get('plan', {}).get('derived_fact_blueprints') or []
     by_intent = {row.get('intent_id'): row for row in rows}
     for item in metadata:
+        # A declaration that the pool offers no discriminating condition carries
+        # no fact and no blueprint; it stays in the metadata for the owner.
+        if 'fact_id' not in item or 'follow_up_question_id' not in item:
+            continue
         follow_id = item['follow_up_question_id']
         row = by_intent.get(follow_id)
         blueprint = {
