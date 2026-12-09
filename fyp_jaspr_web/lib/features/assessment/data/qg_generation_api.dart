@@ -321,6 +321,7 @@ abstract interface class QgGenerationPort {
     String? recoveryOfCampaignId,
     Map<String, int>? questionCounts,
     Map<String, List<String>>? requestPurposes,
+    List<String>? recoveryAcknowledgementAuthorizationIds,
   }) async => const ApiResult<Map<String, dynamic>>.error(
     AssessmentFailure(
       code: 'QG_CONSENT_PREVIEW_UNAVAILABLE',
@@ -342,6 +343,7 @@ abstract interface class QgGenerationPort {
     String? recoveryOfCampaignId,
     Map<String, int>? questionCounts,
     Map<String, List<String>>? requestPurposes,
+    List<String>? recoveryAcknowledgementAuthorizationIds,
   }) async => const ApiResult<Map<String, dynamic>>.error(
     AssessmentFailure(
       code: 'QG_CONSENT_GRANT_UNAVAILABLE',
@@ -1087,6 +1089,7 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     String? recoveryOfCampaignId,
     Map<String, int>? questionCounts,
     Map<String, List<String>>? requestPurposes,
+    List<String>? recoveryAcknowledgementAuthorizationIds,
   }) async {
     final body = <String, dynamic>{
       'objective_ids': objectiveIds,
@@ -1098,6 +1101,12 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     }
     if (questionCounts != null) body['question_counts'] = questionCounts;
     if (requestPurposes != null) body['request_purposes'] = requestPurposes;
+    if (recoveryAcknowledgementAuthorizationIds != null) {
+      body['recovery_acknowledgement'] = {
+        'decision': 'ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY',
+        'authorization_ids': recoveryAcknowledgementAuthorizationIds,
+      };
+    }
     final response = await WebAuth.requestDetailed(
       '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/execution-preview',
       method: 'POST',
@@ -1136,6 +1145,7 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     String? recoveryOfCampaignId,
     Map<String, int>? questionCounts,
     Map<String, List<String>>? requestPurposes,
+    List<String>? recoveryAcknowledgementAuthorizationIds,
   }) async {
     final body = <String, dynamic>{
       'objective_ids': objectiveIds,
@@ -1150,6 +1160,12 @@ final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
     }
     if (questionCounts != null) body['question_counts'] = questionCounts;
     if (requestPurposes != null) body['request_purposes'] = requestPurposes;
+    if (recoveryAcknowledgementAuthorizationIds != null) {
+      body['recovery_acknowledgement'] = {
+        'decision': 'ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY',
+        'authorization_ids': recoveryAcknowledgementAuthorizationIds,
+      };
+    }
     final response = await WebAuth.requestDetailed(
       '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/execution-consent',
       method: 'POST',

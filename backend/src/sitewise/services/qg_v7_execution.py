@@ -241,25 +241,69 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
     from sitewise.services.qg_generation_status import read as status_read
     current=status_read(engine,actor_id=actor_id,assessment_id=assessment_id,
         confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
-    if current['unresolved']:raise WorkflowHeld('QG_EXECUTION_UNRESOLVED_CHECK_STATUS')
+    blocking_unknown=list(current.get('blocking_unknown_authorization_ids') or [])
+    in_flight=list(current.get('pending_authorization_ids') or [])
     if recovery_acknowledgement is None:
-        recovery_acknowledgement=current.get('active_recovery_acknowledgement')
-        inherited_acknowledgement=recovery_acknowledgement is not None
+        # Inherit the previous decision only while it still has capacity. Once a
+        # recovery envelope is fully spent, inheriting it would truncate a later
+        # campaign's slot list to zero and present it as "nothing executable" —
+        # the same dead end this repair exists to remove, reached by a different
+        # route. A later campaign is a new authorization; the spent decision
+        # stays on the record and keeps counting in the dispatch accounting.
+        candidate=current.get('active_recovery_acknowledgement')
+        if candidate is not None:
+            spent=int(current['dispatch_accounting']['reserved_dispatches'])
+            limit=candidate.get('cumulative_dispatch_ceiling')
+            if isinstance(limit,int) and not isinstance(limit,bool) and limit-spent>0:
+                recovery_acknowledgement=candidate
+                inherited_acknowledgement=True
+    # A dispatch that is still in flight cannot be abandoned: it may yet land, and
+    # authorizing a second one for the same slot is the double payment this guard
+    # exists to prevent. Only a *terminal* unknown outcome may be acknowledged, so
+    # the hold stays unconditional while anything is pending.
+    #
+    # An inherited acknowledgement may not release a hold either. It was a
+    # decision about an earlier set of dispatches, so letting it answer a new
+    # unknown outcome would turn one decision into a standing permission.
+    if in_flight or (current['unresolved']
+                     and (recovery_acknowledgement is None
+                          or inherited_acknowledgement)):
+        raise WorkflowHeld('QG_EXECUTION_UNRESOLVED_CHECK_STATUS')
     if recovery_acknowledgement is not None:
         prior=current
-        expected_unknown=sorted(a['authorization_id'] for a in prior['attempts']
-            if a.get('reason') in ('E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN','E_PROVIDER_RESPONSE_DECODE_OUTCOME_UNKNOWN','PROVIDER_TIMEOUT'))
-        ack=recovery_acknowledgement
-        if (ack.get('decision')!='ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY'
-            or ack.get('owner_user_id')!=str(actor_id)
-            or ack.get('assessment_id')!=str(assessment_id)
-            or ack.get('confirmation_id')!=str(_provenance['confirmation_id'])
-            or ack.get('context_id')!=str(_provenance['context_id'])
-            or ack.get('revision')!=_provenance['revision']
-            or not ack.get('authorization_ids')
-            or not set(ack.get('authorization_ids') or []).issubset(expected_unknown)
-            or not expected_unknown):
-            raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+        expected_unknown=blocking_unknown
+        ack=dict(recovery_acknowledgement)
+        if not inherited_acknowledgement:
+            # The owner supplies the decision and its scope; the server supplies
+            # the entities the decision binds to. A caller that names a different
+            # assessment/confirmation/context is refused rather than silently
+            # corrected, so an acknowledgement can never be re-pointed at another
+            # workflow.
+            for key,expected in (('owner_user_id',str(actor_id)),
+                                 ('assessment_id',str(assessment_id)),
+                                 ('confirmation_id',str(_provenance['confirmation_id'])),
+                                 ('context_id',str(_provenance['context_id'])),
+                                 ('revision',_provenance['revision'])):
+                if ack.get(key) is not None and ack.get(key)!=expected:
+                    raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+                ack[key]=expected
+            if ack.get('decision')!='ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY':
+                raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+            if not expected_unknown:
+                # Nothing terminal and unknown is outstanding, so there is nothing
+                # this decision could release. Refusing keeps the acknowledgement
+                # a description of a real condition rather than a reusable token.
+                raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_NOT_APPLICABLE')
+            # The decision is "these unavailable outputs are abandoned". It is one
+            # decision about the campaign, not a per-slot menu, so it must name
+            # exactly the dispatches still blocking: naming more would claim
+            # authority over dispatches this workflow does not own, naming fewer
+            # would leave the workflow held after a supposedly complete ack.
+            ids=sorted({str(i) for i in (ack.get('authorization_ids') or [])})
+            if ids!=expected_unknown:
+                raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+            ack['authorization_ids']=expected_unknown
+        recovery_acknowledgement=ack
         remaining=None
     else:
         remaining=None
@@ -300,7 +344,6 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         assert_plan_matches_scope(current.get('generation_scope'),
             request_details, recovery_of_campaign_id)
     if recovery_acknowledgement is not None:
-        ceiling=recovery_acknowledgement.get('cumulative_dispatch_ceiling')
         reserved=int(prior['dispatch_accounting']['reserved_dispatches'])
         # Two legitimate scopes exist: a continuation of the same campaign names
         # the full original envelope; a targeted follow-up names the prior
@@ -308,6 +351,20 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         # from this plan, never from a free number supplied by the caller.
         same_campaign_envelope=len(calls)
         targeted_envelope=reserved+len(calls)
+        ceiling=recovery_acknowledgement.get('cumulative_dispatch_ceiling')
+        if ceiling is None:
+            # A preview cannot know the plan length before the plan is computed,
+            # so requiring the ceiling as an input made the recovery path
+            # unreachable: the only way to learn the number was the call that
+            # refused without it. It is therefore derived here and disclosed in
+            # the manifest the owner then grants. Prior dispatches are already
+            # spent and are not refunded, so the new envelope sits on top of
+            # them — that is what "keep consumed authority" means. The granted
+            # slot count is still exactly the rows ``grant`` inserts, so this
+            # widens bookkeeping, not authority.
+            ceiling=targeted_envelope
+            recovery_acknowledgement=dict(recovery_acknowledgement,
+                                          cumulative_dispatch_ceiling=ceiling)
         if (not isinstance(ceiling,int) or isinstance(ceiling,bool)
                 or ceiling not in (same_campaign_envelope,targeted_envelope)
                 or quantity>len(request_details)):

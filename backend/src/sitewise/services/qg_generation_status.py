@@ -117,6 +117,12 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
         elif rows:status='COMPLETED_WITH_ERRORS' if any(r['result']!='VALID' for r in rows) else 'COMPLETED'
         result={'status':status,'unresolved':bool(pending or blocking_unknown),'reserved_attempts':len(rows),
             'implementation':IMPLEMENTATION,
+            # Named ids, not only counts. A recovery acknowledgement has to state
+            # exactly which dispatches it abandons, so the caller must be able to
+            # read that scope instead of reconstructing it from ``attempts``
+            # (which also contains already-acknowledged and revalidated rows).
+            'pending_authorization_ids':sorted(str(r['authorization_id']) for r in pending),
+            'blocking_unknown_authorization_ids':sorted(str(r['authorization_id']) for r in blocking_unknown),
             'dispatch_accounting':recorded_dispatch_accounting(all_rows),
             'active_recovery_acknowledgement':active_acknowledgement,
             'unknown_provider_outcomes':len(unknown),
@@ -135,7 +141,8 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
         # for the currently tracked execution.
         from sitewise.services.qg_generation_scope import read as read_scope
         scope=read_scope(c,actor_id=actor_id,assessment_id=assessment_id,
-            confirmation_id=confirmation_id,context_id=context_id,rows=all_rows)
+            confirmation_id=confirmation_id,context_id=context_id,rows=all_rows,
+            acknowledged_authorizations=acknowledged)
         if scope:result['generation_scope']=scope
         campaign=_campaign(c,assessment_id,actor_id,confirmation_id,context_id,rows)
         if campaign:

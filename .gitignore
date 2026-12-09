@@ -261,8 +261,16 @@ key.properties
 !/backend/tests/test_qg_budget_reservations.py
 !/backend/tests/test_compact_qg_citations.py
 !/backend/tests/test_qg_generation_status_unknown.py
+# Recovery of an unconfirmed provider outcome (CP06): the write path that was
+# missing, and the retry-scope promotion it depends on.
+!/backend/tests/test_qg_recovery_acknowledgement.py
+# CP03: a deferred-research advisory may not independently block publication.
+!/backend/tests/test_dynamic_publication_development_scope.py
 !/backend/tests/test_adaptive_journey_plan.py
 !/backend/tests/test_cq_collection_progress.py
+# Report module: the screening item and the measurement inventory are derived from
+# the published release, not from a fixed Q01 slot or a single snapshot.
+!/backend/tests/test_release_derived_diagnostics.py
 !/backend/tests/test_cp_qg_recovery_generation.py
 !/backend/tests/test_qg_recovery.py
 !/backend/tests/test_security_audit_gotrue.py

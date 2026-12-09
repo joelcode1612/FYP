@@ -1770,6 +1770,11 @@ class _StageFourQuestionDevelopmentState
   }
 
   String _recoveryOutcomeIdentity(Stage4DevelopmentState state) {
+    // An unconfirmed dispatch is its own decision, identified by the exact set
+    // of ids the server named: a different set is a different decision and must
+    // be shown again rather than inheriting the previous answer.
+    final blocking = state.blockingUnknownDispatchIds;
+    if (blocking.isNotEmpty) return 'unconfirmed|${blocking.join(',')}';
     final report = state.recovery;
     if (report == null) return '';
     final categories = report.failureCategories.entries
@@ -1788,13 +1793,99 @@ class _StageFourQuestionDevelopmentState
   }
 
   bool _shouldAutoOpenRecovery(Stage4DevelopmentState state) {
+    // The hold is not a shortfall: nothing can be retried until the owner
+    // answers it, so the dialog opens on its own rather than waiting to be
+    // found.
+    if (state.hasBlockingUnknownDispatches) return true;
     final report = state.recovery;
     if (report == null || report.remaining <= 0) return false;
     if (_recoveryEligibleQuantity(state) <= 0) return false;
     return _canStartRecovery(state);
   }
 
+  /// The owner's decision about dispatches whose outcome never arrived.
+  ///
+  /// Deliberately separate from the shortfall dialog. A shortfall is work that
+  /// did not happen; this is work that may have happened and cannot be proven.
+  /// The two need different words, because only one of them costs the owner
+  /// authority they cannot get back.
+  Component _abandonmentDialog(Stage4DevelopmentState state) {
+    final count = state.blockingUnknownDispatchIds.length;
+    return SitewiseDialog(
+      title: 'An earlier request was not confirmed',
+      ariaLabel: 'Unconfirmed provider outcome',
+      panelClass: 's4d-recovery-dialog',
+      onClose: _closeRecoveryPopup,
+      body: div(classes: 's4d-recovery', [
+        div(classes: 's4d-recovery__header', [
+          div(classes: 's4d-recovery__heading', [
+            h3([Component.text('An earlier request was not confirmed')]),
+            span(classes: 's4d-recovery__status', [
+              Component.text('$count unconfirmed'),
+            ]),
+          ]),
+          button(
+            classes: 'btn btn--ghost s4d-recovery__close',
+            attributes: const {
+              'type': 'button',
+              'aria-label': 'Close dialog',
+            },
+            events: events(onClick: _closeRecoveryPopup),
+            [const Icon('close', label: 'Close dialog')],
+          ),
+        ]),
+        p(classes: 's4d-recovery__description', [
+          Component.text(
+            '$count provider request${count == 1 ? '' : 's'} ended without a '
+            'confirmed outcome. The provider may have produced — and charged '
+            'for — a response that never reached us.',
+          ),
+        ]),
+        p([
+          Component.text(
+            'That output cannot be claimed, so it is not counted as a question, '
+            'and the dispatch authority those requests consumed is not '
+            'refunded. Generation cannot continue until you decide what happens '
+            'to them.',
+          ),
+        ]),
+        p([
+          Component.text(
+            'Abandoning them records that decision, keeps every receipt and '
+            'every consumed dispatch on the record, and prepares a replacement '
+            'request. Nothing is sent until you review and authorize that '
+            'replacement.',
+          ),
+        ]),
+        div(classes: 's4d-recovery__actions', [
+          button(
+            classes: 'btn btn--ghost',
+            attributes: const {'type': 'button'},
+            events: events(onClick: _closeRecoveryPopup),
+            [Component.text('Decide later')],
+          ),
+          button(
+            classes: 'primary',
+            attributes: const {'type': 'button'},
+            events: events(
+              onClick: () {
+                _closeRecoveryPopup();
+                _notifier.abandonUnavailableDispatches();
+              },
+            ),
+            [
+              Component.text(
+                'Abandon and prepare a replacement',
+              ),
+            ],
+          ),
+        ]),
+      ]),
+    );
+  }
+
   Component _recoveryDialog(Stage4DevelopmentState state) {
+    if (state.hasBlockingUnknownDispatches) return _abandonmentDialog(state);
     final report = state.recovery;
     if (report == null) {
       // No campaign exists: this failure happened before generation

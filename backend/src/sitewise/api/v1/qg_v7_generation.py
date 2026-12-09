@@ -57,6 +57,28 @@ class BulkDecisionRequest(BaseModel):
     decision: str = Field(pattern='^(APPROVED|REJECTED)$')
 
 
+class RecoveryAcknowledgement(BaseModel):
+    """The owner's decision about dispatches whose outcome the provider never confirmed.
+
+    A dispatch that timed out may or may not have been billed, so its output
+    cannot be claimed and its consumed authority cannot be refunded. Without an
+    explicit decision the assessment stays held forever; this is that decision,
+    and it is deliberately narrow.
+
+    ``authorization_ids`` is the only field the caller owns, and it must name
+    exactly the dispatches currently blocking the workflow (see
+    ``GET .../qg-v7/generation-status`` → ``blocking_unknown_authorization_ids``).
+    ``cumulative_dispatch_ceiling`` is optional: a caller cannot know the plan
+    length before previewing, so the server derives it and discloses it in the
+    manifest that is then granted.
+    """
+
+    model_config = ConfigDict(extra='forbid')
+    decision: Literal['ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY']
+    authorization_ids: list[UUID] = Field(min_length=1, max_length=200)
+    cumulative_dispatch_ceiling: int | None = Field(default=None, ge=0)
+
+
 class ExecutionPreviewRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     objective_ids: list[str] = Field(min_length=1, max_length=20)
@@ -66,12 +88,31 @@ class ExecutionPreviewRequest(BaseModel):
     request_purposes: dict[str,list[str]] | None = None
     recovery_of_campaign_id: UUID | None = None
     output_token_limit: Literal[4000,8000] = 4000
+    #: Present only when recovering an assessment whose previous dispatches ended
+    #: with an unknown provider outcome. Supplying it is what makes the hold
+    #: releasable; omitting it keeps the hold, so an ordinary preview still
+    #: refuses rather than silently abandoning anything.
+    recovery_acknowledgement: RecoveryAcknowledgement | None = None
 
 
 class ExecutionConsentRequest(ExecutionPreviewRequest):
     manifest_sha256: str = Field(pattern='^[a-f0-9]{64}$')
     granted: bool
     request_id: UUID
+
+
+def _execution_kwargs(payload: ExecutionPreviewRequest) -> dict:
+    """Serialise the request for the service layer, normalising UUIDs to text.
+
+    The service compares acknowledgement scopes against text ids read from the
+    database, so a ``UUID`` would never match. Converting here keeps that
+    comparison exact instead of relying on implicit coercion somewhere deeper.
+    """
+    data = payload.model_dump()
+    ack = data.get('recovery_acknowledgement')
+    if ack:
+        ack['authorization_ids'] = [str(i) for i in ack.get('authorization_ids') or []]
+    return data
 
 
 @router.post('/assessments/{assessment_id}/qg-v7/execution-preview')
@@ -81,7 +122,7 @@ def execution_preview(assessment_id: UUID, payload: ExecutionPreviewRequest,
     response.headers['Cache-Control'] = 'no-store'
     try:
         return qg_v7_execution.prepare(engine, actor_id=user.user_id,
-            assessment_id=assessment_id, **payload.model_dump())
+            assessment_id=assessment_id, **_execution_kwargs(payload))
     except WorkflowHeld as exc:
         raise _refused(exc) from None
 
@@ -93,7 +134,7 @@ def execution_consent(assessment_id: UUID, payload: ExecutionConsentRequest,
     response.headers['Cache-Control'] = 'no-store'
     try:
         return qg_v7_execution.grant(engine, actor_id=user.user_id,
-            assessment_id=assessment_id, **payload.model_dump())
+            assessment_id=assessment_id, **_execution_kwargs(payload))
     except WorkflowHeld as exc:
         raise _refused(exc) from None
 

@@ -310,6 +310,7 @@ final class Stage4DevelopmentState {
     this.consentAcknowledged = false,
     this.consentError,
     this.requiredInputs,
+    this.blockingUnknownDispatchIds = const [],
   });
 
   static const initial = Stage4DevelopmentState();
@@ -440,6 +441,18 @@ final class Stage4DevelopmentState {
   final String? consentError;
   final Map<String, dynamic>? requiredInputs;
 
+  /// Dispatches whose provider outcome was never confirmed, as named by the
+  /// server (`blocking_unknown_authorization_ids`).
+  ///
+  /// These are the only ids an acknowledgement may name, and they are the only
+  /// reason the workflow can be held with nothing left to retry: a timed-out
+  /// dispatch may or may not have been billed, so its output cannot be claimed
+  /// and its consumed authority cannot be refunded. Non-empty means the owner
+  /// must decide, explicitly, to abandon them before generation can continue.
+  final List<String> blockingUnknownDispatchIds;
+
+  bool get hasBlockingUnknownDispatches => blockingUnknownDispatchIds.isNotEmpty;
+
   bool get hasBatch => batch != null;
 
   /// One state for the status chip and the primary action to share.
@@ -470,11 +483,35 @@ final class Stage4DevelopmentState {
             : Stage4ExecutionState.notStarted;
       case 'COMPLETED_WITH_ERRORS':
       case 'ACKNOWLEDGED_UNAVAILABLE_OUTPUTS':
-        return (generationScope?.eligible ?? 0) > 0
+        if ((generationScope?.eligible ?? 0) > 0) {
+          return Stage4ExecutionState.actionRequired;
+        }
+        // A deployment with no campaign artifacts reports neither a scope nor a
+        // recovery report, only the reservation and persisted counts. The
+        // shortfall is then the campaign receipt's own number. Reporting it as
+        // `failed` would be a terminal claim about a campaign that did persist
+        // questions and still has work the owner can act on.
+        final shortfall =
+            (batch?.shortfall ?? 0) > 0 ||
+            (recovery?.remaining ?? 0) > 0 ||
+            (generationScope?.outstanding ?? 0) > 0;
+        return shortfall
             ? Stage4ExecutionState.actionRequired
             : Stage4ExecutionState.failed;
       case 'NOT_STARTED':
         return Stage4ExecutionState.notStarted;
+      // Tracking stopped without a terminal verdict. This is recoverable by
+      // reading the server again, so it is "action required", not "failed":
+      // calling it failed would claim the generation itself failed, which the
+      // evidence does not support.
+      case 'RECONCILIATION_REQUIRED':
+        return Stage4ExecutionState.actionRequired;
+      // These did fail, and each names its own stage.
+      case 'DISPATCH_FAILED':
+      case 'PREVIEW_FAILED':
+      case 'RETRY_SCOPE_REFUSED':
+      case 'RECOVERY_REFUSED':
+        return Stage4ExecutionState.failed;
     }
     if (generationFailed) return Stage4ExecutionState.failed;
     if ((generationScope?.outstanding ?? 0) > 0 ||
@@ -592,6 +629,7 @@ final class Stage4DevelopmentState {
     String? consentError,
     Map<String, dynamic>? requiredInputs,
     bool clearConsentError = false,
+    List<String>? blockingUnknownDispatchIds,
   }) => Stage4DevelopmentState(
     marketplaceAssessmentId:
         marketplaceAssessmentId ?? this.marketplaceAssessmentId,
@@ -652,8 +690,50 @@ final class Stage4DevelopmentState {
     consentError: clearConsentError
         ? null
         : (consentError ?? this.consentError),
+    blockingUnknownDispatchIds:
+        blockingUnknownDispatchIds ?? this.blockingUnknownDispatchIds,
   );
 }
+
+/// The state published when execution tracking stops without a terminal verdict.
+///
+/// Pure, so the transition is testable without waiting out a poll budget. This
+/// is the one place "we stopped watching" becomes a state, and it is what keeps
+/// the spinner from outliving the watcher that was supposed to clear it. It is
+/// `actionRequired`, not `failed`: nothing here is evidence that the generation
+/// itself failed, only that this page is no longer watching it.
+Stage4DevelopmentState trackingStoppedState(
+  Stage4DevelopmentState current, {
+  String? message,
+}) => current.copyWith(
+  generating: false,
+  clearActiveExecution: true,
+  executionStatus: 'RECONCILIATION_REQUIRED',
+  generationFailed: false,
+  generationMessage:
+      message ??
+      'Execution tracking stopped before the backend reported a terminal '
+          'status. Refresh to reconcile it against the saved questions; no '
+          'repeat request was sent.',
+);
+
+/// The state published when the dispatch transport throws.
+///
+/// The flag release itself is structural (`finally` in the dispatcher); this is
+/// only the state the owner sees, so the page never sits on a spinner after a
+/// transport failure.
+Stage4DevelopmentState dispatchFailedState(
+  Stage4DevelopmentState current,
+  Object error,
+) => current.copyWith(
+  generating: false,
+  clearActiveExecution: true,
+  generationFailed: true,
+  executionStatus: 'DISPATCH_FAILED',
+  generationMessage:
+      'The generation request did not complete: $error. Reconcile before '
+      'requesting again; no repeat request was sent.',
+);
 
 /// The one place Stage 4's state changes.
 class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
@@ -670,6 +750,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   String? _consentRecoveryOfCampaignId;
   Map<String, int>? _consentQuestionCounts;
   Map<String, List<String>>? _consentRequestPurposes;
+
+  /// The dispatches this consent is being prepared to abandon, if any.
+  ///
+  /// Carried from the abandonment decision through the disclosure to the grant,
+  /// so the exact ids the owner saw are the exact ids the consent block records.
+  /// Cleared as soon as the decision is no longer being prepared.
+  List<String>? _recoveryAcknowledgementIds;
   Stage4ExecutionKind? _pendingExecutionKind;
   int _pollEpoch = 0;
 
@@ -773,23 +860,52 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     }
   }
 
+  /// Watches one dispatch until the backend reports a terminal status.
+  ///
+  /// Two rules make this safe. First, a superseded watcher must never touch
+  /// state: the epoch check is repeated after every await, so a late response
+  /// from an older campaign cannot overwrite a newer execution. Second, no exit
+  /// path may leave the processing claim behind. The previous version returned
+  /// silently once the loop budget ran out, which left `generating` true with
+  /// no watcher left alive to clear it — a spinner that could never stop.
   void _watchProgress(Stage4DevelopmentArgs args) {
     final epoch = ++_pollEpoch;
+    bool superseded() =>
+        !ref.mounted || state.binding != args || epoch != _pollEpoch;
     unawaited(() async {
-      for (var i = 0; i < 40; i++) {
-        await Future<void>.delayed(const Duration(seconds: 3));
-        if (!ref.mounted || state.binding != args || epoch != _pollEpoch) {
-          return;
+      try {
+        for (var i = 0; i < 40; i++) {
+          await Future<void>.delayed(const Duration(seconds: 3));
+          if (superseded()) return;
+          await refreshQuestions();
+          if (superseded()) return;
+          // The epoch guards the response, not just the caller. A status read
+          // that was already in flight when a retry finished must not publish a
+          // pre-terminal report over the newer one.
+          await _reconcileGeneration(args, epoch: epoch);
+          if (superseded()) return;
+          if (!state.generating) return;
         }
-        await refreshQuestions();
-        if (!ref.mounted || state.binding != args || epoch != _pollEpoch) {
-          return;
-        }
-        // The epoch guards the response, not just the caller. A status read
-        // that was already in flight when a retry finished must not publish a
-        // pre-terminal report over the newer one.
+        // The budget is spent and the backend still reports activity. Ask once
+        // more with the final state published, then stop claiming to work: a
+        // poll that ran out is a reconciliation problem for the owner, not an
+        // operation this page is performing.
         await _reconcileGeneration(args, epoch: epoch);
+        if (superseded()) return;
         if (!state.generating) return;
+        state = trackingStoppedState(
+          state,
+          message:
+              'The execution is still running after two minutes of checks. '
+              'Refresh to reconcile it against the saved questions; nothing '
+              'was cancelled and no repeat request was sent.',
+        );
+      } finally {
+        // Every other exit path lands here. It must not run for a superseded
+        // watcher, because the newer execution owns the state.
+        if (!superseded() && state.generating) {
+          state = trackingStoppedState(state);
+        }
       }
     }());
   }
@@ -1216,6 +1332,19 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (epoch != null && epoch != _pollEpoch) return false;
     if (!ref.mounted || state.binding != args) return true;
     if (!result.ok) {
+      if (_dispatchInFlight) {
+        // The dispatch is still running. A failed status read is not evidence
+        // that it stopped, and the dispatch's own completion publishes the
+        // outcome. Leave the claim in place and say the check failed, so a
+        // transient 500 cannot make a live request look abandoned.
+        state = state.copyWith(
+          generationMessage:
+              'Execution status could not be read'
+              '${result.failure?.code == null ? '.' : ': ${result.failure!.code}.'} '
+              'The request is still in flight; its own result will be reported.',
+        );
+        return true;
+      }
       // A status read that failed is not evidence of a running campaign.
       // Clear the processing claim, keep the last server report untouched and
       // require an explicit refresh/reconciliation before any new request.
@@ -1267,12 +1396,37 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         (data['persisted_questions'] as num?)?.toInt() ??
         0;
     final remaining = scope?.outstanding ?? (count - saved).clamp(0, count);
-    if (count == 0) return false;
+    // ``status`` is the backend's own verdict and the only thing that may claim
+    // activity. ``unresolved`` is a different fact: work is outstanding and
+    // needs attention. A dispatch whose outcome is unknown stays outstanding
+    // forever until the owner decides, so treating ``unresolved`` as
+    // "processing" is what rendered a terminal unknown outcome as a spinner
+    // that never stops.
+    final status = '${data['status'] ?? ''}';
+    final running =
+        status == 'GENERATING' ||
+        status == 'RUNNING' ||
+        status == 'VALIDATING' ||
+        status == 'SAVING';
+    final busy = running || _dispatchInFlight;
+    if (count == 0 && !busy) {
+      // Nothing has been requested yet. Publish that instead of returning
+      // early: an early return left whatever the previous campaign claimed in
+      // place, which is how a stale "processing" survived a zero-count read.
+      state = state.copyWith(
+        generating: false,
+        clearActiveExecution: true,
+        executionStatus: status.isEmpty ? 'NOT_STARTED' : status,
+        generationScope: scope,
+        recovery: QgRecoveryReport.fromJson(data),
+      );
+      return false;
+    }
     // The status read returns the same report shape, so a reload shows the
     // rounds the campaign actually ran rather than an empty panel.
     final report = QgRecoveryReport.fromJson(data);
     var active = state.activeExecution;
-    if (unresolved) {
+    if (busy) {
       final current = report?.currentRound;
       active =
           active?.copyWith(campaignId: campaignId) ??
@@ -1286,14 +1440,21 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           );
     }
     state = state.copyWith(
-      generating: unresolved,
+      generating: busy,
       // Only the active execution may claim "Processing"; once the status is
       // terminal that claim is withdrawn while the report and saved cards stay.
       activeExecution: active,
-      clearActiveExecution: !unresolved,
+      clearActiveExecution: !busy,
       recovery: report,
       generationScope: scope,
-      executionStatus: '${data['status'] ?? ''}',
+      executionStatus: status,
+      // The server names exactly which dispatches are still blocking. The
+      // surface offers the abandonment decision from this list and nowhere
+      // else, so it can never name an authorization the workflow does not own.
+      blockingUnknownDispatchIds:
+          (data['blocking_unknown_authorization_ids'] as List? ?? const [])
+              .map((entry) => '$entry')
+              .toList(growable: false),
       batch: QgBatchResult(
         contractVersion: 'generation-status/1',
         accounting: accounting,
@@ -1321,8 +1482,12 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           data['status'] == 'STATUS_READ_FAILED',
       clearConsentGrantedFor: true,
       clearConsentQuantity: true,
-      generationMessage: unresolved
+      generationMessage: busy
           ? 'Checking the existing execution. No repeat request will be sent.'
+          : unresolved
+          ? '$saved of $count question${count == 1 ? '' : 's'} saved. '
+                '$remaining still unresolved — this execution needs your '
+                'decision before it can continue.'
           : '$saved new question${saved == 1 ? '' : 's'} saved. '
                 '$remaining still unresolved across the original request.',
     );
@@ -1626,7 +1791,23 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     }
     final objectiveIds = selected.map((o) => o.objectiveId).toList();
     final requestedQuantity = state.quantity;
-    if (await _reconcileGeneration(args, refresh: true)) return;
+    if (await _reconcileGeneration(args, refresh: true)) {
+      if (!ref.mounted || state.binding != args) return;
+      // A silent return here left the Generate control looking broken: it was
+      // offered, the press did nothing, and nothing said why.
+      if (state.hasBlockingUnknownDispatches) {
+        await abandonUnavailableDispatches();
+        return;
+      }
+      state = state.copyWith(
+        generationFailed: !state.generating,
+        generationMessage: state.generating
+            ? 'A generation step is already running. No second request was sent.'
+            : 'The previous execution is still unresolved. Refresh to '
+                  'reconcile it before starting another generation.',
+      );
+      return;
+    }
 
     // A governed pass needs an exact, single-use consent bound to the manifest
     // it is about to execute. The generation route does not create consent: it
@@ -1639,11 +1820,30 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       executionStatus: 'PREPARING',
       clearGenerationMessage: true,
     );
-    final preview = await _ports.generation.executionPreview(
-      assessmentId: args.assessmentId,
-      objectiveIds: objectiveIds,
-      quantity: requestedQuantity,
-    );
+    ApiResult<Map<String, dynamic>> preview;
+    try {
+      preview = await _ports.generation.executionPreview(
+        assessmentId: args.assessmentId,
+        objectiveIds: objectiveIds,
+        quantity: requestedQuantity,
+      );
+    } catch (error) {
+      // ``generating`` was set above to show the disclosure is being prepared.
+      // If the read throws, that claim has to be withdrawn here; there is no
+      // watcher running yet to do it.
+      _pendingExecutionKind = null;
+      if (ref.mounted && state.binding == args) {
+        state = state.copyWith(
+          generating: false,
+          generationFailed: true,
+          executionStatus: 'PREVIEW_FAILED',
+          generationMessage:
+              'The execution disclosure could not be read: $error. '
+              'Nothing was sent.',
+        );
+      }
+      return;
+    }
     if (!ref.mounted || state.binding != args) return;
     if (!preview.ok) {
       _pendingExecutionKind = null;
@@ -1729,17 +1929,36 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     _dispatchInFlight = true;
     state = state.copyWith(clearBatch: true);
     _watchProgress(args);
-    final result = await _ports.generation.generateV7(
-      assessmentId: args.assessmentId,
-      confirmationId: args.confirmationId,
-      contextId: args.contextId,
-      objectiveIds: objectiveIds,
-      quantity: requestedQuantity,
-      recoveryOfCampaignId: recoveryOfCampaignId,
-      questionCounts: questionCounts,
-      requestPurposes: requestPurposes,
-    );
-    _dispatchInFlight = false;
+    ApiResult<QgV7Result> result;
+    try {
+      result = await _ports.generation.generateV7(
+        assessmentId: args.assessmentId,
+        confirmationId: args.confirmationId,
+        contextId: args.contextId,
+        objectiveIds: objectiveIds,
+        quantity: requestedQuantity,
+        recoveryOfCampaignId: recoveryOfCampaignId,
+        questionCounts: questionCounts,
+        requestPurposes: requestPurposes,
+      );
+    } catch (error) {
+      // A transport that throws must not leave the page permanently busy. The
+      // in-flight flag gates retry, consent, recovery and the primary action,
+      // so leaking it here disables every control for the rest of the session
+      // and leaves the spinner running with no watcher able to clear it.
+      _dispatchInFlight = false;
+      ++_pollEpoch;
+      if (ref.mounted && state.binding == args) {
+        state = dispatchFailedState(state, error);
+      }
+      await _reconcileGeneration(args, refresh: true);
+      return;
+    } finally {
+      // Structural guarantee, not a convention: every exit path — success,
+      // refusal, throw, early return — releases the flag here. It gates retry,
+      // consent, recovery and the primary action, so a leak disables the page.
+      _dispatchInFlight = false;
+    }
     if (!ref.mounted || state.binding != args) return;
     ++_pollEpoch;
     await refreshQuestions();
@@ -1803,6 +2022,147 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     }
   }
 
+  /// The owner's explicit decision about dispatches whose outcome never arrived.
+  ///
+  /// A dispatch that timed out may or may not have been billed. Its output
+  /// cannot be claimed and its consumed authority cannot be refunded, so
+  /// without this decision the assessment is held forever: the server refuses
+  /// every later preview with `QG_EXECUTION_UNRESOLVED_CHECK_STATUS`, and the
+  /// retry scope reports nothing eligible, so no control on this page can
+  /// clear it.
+  ///
+  /// Recording the decision releases that hold. It authorizes nothing: the
+  /// ordinary disclosure follows, and no request is dispatched until the owner
+  /// grants it. The abandoned dispatches keep their receipts and their place in
+  /// the dispatch accounting.
+  Future<void> abandonUnavailableDispatches() async {
+    final args = state.binding;
+    if (args == null || state.consentBusy || _dispatchInFlight) return;
+    final abandoned = List<String>.of(state.blockingUnknownDispatchIds);
+    if (abandoned.isEmpty) {
+      state = state.copyWith(
+        generationFailed: true,
+        generationMessage:
+            'There is no dispatch with an unconfirmed outcome to abandon.',
+      );
+      return;
+    }
+    // The scope is deliberately not consulted here. It still describes the
+    // pre-decision world, where these slots are `RECONCILE_FIRST` and therefore
+    // ineligible; gating on it would refuse the only action that can change it.
+    // The campaign report is the authority for what was asked for.
+    final report = state.recovery;
+    final objectives = <String>[];
+    if (report != null) {
+      for (final round in report.rounds.reversed) {
+        for (final verdict in round.verdicts) {
+          final id = verdict.objectiveId.trim();
+          if (id.isNotEmpty && !objectives.contains(id)) objectives.add(id);
+        }
+      }
+    }
+    if (objectives.isEmpty) objectives.addAll(state.selectedObjectiveIds);
+    objectives.sort();
+    final outstanding =
+        report?.remaining ?? state.generationScope?.outstanding ?? 0;
+    final requested = outstanding > 0
+        ? (outstanding < objectives.length ? objectives.length : outstanding)
+        : objectives.length;
+    if (objectives.isEmpty || requested <= 0) {
+      state = state.copyWith(
+        generationFailed: true,
+        generationMessage:
+            'The previous campaign names no objective to recover. Refresh the '
+            'page and try again.',
+      );
+      return;
+    }
+    _recoveryAcknowledgementIds = abandoned;
+    _pendingExecutionKind = Stage4ExecutionKind.manualRecovery;
+    state = state.copyWith(
+      generating: false,
+      generationFailed: false,
+      executionStatus: 'PREPARING_RECOVERY',
+      generationMessage:
+          'Abandoning ${abandoned.length} dispatch'
+          '${abandoned.length == 1 ? '' : 'es'} whose outcome was never '
+          'confirmed. Their consumed authority is retained. Preparing the '
+          'replacement request…',
+    );
+    ApiResult<Map<String, dynamic>> preview;
+    try {
+      preview = await _ports.generation.executionPreview(
+        assessmentId: args.assessmentId,
+        objectiveIds: objectives,
+        quantity: requested,
+        recoveryAcknowledgementAuthorizationIds: abandoned,
+      );
+    } catch (error) {
+      _recoveryAcknowledgementIds = null;
+      _pendingExecutionKind = null;
+      if (ref.mounted && state.binding == args) {
+        state = state.copyWith(
+          generating: false,
+          generationFailed: true,
+          executionStatus: 'RECOVERY_REFUSED',
+          generationMessage:
+              'The recovery request could not be prepared: $error. '
+              'Nothing was dispatched and nothing was abandoned.',
+        );
+      }
+      return;
+    }
+    if (!ref.mounted || state.binding != args) return;
+    if (!preview.ok) {
+      _recoveryAcknowledgementIds = null;
+      _pendingExecutionKind = null;
+      state = state.copyWith(
+        generationFailed: true,
+        executionStatus: 'RECOVERY_REFUSED',
+        generationMessage:
+            preview.failure?.message ??
+            'The recovery request was refused. Nothing was dispatched.',
+      );
+      return;
+    }
+    final manifest = preview.value!;
+    final disclosure = Map<String, dynamic>.from(
+      manifest['manifest'] as Map? ?? {},
+    );
+    final calls = (disclosure['calls'] as List? ?? const []).length;
+    if (manifest['ready_for_consent'] != true || calls == 0) {
+      _recoveryAcknowledgementIds = null;
+      _pendingExecutionKind = null;
+      state = state.copyWith(
+        generationFailed: true,
+        executionStatus: 'RECOVERY_NOT_READY',
+        consentRequired: manifest,
+        consentQuantity: requested,
+        consentAcknowledged: false,
+        generationMessage: _retryNotReadyMessage(manifest),
+      );
+      return;
+    }
+    final dispatchable = calls < requested ? calls : requested;
+    _consentBinding = args;
+    _consentObjectives = List<String>.unmodifiable(objectives);
+    _consentQuantity = dispatchable;
+    _consentRequestId = _newRequestId();
+    _consentRecoveryOfCampaignId = null;
+    _consentQuestionCounts = null;
+    _consentRequestPurposes = null;
+    state = state.copyWith(
+      generating: false,
+      consentRequired: manifest,
+      consentQuantity: dispatchable,
+      consentAcknowledged: false,
+      clearConsentGrantedFor: true,
+      clearConsentError: true,
+      generationFailed: false,
+      executionStatus: 'AWAITING_CONSENT',
+    );
+  }
+
   /// Prepares a bounded retry of the outstanding eligible scope.
   ///
   /// Nothing is dispatched here. The current campaign is re-read first, the
@@ -1831,7 +2191,24 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       );
       return;
     }
-    if (await _reconcileGeneration(args, refresh: true)) return;
+    if (await _reconcileGeneration(args, refresh: true)) {
+      if (!ref.mounted || state.binding != args) return;
+      // Returning silently here is what made Retry look like a dead button: the
+      // control was offered, the press did nothing, and no message explained
+      // why. Each unresolved condition now names its own next step.
+      if (state.hasBlockingUnknownDispatches) {
+        await abandonUnavailableDispatches();
+        return;
+      }
+      state = state.copyWith(
+        generationFailed: !state.generating,
+        generationMessage: state.generating
+            ? 'A generation step is already running. No second request was sent.'
+            : 'The execution is still unresolved. Refresh to reconcile it '
+                  'against the saved questions before retrying.',
+      );
+      return;
+    }
 
     final report = state.recovery;
     final scope = state.generationScope;
@@ -1917,14 +2294,32 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       clearGenerationMessage: true,
       generationFailed: false,
     );
-    final preview = await _ports.generation.executionPreview(
-      assessmentId: args.assessmentId,
-      objectiveIds: objectiveIds,
-      quantity: requested,
-      recoveryOfCampaignId: recoveryOf,
-      questionCounts: questionCounts,
-      requestPurposes: requestPurposes,
-    );
+    ApiResult<Map<String, dynamic>> preview;
+    try {
+      preview = await _ports.generation.executionPreview(
+        assessmentId: args.assessmentId,
+        objectiveIds: objectiveIds,
+        quantity: requested,
+        recoveryOfCampaignId: recoveryOf,
+        questionCounts: questionCounts,
+        requestPurposes: requestPurposes,
+        recoveryAcknowledgementAuthorizationIds: _recoveryAcknowledgementIds,
+      );
+    } catch (error) {
+      _pendingExecutionKind = null;
+      _recoveryAcknowledgementIds = null;
+      if (ref.mounted && state.binding == args) {
+        state = state.copyWith(
+          generating: false,
+          generationFailed: true,
+          executionStatus: 'RETRY_SCOPE_REFUSED',
+          generationMessage:
+              'The retry scope could not be verified: $error. '
+              'No request was sent.',
+        );
+      }
+      return;
+    }
     if (!ref.mounted || state.binding != args) return;
     if (!preview.ok) {
       _pendingExecutionKind = null;
@@ -2122,6 +2517,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     _consentQuestionCounts = null;
     _consentRequestPurposes = null;
     _pendingExecutionKind = null;
+    _recoveryAcknowledgementIds = null;
     state = state.copyWith(
       clearConsentRequired: true,
       executionStatus: 'NOT_STARTED',
@@ -2189,6 +2585,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       recoveryOfCampaignId: _consentRecoveryOfCampaignId,
       questionCounts: _consentQuestionCounts,
       requestPurposes: _consentRequestPurposes,
+      recoveryAcknowledgementAuthorizationIds: _recoveryAcknowledgementIds,
     );
     if (!ref.mounted || state.binding != args) return;
     if (!result.ok ||
@@ -2211,6 +2608,10 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       clearGenerationMessage: true,
       generationFailed: false,
     );
+    // The decision is now recorded in the consent block itself; carrying it
+    // forward would let a later campaign abandon dispatches the owner never
+    // reviewed.
+    _recoveryAcknowledgementIds = null;
     await _dispatchCanonical(
       args,
       objectiveIds,

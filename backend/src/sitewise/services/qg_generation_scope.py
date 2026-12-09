@@ -280,7 +280,8 @@ def _persisted_by_authorization(conn, campaigns):
     return result
 
 
-def compute(campaigns, *, persisted_by_authorization=None):
+def compute(campaigns, *, persisted_by_authorization=None,
+            acknowledged_authorizations=None):
     """Derive one cumulative scope. Pure over its arguments; safe to unit test."""
     if not campaigns:
         return None
@@ -330,6 +331,24 @@ def compute(campaigns, *, persisted_by_authorization=None):
     outstanding_slots.sort(key=lambda s: (s['objective_id'], s['purpose'],
                                           s['ordinal']))
     outstanding_count = max(0, original - len(saved_ids))
+    # An acknowledged unknown outcome is no longer a reason to refuse. The owner
+    # has stated that the output is unavailable and that its consumed authority
+    # stays consumed, so the slot becomes a legitimate target for a new
+    # dispatch — which is what makes a timeout recoverable instead of terminal.
+    # Nothing is rewritten: the receipt keeps its unknown outcome and the
+    # reservation keeps its place in the dispatch accounting. Only the *current*
+    # eligibility of the slot changes, and only for the exact authorization the
+    # acknowledgement named.
+    acknowledged = {str(a) for a in (acknowledged_authorizations or ())}
+    if acknowledged:
+        for slot in outstanding_slots:
+            if (str(slot.get('authorization_id') or '') in acknowledged
+                    and slot['verdict']['disposition'] == RECONCILE_FIRST):
+                slot['verdict'] = {**slot['verdict'],
+                    'disposition': RECOVERABLE, 'recoverable': True,
+                    'category': 'ACKNOWLEDGED_UNAVAILABLE_OUTPUT',
+                    'label': ('Previous dispatch abandoned by the owner: its output '
+                              'is unavailable and its consumed authority is retained')}
     recoverable = [s for s in outstanding_slots
                    if s['verdict']['disposition'] == RECOVERABLE]
     unknown = [s for s in outstanding_slots
@@ -398,15 +417,18 @@ def compute(campaigns, *, persisted_by_authorization=None):
     }
 
 
-def read(conn, *, actor_id, assessment_id, confirmation_id, context_id, rows):
+def read(conn, *, actor_id, assessment_id, confirmation_id, context_id, rows,
+         acknowledged_authorizations=None):
     """Read-only scope derivation for the current owner/revision/context."""
     root = (Path(__file__).resolve().parents[3] / 'var' / 'legacy_qg_individual'
             / str(assessment_id))
     campaigns = _campaigns(root, rows, confirmation_id, context_id)
     if not campaigns:
         return None
-    return compute(campaigns, persisted_by_authorization=_persisted_by_authorization(
-        conn, campaigns))
+    return compute(campaigns,
+                   persisted_by_authorization=_persisted_by_authorization(
+                       conn, campaigns),
+                   acknowledged_authorizations=acknowledged_authorizations)
 
 
 def _root(assessment_id) -> Path:
