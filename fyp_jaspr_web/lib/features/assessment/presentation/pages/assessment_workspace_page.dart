@@ -2851,6 +2851,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     return _shell(
       showHead: !_openedInPlace,
       shellClass: stageFour ? 'asw-page--stage4' : '',
+      // The reference has no caption above the property name: the breadcrumb
+      // already supplies that context. Only Stage 4 drops the shared eyebrow.
+      eyebrow: stageFour ? '' : 'Assessment workspace',
       title: stageFour && property != null
           ? property.title
           : 'Location assessment',
