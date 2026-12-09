@@ -10,6 +10,7 @@
 /// Nothing here reaches the network: every port is a recorded payload.
 library;
 
+import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 import 'package:jaspr_test/jaspr_test.dart';
 
@@ -26,18 +27,66 @@ final _args = Stage4DevelopmentArgs(
   confirmationId: 'confirmation-7',
 );
 
+/// Row UUIDs — the identifier every lifecycle route is typed for. The payloads
+/// below also carry a logical `candidate_id` that is deliberately not a UUID,
+/// which is what the real API returns and what the review queue used to send.
+const _rowReview = '3f2a6c1e-0b7d-4f5a-9c8e-1d2b3a4c5d6e';
+const _rowAdopt = '7b1e4d2f-5c3a-4e6b-8f9d-2a3b4c5d6e7f';
+const _rowIndependent = '9d4c2b1a-6e5f-4a3b-8c7d-3e2f1a0b9c8d';
+
+/// One row per lifecycle action, each with both identifiers.
+const _lifecycleRows = [
+  {
+    'id': _rowReview,
+    'candidate_id': 'cand-Q14-a',
+    'status': 'CANDIDATE',
+    'decision': 'PROPOSE',
+    'semantic_state': 'NEW',
+    'question_id': 'Q14',
+  },
+  {
+    'id': _rowAdopt,
+    'candidate_id': 'cand-Q15-a',
+    'status': 'UNDER_REVIEW',
+    'decision': 'PROPOSE',
+    'semantic_state': 'REVIEWED',
+    'question_id': 'Q15',
+  },
+  {
+    'id': _rowIndependent,
+    'candidate_id': 'cand-Q16-a',
+    'status': 'UNDER_REVIEW',
+    'decision': 'ABSTAIN_NEEDS_REVIEW',
+    'abstention_code': 'INDEPENDENT_QUESTION',
+    'semantic_state': 'REVIEWED',
+    'question_id': 'Q16',
+  },
+];
+
 class _PanelPort implements Stage4AdaptiveRoutingPort {
   _PanelPort({
     this.readyForConsent = true,
     this.consentBlockers = const [],
     this.reuseExistingResults = false,
     this.outdatedResultCount = 0,
+    this.candidateRows = const [],
+    this.designsPayload = const [],
   });
 
   final bool readyForConsent;
   final List<String> consentBlockers;
   final bool reuseExistingResults;
   final int outdatedResultCount;
+
+  /// Rows returned by `GET …/candidates`, shaped like the real payload: a
+  /// non-UUID logical `candidate_id` **and** the row UUID under `id`.
+  final List<Map<String, dynamic>> candidateRows;
+
+  /// Cards returned by `GET …/designs`.
+  final List<AdaptiveDesign> designsPayload;
+
+  /// Every lifecycle call the panel made, as `route:id`.
+  final dispatched = <String>[];
 
   @override
   Future<Map<String, dynamic>> preparePool(
@@ -65,12 +114,45 @@ class _PanelPort implements Stage4AdaptiveRoutingPort {
   };
 
   @override
-  Future<List<AdaptiveDesign>> designs(String assessmentId) async => const [];
+  Future<List<AdaptiveDesign>> designs(String assessmentId) async =>
+      designsPayload;
 
   @override
   Future<Map<String, dynamic>> candidates(String assessmentId) async => {
-    'candidates': const [],
+    'candidates': candidateRows,
   };
+
+  @override
+  Future<Map<String, dynamic>> reviewCandidate(
+    String assessmentId,
+    String candidateId,
+    String receipt,
+  ) async {
+    dispatched.add('review:$candidateId');
+    return {'status': 'UNDER_REVIEW'};
+  }
+
+  @override
+  Future<Map<String, dynamic>> adoptCandidate(
+    String assessmentId,
+    String candidateId,
+    int expectedRevision,
+    String receipt,
+  ) async {
+    dispatched.add('adopt:$candidateId');
+    return {'status': 'ADOPTED'};
+  }
+
+  @override
+  Future<Map<String, dynamic>> confirmIndependent(
+    String assessmentId,
+    String candidateId,
+    int expectedRevision,
+    String receipt,
+  ) async {
+    dispatched.add('independent:$candidateId');
+    return {'independent_confirmed': true};
+  }
 
   @override
   Future<Map<String, dynamic>> poolPolicy(
@@ -260,6 +342,105 @@ void main() {
       // No catalogue entry may be claimed for a code the server did not send.
       expect(find.text('Valid routing results already exist for this pool'),
           findsNothing);
+    });
+  });
+
+  // FIX-01. The endpoints are typed `candidate_id: UUID` and resolve the row by
+  // primary key, so a logical label is refused as malformed. These payloads
+  // carry both identifiers, which is the shape that exposed the defect.
+  group('each lifecycle control addresses the row UUID', () {
+    testComponents('review, adoption and independence all dispatch the UUID',
+        (tester) async {
+      final port = _PanelPort(candidateRows: _lifecycleRows);
+      await _mount(tester, section: Stage4RoutingSection.design, port: port);
+
+      // The owner reads the logical label; the UUID is not shown as a name.
+      expect(find.text('cand-Q14-a'), findsOneComponent);
+      expect(find.text('cand-Q15-a'), findsOneComponent);
+      expect(find.text('cand-Q16-a'), findsOneComponent);
+      expect(find.text(_rowReview), findsNothing);
+
+      await tester.click(
+        find.byKey(ValueKey('s4d-ar-action-$_rowReview')),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump();
+      }
+      await tester.click(
+        find.byKey(ValueKey('s4d-ar-action-$_rowAdopt')),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump();
+      }
+      await tester.click(
+        find.byKey(ValueKey('s4d-ar-action-$_rowIndependent')),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump();
+      }
+
+      expect(port.dispatched, contains('review:$_rowReview'));
+      expect(port.dispatched, contains('adopt:$_rowAdopt'));
+      expect(port.dispatched, contains('independent:$_rowIndependent'));
+
+      // No label was ever sent, and no call was dropped or duplicated.
+      expect(port.dispatched, hasLength(3));
+      for (final call in port.dispatched) {
+        expect(call, isNot(contains('cand-')));
+      }
+    });
+
+    testComponents('a row without a primary key offers no control',
+        (tester) async {
+      // Only the logical label is present. There is nothing addressable, and a
+      // fallback would only produce a request the server must refuse.
+      final port = _PanelPort(
+        candidateRows: const [
+          {
+            'candidate_id': 'cand-Q14-a',
+            'status': 'CANDIDATE',
+            'decision': 'PROPOSE',
+            'question_id': 'Q14',
+          },
+        ],
+      );
+      await _mount(tester, section: Stage4RoutingSection.design, port: port);
+
+      expect(find.text('Open for review'), findsNothing);
+      expect(find.text('cand-Q14-a'), findsOneComponent);
+    });
+
+    testComponents('a confirmed independent question stops offering confirmation',
+        (tester) async {
+      // The design card records the confirmation against the row UUID, so the
+      // review queue must recognise the act as done — the candidate row itself
+      // stays UNDER_REVIEW for ever because confirmation writes an event.
+      final port = _PanelPort(
+        candidateRows: [_lifecycleRows[2]],
+        designsPayload: const [
+          AdaptiveDesign(
+            designId: 'd1',
+            kind: 'INDEPENDENT_QUESTION',
+            applied: true,
+            title: 'Independent question',
+            objectives: [],
+            questions: ['Q16'],
+            rule: 'Ask independently; no answer-based condition or skip.',
+            contribution: 'Asked of every respondent.',
+            limitation: 'Sampling eligibility remains separate.',
+            testOnly: false,
+            notAppliedReason: '',
+            provenance: {
+              'candidate_id': _rowIndependent,
+              'candidate_status': 'UNDER_REVIEW',
+            },
+          ),
+        ],
+      );
+      await _mount(tester, section: Stage4RoutingSection.design, port: port);
+
+      expect(find.text('Confirm independent question'), findsNothing);
+      expect(find.text('Independence confirmed'), findsOneComponent);
     });
   });
 }

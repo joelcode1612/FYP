@@ -485,9 +485,11 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
         designs: state.designs,
         note: state.sourceErrors['designs'],
         onConfirmIndependent: (design) {
+          // The composer stores the candidate row UUID under this key, which is
+          // the identifier `confirm-independent` is typed for.
           final id = design.provenance['candidate_id'];
-          if (id is String && id.isNotEmpty) {
-            notifier.confirmIndependentCandidate(id);
+          if (id is String && id.trim().isNotEmpty) {
+            notifier.confirmIndependentCandidate(id.trim());
           }
         },
       ),
@@ -499,34 +501,44 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     Stage4AdaptiveRoutingState state,
     Stage4AdaptiveRoutingNotifier notifier,
   ) {
-    final id = '${row['candidate_id'] ?? row['id'] ?? ''}';
+    // Two identifiers, two jobs. The row UUID addresses the record in every
+    // lifecycle call; the logical candidate label is what the owner reads and
+    // is not addressable.
+    final rowId = stage4CandidateRowId(row);
+    final label = '${row['candidate_id'] ?? ''}'.trim();
     final action = stage4RoutingCandidateAction(
       row,
       confirmedIndependent: state.confirmedIndependentCandidates,
     );
-    final busy = state.busyCandidates.contains(id);
+    final busy = state.busyCandidates.contains(rowId);
     return div(classes: 's4d-ar__candidate', [
       div(classes: 's4d-ar__candidate-head', [
         strong([Component.text('${row['question_id'] ?? 'Unknown question'}')]),
         _badge('${row['status'] ?? 'UNKNOWN'}', _statusTone('${row['status']}')),
       ]),
       div(classes: 's4d-ar__facts', [
-        _fact('Candidate', id),
+        _fact('Candidate', label.isNotEmpty ? label : rowId),
         _fact('Decision', '${row['decision'] ?? 'Not recorded'}'),
         _fact('Semantic state', '${row['semantic_state'] ?? 'Not recorded'}'),
         if (row['abstention_code'] != null)
           _fact('Abstention', '${row['abstention_code']}'),
       ]),
-      if (action.isNotEmpty)
+      // A row with no `id` cannot be addressed by any lifecycle route, so no
+      // control is offered. This is the only case in which an action is
+      // withheld for a reason other than the row's own status.
+      if (action.isNotEmpty && rowId.isNotEmpty)
         div(classes: 's4d-ar__actions', [
           button(
+            // Keyed by the row UUID so the control is addressable in tests and
+            // cannot be confused with a sibling row's control.
+            key: ValueKey('s4d-ar-action-$rowId'),
             classes: action == 'review' ? '' : 'primary',
             attributes: _attrs(disabled: busy || state.busy != null),
             events: events(
               onClick: switch (action) {
-                'review' => () => notifier.reviewCandidate(id),
-                'adopt' => () => notifier.adoptCandidate(id),
-                _ => () => notifier.confirmIndependentCandidate(id),
+                'review' => () => notifier.reviewCandidate(rowId),
+                'adopt' => () => notifier.adoptCandidate(rowId),
+                _ => () => notifier.confirmIndependentCandidate(rowId),
               },
             ),
             [

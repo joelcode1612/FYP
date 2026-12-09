@@ -119,15 +119,22 @@ final class Stage4AdaptiveRoutingState {
   bool get policyAdopted =>
       executionContract?['ready_set_policy_adopted'] == true;
 
-  /// Candidate ids whose independence the backend already reports as applied.
+  /// Row UUIDs whose independence the backend already reports as applied.
   ///
-  /// The design cards are the only payload that carries both the candidate id
-  /// and the applied verdict for an independent question, so the review queue
-  /// reads them from here rather than assuming a confirmation happened.
+  /// The design cards are the only payload that carries both an identifier and
+  /// the applied verdict for an independent question, so the review queue reads
+  /// them from here rather than assuming a confirmation happened.
+  ///
+  /// **The value is the database row UUID, not the logical candidate label.**
+  /// The card composer emits `provenance['candidate_id'] = str(row['id'])`, so
+  /// despite the key's name this is the `id` column. The review queue must test
+  /// membership with [stage4CandidateRowId] — the row's own `id` — or every
+  /// confirmed question would be offered confirmation again after a readback.
   Set<String> get confirmedIndependentCandidates => {
     for (final design in designs)
       if (design.independent && design.applied)
-        if (design.provenance['candidate_id'] case final String id) id,
+        if (design.provenance['candidate_id'] case final String id)
+          if (id.trim().isNotEmpty) id.trim(),
   };
 
   List<Map<String, dynamic>> get reviewCandidates => [
@@ -224,13 +231,42 @@ final class Stage4AdaptiveRoutingState {
   );
 }
 
+/// The database row UUID of a routing candidate — the only identifier the
+/// lifecycle endpoints accept.
+///
+/// `GET …/candidates` returns two identifiers per row, and they are not
+/// interchangeable:
+///
+/// - `id` — the `project1.routing_design_candidates` primary key, a UUID.
+/// - `candidate_id` — a logical label the model assigns for traceability. It is
+///   a `text` column and is frequently **not** a UUID (`cand-17`, `C03`, …).
+///
+/// Every review, adopt, reject, withdraw, supersede, stale and
+/// confirm-independent route declares `candidate_id: UUID` and resolves the row
+/// by primary key, so a logical label is rejected as malformed before any
+/// handler runs. There is deliberately no fallback: falling back to
+/// `candidate_id` would produce a request the server must refuse, and the two
+/// identifiers must not be allowed to drift apart per call site.
+///
+/// Returns an empty string when the row carries no `id`; callers must then
+/// offer no lifecycle control rather than address the row by label.
+String stage4CandidateRowId(Map<String, dynamic> candidate) {
+  final id = candidate['id'];
+  return id is String ? id.trim() : '';
+}
+
 /// Why a candidate is offered a particular decision control.
 ///
-/// [confirmedIndependent] carries the candidate ids whose independence the
-/// backend already reports as applied. Confirming independence writes an event
-/// and leaves the candidate at `UNDER_REVIEW`, so the row stays in the review
-/// queue for ever; without this set the queue would keep offering an act that
-/// has already been performed.
+/// [confirmedIndependent] carries the row UUIDs whose independence the backend
+/// already reports as applied. Confirming independence writes an event and
+/// leaves the candidate at `UNDER_REVIEW`, so the row stays in the review queue
+/// for ever; without this set the queue would keep offering an act that has
+/// already been performed.
+///
+/// Membership is tested with [stage4CandidateRowId] because the design cards
+/// publish the row UUID under `provenance['candidate_id']`. Testing the row's
+/// logical label here would never match, and the confirmation control would be
+/// offered again after every readback.
 String stage4RoutingCandidateAction(
   Map<String, dynamic> candidate, {
   Set<String> confirmedIndependent = const {},
@@ -240,8 +276,9 @@ String stage4RoutingCandidateAction(
   if (status != 'UNDER_REVIEW') return '';
   if (candidate['decision'] == 'PROPOSE') return 'adopt';
   if (candidate['abstention_code'] == 'INDEPENDENT_QUESTION') {
-    final id = '${candidate['candidate_id'] ?? candidate['id'] ?? ''}';
-    if (id.isNotEmpty && confirmedIndependent.contains(id)) return '';
+    final rowId = stage4CandidateRowId(candidate);
+    if (rowId.isEmpty) return '';
+    if (confirmedIndependent.contains(rowId)) return '';
     return 'independent';
   }
   return '';
@@ -396,10 +433,26 @@ class Stage4AdaptiveRoutingNotifier
     }
   }
 
+  /// Records a failed read *and drops the payload it failed to refresh*.
+  ///
+  /// A read that threw is not evidence for the verdict the last successful read
+  /// produced. Keeping the previous payload would let a cached
+  /// `ready_set_policy_adopted: true`, a cached `ready: true` or a cached
+  /// `reuse_existing_results` keep asserting a current result after the server
+  /// stopped confirming it — including when the contract read fails because the
+  /// revision has moved on.
+  ///
+  /// Only the four verdict payloads are dropped. `candidates` and `designs` are
+  /// historical records the owner is entitled to keep reading, and they already
+  /// report their own read failure inline.
   void _sourceError(String key, Object error) {
     if (!ref.mounted) return;
     state = state.copyWith(
       sourceErrors: {...state.sourceErrors, key: '$error'},
+      clearPoolInput: key == 'pool',
+      clearExecutionPreview: key == 'consent',
+      clearPoolPolicy: key == 'policy',
+      clearExecutionContract: key == 'contract',
     );
   }
 
@@ -535,16 +588,16 @@ class Stage4AdaptiveRoutingNotifier
     });
   }
 
-  Future<void> reviewCandidate(String candidateId) =>
-      _candidateAction(candidateId, 'review');
+  /// [rowId] is the candidate row's `id` — see [stage4CandidateRowId]. Every
+  /// one of these three routes is typed `candidate_id: UUID` server-side.
+  Future<void> reviewCandidate(String rowId) => _candidateAction(rowId, 'review');
 
-  Future<void> adoptCandidate(String candidateId) =>
-      _candidateAction(candidateId, 'adopt');
+  Future<void> adoptCandidate(String rowId) => _candidateAction(rowId, 'adopt');
 
-  Future<void> confirmIndependentCandidate(String candidateId) =>
-      _candidateAction(candidateId, 'independent');
+  Future<void> confirmIndependentCandidate(String rowId) =>
+      _candidateAction(rowId, 'independent');
 
-  Future<void> _candidateAction(String candidateId, String action) async {
+  Future<void> _candidateAction(String rowId, String action) async {
     final args = state.binding;
     if (args == null) return;
     final label = switch (action) {
@@ -559,29 +612,31 @@ class Stage4AdaptiveRoutingNotifier
           case 'review':
             await _ports.reviewCandidate(
               args.assessmentId,
-              candidateId,
-              'Stage 4 owner reviewed routing candidate $candidateId.',
+              rowId,
+              'Stage 4 owner reviewed routing candidate $rowId.',
             );
           case 'adopt':
             await _ports.adoptCandidate(
               args.assessmentId,
-              candidateId,
+              rowId,
               args.expectedRevision,
-              'Stage 4 owner adopted routing rule $candidateId.',
+              'Stage 4 owner adopted routing rule $rowId.',
             );
           default:
             await _ports.confirmIndependent(
               args.assessmentId,
-              candidateId,
+              rowId,
               args.expectedRevision,
-              'Stage 4 owner confirmed independent question $candidateId.',
+              'Stage 4 owner confirmed independent question $rowId.',
             );
         }
         state = state.copyWith(
+          // The row UUID is a receipt, not a name. Naming the act keeps the
+          // message readable now that the identifier is no longer a label.
           message: switch (action) {
-            'review' => 'Candidate $candidateId is now under review.',
-            'adopt' => 'Routing rule $candidateId was adopted for the current revision.',
-            _ => 'Independent applicability for $candidateId was confirmed.',
+            'review' => 'The routing candidate is now under review.',
+            'adopt' => 'The routing rule was adopted for the current revision.',
+            _ => 'Independent applicability was confirmed for this question.',
           },
         );
         await _readCandidates();
@@ -589,7 +644,7 @@ class Stage4AdaptiveRoutingNotifier
         await _readPolicy();
         await _readContract();
       },
-      candidateId: candidateId,
+      rowId: rowId,
     );
   }
 
@@ -680,16 +735,16 @@ class Stage4AdaptiveRoutingNotifier
   Future<void> _act(
     String label,
     Future<void> Function() body, {
-    String? candidateId,
+    String? rowId,
   }) async {
     if (state.busy != null) return;
     state = state.copyWith(
       busy: label,
       clearMessage: true,
       actionFailed: false,
-      busyCandidates: candidateId == null
+      busyCandidates: rowId == null
           ? state.busyCandidates
-          : {...state.busyCandidates, candidateId},
+          : {...state.busyCandidates, rowId},
     );
     try {
       await body();
@@ -703,7 +758,7 @@ class Stage4AdaptiveRoutingNotifier
     } finally {
       if (ref.mounted) {
         final next = Set<String>.from(state.busyCandidates);
-        if (candidateId != null) next.remove(candidateId);
+        if (rowId != null) next.remove(rowId);
         state = state.copyWith(
           clearBusy: true,
           busyCandidates: next,

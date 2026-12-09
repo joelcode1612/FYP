@@ -36,6 +36,7 @@ import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/routing_disposition_readiness.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_state.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
@@ -333,7 +334,7 @@ class _StageFourQuestionDevelopmentState
             summary([
               Component.text('2 · Adaptive design'),
               span(classes: 's4d-dash__summary-state', [
-                Component.text(_adaptiveSectionState(state)),
+                Component.text(_adaptiveSectionState(state, routing)),
               ]),
             ]),
             Stage4AdaptiveRoutingPanel(
@@ -348,7 +349,7 @@ class _StageFourQuestionDevelopmentState
             summary([
               Component.text('3 · EGD-CS execution policy'),
               span(classes: 's4d-dash__summary-state', [
-                Component.text(_policySectionState(state)),
+                Component.text(_policySectionState(state, routing)),
               ]),
             ]),
             Stage4AdaptiveRoutingPanel(
@@ -630,7 +631,10 @@ class _StageFourQuestionDevelopmentState
       confirmed: raw is int ? raw : 0,
       loading: routing.loading,
       busy: routing.busy != null,
-      readError: routing.sourceErrors['policy'],
+      // A failed pool read leaves no confirmed count, which would otherwise be
+      // reported as an empty pool. Both failures mean readiness is unknown.
+      readError:
+          routing.sourceErrors['policy'] ?? routing.sourceErrors['pool'],
     );
   }
 
@@ -846,22 +850,35 @@ class _StageFourQuestionDevelopmentState
     return '${state.questions.length} saved · $selected selected';
   }
 
-  String _adaptiveSectionState(Stage4DevelopmentState state) {
-    if (!_designValidated(state)) {
-      return state.confirmed
-          ? 'waiting: whole-pool dispositions'
-          : 'waiting: confirm a question selection';
-    }
-    if (state.confirmed) return 'confirmed pool read';
-    return 'ready for the confirmed-pool read';
-  }
+  /// Section 2's summary state.
+  ///
+  /// Thin binding over [adaptiveSectionSummary], which owns the wording and the
+  /// rule that a failed read is never a verdict. The summary therefore cannot
+  /// call the section finished while a confirmed question still has no current
+  /// disposition, and cannot call it unfinished once every one does.
+  String _adaptiveSectionState(
+    Stage4DevelopmentState state,
+    Stage4AdaptiveRoutingState routing,
+  ) => adaptiveSectionSummary(
+    designValidated: _designValidated(state),
+    confirmed: state.confirmed,
+    readiness: _readiness(routing),
+    outdatedResultCount: routing.outdatedResultCount,
+  );
 
-  String _policySectionState(Stage4DevelopmentState state) {
-    if (!_designValidated(state)) {
-      return 'waiting: whole-pool dispositions';
-    }
-    return 'waiting: adaptive design review';
-  }
+  /// Section 3's summary state.
+  ///
+  /// Adoption is read from the execution contract, which the notifier drops
+  /// when its read fails, so a stale adoption cannot be shown as current.
+  String _policySectionState(
+    Stage4DevelopmentState state,
+    Stage4AdaptiveRoutingState routing,
+  ) => policySectionSummary(
+    designValidated: _designValidated(state),
+    readiness: _readiness(routing),
+    contractReadError: routing.sourceErrors['contract'],
+    policyAdopted: routing.policyAdopted,
+  );
 
 
   Component _adaptivePreparationPanel(Stage4DevelopmentState state) {

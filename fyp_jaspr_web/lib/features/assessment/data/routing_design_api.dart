@@ -240,7 +240,18 @@ class ApiRoutingDesignRepository {
     AdaptiveDesign design,
     int revision,
   ) async {
-    final id = design.provenance['candidate_id'];
+    // Despite the key's name, the card composer fills this with the candidate
+    // row's `id` — the UUID every lifecycle route is typed for. The logical
+    // candidate label is not addressable, so there is nothing to fall back to:
+    // without a row id the call is refused here rather than sent as
+    // `/candidates/null/…`.
+    final id = '${design.provenance['candidate_id'] ?? ''}'.trim();
+    if (id.isEmpty) {
+      throw StateError(
+        'This design record carries no candidate row id, so its lifecycle '
+        'cannot be addressed. Re-read the designs before confirming.',
+      );
+    }
     if (design.provenance['candidate_status'] == 'CANDIDATE') {
       await _client.post(
         '$_base/assessments/$assessmentId/candidates/$id/review',
