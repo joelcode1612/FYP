@@ -297,6 +297,14 @@ class TokenHarbor:
                                     raise WorkflowHeld('PROVIDER_RESPONSE_TOO_LARGE')
                         if response.status_code in {401, 403}:
                             raise WorkflowHeld('PROVIDER_CREDENTIALS_REJECTED')
+                        # 402 is not a transient fault and it is not a bad key:
+                        # the account cannot be charged for this model. It used
+                        # to fall through to PROVIDER_HTTP_REJECTED, which the
+                        # recovery classifier reads as "try again shortly", so
+                        # every dispatch was reported as a temporary provider
+                        # outage while the real answer was "no plan/balance".
+                        if response.status_code == 402:
+                            raise WorkflowHeld('PROVIDER_PAYMENT_REQUIRED')
                         if response.status_code == 429:
                             raise WorkflowHeld('PROVIDER_RATE_LIMITED')
                         if 500 <= response.status_code < 600:

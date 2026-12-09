@@ -133,6 +133,7 @@ _TERMINAL_CODES = frozenset({
     'QG_CONTEXT_HASH_INVALID',
     # provider / authorization
     'PROVIDER_CREDENTIALS_REJECTED',
+    'PROVIDER_PAYMENT_REQUIRED',
     'PROVIDER_NOT_CONFIGURED',
     'PROVIDER_MODEL_MISMATCH',
     'PROVIDER_INPUT_TOO_LARGE',
@@ -163,6 +164,7 @@ CATEGORY_LABELS = {
     'DUPLICATE': 'Measurement already exists',
     'STIMULUS_HELD': 'Required business information is missing',
     'OBJECTIVE_HELD': 'Objective is not eligible for generation',
+    'PROVIDER_ACCOUNT': 'The provider account cannot be charged for this model',
     'AUTHORIZATION': 'Execution is not authorized',
     'BUDGET': 'Execution budget exhausted',
     'PERSISTENCE': 'Question could not be stored',
@@ -276,6 +278,11 @@ def classify(outcome: str, reason: str | None = None) -> dict:
 
 
 def _terminal_category(code: str) -> str:
+    # Billing is separated from the other provider refusals: "the account has
+    # no plan or balance" is acted on in a different place from "the key is
+    # wrong" or "the request is too large".
+    if code == 'PROVIDER_PAYMENT_REQUIRED':
+        return 'PROVIDER_ACCOUNT'
     if code.startswith('PROVIDER_'):
         return 'AUTHORIZATION'
     if 'CONSENT' in code or 'AUTHORIZATION' in code:

@@ -75,6 +75,12 @@ def _run(monkeypatch, tmp_path, *, script, quantity=3, rounds=2, objectives=('O0
     built = {'count': 0}
 
     def fake_build_input(*a, **k):
+        # The real builder is single-objective by contract. Enforcing that here
+        # keeps the harness honest: a campaign spanning several objectives must
+        # not be able to pass its own binding gate by asking for all of them.
+        objective_ids = k.get('objective_ids') or []
+        if len(objective_ids) != 1:
+            raise legacy.WorkflowHeld('LEGACY_QG_INDIVIDUAL_REQUEST_REQUIRED')
         # Every dispatch revalidates its own binding once, so the counter reaches
         # the round size as soon as round 0 has been prepared and executed. The
         # next read is the recovery round's gate.
@@ -408,6 +414,26 @@ def test_a_changed_assessment_revision_stops_the_next_round(monkeypatch, tmp_pat
     assert summary['generated_count'] == 1
     assert provider.calls == 3
     assert summary['execution']['recovery_rounds_used'] >= 0
+
+
+def test_a_multi_objective_campaign_still_runs_its_recovery_round(monkeypatch, tmp_path):
+    """A campaign spanning several objectives must not lose its recovery.
+
+    The binding gate used to rebuild the input for every objective at once. The
+    builder is single-objective by contract, so the rebuild always raised, the
+    gate always answered False, and the recovery round was skipped as
+    ``ASSESSMENT_BINDING_CHANGED`` -- an unrecoverable campaign dressed up as a
+    concurrent edit. Two transient failures over two objectives must still be
+    recovered in one owner action.
+    """
+    summary, provider = _run(monkeypatch, tmp_path,
+                             script=['RATE_LIMITED', 'RATE_LIMITED', 'VALID', 'VALID'],
+                             quantity=2, objectives=('O01', 'O02'))
+    assert [r for r in summary['rounds'] if r.get('skipped')] == []
+    assert summary['generated_count'] == 2
+    assert summary['shortfall'] == 0
+    assert summary['execution']['recovery_rounds_used'] == 1
+    assert provider.calls == 4
 
 
 def test_two_campaigns_for_one_assessment_cannot_overwrite_each_other(monkeypatch, tmp_path):

@@ -63,6 +63,10 @@ ELIGIBLE = {
 #: failure is not evidence that the other model would succeed.
 INELIGIBLE = {
     'PROVIDER_CREDENTIALS_REJECTED': 'CREDENTIALS_REJECTED',
+    # A billing refusal is about the account, not about this model's answer.
+    # Switching models would hide a payment problem behind a different provider
+    # response, so it is reported instead of routed around.
+    'PROVIDER_PAYMENT_REQUIRED': 'PAYMENT_REQUIRED',
     'PROVIDER_NOT_CONFIGURED': 'NOT_CONFIGURED',
     'PROVIDER_BUDGET_INVALID': 'LOCAL_PRECONDITION',
     'PROVIDER_INPUT_TOO_LARGE': 'LOCAL_PRECONDITION',

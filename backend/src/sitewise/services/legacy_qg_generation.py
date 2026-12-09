@@ -812,11 +812,25 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         all_results.extend(results)
         return results,plan_rows,held_round
     def binding_current():
-        """The assessment must still be the one the envelope was granted for."""
+        """The assessment must still be the one the envelope was granted for.
+
+        The rebuild used to pass every objective in the campaign, but the input
+        builder is single-objective by contract
+        (``LEGACY_QG_INDIVIDUAL_REQUEST_REQUIRED``), so the rebuild always
+        raised and this check answered False. Every campaign with more than one
+        objective therefore skipped its recovery rounds and reported
+        ``ASSESSMENT_BINDING_CHANGED`` -- a false reason that made an
+        unrecoverable campaign look like a concurrent edit.
+
+        The binding carries no per-objective field, so rebuilding it for the
+        first planned request is enough: that is the request whose binding was
+        captured as ``original_binding``.
+        """
         try:
-            fresh,_=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,objective_ids=list(dict.fromkeys(objective_ids)))
+            fresh,_=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,
+                objective_ids=[requests[0][2]['objective_id']])
             return fresh.binding==original_binding
-        except WorkflowHeld:
+        except (WorkflowHeld,KeyError,TypeError):
             return False
     persisted_by_objective={}
     feedback=dict(feedback or {})
