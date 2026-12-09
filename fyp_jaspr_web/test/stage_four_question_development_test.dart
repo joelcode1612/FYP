@@ -896,18 +896,19 @@ void main() {
             c.tag == 'input' &&
             (c.attributes?['aria-label'] ?? '').startsWith('Use question '),
       );
+      // CP-F05: the list is grouped by research objective, so every question in
+      // the objective is visible at once. A historical source pool is no longer
+      // a collapsible gate over the questions it produced.
       expect(
         find.tag('article'),
+        findsNComponents(2),
+        reason: 'objective grouping shows every question in the objective',
+      );
+      expect(
+        find.textContaining('current revision'),
         findsOneComponent,
-        reason: 'historical source pool starts collapsed',
+        reason: 'the objective line names the assessment revision',
       );
-      await tester.click(
-        find.ancestor(
-          of: find.text('BCB source pool old-hash'),
-          matching: find.tag('button'),
-        ),
-      );
-      expect(find.tag('article'), findsNComponents(2));
       expect(selectors, findsNComponents(2));
       expect(
         find.descendant(of: footers, matching: selectors),

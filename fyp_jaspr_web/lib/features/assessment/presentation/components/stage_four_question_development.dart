@@ -104,7 +104,6 @@ class StageFourQuestionDevelopment extends StatefulComponent {
 class _StageFourQuestionDevelopmentState
     extends State<StageFourQuestionDevelopment>
     with AssessmentChangeSync<StageFourQuestionDevelopment> {
-  final Map<String, bool> _poolExpanded = {};
 
   /// The stable campaign outcome already offered to the owner.
   ///
@@ -657,17 +656,29 @@ class _StageFourQuestionDevelopmentState
   /// cannot re-check a rule's binding, its revision or an independent
   /// confirmation event.
   RoutingDispositionReadiness _readiness(Stage4AdaptiveRoutingState routing) {
+    // The authoritative confirmed count. The preparation read is the usual
+    // source, but the whole-pool policy already carries the question versions it
+    // was assembled from, so a failed preparation read does not have to be
+    // reported as an empty pool — and must not be, because that would turn a
+    // verified policy into an invented "not ready".
     final raw = routing.poolInput?['confirmed_question_count'];
+    final versions = (routing.poolPolicy?['bundle'] as Map?)?['question_versions'];
+    final confirmed = raw is int
+        ? raw
+        : versions is Map
+        ? versions.length
+        : 0;
     return deriveRoutingDispositionReadiness(
       poolPolicy: routing.poolPolicy,
       candidates: routing.candidates,
-      confirmed: raw is int ? raw : 0,
+      confirmed: confirmed,
       loading: routing.loading,
       busy: routing.busy != null,
-      // A failed pool read leaves no confirmed count, which would otherwise be
-      // reported as an empty pool. Both failures mean readiness is unknown.
-      readError:
-          routing.sourceErrors['policy'] ?? routing.sourceErrors['pool'],
+      // Routing readiness is decided by the routing read. A preparation-pool or
+      // execution-disclosure failure is a different scope: it cannot verify or
+      // invalidate a whole-pool policy that was read successfully, so it is not
+      // passed here. A policy failure still reports as unverifiable.
+      readError: routing.sourceErrors['policy'],
     );
   }
 
@@ -2314,85 +2325,50 @@ class _StageFourQuestionDevelopmentState
   /// that keeps a question under the objective it was generated for: a flat list
   /// loses that association the moment two objectives are in one batch.
   List<Component> _questionGroups(Stage4DevelopmentState state) {
-    final pools = <String, List<Stage4Question>>{};
+    // CP-F05: one list per research objective, across every source pool.
+    //
+    // Grouping by the pool a question was originally generated under split a
+    // single objective into as many sections as it had generation runs, and
+    // left the owner to reconcile revisions between them. The objective is the
+    // stable identity; the pool, the generation revision and the source
+    // fingerprint are provenance, so they move into each card's More details
+    // instead of organising the page.
+    final byObjective = <String, List<Stage4Question>>{};
     for (final question in state.questions) {
-      // Source identity is the immutable recorded BCB, never a generation run
-      // or the revision at which the question happened to be generated.
-      final fingerprint = question.candidate.contextPacketHash;
-      final key = fingerprint?.isNotEmpty == true
-          ? fingerprint!
-          : 'unbound:${question.candidateId}';
-      pools.putIfAbsent(key, () => []).add(question);
+      byObjective.putIfAbsent(question.objectiveId, () => []).add(question);
     }
-    final ordered = pools.entries.toList()
-      ..sort((left, right) {
-        final ac =
-            left.value.first.candidate.applicability['current_context_hash'] ==
-            left.key;
-        final bc =
-            right.value.first.candidate.applicability['current_context_hash'] ==
-            right.key;
-        return ac == bc
-            ? left.key.compareTo(right.key)
-            : ac
-            ? -1
-            : 1;
-      });
+    final objectiveIds = byObjective.keys.toList()..sort();
     return [
-      for (final pool in ordered)
-        div(classes: 'qsource-pool', [
-          button(
-            classes: 'qsource-title',
-            attributes: {
-              'type': 'button',
-              'aria-expanded':
-                  '${_poolExpanded[pool.key] ?? (pool.value.first.candidate.applicability['current_context_hash'] == pool.key)}',
-            },
-            events: events(
-              onClick: () => setState(() {
-                _poolExpanded[pool.key] =
-                    !(_poolExpanded[pool.key] ??
-                        (pool
-                                .value
-                                .first
-                                .candidate
-                                .applicability['current_context_hash'] ==
-                            pool.key));
-              }),
-            ),
-            [
-              Component.text(
-                pool.key.startsWith('unbound:')
-                    ? 'Source pool not recorded'
-                    : 'BCB source pool ${_shortId(pool.key)}',
-              ),
-            ],
-          ),
-          p(classes: 'hint', [
-            Component.text(
-              'Original revisions ${pool.value.map((q) => q.candidate.assessmentRevision).toSet().join(', ')} · ${pool.value.length} questions · ${pool.value.where((q) => state.selectedQuestionIds.contains(q.candidateId)).length} selected · '
-              '${pool.value.first.candidate.applicability['current_context_hash'] == pool.key ? 'Current business context' : 'Original business context'}',
-            ),
+      for (final objectiveId in objectiveIds)
+        div(classes: 'qobjective', [
+          h4(classes: 'qobjective-title', [
+            Component.text(_groupTitle(state, objectiveId)),
           ]),
-          if (_poolExpanded[pool.key] ??
-              (pool
-                      .value
-                      .first
-                      .candidate
-                      .applicability['current_context_hash'] ==
-                  pool.key))
-            for (final objective
-                in pool.value.map((q) => q.objectiveId).toSet()) ...[
-              div(classes: 'group-title', [
-                Component.text(_groupTitle(state, objective)),
-              ]),
-              for (final question in pool.value.where(
-                (q) => q.objectiveId == objective,
-              ))
-                _questionCard(state, question),
-            ],
+          p(classes: 'hint', [
+            Component.text(_objectiveCountLine(state, byObjective[objectiveId]!)),
+          ]),
+          for (final question in byObjective[objectiveId]!)
+            _questionCard(state, question),
         ]),
     ];
+  }
+
+  /// `3 questions · 2 selected · current revision 14`.
+  ///
+  /// The revision is the assessment revision these questions belong to, which
+  /// is the one the owner is working on. The revision a question was actually
+  /// generated at is provenance and stays in the card.
+  String _objectiveCountLine(
+    Stage4DevelopmentState state,
+    List<Stage4Question> questions,
+  ) {
+    final selected = questions
+        .where((q) => state.selectedQuestionIds.contains(q.candidateId))
+        .length;
+    final revision = state.binding?.expectedRevision;
+    final count = questions.length;
+    return '$count question${count == 1 ? '' : 's'} · $selected selected'
+        '${revision == null ? '' : ' · current revision $revision'}';
   }
 
   String _groupTitle(Stage4DevelopmentState state, String objectiveId) {
@@ -2460,6 +2436,29 @@ class _StageFourQuestionDevelopmentState
             span([Component.text('Pool: ${_poolLabel(candidate)}')]),
           ]),
           p(classes: 'qprov', [Component.text(_executionLine(candidate))]),
+          // CP-F05: the page is organised by objective, so the provenance that
+          // used to be the grouping key lives here instead. The generation
+          // revision and the source fingerprint are unchanged and still
+          // readable; only their position moved.
+          details(classes: 'qprovenance', [
+            summary([Component.text('More details — generation provenance')]),
+            div(classes: 'qprov-grid', [
+              span([Component.text('Generated at revision')]),
+              strong([
+                Component.text('${candidate.assessmentRevision}'),
+              ]),
+              span([Component.text('Source fingerprint')]),
+              strong([
+                Component.text(
+                  candidate.contextPacketHash?.isNotEmpty == true
+                      ? _shortId(candidate.contextPacketHash!)
+                      : 'Not recorded',
+                ),
+              ]),
+              span([Component.text('Candidate record')]),
+              strong([Component.text(_shortId(candidate.candidateId))]),
+            ]),
+          ]),
         ]),
         if (candidate.compatibility['advisory_only'] == true)
           p(classes: 'qapplicability', [
@@ -3019,11 +3018,14 @@ class _StageFourQuestionDevelopmentState
     final preparationComplete =
         (component.workflowReadiness?['stage_4'] as Map?)?['complete'] == true;
     final selected = state.selectedQuestions;
+    // A recorded grant for this selection, or a batch that genuinely dispatched
+    // to a model, is evidence that authorization exists. A campaign id is not:
+    // it identifies a run, and an old run says nothing about whether a current
+    // authorization is still valid. Ticking this row from an identifier alone
+    // would claim consent the owner may no longer hold.
     final consent =
         state.consentRequired == null &&
-        (state.consentGrantedFor != null ||
-            batch?.dispatchesModel == true ||
-            batch?.campaignId != null);
+        (state.consentGrantedFor != null || batch?.dispatchesModel == true);
     return aside(classes: 'panel sticky', [
       h2([Component.text('Question development')]),
       _railRow('Permanent objectives', '${set.permanentCount}'),

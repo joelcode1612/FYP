@@ -142,26 +142,78 @@ final class Stage4AdaptiveRoutingState {
       if (row['status'] == 'CANDIDATE' || row['status'] == 'UNDER_REVIEW') row,
   ];
 
-  List<Map<String, dynamic>> get blockers {
-    final rows = <Map<String, dynamic>>[];
-    for (final raw in (poolInput?['blockers'] as List?) ?? const []) {
-      if (raw is String) rows.add({'reason': raw});
-    }
-    for (final raw in (executionPreview?['blockers'] as List?) ?? const []) {
-      if (raw is String) rows.add({'reason': raw});
-    }
-    for (final raw in (poolPolicy?['blockers'] as List?) ?? const []) {
-      if (raw is Map) {
-        rows.add(Map<String, dynamic>.from(raw));
-      } else if (raw is String) {
-        rows.add({'reason': raw});
-      }
-    }
-    for (final raw in (executionContract?['blockers'] as List?) ?? const []) {
-      if (raw is String) rows.add({'reason': raw});
-    }
-    return rows;
-  }
+  /// Requirements are grouped by the operation each one actually gates.
+  ///
+  /// Four different reads report requirements, and they are not
+  /// interchangeable. A restriction on *regenerating* the pool says nothing
+  /// about whether the routing dispositions already recorded can be adopted,
+  /// and a consent code for a *new* cloud dispatch is not evidence that
+  /// whole-pool routing is incomplete. Concatenating them into one list made
+  /// every one of them read as a completion blocker.
+  ///
+  /// Each scope is therefore kept separate, and completion is derived from
+  /// [routingBlockers] and [contractBlockers] only.
+  List<Map<String, dynamic>> _stringsOf(Object? payload) => [
+    for (final raw in (payload as List?) ?? const [])
+      if (raw is String) {'reason': raw},
+  ];
+
+  /// Requirements that gate preparing or regenerating the confirmed pool.
+  ///
+  /// `confirmed-pool-input` reports the execution-scope codes too, so this list
+  /// filters them out. They describe the *dispatch* operation, and leaving them
+  /// here is precisely what made a current, fully resolved pool look like it
+  /// was blocking its own adoption.
+  List<Map<String, dynamic>> get preparationBlockers => [
+    for (final row in _stringsOf(poolInput?['blockers']))
+      if (!isExecutionScopeCode('${row['reason']}')) row,
+  ];
+
+  /// Requirements that gate one *new* cloud execution, wherever the server
+  /// reported them.
+  ///
+  /// `RD_FRESH_EXECUTION_CONSENT_REQUIRED` and
+  /// `RD_ADAPTIVE_RESULTS_ALREADY_CURRENT` live here. When the pool already has
+  /// current results there is nothing left to authorise, so these are stated as
+  /// execution facts and never as completion blockers.
+  List<Map<String, dynamic>> get executionBlockers => [
+    for (final row in _stringsOf(poolInput?['blockers']))
+      if (isExecutionScopeCode('${row['reason']}')) row,
+    ..._stringsOf(executionPreview?['blockers']),
+  ];
+
+  /// Requirements that gate whole-pool routing adoption. This is the only
+  /// preparation-scope list that decides Section 2 completion.
+  List<Map<String, dynamic>> get routingBlockers => [
+    for (final raw in (poolPolicy?['blockers'] as List?) ?? const [])
+      if (raw is Map)
+        Map<String, dynamic>.from(raw)
+      else if (raw is String)
+        {'reason': raw},
+  ];
+
+  /// Requirements that gate EGD-CS policy adoption. The only list that decides
+  /// Section 3 completion alongside the adoption verdict itself.
+  List<Map<String, dynamic>> get contractBlockers =>
+      _stringsOf(executionContract?['blockers']);
+
+  /// Every requirement the server reported, for the technical details view
+  /// only. Completion never reads this union.
+  List<Map<String, dynamic>> get blockers => [
+    ...preparationBlockers,
+    ...executionBlockers,
+    ...routingBlockers,
+    ...contractBlockers,
+  ];
+
+  /// Whether a code belongs to the execution scope rather than completion.
+  ///
+  /// The two codes below are the ones the acceptance report saw presented as
+  /// completion blockers. They are classified here once so the panel and the
+  /// details view cannot disagree.
+  static bool isExecutionScopeCode(String code) =>
+      code == 'RD_FRESH_EXECUTION_CONSENT_REQUIRED' ||
+      code == 'RD_ADAPTIVE_RESULTS_ALREADY_CURRENT';
 
   Stage4AdaptiveRoutingState copyWith({
     Stage4DevelopmentArgs? binding,

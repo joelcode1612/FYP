@@ -91,15 +91,6 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
                   : 'Execution policy and Stage 5 readiness',
             ),
           ]),
-          p(classes: 'muted', [
-            Component.text(
-              routingSection == Stage4RoutingSection.design
-                  ? 'Prepare the confirmed question pool, review the exact execution '
-                      'disclosure, then review and adopt each routing disposition separately.'
-                  : 'Review the adaptive pattern evidence, prepare and adopt the '
-                      'exact EGD-CS execution policy, then check Stage 5 readiness.',
-            ),
-          ]),
         ]),
         if (indicator case final Stage4SectionIndicator status)
           _badge(status.label, _indicatorTone(status), icon: status.icon),
@@ -184,7 +175,9 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     bool questionsConfirmed,
   ) {
     final input = state.poolInput;
-    final blockers = state.blockers;
+    // Preparation scope only. Execution-scope codes and whole-pool routing
+    // requirements belong to their own operations and are not listed here.
+    final blockers = state.preparationBlockers;
     return div(classes: 's4d-ar__stage', [
       h4([Component.text('1. Prepare the confirmed pool')]),
       if (input == null)
@@ -229,17 +222,19 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       // are read from `reuse_existing_results` and `outdated_result_count`,
       // never inferred from the presence of a design card.
       if (state.reuseExistingResults)
-        div(classes: 's4d-ar__gate', [
+        div(classes: 's4d-ar__reuse', [
           strong([Component.text('Existing routing results are current')]),
           p([
             Component.text(
-              'This exact pool already has valid Adaptive Routing results, so '
-              'another generation is not offered. Review and adopt the recorded '
-              'dispositions in step 3; nothing is regenerated automatically.',
+              state.wholePoolReady
+                  ? 'All current routing dispositions are resolved. No further '
+                        'generation or execution consent is required.'
+                  : 'Use the existing review and adoption controls. No additional '
+                        'generation is required.',
             ),
           ]),
-        ]),
-      if (state.outdatedResultCount > 0)
+          ..._reuseCounts(state),
+        ]),      if (state.outdatedResultCount > 0)
         div(classes: 's4d-ar__gate', [
           strong([Component.text('Earlier routing results are outdated')]),
           p([
@@ -273,6 +268,59 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     final preview = state.executionPreview;
     final manifest = (preview?['manifest'] as Map?) ?? const {};
     final authorization = state.authorizationId;
+    // CP-F03: when this exact pool already has current results, a consent
+    // control would be asking the owner to authorise a second cloud execution
+    // for work that is already done. The whole consent block is therefore not
+    // rendered — not merely disabled. The operations themselves are unchanged
+    // and return the moment the server stops reporting current results.
+    if (state.reuseExistingResults) {
+      return div(classes: 's4d-ar__stage', [
+        h4([Component.text('2. Consent and execute')]),
+        div(classes: 's4d-ar__reuse', [
+          strong([Component.text('No execution consent is required')]),
+          p([
+            Component.text(
+              'These results were produced from this exact pool, question '
+              'versions and business context. Recording consent here would '
+              'authorise a duplicate execution of unchanged work, so the '
+              'control is not offered.',
+            ),
+          ]),
+          if (authorization != null)
+            p(classes: 'muted', [
+              Component.text(
+                'A recorded consent from an earlier attempt is still on file. '
+                'It is not used while these results remain current.',
+              ),
+            ]),
+        ]),
+        // CP-F02: the codes are not deleted, they are re-scoped. An owner
+        // auditing the payload still sees exactly what the server said, and
+        // what it applies to.
+        if (state.executionBlockers.isNotEmpty)
+          details(classes: 's4d-ar__technical', [
+            summary([
+              Component.text(
+                'More details — execution-scope requirements',
+              ),
+            ]),
+            div(classes: 's4d-ar__blockers', [
+              strong([Component.text('Reported for a new dispatch only')]),
+              for (final row in state.executionBlockers)
+                p([
+                  Component.text('${row['reason'] ?? 'Unnamed requirement'}'),
+                ]),
+            ]),
+            p(classes: 'muted', [
+              Component.text(
+                'These codes describe the execution operation. They do not '
+                'describe whether routing adoption or questionnaire completion '
+                'is finished, so they are not counted as completion blockers.',
+              ),
+            ]),
+          ]),
+      ]);
+    }
     return div(classes: 's4d-ar__stage', [
       h4([Component.text('2. Consent and execute')]),
       if (preview == null)
@@ -484,9 +532,24 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
           for (final row in rows) _candidate(row, state, notifier),
         ]),
       h4([Component.text('Recorded adaptive designs')]),
+      // CP-F04: a supporting-details failure is not a completion failure. The
+      // cards are the supporting evidence; the whole-pool policy is the
+      // authority. Losing the former says so and stops there, because the
+      // completion verdict above was derived from a read that did succeed.
+      if (state.sourceErrors['designs'] != null)
+        div(classes: 's4d-ar__notice', [
+          strong([
+            Component.text('Adaptive design details temporarily unavailable.'),
+          ]),
+          span([
+            Component.text(
+              'The current routing policy remains independently verified.',
+            ),
+          ]),
+        ]),
       AdaptiveDesignCards(
         designs: state.designs,
-        note: state.sourceErrors['designs'],
+        note: null,
         onConfirmIndependent: (design) {
           // The composer stores the candidate row UUID under this key, which is
           // the identifier `confirm-independent` is typed for.
@@ -598,23 +661,18 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
       contractReadFailed: state.sourceErrors.containsKey('contract'),
     );
     Component row(String label, String status, String detail) => div(
-      classes: 's4d-ar__fact',
+      classes: 'pattern-row',
       attributes: {'title': detail},
       [
         span([Component.text(label)]),
-        strong([Component.text(status)]),
+        span(
+          classes: status == 'Not applicable' ? 'is-muted' : 'is-done',
+          [Component.text(status)],
+        ),
       ],
     );
-    return div(classes: 's4d-ar__stage', [
-      h4([Component.text('Adaptive patterns (P01–P05)')]),
-      p(classes: 'muted', [
-        Component.text(
-          'Supported capability is the engine feature; the per-questionnaire '
-          'column shows only what backend evidence records for this '
-          'assessment. No pattern is mandatory.',
-        ),
-      ]),
-      div(classes: 's4d-ar__facts', [
+    return div(classes: 'flow-block', [
+      div([
         row('P01 — Screen-out', status.p01ScreenOut,
             'SCREEN_OUT adopted in the execution contract ledger; a prepared manifest alone never counts as adopted.'),
         row(
@@ -653,13 +711,13 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     final prepared = state.preparedPolicy;
     final policy = (draft?['policy'] as Map?) ?? const {};
     return div(classes: 's4d-ar__stage', [
-      // CP11: Section 3. The five-pattern status below is derived only from
-      // backend evidence already mounted on this panel: the routing design
-      // cards (conditional rules, applied or refused with reason) and the
-      // adopted execution policy's terminal kinds. A pattern the backend has
-      // no record of is reported as not present in this design — never as
-      // required, and never inferred from question wording.
-      h4([Component.text('Section 3 — EGD-CS execution policy')]),
+      // The reference states the adopted verdict as a single blue line and lets
+      // the pattern rows carry the detail. The heading that used to sit here
+      // repeated the section eyebrow directly above it.
+      if (state.policyAdopted)
+        p(classes: 'info-copy', [
+          Component.text('Execution policy adopted'),
+        ]),
       _patternStatus(state, prepared),
       p(classes: 'muted', [
         Component.text(
@@ -746,7 +804,9 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
 
   Component _contract(Stage4AdaptiveRoutingState state) {
     final contract = state.executionContract;
-    final blockers = state.blockers;
+    // Contract scope only: the EGD-CS adoption requirements decide Section 3
+    // completion, and preparation or execution requirements do not.
+    final blockers = state.contractBlockers;
     final contractError = state.sourceErrors['contract'];
     final adoptedPolicyStale =
         contractError != null &&
@@ -780,9 +840,9 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
           ),
         ])
       else ...[
-        div(classes: 's4d-ar__facts', [
+        div(classes: 'facts', [
           _fact(
-            'Compilation mode',
+            'Execution mode',
             '${contract['future_compilation_mode'] ?? 'Not recorded'}',
           ),
           _fact(
@@ -793,9 +853,15 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
             'Confirmed questions',
             '${contract['confirmed_question_count'] ?? 0}',
           ),
+          // The contract reports this itself, so it is a read value rather
+          // than the constant the reference fixture printed.
           _fact(
-            'Publication authorized',
-            contract['publication_authorized'] == true ? 'Yes' : 'No',
+            'Cloud execution required',
+            contract['cloud_execution_required'] == null
+                ? 'Not recorded'
+                : contract['cloud_execution_required'] == true
+                ? 'Yes'
+                : 'No',
           ),
         ]),
         if (blockers.isEmpty)
@@ -832,6 +898,32 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     span([Component.text(label)]),
     strong([Component.text(value.isEmpty ? 'Not recorded' : value)]),
   ]);
+
+  /// How the current results are composed, from the design cards only.
+  ///
+  /// The two counts are properties of what the backend recorded: an
+  /// independent applicability verdict, or a conditional rule. Nothing is
+  /// inferred, and an empty card list renders nothing rather than zeroes that
+  /// would read as a measured result.
+  List<Component> _reuseCounts(Stage4AdaptiveRoutingState state) {
+    if (state.designs.isEmpty) return const [];
+    final independent = state.designs.where((d) => d.independent).length;
+    final conditional = state.designs.length - independent;
+    return [
+      div(classes: 's4d-ar__metrics', [
+        _metric('Independent questions', '$independent'),
+        _metric('Conditional follow-ups', '$conditional'),
+      ]),
+    ];
+  }
+
+  Component _metric(String label, String value) => div(
+    classes: 's4d-ar__metric',
+    [
+      span([Component.text(label)]),
+      strong([Component.text(value)]),
+    ],
+  );
 
   /// The badge tone for a section status.
   ///

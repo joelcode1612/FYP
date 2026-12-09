@@ -341,7 +341,65 @@ void main() {
       expect(notifier.state.executionPreview, isNotNull);
     });
 
-    test('an explicit acknowledgement is required before consent is recorded', () async {
+    test('execution-scope codes are never preparation or routing blockers',
+        () async {
+      final (_, notifier, _) = _setup();
+
+      await notifier.bind(args);
+
+      // The server does report this code on the execution disclosure.
+      expect(
+        notifier.state.executionBlockers.map((b) => b['reason']),
+        contains('RD_FRESH_EXECUTION_CONSENT_REQUIRED'),
+      );
+      // It must not appear in either scope that decides completion.
+      expect(
+        notifier.state.preparationBlockers.map((b) => b['reason']),
+        isNot(contains('RD_FRESH_EXECUTION_CONSENT_REQUIRED')),
+      );
+      expect(
+        notifier.state.routingBlockers.map((b) => b['reason']),
+        isNot(contains('RD_FRESH_EXECUTION_CONSENT_REQUIRED')),
+      );
+      // The union still carries everything, for the technical details view.
+      expect(
+        notifier.state.blockers.map((b) => b['reason']),
+        contains('RD_FRESH_EXECUTION_CONSENT_REQUIRED'),
+      );
+    });
+
+    test('routing blockers come only from the whole-pool policy', () async {
+      final (_, notifier, _) = _setup(poolReady: true);
+
+      await notifier.bind(args);
+
+      expect(notifier.state.wholePoolReady, isTrue);
+      expect(notifier.state.routingBlockers, isEmpty);
+    });
+
+    test('the two acceptance codes are classified as execution scope', () {
+      expect(
+        Stage4AdaptiveRoutingState.isExecutionScopeCode(
+          'RD_FRESH_EXECUTION_CONSENT_REQUIRED',
+        ),
+        isTrue,
+      );
+      expect(
+        Stage4AdaptiveRoutingState.isExecutionScopeCode(
+          'RD_ADAPTIVE_RESULTS_ALREADY_CURRENT',
+        ),
+        isTrue,
+      );
+      expect(
+        Stage4AdaptiveRoutingState.isExecutionScopeCode(
+          'RD_CONFIRMED_POOL_EMPTY',
+        ),
+        isFalse,
+      );
+    });
+
+    test('an explicit acknowledgement is required before consent is recorded',
+        () async {
       final (_, notifier, port) = _setup();
       await notifier.bind(args);
 

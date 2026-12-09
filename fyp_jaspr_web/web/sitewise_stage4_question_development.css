@@ -1216,3 +1216,197 @@
     align-self: flex-start;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   CP-F03 / CP-F05 — reuse block, result composition and objective grouping.
+
+   The reuse block states a fact the server reported (`reuse_existing_results`),
+   so it is informational, not a warning: blue-left, never amber. The metrics
+   inside it are counts of recorded design cards, so they use the same neutral
+   fact treatment as the rest of the panel.
+   --------------------------------------------------------------------------- */
+.s4d .s4d-ar__reuse {
+  margin: 14px 0; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid #bfdbfe; border-left: 4px solid var(--blue);
+  background: #f5f8ff; overflow-wrap: anywhere;
+}
+.s4d .s4d-ar__reuse strong { color: #0b3d91; font-size: 13.5px; }
+.s4d .s4d-ar__reuse p { margin: 5px 0 0; font-size: 13px; color: #1e3a8a; }
+.s4d .s4d-ar__reuse p.muted { color: #475569; }
+
+/* A supporting read that failed while an authoritative one succeeded. Amber,
+   not red: nothing is wrong with the completion verdict. */
+.s4d .s4d-ar__notice {
+  display: grid; gap: 3px; margin: 12px 0; padding: 11px 13px;
+  border-radius: 8px; border: 1px solid #fde68a;
+  border-left: 4px solid #d97706; background: #fffbeb;
+  overflow-wrap: anywhere;
+}
+.s4d .s4d-ar__notice strong { font-size: 13px; color: #8a4b12; }
+.s4d .s4d-ar__notice span { font-size: 12.5px; color: #7c4a12; }
+
+.s4d .s4d-ar__metrics {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px; margin-top: 10px;
+}
+.s4d .s4d-ar__metric {
+  display: grid; gap: 2px; padding: 9px 11px; border-radius: 7px;
+  border: 1px solid #c7dbfe; background: #fff; min-width: 0;
+}
+.s4d .s4d-ar__metric span {
+  font-size: 11px; color: var(--muted); text-transform: uppercase;
+}
+.s4d .s4d-ar__metric strong { font-size: 18px; color: #0b3d91; }
+
+/* Objective grouping. One section per research objective, in objective order,
+   with the objective as the heading instead of the source pool. */
+.s4d .qobjective { margin-top: 18px; }
+.s4d .qobjective:first-of-type { margin-top: 8px; }
+.s4d .qobjective-title {
+  font-size: 14px; margin: 0 0 2px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--line); color: #182438;
+}
+.s4d .qobjective > .hint { margin: 0 0 10px; font-size: 12px; }
+
+/* Provenance moved out of the card head into its own disclosure, so the page
+   can be organised by objective without losing the generation record. */
+.s4d .question .qprovenance {
+  margin: 8px 0 0; border-top: 1px dashed var(--line); padding-top: 8px;
+}
+.s4d .question .qprovenance > summary {
+  font-size: 12px; color: var(--muted); cursor: pointer;
+}
+.s4d .qprov-grid {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px; margin-top: 8px; font-size: 12px;
+}
+.s4d .qprov-grid span { color: var(--muted); }
+.s4d .qprov-grid strong {
+  font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .s4d .qprov-grid { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .s4d .qprov-grid span { margin-top: 6px; }
+  .s4d .s4d-ar__metric strong { font-size: 16px; }
+}
+
+/* ---------------------------------------------------------------------------
+   Approved Stage 4 reference — section body.
+
+   These rules are translated from the frozen design reference
+   (SiteWise_Stage4_Final_Design/stage4.css) and scoped under .s4d .s4d-ar so
+   they cannot touch another surface. Values are the reference's own; the
+   variables it defines map onto the tokens this stylesheet already has.
+   --------------------------------------------------------------------------- */
+.s4d .s4d-ar {
+  --sw-blue: #084bd4;
+  --sw-navy: #153b65;
+  --sw-soft: #f8fafc;
+  --sw-border: #dbe2ea;
+  --sw-muted: #475569;
+}
+
+.s4d .s4d-ar .flow-block { display: grid; gap: 12px; min-width: 0; }
+.s4d .s4d-ar .flow-block > .metrics { margin: 0; }
+
+.s4d .s4d-ar .info-copy {
+  font-size: 13px; color: var(--sw-blue); font-weight: 600;
+}
+
+.s4d .s4d-ar .metrics { display: grid; gap: 9px; margin: 12px 0; }
+.s4d .s4d-ar .metrics.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.s4d .s4d-ar .metrics.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.s4d .s4d-ar .metric {
+  border: 1px solid var(--sw-border); background: var(--sw-soft);
+  border-radius: 8px; padding: 11px 12px; min-width: 0;
+}
+.s4d .s4d-ar .metric span {
+  display: block; color: var(--sw-muted); font-size: 12px;
+}
+.s4d .s4d-ar .metric strong {
+  display: block; font-weight: 600; font-size: 23px; line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.s4d .s4d-ar .rule-card {
+  border: 1px solid var(--sw-border); border-radius: 8px;
+  padding: 12px; display: grid; gap: 7px;
+}
+.s4d .s4d-ar .rule-card .row { align-items: flex-start; }
+.s4d .s4d-ar .rule-card .row > div { flex: 1; }
+.s4d .s4d-ar .rule-card p { font-size: 12px; color: var(--sw-muted); margin: 0; }
+.s4d .s4d-ar .rule-card strong { font-size: 13px; }
+
+.s4d .s4d-ar .facts {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; margin: 0;
+}
+.s4d .s4d-ar .facts > div {
+  border: 1px solid var(--sw-border); border-radius: 7px;
+  padding: 9px 10px; min-width: 0;
+}
+.s4d .s4d-ar .facts dt { font-size: 11px; color: var(--sw-muted); }
+.s4d .s4d-ar .facts dd {
+  margin: 3px 0 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 600;
+}
+/* The panel's existing `_fact` renders span/strong rather than dt/dd, so the
+   reference's facts treatment is applied to both shapes instead of rewriting
+   every call site. */
+.s4d .s4d-ar .facts > .s4d-ar__fact {
+  background: transparent; border: 1px solid var(--sw-border);
+  border-radius: 7px; padding: 9px 10px; gap: 3px;
+}
+.s4d .s4d-ar .facts > .s4d-ar__fact span {
+  text-transform: none; font-size: 11px; color: var(--sw-muted);
+}
+.s4d .s4d-ar .facts > .s4d-ar__fact strong { font-size: 13px; }
+
+.s4d .s4d-ar .pattern-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px; border-bottom: 1px solid var(--sw-border);
+  padding: 10px 0; font-size: 13px;
+}
+.s4d .s4d-ar .pattern-row:last-child { border: 0; }
+.s4d .s4d-ar .pattern-row > span:last-child {
+  flex: none; text-align: right; font-size: 12px;
+}
+.s4d .s4d-ar .pattern-row .is-done { color: var(--sw-blue); }
+.s4d .s4d-ar .pattern-row .is-muted { color: var(--sw-muted); }
+
+.s4d .s4d-ar .message {
+  border: 1px solid var(--sw-border); border-radius: 8px;
+  padding: 11px 12px; display: grid; gap: 5px; font-size: 13px;
+}
+.s4d .s4d-ar .message.warning {
+  border-color: #efddb5; background: #fffbeb; color: #78520a;
+}
+.s4d .s4d-ar .message.error {
+  border-color: #fecaca; background: #fff5f5; color: #b91c1c;
+}
+
+.s4d .s4d-ar .technical {
+  border-top: 1px solid var(--sw-border); padding-top: 10px;
+  color: var(--sw-muted); font-size: 12px; min-width: 0;
+}
+.s4d .s4d-ar .technical > summary {
+  font-weight: 600; color: var(--sw-navy); cursor: pointer;
+}
+.s4d .s4d-ar .technical[open] > summary { margin-bottom: 8px; }
+
+.s4d .s4d-ar .status-chip {
+  display: inline-flex; gap: 5px; align-items: center;
+  font-size: 12px; font-weight: 600; background: var(--sw-soft);
+  border: 1px solid var(--sw-border); border-radius: 7px;
+  padding: 4px 8px; line-height: 1.3;
+}
+.s4d .s4d-ar .status-chip.is-done { background: #edf3ff; border-color: #dbe7ff; }
+.s4d .s4d-ar .status-chip.is-warn { background: #fffbeb; border-color: #f3dfad; }
+.s4d .s4d-ar .status-chip.is-fail { background: #fff5f5; border-color: #fecaca; }
+
+@media (max-width: 640px) {
+  .s4d .s4d-ar .metrics.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s4d .s4d-ar .facts { grid-template-columns: 1fr; }
+  .s4d .s4d-ar .pattern-row > span:last-child { max-width: 40%; }
+  .s4d .s4d-ar .metric strong { font-size: 20px; }
+}

@@ -224,7 +224,9 @@ void main() {
       // The regression: `section == Stage4RoutingSection.policy` compared the
       // DOM builder function and was always false, so this whole section was
       // unreachable and the owner could never prepare or adopt the policy.
-      expect(find.text('Adaptive patterns (P01–P05)'), findsOneComponent);
+      // The approved reference states the patterns as rows rather than under a
+      // "Adaptive patterns" heading, so the row itself is the proof of mount.
+      expect(find.text('P01 — Screen-out'), findsOneComponent);
       expect(find.text('Review exact evidence catalogue'), findsOneComponent);
       expect(find.text('1. Prepare the confirmed pool'), findsNothing);
     });
@@ -232,22 +234,25 @@ void main() {
     testComponents('each mount states its own purpose', (tester) async {
       await _mount(tester, section: Stage4RoutingSection.design);
       expect(
-        find.textContaining('then review and adopt each routing disposition'),
+        find.text('Section 2 — Adaptive design generation and review'),
         findsOneComponent,
       );
-      expect(find.textContaining('check Stage 5 readiness'), findsNothing);
+      expect(find.text('Adaptive Routing design'), findsOneComponent);
+      expect(find.text('Section 3 — EGD-CS execution policy'), findsNothing);
     });
 
     testComponents('the policy mount states the policy purpose', (tester) async {
       await _mount(tester, section: Stage4RoutingSection.policy);
       expect(
-        find.textContaining('check Stage 5 readiness'),
+        find.text('Section 3 — EGD-CS execution policy'),
         findsOneComponent,
       );
       expect(
-        find.textContaining('then review and adopt each routing disposition'),
-        findsNothing,
+        find.text('Execution policy and Stage 5 readiness'),
+        findsOneComponent,
       );
+      expect(find.text('Section 2 — Adaptive design generation and review'),
+          findsNothing);
     });
   });
 
@@ -264,9 +269,20 @@ void main() {
         find.text('Existing routing results are current'),
         findsOneComponent,
       );
+      // CP-F03: the copy now names the operation that is still available
+      // rather than the one that is not, and the consent control is gone
+      // entirely instead of sitting there disabled.
       expect(
-        find.textContaining('another generation is not offered'),
+        find.textContaining('No additional generation is required'),
         findsOneComponent,
+      );
+      expect(
+        find.text('No execution consent is required'),
+        findsOneComponent,
+      );
+      expect(
+        find.text('Record execution consent'),
+        findsNothing,
       );
     });
 
