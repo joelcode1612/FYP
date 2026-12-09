@@ -17,6 +17,7 @@ import 'package:sitewise_jaspr_web/features/assessment/application/adaptive_patt
 import 'package:sitewise_jaspr_web/features/assessment/application/readiness_blocker_copy.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
@@ -31,6 +32,7 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     required this.questionsConfirmed,
     this.waiting = false,
     required this.routingSection,
+    this.indicator,
   });
 
   final Stage4DevelopmentArgs args;
@@ -49,6 +51,13 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
 
   /// Which dashboard section this mount renders.
   final Stage4RoutingSection routingSection;
+
+  /// The section status the collapsed summary shows.
+  ///
+  /// Passed in rather than re-derived here so the header inside the panel and
+  /// the summary above it read one value. When omitted (direct mounts in tests)
+  /// the panel states nothing about completion rather than guessing.
+  final Stage4SectionIndicator? indicator;
 
   @override
   Component build(BuildContext context) {
@@ -92,14 +101,8 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
             ),
           ]),
         ]),
-        _badge(
-          state.policyAdopted
-              ? 'Execution policy adopted'
-              : state.wholePoolReady
-                  ? 'Pool routing complete'
-                  : 'Preparation required',
-          state.policyAdopted ? 'ok' : state.wholePoolReady ? 'info' : 'held',
-        ),
+        if (indicator case final Stage4SectionIndicator status)
+          _badge(status.label, _indicatorTone(status), icon: status.icon),
       ]),
       // CP16: the waiting banner names the exact missing prerequisites so the
       // visible-but-blocked sections are understandable. It is a status, not
@@ -830,9 +833,25 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     strong([Component.text(value.isEmpty ? 'Not recorded' : value)]),
   ]);
 
-  Component _badge(String label, String tone) => span(
+  /// The badge tone for a section status.
+  ///
+  /// Completed is blue (`--done`) because that is the SiteWise completion
+  /// colour; Failed is red; everything else uses the existing amber "held"
+  /// tone, so the vocabulary keeps one visual hierarchy rather than one colour
+  /// per state.
+  String _indicatorTone(Stage4SectionIndicator indicator) =>
+      switch (indicator.status) {
+        Stage4SectionStatus.completed => 'done',
+        Stage4SectionStatus.failed => 'fail',
+        _ => 'held',
+      };
+
+  Component _badge(String label, String tone, {String? icon}) => span(
     classes: 's4d-ar__badge s4d-ar__badge--$tone',
-    [Component.text(label)],
+    [
+      if (icon != null) Icon(icon, size: 'sm', filled: tone == 'done'),
+      Component.text(label),
+    ],
   );
 
   String _statusTone(String status) => switch (status) {

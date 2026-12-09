@@ -713,14 +713,20 @@
 .s4d .s4d-ar__head > div:first-child { flex: 1 1 420px; min-width: 0; }
 .s4d .s4d-ar__head h3 { font-size: 18px; margin-bottom: 4px; }
 .s4d .s4d-ar__badge {
-  display: inline-flex; align-items: center; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
   min-height: 28px; padding: 3px 10px; border-radius: 999px;
   border: 1px solid var(--line); background: #f8fafc;
   font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
 }
+.s4d .s4d-ar__badge .ms { font-size: 15px; }
 .s4d .s4d-ar__badge--ok { background: #ecfdf3; border-color: #86efac; color: #166534; }
 .s4d .s4d-ar__badge--info { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
 .s4d .s4d-ar__badge--held { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+/* Completion is the SiteWise blue, not the green "ok" tone: green is used for
+   ordinary success chips elsewhere, and the owner reads blue as "this stage is
+   finished". */
+.s4d .s4d-ar__badge--done { background: #eff6ff; border-color: #93c5fd; color: var(--blue); }
+.s4d .s4d-ar__badge--fail { background: #fef3f2; border-color: #fda29b; color: #b42318; }
 .s4d .s4d-ar__gate,
 .s4d .s4d-ar__errors,
 .s4d .s4d-ar__grant,
@@ -875,12 +881,47 @@
   border: 1px solid var(--border); border-radius: 9px;
   background: #fff; padding: 0.75rem 1rem; margin: 12px 0;
 }
+/* Restore the padding declared above.
+   `.s4d details { padding: 12px 0 }` is (0,1,1) and outranks the (0,1,0) rule
+   on `.s4d-dash__section`, so these three cards rendered flush against their
+   border and the completion indicator had no room to sit. Scoped to `.s4d` and
+   to this class only — the class is used by exactly the three dashboard
+   sections, so no other `details` block moves. */
+.s4d .s4d-dash__section { padding: 0.75rem 1rem; }
 .s4d-dash__section > summary {
   cursor: pointer; font-size: 14px; font-weight: 500;
-  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
 }
-.s4d-dash__summary-state { font-size: 12px; color: #475569; font-weight: 400; }
+/* The completion status, right-aligned on the header so it is readable without
+   expanding the section. `margin-left: auto` keeps it right even when the title
+   wraps on a narrow screen. */
+.s4d-dash__summary-state {
+  font-size: 12px; color: #475569; font-weight: 400;
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.s4d-dash__summary-state .ms { font-size: 17px; line-height: 1; }
+/* Only Completed is blue and iconified; the rest reuse muted or the dashboard's
+   existing amber/red so a finished section is the one thing that stands out. */
+.s4d-dash__summary-state.is-done { color: var(--blue); font-weight: 600; }
+.s4d-dash__summary-state.is-muted { color: #475569; }
+.s4d-dash__summary-state.is-warn { color: #8a4b12; }
+.s4d-dash__summary-state.is-fail { color: #b42318; }
 .s4d-dash__section[open] > summary { margin-bottom: 10px; }
+
+/* Narrow screens: the header wraps and the status takes its own line, still
+   right-aligned. `nowrap` is released here because labels such as
+   "Outdated — adopted designs no longer bind this revision" are longer than a
+   phone viewport; they must wrap instead of scrolling the card sideways. */
+@media (max-width: 640px) {
+  .s4d .s4d-dash__section > summary { align-items: flex-start; }
+  .s4d .s4d-dash__summary-state {
+    white-space: normal; text-align: right; align-items: flex-start;
+  }
+  .s4d .s4d-dash__summary-state .ms { margin-top: 1px; }
+}
 
 /* Routing disposition readiness (A10). The strip reports the confirmed pool's
    disposition state from the backend's `assemble()` response, which is the same

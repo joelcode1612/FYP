@@ -36,7 +36,7 @@ import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/routing_disposition_readiness.dart';
-import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_state.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
@@ -44,6 +44,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_deve
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage4_adaptive_routing_panel.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage4_section_status_chip.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_preparation_panel_v2.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/dashboard_kit.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
@@ -258,6 +259,25 @@ class _StageFourQuestionDevelopmentState
     Stage4DevelopmentState state,
     Stage4AdaptiveRoutingState routing,
   ) {
+    // Derived once, here, because this is where the three section headers are
+    // built. The collapsed summary and the expanded panel badge both read these
+    // values, so they cannot report different things about the same pool.
+    final readiness = _readiness(routing);
+    final adaptiveIndicator = adaptiveSectionIndicator(
+      designValidated: _designValidated(state),
+      confirmed: state.confirmed,
+      readiness: readiness,
+      poolPolicy: routing.poolPolicy,
+    );
+    final policyIndicator = policySectionIndicator(
+      designValidated: _designValidated(state),
+      confirmed: state.confirmed,
+      readiness: readiness,
+      poolPolicy: routing.poolPolicy,
+      contractReadError: routing.sourceErrors['contract'],
+      executionContract: routing.executionContract,
+      policyAdopted: routing.policyAdopted,
+    );
     return section(classes: 'panel', [
       h2([Component.text(stageHeading('ai_explanation'))]),
       p(classes: 'muted', [
@@ -317,9 +337,13 @@ class _StageFourQuestionDevelopmentState
             [
               summary([
                 Component.text('1 · Generated questions'),
-                span(classes: 's4d-dash__summary-state', [
-                  Component.text(_questionsSectionState(state)),
-                ]),
+                _sectionStatus(
+                  questionsSectionIndicator(
+                    confirmed: state.confirmed,
+                    saved: state.questions.length,
+                    selected: state.selectedQuestions.length,
+                  ),
+                ),
               ]),
               _questionsPanel(state),
             ],
@@ -330,36 +354,20 @@ class _StageFourQuestionDevelopmentState
         // status; every execution control inside stays disabled by its own
         // backend gate until its prerequisite is genuinely satisfied.
         if (!_preparationDropped && state.binding != null) ...[
-          details(classes: 's4d-dash__section', [
-            summary([
-              Component.text('2 · Adaptive design'),
-              span(classes: 's4d-dash__summary-state', [
-                Component.text(_adaptiveSectionState(state, routing)),
-              ]),
-            ]),
-            Stage4AdaptiveRoutingPanel(
-              key: const ValueKey('s4d-ar-design'),
-              args: state.binding!,
-              questionsConfirmed: state.confirmed,
-              waiting: !_designValidated(state),
-              routingSection: Stage4RoutingSection.design,
-            ),
-          ]),
-          details(classes: 's4d-dash__section', [
-            summary([
-              Component.text('3 · EGD-CS execution policy'),
-              span(classes: 's4d-dash__summary-state', [
-                Component.text(_policySectionState(state, routing)),
-              ]),
-            ]),
-            Stage4AdaptiveRoutingPanel(
-              key: const ValueKey('s4d-ar-policy'),
-              args: state.binding!,
-              questionsConfirmed: state.confirmed,
-              waiting: !_designValidated(state),
-              routingSection: Stage4RoutingSection.policy,
-            ),
-          ]),
+          _routingSectionDetails(
+            state: state,
+            indicator: adaptiveIndicator,
+            key: 's4d-ar-design',
+            title: '2 · Adaptive design',
+            section: Stage4RoutingSection.design,
+          ),
+          _routingSectionDetails(
+            state: state,
+            indicator: policyIndicator,
+            key: 's4d-ar-policy',
+            title: '3 · EGD-CS execution policy',
+            section: Stage4RoutingSection.policy,
+          ),
         ],
       ],
       p(classes: 'note', [
@@ -616,6 +624,31 @@ class _StageFourQuestionDevelopmentState
     ]);
   }
 
+  /// One dashboard section header's status, rendered from the authoritative
+  /// indicator by the shared chip.
+  Component _sectionStatus(Stage4SectionIndicator indicator) =>
+      Stage4SectionStatusChip(indicator);
+
+  /// Section 2 or 3: the expandable card, its summary status, and the panel
+  /// whose own badge reads the same indicator.
+  Component _routingSectionDetails({
+    required Stage4DevelopmentState state,
+    required Stage4SectionIndicator indicator,
+    required String key,
+    required String title,
+    required Stage4RoutingSection section,
+  }) => details(classes: 's4d-dash__section', [
+    summary([Component.text(title), _sectionStatus(indicator)]),
+    Stage4AdaptiveRoutingPanel(
+      key: ValueKey(key),
+      args: state.binding!,
+      questionsConfirmed: state.confirmed,
+      waiting: !_designValidated(state),
+      routingSection: section,
+      indicator: indicator,
+    ),
+  ]);
+
   /// Derives the routing-disposition readiness the dashboard and the primary
   /// action both read.
   ///
@@ -842,44 +875,6 @@ class _StageFourQuestionDevelopmentState
     }
     return const [];
   }
-
-  String _questionsSectionState(Stage4DevelopmentState state) {
-    final selected = state.selectedQuestions.length;
-    if (state.confirmed) return '${state.questions.length} saved · selection confirmed';
-    if (state.questions.isEmpty) return 'no questions saved yet';
-    return '${state.questions.length} saved · $selected selected';
-  }
-
-  /// Section 2's summary state.
-  ///
-  /// Thin binding over [adaptiveSectionSummary], which owns the wording and the
-  /// rule that a failed read is never a verdict. The summary therefore cannot
-  /// call the section finished while a confirmed question still has no current
-  /// disposition, and cannot call it unfinished once every one does.
-  String _adaptiveSectionState(
-    Stage4DevelopmentState state,
-    Stage4AdaptiveRoutingState routing,
-  ) => adaptiveSectionSummary(
-    designValidated: _designValidated(state),
-    confirmed: state.confirmed,
-    readiness: _readiness(routing),
-    outdatedResultCount: routing.outdatedResultCount,
-  );
-
-  /// Section 3's summary state.
-  ///
-  /// Adoption is read from the execution contract, which the notifier drops
-  /// when its read fails, so a stale adoption cannot be shown as current.
-  String _policySectionState(
-    Stage4DevelopmentState state,
-    Stage4AdaptiveRoutingState routing,
-  ) => policySectionSummary(
-    designValidated: _designValidated(state),
-    readiness: _readiness(routing),
-    contractReadError: routing.sourceErrors['contract'],
-    policyAdopted: routing.policyAdopted,
-  );
-
 
   Component _adaptivePreparationPanel(Stage4DevelopmentState state) {
     final view = _preparationView(state);

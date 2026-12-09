@@ -16,6 +16,7 @@ import 'package:jaspr_test/jaspr_test.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_adaptive_routing_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage4_adaptive_routing_panel.dart';
@@ -178,6 +179,7 @@ Future<void> _mount(
   ComponentTester tester, {
   required Stage4RoutingSection section,
   _PanelPort? port,
+  Stage4SectionIndicator? indicator,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -192,6 +194,7 @@ Future<void> _mount(
         args: _args,
         questionsConfirmed: true,
         routingSection: section,
+        indicator: indicator,
       ),
     ),
   );
@@ -342,6 +345,66 @@ void main() {
       // No catalogue entry may be claimed for a code the server did not send.
       expect(find.text('Valid routing results already exist for this pool'),
           findsNothing);
+    });
+  });
+
+  // The collapsed summary and the expanded panel must never disagree about the
+  // same pool, so the badge is not re-derived here — it prints the indicator it
+  // was handed, which is the one the header above it shows.
+  group('the expanded badge repeats the section status', () {
+    testComponents('a completed section shows Completed, not a fallback',
+        (tester) async {
+      await _mount(
+        tester,
+        section: Stage4RoutingSection.design,
+        indicator: const Stage4SectionIndicator(Stage4SectionStatus.completed),
+      );
+
+      expect(find.text('Completed'), findsOneComponent);
+      expect(find.text('Preparation required'), findsNothing);
+      expect(find.text('Pool routing complete'), findsNothing);
+    });
+
+    testComponents('a waiting section shows its real state, not Preparation required',
+        (tester) async {
+      await _mount(
+        tester,
+        section: Stage4RoutingSection.design,
+        indicator: Stage4SectionIndicator(
+          Stage4SectionStatus.waiting,
+          text: 'Waiting — routing dispositions',
+        ),
+      );
+
+      expect(find.text('Waiting — routing dispositions'), findsOneComponent);
+      // The old three-way fallback claimed "Preparation required" regardless of
+      // what the backend said; it must be gone.
+      expect(find.text('Preparation required'), findsNothing);
+    });
+
+    testComponents('a failed section says Failed rather than looking merely unready',
+        (tester) async {
+      await _mount(
+        tester,
+        section: Stage4RoutingSection.policy,
+        indicator: Stage4SectionIndicator(
+          Stage4SectionStatus.failed,
+          text: 'Failed — execution policy could not be read',
+        ),
+      );
+
+      expect(
+        find.text('Failed — execution policy could not be read'),
+        findsOneComponent,
+      );
+      expect(find.text('Completed'), findsNothing);
+    });
+
+    testComponents('no indicator states no completion claim', (tester) async {
+      await _mount(tester, section: Stage4RoutingSection.design);
+
+      expect(find.text('Completed'), findsNothing);
+      expect(find.text('Preparation required'), findsNothing);
     });
   });
 
