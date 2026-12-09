@@ -348,8 +348,27 @@ def _semantic_prerequisite(follow: dict, primaries: dict[str, dict]) -> dict:
                 matched.append(code)
                 score += len(set(code_tokens + label_tokens)) + 1
         if matched:
-            scored.append({'source_id': source_id, 'hints': [], 'true_codes': matched,
-                           'score': score, 'basis': 'TARGET_POPULATION_OPTION_MATCH'})
+            # Breadth of matched *values* outranks the length of any single hit.
+            # Scoring by token length alone let a question whose option merely
+            # repeats the follow-up's construct phrase beat the question that
+            # actually offers the enumerated values. Measured on
+            # fa3f8b7b-92df-45bb-9a38-e58e0764e40b: the follow-up reads
+            # "Respondents who report any of the declared service format values:
+            # Dine-in, Takeaway", O03 offers an option literally named
+            # SERVICE_FORMAT, and O04 offers DINE_IN and TAKEAWAY. Token length
+            # picked O03, so the derived fact became "answered SERVICE_FORMAT"
+            # and the follow-up was AR_EGD_INAPPLICABLE for every respondent who
+            # answered Dine-in -- an unsubmittable questionnaire. Counting
+            # matched codes first makes the enumeration win, which is what the
+            # governed text actually enumerates.
+            scored.append({'source_id': source_id, 'hints': [],
+                           'true_codes': matched,
+                           'score': len(matched) * 1000 + sum(
+                               len(set(_tokens(option.get('code'))
+                                       + _tokens(option.get('label')))) + 1
+                               for option in options
+                               if _text(option.get('code')) in matched),
+                           'basis': 'TARGET_POPULATION_OPTION_MATCH'})
     if not scored:
         raise WorkflowHeld('AR_APPLICATION_PREREQUISITE_SOURCE_NOT_FOUND')
     scored.sort(key=lambda row: (-row['score'], row['source_id']))
@@ -392,7 +411,27 @@ def derive_application_derived_facts(pool: dict) -> tuple[list[DerivedBooleanFac
                     true_codes.append(code)
         true_codes = [code for code in dict.fromkeys(true_codes) if code in resolution]
         if not true_codes or set(true_codes) == set(resolution):
-            raise WorkflowHeld('AR_APPLICATION_DERIVED_FACT_CODEBOOK_UNRESOLVED')
+            # A condition that holds for every substantive answer is not a
+            # condition. The question applies to everyone who answers its source,
+            # so it is independent and there is no fact to derive. Raising here
+            # blocked the entire Adaptive Design for such a pool, and the earlier
+            # alternative -- matching a source whose option merely repeats the
+            # construct phrase -- produced a fact that was FALSE for every real
+            # respondent, so the follow-up was never shown and the questionnaire
+            # could not be submitted (EV_O05 unresolved).
+            #
+            # The declaration is recorded rather than silently dropped: the owner
+            # can see that the plan called this a follow-up and that the pool
+            # gives it no discriminating condition.
+            metadata.append({'follow_up': follow_id, 'source_id': source_id,
+                              'status': 'NO_DISCRIMINATING_CONDITION',
+                              'true_codes': true_codes,
+                              'resolution_codes': resolution,
+                              'treatment': 'INDEPENDENT',
+                              'reason': ('The declared target population covers '
+                                         'every substantive answer of its source, '
+                                         'so the question is not conditional.')})
+            continue
         fact_id = 'DERIVED_APPLICATION_' + digest({'pool': fingerprint,
                                                   'follow_up': follow_id})[:12].upper()
         fact = DerivedBooleanFact(
