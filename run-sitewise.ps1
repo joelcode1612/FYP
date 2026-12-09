@@ -53,6 +53,10 @@
     .\run-sitewise.ps1 -Port 8091
 .EXAMPLE
     .\run-sitewise.ps1 -BindHost 0.0.0.0
+.EXAMPLE
+    .\run-sitewise.ps1 -CheckOnly
+    Validates the environment, generated configuration, compiled frontend and
+    port, then exits without starting the server.
 #>
 [CmdletBinding()]
 param(
@@ -62,7 +66,11 @@ param(
     # leaving a physical device unable to reach /api/v1/auth/me).
     [switch]$Mobile,
     # Bind all interfaces so a device on the same LAN can reach the API.
-    [switch]$AllowLan
+    [switch]$AllowLan,
+    # Validate the environment, configuration and port, then exit without
+    # starting the server. Used by verify-installation.ps1 and by operators
+    # who want to prove a launcher problem is not a configuration problem.
+    [switch]$CheckOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -118,6 +126,25 @@ if (-not (Test-Path -LiteralPath (Join-Path $distDir 'index.html'))) {
     exit 1
 }
 
+# Prove the backend package is importable in the selected interpreter before
+# uvicorn is asked to load it. Without this, a half-installed environment only
+# fails after the port has been bound and the "starting" banner has printed.
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    & $pythonExe -c "import sitewise.main" 2>&1 | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkGray }
+    $importCode = $LASTEXITCODE
+}
+finally {
+    $ErrorActionPreference = $previousPreference
+}
+if ($importCode -ne 0) {
+    Write-Host 'ERROR: the backend package cannot be imported by the virtual environment.' -ForegroundColor Red
+    Write-Host '       run install-sitewise.ps1, or repair the environment:'
+    Write-Host '         backend/.venv/Scripts/python.exe -m pip install -e backend'
+    exit 1
+}
+
 # Check ALL TCP states, not just Listen: a stale Dart build daemon holds the
 # port in Bound state (netstat shows nothing), which makes uvicorn fail with
 # WSAEACCES 10013 — the same trap serve.impl.ps1 documents for the SSR server.
@@ -133,6 +160,15 @@ if ($blocking) {
     Write-Host "ERROR: port $Port is held in state $($holder.State) by $holderName (PID $($holder.OwningProcess))." -ForegroundColor Red
     Write-Host '       stop that process (e.g. Stop-Process -Id <pid>), or run with -Port <other>.'
     exit 1
+}
+
+if ($CheckOnly) {
+    Write-Host ''
+    Write-Host 'Check-only mode: the launcher preconditions are satisfied.' -ForegroundColor Green
+    Write-Host "  port $Port is free, backend/.env present, public configuration generated," -ForegroundColor Green
+    Write-Host '  compiled frontend present, backend package importable.' -ForegroundColor Green
+    Write-Host 'The server was NOT started and no device state was changed.' -ForegroundColor DarkGray
+    exit 0
 }
 
 # --- Device reachability ----------------------------------------------------
@@ -200,7 +236,8 @@ $env:PYTHONUTF8 = '1'
 $env:NO_PROXY = 'localhost,127.0.0.1,::1'
 $env:no_proxy = $env:NO_PROXY
 
-Write-Host "  App:      http://localhost:$Port" -ForegroundColor Green
+Write-Host 'Starting the application server ...' -ForegroundColor Cyan
+Write-Host "  URL:      http://localhost:$Port  (reachable once /health responds)" -ForegroundColor Green
 Write-Host "  Bind:     $BindHost" -ForegroundColor Green
 Write-Host '  API docs: /docs   Health: /health' -ForegroundColor Green
 
@@ -230,7 +267,19 @@ try {
     # daemon notice did. Stream it through cmd.exe with 2>&1 so the logs
     # reach the console as plain text; Ctrl+C still stops Python.
     & cmd.exe /c "`"$pythonExe`" -m uvicorn sitewise.main:app --host $BindHost --port $Port 2>&1"
-    exit $LASTEXITCODE
+    $serverCode = $LASTEXITCODE
+    # A Ctrl+C stop surfaces as STATUS_CONTROL_C_EXIT (0xC000013A = -1073741510)
+    # or 130 through the cmd.exe wrapper. Those are normal shutdowns, not
+    # failures, and must not be reported as one.
+    $normalStops = @(0, 130, -1073741510, 3221225786)
+    if (-not ($normalStops -contains $serverCode)) {
+        Write-Host ''
+        Write-Host "ERROR: the application server exited with code $serverCode." -ForegroundColor Red
+        Write-Host '       Common causes: the port was taken after the pre-flight check,'
+        Write-Host '       backend/.env is incomplete, or PostgreSQL is unreachable.'
+        Write-Host '       Run .\verify-installation.ps1 for a detailed report.'
+    }
+    exit $serverCode
 } finally {
     Pop-Location
     # The rule is only useful while this server is up; remove it so a later

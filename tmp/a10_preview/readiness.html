@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Routing disposition readiness — proposed</title>
+<link rel="stylesheet" href="../../fyp_jaspr_web/build/jaspr/styles.css">
+<link rel="stylesheet" href="../../fyp_jaspr_web/build/jaspr/sitewise_stage4_question_development.css">
+<style>
+  body {
+    margin: 0; padding: 24px; background: #eef2f7;
+    font: 16px/1.5 system-ui, 'Segoe UI', sans-serif; width: 760px;
+  }
+  .label {
+    font: 600 12px/1 system-ui, sans-serif; letter-spacing: .08em;
+    text-transform: uppercase; color: #475569; margin: 0 0 12px;
+  }
+  .page { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px 20px; }
+
+  /* PROPOSED — A10 routing disposition readiness. Same visual grammar as the
+     shipped dashboard: a metric strip, one plain-language state sentence, and
+     one primary action. No new colour vocabulary. */
+  .s4d .s4d-dash__readiness { margin: 14px 0 6px; }
+  .s4d .s4d-dash__readiness-head {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    margin: 0 0 8px;
+  }
+  .s4d .s4d-dash__readiness-head h3 { margin: 0; font-size: 14px; }
+  .s4d .s4d-dash__readiness-head span { font-size: 12px; color: #475569; }
+  .s4d .s4d-dash__readiness .s4d-dash__metrics { margin-bottom: 6px; }
+  .s4d .s4d-dash__readiness .s4d-dash__metric strong { font-size: 20px; }
+  .s4d .s4d-dash__readiness .s4d-dash__metric.is-flag {
+    border-color: #f0d9a8; background: #fdf8ee;
+  }
+  .s4d .s4d-dash__readiness .s4d-dash__metric.is-flag strong { color: #92610a; }
+  .s4d .s4d-dash__readiness-note { margin: 6px 0 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<p class="label">Proposed — not yet implemented</p>
+
+<div class="page">
+<div class="s4d">
+  <div class="s4d-dash">
+
+    <div class="s4d-dash__head">
+      <div>
+        <h2>Question development</h2>
+        <p class="muted">Setia Alam Setia Indah Ground Floor Shop For Rent</p>
+      </div>
+      <span class="s4d-dash__chip s4d-dash__chip--danger">Action needed</span>
+    </div>
+
+    <div class="s4d-dash__metrics">
+      <div class="s4d-dash__metric"><span>Requested</span><strong>10</strong></div>
+      <div class="s4d-dash__metric"><span>Saved</span><strong>8</strong></div>
+      <div class="s4d-dash__metric"><span>Unresolved</span><strong>2</strong></div>
+    </div>
+
+    <div class="s4d-dash__primary">
+      <p>Question generation incomplete. 8 of 10 questions saved; 2 remain
+      unresolved. Retrying targets only the eligible missing scope.</p>
+      <button class="primary" type="button">Retry 2 missing questions</button>
+    </div>
+
+    <!-- A10 -->
+    <div class="s4d-dash__readiness">
+      <div class="s4d-dash__readiness-head">
+        <h3>Routing disposition readiness</h3>
+        <span>Every confirmed question needs one current owner disposition.</span>
+      </div>
+      <div class="s4d-dash__metrics">
+        <div class="s4d-dash__metric"><span>Confirmed</span><strong>7</strong></div>
+        <div class="s4d-dash__metric"><span>Adopted conditional</span><strong>0</strong></div>
+        <div class="s4d-dash__metric"><span>Confirmed independent</span><strong>0</strong></div>
+        <div class="s4d-dash__metric is-flag"><span>Awaiting review</span><strong>7</strong></div>
+        <div class="s4d-dash__metric"><span>Invalid dispositions</span><strong>0</strong></div>
+      </div>
+      <p class="s4d-dash__readiness-note">
+        Routing proposals have been generated and no question has a current
+        disposition yet. Publication is refused with
+        <strong>CQ_ADOPTED_WHOLE_POOL_ROUTING_REQUIRED</strong> until each one is
+        decided. No proposal is adopted on your behalf.
+      </p>
+      <div class="s4d-dash__primary">
+        <p>7 of 7 confirmed questions need one current owner disposition.</p>
+        <button class="primary" type="button">Review 7 unresolved routing dispositions</button>
+      </div>
+    </div>
+
+    <details class="s4d-dash__section">
+      <summary>2 · Adaptive design
+        <span class="s4d-dash__summary-state">7 awaiting a disposition</span>
+      </summary>
+    </details>
+
+    <details class="s4d-dash__section">
+      <summary>3 · EGD-CS execution policy
+        <span class="s4d-dash__summary-state">waiting: whole-pool dispositions</span>
+      </summary>
+    </details>
+
+  </div>
+</div>
+</div>
+</body>
+</html>

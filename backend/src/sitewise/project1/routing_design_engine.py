@@ -745,12 +745,6 @@ def _validate_ready_set_policy(design):
     an LLM response nor an HTTP answer can supply this server-owned policy.
     """
     p=design.ready_set_policy;questions={q.question_id:q for q in design.questions}
-    # Server-owned derived nodes are computed from the primary answer: they are
-    # never asked, never carry a version, and are never evidence-mapped. They still
-    # need an EVIDENCE_ONLY rule (checked below), but they cannot be evidence
-    # mappings: a derived routing fact is not an equivalent measurement of a
-    # requirement, and mapping it would demand a false equivalence approval.
-    asked={qid:q for qid,q in questions.items() if not qid.startswith(DERIVED_INTERNAL_PREFIX)}
     def refuse():raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED')
     if (design.execution_mode!=EGD_EXECUTION_MODE or not isinstance(p,ReadySetPolicy)
         or p.version!='egd-cs-policy/1' or p.priority_mode not in {'DISABLED','ORDINAL_ASCENDING'}
@@ -785,7 +779,7 @@ def _validate_ready_set_policy(design):
             or any(c not in questions[m.question_id].resolution_codes for c in m.substantive_codes)
             or (m.question_id,m.requirement_id) in pairs):refuse()
         pairs.add((m.question_id,m.requirement_id))
-    if {m.question_id for m in p.mappings}!=set(asked):refuse()
+    if {m.question_id for m in p.mappings}!=set(questions):refuse()
     for r in p.requirements:
         if not any(m.requirement_id==r.requirement_id for m in p.mappings) and not r.unavailable_reason:refuse()
     equivalence={}

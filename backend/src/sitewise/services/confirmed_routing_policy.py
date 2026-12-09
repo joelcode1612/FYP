@@ -181,20 +181,40 @@ def derive_default_execution_policy(session, engine, *, actor_id, assessment_id,
             priority=None,
         ))
     # Server-owned derived nodes are computed from the primary answer rather than
-    # asked, and the engine's derived-node contract requires each to carry an
-    # EVIDENCE_ONLY rule. Omitting them made every policy over an adaptive pool
-    # unsupportable at bind time, so an adaptive pool could never reach EGD-CS.
-    # They get no evidence mapping: a derived routing fact is not an equivalent
-    # measurement of a requirement, and mapping it would demand a false
-    # equivalence approval.
-    from sitewise.project1.routing_design_engine import DERIVED_INTERNAL_PREFIX
+    # asked, but they are still part of the ready set: the engine's derived-node
+    # contract gives each a non-mandatory requirement, an evidence mapping, an
+    # EVIDENCE_ONLY rule, and a hard dependency on the question it is derived from.
+    # Omitting them made every policy over an adaptive pool unsupportable at bind
+    # time, so such a pool could never reach EGD-CS.
+    from sitewise.project1.routing_design_engine import (
+        DERIVED_INTERNAL_PREFIX, DERIVED_TRUE_STATE, DERIVED_FALSE_STATE,
+    )
+    design=(base.get('bundle') or {}).get('design') or {}
     asked={q.question_id for q in questions}
-    design_nodes=((base.get('bundle') or {}).get('design') or {}).get('questions') or []
-    for node in design_nodes:
-        node_id=str(node.get('question_id') or '')
-        if node_id.startswith(DERIVED_INTERNAL_PREFIX) and node_id not in asked:
-            rules.append(ReadyQuestionRule(question_id=node_id,
-                                           item_obligation='EVIDENCE_ONLY',priority=None))
+    derived=[(DERIVED_INTERNAL_PREFIX+str(record['fact_id']), str(record['source_question_id']),
+              str(record['fact_id']))
+             for record in (design.get('derived_facts') or [])
+             if DERIVED_INTERNAL_PREFIX+str(record.get('fact_id')) not in asked]
+    fact_requirements=[]
+    for node_id, source_question_id, fact_id in derived:
+        requirement_id='EV_FACT_'+fact_id
+        fact_requirements.append(EvidenceRequirement(
+            requirement_id=requirement_id,
+            construct=('Server-owned routing fact '+fact_id+' derived from '
+                       +source_question_id+'; observed either way.'),
+            population='Respondents who answer the question this fact is derived from.',
+            mandatory=False,
+        ))
+        mappings.append(EvidenceMapping(
+            question_id=node_id, requirement_id=requirement_id,
+            substantive_codes=(DERIVED_TRUE_STATE, DERIVED_FALSE_STATE),
+            approval_ref=receipt,
+        ))
+        rules.append(ReadyQuestionRule(question_id=node_id,
+                                       item_obligation='EVIDENCE_ONLY', priority=None))
+    hard_dependencies=tuple((source_question_id, node_id)
+                            for node_id, source_question_id, _fact_id in derived)
+    requirements=requirements+tuple(fact_requirements)
     policy=ReadySetPolicy(
         version='egd-cs-policy/1',
         selection_policy_id='CONFIRMED_POOL_ORDER/1',
@@ -206,7 +226,7 @@ def derive_default_execution_policy(session, engine, *, actor_id, assessment_id,
         requirements=requirements,
         mappings=tuple(mappings),
         question_rules=tuple(rules),
-        hard_dependencies=(),
+        hard_dependencies=hard_dependencies,
         priority_mode='DISABLED',
         equivalence_approval_refs=tuple(
             ('EV_'+oid, 'Owner confirmed each listed question measures the same requirement.')

@@ -104,6 +104,66 @@ REVIEW_DECISIONS: dict[str, tuple[str, str]] = {
         "its subject (backend/tools/submission_secret_guard.py) is dev-only "
         "tooling and is not shipped, so the test fails at import in a clean clone",
     ),
+    # --- CP07 installation automation (owner-authorised, Phase 7) ----------
+    # These four files ARE the installation procedure. Shipping the source
+    # without them would leave a clean clone with no supported way to install,
+    # verify, start or stop the application.
+    "install-sitewise.ps1": (
+        "ADD",
+        "the installation program itself; without it the documented procedure does not exist",
+    ),
+    "verify-installation.ps1": (
+        "ADD",
+        "read-only installation verification; the acceptance procedure requires it",
+    ),
+    "stop-sitewise.ps1": (
+        "ADD",
+        "ownership-checked shutdown; no equivalent mechanism existed",
+    ),
+    "backend/tools/installation_diagnostics.py": (
+        "ADD",
+        "backend half of verify-installation.ps1; required by the shipped verifier",
+    ),
+    "INSTALLATION.md": (
+        "ADD",
+        "the authoritative installation procedure referenced by README and docs/INSTALLATION.md",
+    ),
+    # --- Stage 4 adaptive design UI (committed development work) ------------
+    # Imported directly by the shipped stage4_adaptive_routing_panel.dart. Its
+    # absence from the candidate is a packaging defect, not a decision: the
+    # panel would fail to compile.
+    "fyp_jaspr_web/lib/features/assessment/application/adaptive_pattern_status.dart": (
+        "ADD",
+        "required source: imported by fyp_jaspr_web/lib/features/assessment/presentation/"
+        "components/stage4_adaptive_routing_panel.dart",
+    ),
+    # The submission ships no web test suite at all (fyp_jaspr_web/test is
+    # absent), so shipping one test file would imply coverage that does not
+    # exist and would fail without the jaspr_test dev dependency.
+    "fyp_jaspr_web/test/": (
+        "EXCLUDE",
+        "the submission ships no web test suite; the dev-only harness stays in development",
+    ),
+    # Development-time acceptance evidence for the Stage 4 workstream. The
+    # submission ships no reports (same reasoning as the
+    # backend/reports/final_verification_20261209/ decision above).
+    "backend/reports/stage4_adaptive_20261209/": (
+        "EXCLUDE",
+        "development-time acceptance evidence; the submission ships no reports",
+    ),
+    # Local preview scratch used to review CSS variants. Not application source.
+    "tmp/": (
+        "EXCLUDE",
+        "local preview scratch (screenshots and one-off HTML); not application source",
+    ),
+    # Development-time class-name linter for the Stage 4 stylesheet. The audited
+    # classification already keeps fyp_jaspr_web/tool to a four-file allowlist
+    # (auth_client.js, gen_auth_config.js, package.json, package-lock.json); this
+    # script belongs to the excluded diagnostic class, not to application source.
+    "fyp_jaspr_web/tool/check_stage4_classes.py": (
+        "EXCLUDE",
+        "development-time stylesheet class linter; not application source",
+    ),
 }
 
 #: Deletions the owner explicitly approved (CP-SUB02-A).

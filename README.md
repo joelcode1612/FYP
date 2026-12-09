@@ -31,11 +31,31 @@ FYP/                          ← workspace root (pubspec.yaml: workspace: [...]
   sharing the same `shared_logic` services/cubits through its own composition
   root (`lib/data/app_locator.dart`).
 
+## Quick start
+
+Prerequisites: Windows 10/11, Python 3.11+, Node.js 20+, Dart SDK 3.12+ (the
+Flutter SDK 3.44.6 additionally for the mobile profile), and PostgreSQL with
+PostGIS and pgRouting for the database.
+
+```powershell
+.\install-sitewise.ps1          # dependencies, generated config, web build
+# fill DATABASE_URL, SECRET_KEY, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY
+# in backend/.env, then apply backend/baseline/*.sql (see docs/DATABASE_SETUP.md)
+.\verify-installation.ps1       # read-only readiness report
+.\run-sitewise.ps1              # FastAPI on http://localhost:8090
+```
+
+`.\stop-sitewise.ps1` stops only this checkout's server. Full procedure,
+profiles, options, troubleshooting and the database handoff are in
+[`INSTALLATION.md`](INSTALLATION.md).
+
 ## Run the unified app (one server)
 
-```sh
-cd fyp_jaspr_web && jaspr build    # compile the client frontend → build/jaspr
-cd ..\..\run-sitewise.cmd          # FastAPI on http://localhost:8090 (frontend + /api/v1 + /docs)
+```powershell
+cd fyp_jaspr_web
+dart run jaspr_cli:jaspr build     # compile the client frontend -> build/jaspr
+cd ..
+.\run-sitewise.ps1                 # FastAPI on :8090 (frontend + /api/v1 + /docs)
 ```
 
 `backend/src/sitewise/main.py` serves the compiled frontend with a SPA
@@ -62,9 +82,9 @@ dart run jaspr_cli:jaspr build     # client build → build/jaspr (served by Fas
 cd ..
 ```
 
-**Run the app with `.\run-sitewise.cmd`.** The legacy dev-server flow below is
-superseded — `serve.cmd` starts the retired Jaspr SSR process and is kept only
-until the unified flow is fully validated.
+**Run the app with `.\run-sitewise.ps1`** (or the `run-sitewise.cmd` wrapper).
+The legacy dev-server flow described below is retired — `serve.cmd` starts the
+removed Jaspr SSR process and is kept only as a historical note.
 
 `serve.cmd` frees port 8090 first, then starts the server. This matters because
 **Windows does not terminate child processes when a console closes** — unlike

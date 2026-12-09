@@ -28,6 +28,11 @@ class StubPrompt:
 
 class StubLedger:
     def __init__(self):
+        # The real ledger carries the run identity and the provider writes it into
+        # the governed receipt. A double without it fails before any transport
+        # assertion runs, which silently retired this whole suite: six tests were
+        # reporting an attribute error rather than the behaviour they name.
+        self.run_id = 'stub-run-transport-recovery'
         self.reservations = []
         self.reservation_kwargs = []
         self.finishes = []
