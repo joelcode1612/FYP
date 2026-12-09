@@ -62,18 +62,28 @@ def build(pool,bundle,*,binding,notice):
 
 
 def verify(manifest,policy):
-    from sitewise.project1.routing_design_engine import transition_design_from_dict,transition_digest
+    from sitewise.project1.routing_design_engine import (
+        internal_fact_ids, transition_design_from_dict, transition_digest,
+    )
     from sitewise.project1.routing_design_engine import TransitionRefused
     try:
         questions=manifest['questions'];ids=[q['id'] for q in questions]
         _enforce_release_quantity(question_ids=ids,
                                   stage='DYNAMIC_CQ_RELEASE_VERIFY')
         bundle=policy['confirmed_pool_transitions'];design=transition_design_from_dict(bundle['design'])
+        # A ready-set design carries server-owned derived nodes alongside the
+        # respondent questions. They are computed from a primary answer and are
+        # never asked, so they can never be manifest items; comparing the full
+        # node set with the manifest refused every adaptive questionnaire at the
+        # release boundary. The respondent-facing nodes must still match exactly,
+        # and the derived nodes remain validated by transition_design_from_dict
+        # (ready-set policy plus derived-fact contract) above.
+        respondent_nodes={q.question_id for q in design.questions}-set(internal_fact_ids(design))
         if (not is_dynamic(manifest) or manifest['source_hash']!=SOURCE_HASH
             or manifest['policy_hash']!=digest(policy) or not ids or len(set(ids))!=len(ids)
             or manifest['authorized_question_ids']!=ids or manifest['locales']!=['EN']
             or not bundle.get('adoption_ids') or bundle['design_digest']!=transition_digest(design)
-            or {q.question_id for q in design.questions}!=set(ids)
+            or respondent_nodes!=set(ids)
             or bundle['question_versions']!={q['id']:q['version'] for q in questions}):
             raise ValueError('binding')
         for q in questions:
