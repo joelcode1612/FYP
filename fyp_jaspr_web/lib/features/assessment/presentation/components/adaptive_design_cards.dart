@@ -32,6 +32,12 @@ import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.d
 /// never inferred from `applied == false`. A record that is merely not applied
 /// is reported as "Proposed", which is what it is.
 ///
+/// **"Outdated" is a different fact from "Proposed".** An `ADOPTED` candidate
+/// whose `applied` verdict is false was adopted and then stopped being current
+/// because the pool, a question version or the research context changed — the
+/// server says exactly that in `not_applied_reason`. Reporting it as "Proposed"
+/// would describe a record that was never adopted.
+///
 /// A "Validated" status is deliberately **not** shown. The only candidate field
 /// that could carry it is `provenance.transition_design.validation`, which is
 /// pretest evidence rather than a validation verdict about this assessment, and
@@ -293,27 +299,37 @@ class AdaptiveDesignCards extends StatelessComponent {
 
   /// The status label on the card.
   ///
-  /// Order matters. A fixture and the frozen core are named by what they *are*
-  /// before any lifecycle field is consulted, because neither is a candidate.
-  /// For everything else a rejection or a supersession is reported only when the
-  /// candidate record says so — `applied == false` on its own means the design
-  /// is not in force, which is reported as "Proposed" and nothing stronger.
+  /// Order matters, and it follows what each field can actually prove:
+  ///
+  /// 1. A fixture and the frozen core are named by what they *are* before any
+  ///    lifecycle field is consulted, because neither is a candidate.
+  /// 2. A rejection or a supersession is reported only when the candidate
+  ///    record says so — `applied == false` on its own never means either.
+  /// 3. An **independent** question is decided before `UNDER_REVIEW` is
+  ///    considered. Confirming independence writes an event and deliberately
+  ///    leaves the candidate at `UNDER_REVIEW`, so `UNDER_REVIEW` there is the
+  ///    state *before* the owner's confirmation, not after it. Reading the
+  ///    switch first labelled a confirmed independent question "Awaiting
+  ///    adoption" — telling the owner to perform an act already recorded.
+/// 4. An **adopted** record the server no longer counts as current is
+///    "Outdated", not "Proposed". The backend's own `not_applied_reason` for
+///    that case says the assessment changed since adoption, so the label and
+///    the reason below the card agree. The explicit `STALE` transition, which
+///    the API records when a record's binding moved on, reads the same way.
   String _statusLabel(AdaptiveDesign design) {
     if (design.testOnly) return 'Test only';
     if (design.isFixedCore) return 'In force';
-    switch (_candidateStatus(design)) {
-      case 'REJECTED':
-        return 'Rejected';
-      case 'SUPERSEDED':
-        return 'Superseded';
-      // The owner has opened the record for review; adoption is the next act.
-      case 'UNDER_REVIEW':
-        return 'Awaiting adoption';
-    }
+    final status = _candidateStatus(design);
+    if (status == 'REJECTED') return 'Rejected';
+    if (status == 'SUPERSEDED') return 'Superseded';
     if (design.independent) {
-      return design.applied ? 'Independence confirmed' : 'Proposed';
+      if (design.applied) return 'Independence confirmed';
+      return status == 'UNDER_REVIEW' ? 'Awaiting adoption' : 'Proposed';
     }
-    return design.applied ? 'Adopted' : 'Proposed';
+    if (design.applied) return 'Adopted';
+    if (status == 'ADOPTED' || status == 'STALE') return 'Outdated';
+    if (status == 'UNDER_REVIEW') return 'Awaiting adoption';
+    return 'Proposed';
   }
 
   /// The chip tone. Kept separate from the label so that a change in wording
@@ -327,6 +343,9 @@ class AdaptiveDesignCards extends StatelessComponent {
       case 'SUPERSEDED':
         return 'is-off';
     }
+    // An outdated adopted record is off, exactly like a superseded one: it no
+    // longer governs the questionnaire as fielded. So is an independent
+    // question whose confirmation has not been recorded yet.
     return design.applied ? 'is-on' : 'is-off';
   }
 

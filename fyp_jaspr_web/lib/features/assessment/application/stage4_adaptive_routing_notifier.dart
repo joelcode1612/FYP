@@ -88,8 +88,47 @@ final class Stage4AdaptiveRoutingState {
 
   bool get wholePoolReady => poolPolicy?['ready'] == true;
 
+  /// The server's verdict that this exact pool already has valid routing
+  /// results, so another generation is not offered.
+  ///
+  /// `prepare()` computes it from `adaptive_execution_state()`, and
+  /// `execution_preview()` turns it into `RD_ADAPTIVE_RESULTS_ALREADY_CURRENT`,
+  /// which clears `ready_for_consent`. The client only reads it: re-deriving
+  /// "this pool is unchanged" here would be a second answer to a question the
+  /// server already answers against the exact question versions and context
+  /// digest.
+  bool get reuseExistingResults => poolInput?['reuse_existing_results'] == true;
+
+  /// Results recorded for a different pool, question version or research
+  /// context. They are preserved for reference and are never authority for
+  /// this revision.
+  int get outdatedResultCount {
+    final value = poolInput?['outdated_result_count'];
+    return value is int ? value : 0;
+  }
+
+  /// The exact refusal codes the execution disclosure reported.
+  ///
+  /// Consent cannot be granted while any of them stands, so the panel explains
+  /// these rather than leaving a disabled control unexplained.
+  List<String> get consentBlockers => [
+    for (final raw in (executionPreview?['blockers'] as List?) ?? const [])
+      if (raw is String) raw,
+  ];
+
   bool get policyAdopted =>
       executionContract?['ready_set_policy_adopted'] == true;
+
+  /// Candidate ids whose independence the backend already reports as applied.
+  ///
+  /// The design cards are the only payload that carries both the candidate id
+  /// and the applied verdict for an independent question, so the review queue
+  /// reads them from here rather than assuming a confirmation happened.
+  Set<String> get confirmedIndependentCandidates => {
+    for (final design in designs)
+      if (design.independent && design.applied)
+        if (design.provenance['candidate_id'] case final String id) id,
+  };
 
   List<Map<String, dynamic>> get reviewCandidates => [
     for (final row in candidates)
@@ -186,12 +225,23 @@ final class Stage4AdaptiveRoutingState {
 }
 
 /// Why a candidate is offered a particular decision control.
-String stage4RoutingCandidateAction(Map<String, dynamic> candidate) {
+///
+/// [confirmedIndependent] carries the candidate ids whose independence the
+/// backend already reports as applied. Confirming independence writes an event
+/// and leaves the candidate at `UNDER_REVIEW`, so the row stays in the review
+/// queue for ever; without this set the queue would keep offering an act that
+/// has already been performed.
+String stage4RoutingCandidateAction(
+  Map<String, dynamic> candidate, {
+  Set<String> confirmedIndependent = const {},
+}) {
   final status = candidate['status'];
   if (status == 'CANDIDATE') return 'review';
   if (status != 'UNDER_REVIEW') return '';
   if (candidate['decision'] == 'PROPOSE') return 'adopt';
   if (candidate['abstention_code'] == 'INDEPENDENT_QUESTION') {
+    final id = '${candidate['candidate_id'] ?? candidate['id'] ?? ''}';
+    if (id.isNotEmpty && confirmedIndependent.contains(id)) return '';
     return 'independent';
   }
   return '';
@@ -463,8 +513,21 @@ class Stage4AdaptiveRoutingNotifier
       state = state.copyWith(
         executionResult: result,
         executeAcknowledged: false,
-        message: 'Adaptive Routing execution finished. Review the recorded designs before adopting anything.',
+        // The grant is single-use. The dispatcher writes `consumed` and fsyncs
+        // it *before* the socket, so this authorization can never dispatch
+        // again; keeping it would re-offer an execute control whose only
+        // possible outcome is RD_CALL_ALREADY_CONSUMED. A further run needs a
+        // fresh disclosure and consent, which "Re-read disclosure" provides.
+        clearAuthorizationId: true,
+        message:
+            'Adaptive Routing execution finished. The single-use consent is '
+            'spent. Review and adopt the recorded designs; a further run needs '
+            'a fresh disclosure and consent.',
       );
+      // Re-read the disclosure so the panel shows the server's own current
+      // verdict — after a successful run this is
+      // RD_ADAPTIVE_RESULTS_ALREADY_CURRENT, not a stale "ready for consent".
+      await _readPreview();
       await _readCandidates();
       await _readDesigns();
       await _readPolicy();

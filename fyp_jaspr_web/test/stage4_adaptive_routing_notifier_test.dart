@@ -26,6 +26,14 @@ class _FakeRoutingPort implements Stage4AdaptiveRoutingPort {
   bool failDesigns = false;
   bool poolReady = false;
 
+  /// Set by [execute], so the next disclosure read reports what the real server
+  /// reports after a run: the pool now has valid results, so consent is not
+  /// offered again.
+  bool executed = false;
+
+  /// Whether the backend reports the independent question as already confirmed.
+  bool independentConfirmed = false;
+
   @override
   Future<Map<String, dynamic>> preparePool(
     String assessmentId, {
@@ -37,6 +45,8 @@ class _FakeRoutingPort implements Stage4AdaptiveRoutingPort {
       'revision': expectedRevision,
       'blockers': ['RD_FRESH_EXECUTION_CONSENT_REQUIRED'],
       'ready_for_cloud_dispatch': false,
+      'reuse_existing_results': executed,
+      'outdated_result_count': executed ? 0 : 2,
     };
   }
 
@@ -49,8 +59,8 @@ class _FakeRoutingPort implements Stage4AdaptiveRoutingPort {
     return {
       'manifest': {'provider': 'test-provider', 'model': 'test-model'},
       'manifest_sha256': 'a' * 64,
-      'ready_for_consent': true,
-      'blockers': [],
+      'ready_for_consent': !executed,
+      'blockers': executed ? ['RD_ADAPTIVE_RESULTS_ALREADY_CURRENT'] : [],
       'serialized_request_bytes': 4096,
     };
   }
@@ -72,6 +82,7 @@ class _FakeRoutingPort implements Stage4AdaptiveRoutingPort {
     String authorizationId,
   ) async {
     calls.add('execute');
+    executed = true;
     return {'assessment_id': assessmentId};
   }
 
@@ -123,7 +134,7 @@ class _FakeRoutingPort implements Stage4AdaptiveRoutingPort {
       AdaptiveDesign(
         designId: 'd1',
         kind: 'INDEPENDENT_QUESTION',
-        applied: false,
+        applied: independentConfirmed,
         title: 'Independent question',
         objectives: const [],
         questions: const ['Q16'],
@@ -248,10 +259,12 @@ class _FakeRoutingPort implements Stage4AdaptiveRoutingPort {
 (ProviderContainer, Stage4AdaptiveRoutingNotifier, _FakeRoutingPort) _setup({
   bool poolReady = false,
   bool failDesigns = false,
+  bool independentConfirmed = false,
 }) {
   final port = _FakeRoutingPort()
     ..poolReady = poolReady
-    ..failDesigns = failDesigns;
+    ..failDesigns = failDesigns
+    ..independentConfirmed = independentConfirmed;
   final container = ProviderContainer(
     overrides: [
       stage4AdaptiveRoutingPortsProvider.overrideWithValue(port),
@@ -387,6 +400,93 @@ void main() {
       notifier.setPolicyAcknowledged(true);
       await notifier.adoptPolicy();
       expect(port.calls, contains('adoptPolicy'));
+    });
+  });
+
+  group('Stage 4 Adaptive Routing button lifecycle', () {
+    test('the server decides whether the pool already has valid results', () async {
+      final (_, notifier, _) = _setup();
+
+      await notifier.bind(args);
+
+      // Read from `prepare()`'s own fields, never inferred from a design card.
+      expect(notifier.state.reuseExistingResults, isFalse);
+      expect(notifier.state.outdatedResultCount, 2);
+    });
+
+    test('a completed run spends its single-use consent and stops offering it', () async {
+      final (_, notifier, port) = _setup();
+      await notifier.bind(args);
+      final previewsBefore =
+          port.calls.where((c) => c == 'executionPreview').length;
+
+      notifier.setConsentAcknowledged(true);
+      await notifier.grantConsent();
+      notifier.setExecuteAcknowledged(true);
+      await notifier.executeCloudDesign();
+
+      expect(port.calls, contains('execute'));
+      // The dispatcher marks the call consumed before the socket, so this
+      // authorization can never dispatch again. Keeping it in state would
+      // re-offer a control whose only outcome is RD_CALL_ALREADY_CONSUMED.
+      expect(notifier.state.authorizationId, isNull);
+      // Behaviour 3: the results are retained for review and adoption.
+      expect(notifier.state.executionResult, isNotNull);
+      expect(notifier.state.candidates, isNotEmpty);
+      // The disclosure is re-read, so the panel shows the server's verdict
+      // rather than a stale "ready for consent".
+      expect(
+        port.calls.where((c) => c == 'executionPreview').length,
+        greaterThan(previewsBefore),
+      );
+      expect(notifier.state.consentReady, isFalse);
+      expect(
+        notifier.state.consentBlockers,
+        contains('RD_ADAPTIVE_RESULTS_ALREADY_CURRENT'),
+      );
+    });
+
+    test('a confirmed independent question is not offered the same act twice', () async {
+      final (_, notifier, _) = _setup(independentConfirmed: true);
+      await notifier.bind(args);
+
+      // Confirming independence writes an event and leaves the candidate at
+      // UNDER_REVIEW, so the row stays in the queue. The applied verdict on the
+      // design card is the only evidence that the act is done.
+      expect(notifier.state.confirmedIndependentCandidates, contains('c3'));
+      final confirmed = notifier.state.candidates.firstWhere(
+        (c) => c['candidate_id'] == 'c3',
+      );
+      expect(
+        stage4RoutingCandidateAction(
+          confirmed,
+          confirmedIndependent: notifier.state.confirmedIndependentCandidates,
+        ),
+        '',
+      );
+
+      // Every other candidate keeps its control.
+      final pending = notifier.state.candidates.firstWhere(
+        (c) => c['candidate_id'] == 'c1',
+      );
+      expect(
+        stage4RoutingCandidateAction(
+          pending,
+          confirmedIndependent: notifier.state.confirmedIndependentCandidates,
+        ),
+        'review',
+      );
+    });
+
+    test('an unconfirmed independent question keeps its confirmation control', () async {
+      final (_, notifier, _) = _setup();
+      await notifier.bind(args);
+
+      expect(notifier.state.confirmedIndependentCandidates, isEmpty);
+      final row = notifier.state.candidates.firstWhere(
+        (c) => c['candidate_id'] == 'c3',
+      );
+      expect(stage4RoutingCandidateAction(row), 'independent');
     });
   });
 }

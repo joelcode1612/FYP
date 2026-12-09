@@ -435,6 +435,99 @@ void main() {
       expect(find.textContaining('no longer current'), findsOneComponent);
     });
 
+    // The recorded `stale` payload is a server response, not a synthetic one:
+    // every additional design in it carries `candidate_status: 'ADOPTED'` with
+    // `applied: false`, because the assessment moved after adoption. Calling
+    // that "Proposed" would describe a record that was never adopted, and
+    // would contradict the reason printed directly below the label.
+    testComponents('an adopted design the assessment moved past is outdated',
+        (tester) async {
+      final design = _designsOf('stale').firstWhere(
+        (d) => !d.isFixedCore && !d.testOnly,
+      );
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.text('Outdated'), findsOneComponent);
+      expect(find.text('Proposed'), findsNothing);
+      expect(find.text('Adopted'), findsNothing);
+    });
+
+    testComponents('an explicit STALE transition reads as outdated',
+        (tester) async {
+      final design = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:stale',
+        'kind': 'ADDITIONAL',
+        'applied': false,
+        'title': 'Stale rule',
+        'questions': ['v7:q'],
+        'rule': 'Withhold when the code matches.',
+        'contribution': 'Keeps the gate explicit.',
+        'limitation': 'Uncovered otherwise.',
+        'test_only': false,
+        'not_applied_reason': 'The assessment has changed since adoption.',
+        'provenance': {'candidate_status': 'STALE'},
+      });
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.text('Outdated'), findsOneComponent);
+    });
+
+    // `confirm_independent` writes an event and deliberately leaves the
+    // candidate at UNDER_REVIEW. Reading the status switch before the
+    // independent branch therefore labelled a *confirmed* question "Awaiting
+    // adoption" — telling the owner to perform an act already recorded.
+    testComponents('a confirmed independent question is not awaiting adoption',
+        (tester) async {
+      final design = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:confirmed',
+        'kind': 'INDEPENDENT_QUESTION',
+        'applied': true,
+        'title': 'Independent question',
+        'questions': ['v7:q'],
+        'rule': 'Ask independently; no answer-based condition or skip.',
+        'contribution': 'Asked of every respondent.',
+        'limitation': 'Sampling eligibility remains separate.',
+        'test_only': false,
+        'not_applied_reason': '',
+        'provenance': {
+          'candidate_status': 'UNDER_REVIEW',
+          'candidate_id': 'c-confirmed',
+        },
+      });
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.text('Independence confirmed'), findsOneComponent);
+      expect(find.text('Awaiting adoption'), findsNothing);
+    });
+
+    // An *unconfirmed* independent question genuinely awaits the owner's
+    // confirmation — the card's own control is "Adopt independent question" —
+    // so UNDER_REVIEW is the correct reading here. The defect was the confirmed
+    // case above, not this one.
+    testComponents('an unconfirmed independent question awaits adoption',
+        (tester) async {
+      final design = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:proposed',
+        'kind': 'INDEPENDENT_QUESTION',
+        'applied': false,
+        'title': 'Independent question',
+        'questions': ['v7:q'],
+        'rule': 'Ask independently; no answer-based condition or skip.',
+        'contribution': 'Asked of every respondent.',
+        'limitation': 'Sampling eligibility remains separate.',
+        'test_only': false,
+        'not_applied_reason': 'Awaiting owner confirmation of independence.',
+        'provenance': {
+          'candidate_status': 'UNDER_REVIEW',
+          'candidate_id': 'c-proposed',
+        },
+      });
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.text('Awaiting adoption'), findsOneComponent);
+      expect(find.text('Independence confirmed'), findsNothing);
+    });
+
     testComponents('the fixed core is rendered as in force', (tester) async {
       final design = _designsOf('empty').first;
       tester.pumpComponent(AdaptiveDesignCards(designs: [design]));

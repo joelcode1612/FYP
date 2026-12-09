@@ -14,6 +14,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/adaptive_pattern_status.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/readiness_blocker_copy.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
@@ -83,7 +84,7 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
           ]),
           p(classes: 'muted', [
             Component.text(
-              section == Stage4RoutingSection.design
+              routingSection == Stage4RoutingSection.design
                   ? 'Prepare the confirmed question pool, review the exact execution '
                       'disclosure, then review and adopt each routing disposition separately.'
                   : 'Review the adaptive pattern evidence, prepare and adopt the '
@@ -164,7 +165,10 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
         _execution(state, notifier),
         _review(state, notifier),
       ],
-      if (section == Stage4RoutingSection.policy) ...[
+      // `routingSection`, not `section`: the latter is the DOM builder function,
+      // so the comparison was always false and Section 3 — the EGD-CS policy the
+      // whole-pool readiness exists to unlock — never rendered.
+      if (routingSection == Stage4RoutingSection.policy) ...[
         _egdPolicy(state, notifier),
         _contract(state),
       ],
@@ -218,6 +222,34 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
           ]),
       ],
       if (blockers.isNotEmpty) _blockers(blockers),
+      // The server's own verdicts about previous runs, stated as status. They
+      // are read from `reuse_existing_results` and `outdated_result_count`,
+      // never inferred from the presence of a design card.
+      if (state.reuseExistingResults)
+        div(classes: 's4d-ar__gate', [
+          strong([Component.text('Existing routing results are current')]),
+          p([
+            Component.text(
+              'This exact pool already has valid Adaptive Routing results, so '
+              'another generation is not offered. Review and adopt the recorded '
+              'dispositions in step 3; nothing is regenerated automatically.',
+            ),
+          ]),
+        ]),
+      if (state.outdatedResultCount > 0)
+        div(classes: 's4d-ar__gate', [
+          strong([Component.text('Earlier routing results are outdated')]),
+          p([
+            Component.text(
+              '${state.outdatedResultCount} recorded '
+              '${state.outdatedResultCount == 1 ? 'result belongs' : 'results belong'} '
+              'to a different pool, question version or research context. '
+              '${state.outdatedResultCount == 1 ? 'It is' : 'They are'} kept for '
+              'reference and ${state.outdatedResultCount == 1 ? 'is' : 'are'} not '
+              'authority for this revision.',
+            ),
+          ]),
+        ]),
       div(classes: 's4d-ar__actions', [
         button(
           classes: 'primary',
@@ -317,6 +349,11 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
             [Component.text('Record execution consent')],
           ),
         ]),
+        // A disabled consent control with no stated reason is a dead end. The
+        // server already named why in the disclosure's own `blockers`; this
+        // only explains those codes.
+        if (preview['ready_for_consent'] != true)
+          _consentBlocked(state.consentBlockers),
       ],
       if (authorization != null) ...[
         div(classes: 's4d-ar__grant', [
@@ -387,6 +424,36 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     ]);
   }
 
+  /// Why consent is not available, in the owner's words.
+  ///
+  /// The codes are the execution disclosure's own `blockers`; the sentences come
+  /// from the shared refusal catalogue, so a code this build cannot explain is
+  /// shown verbatim and marked as unexplained instead of being given a cause it
+  /// does not have. When the server refuses without naming a code, the notice
+  /// says only what the server said — it does not guess a reason.
+  Component _consentBlocked(List<String> codes) => div(
+    classes: 's4d-ar__blockers',
+    attributes: const {'role': 'status'},
+    [
+      strong([Component.text('Consent is not available yet')]),
+      if (codes.isEmpty)
+        p([
+          Component.text(
+            'The server has not marked this execution ready for consent and '
+            'named no reason. Re-read the disclosure; if it stays refused, the '
+            'refusal must be resolved before consent can be recorded.',
+          ),
+        ])
+      else
+        for (final copy in [for (final code in codes) explainReadinessBlocker(code)])
+          p([
+            Component.text(copy.title),
+            Component.text(' — '),
+            Component.text(copy.nextStep),
+          ]),
+    ],
+  );
+
   Component _review(
     Stage4AdaptiveRoutingState state,
     Stage4AdaptiveRoutingNotifier notifier,
@@ -433,7 +500,10 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     Stage4AdaptiveRoutingNotifier notifier,
   ) {
     final id = '${row['candidate_id'] ?? row['id'] ?? ''}';
-    final action = stage4RoutingCandidateAction(row);
+    final action = stage4RoutingCandidateAction(
+      row,
+      confirmedIndependent: state.confirmedIndependentCandidates,
+    );
     final busy = state.busyCandidates.contains(id);
     return div(classes: 's4d-ar__candidate', [
       div(classes: 's4d-ar__candidate-head', [

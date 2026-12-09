@@ -85,6 +85,35 @@ const _catalogue = <String, ReadinessBlockerCopy>{
         'Resolve the routing dispositions listed under Adaptive design, then '
         'return to publication.',
   ),
+  'RD_ADAPTIVE_RESULTS_ALREADY_CURRENT': ReadinessBlockerCopy(
+    code: 'RD_ADAPTIVE_RESULTS_ALREADY_CURRENT',
+    title: 'Valid routing results already exist for this pool',
+    incomplete:
+        'Nothing is incomplete. This exact pool — the same questions, question '
+        'versions and research context — already has Adaptive Routing results '
+        'that the server counts as valid, so generating again would discard '
+        'nothing and improve nothing.',
+    affects:
+        'A further Adaptive Routing generation only. The recorded designs, '
+        'their review and their adoption are unaffected.',
+    nextStep:
+        'Review and adopt the recorded dispositions in step 3. If the pool, a '
+        'question version or the research context changes, the earlier results '
+        'become outdated and generation is offered again.',
+  ),
+  'RD_ADAPTIVE_EXECUTION_IN_PROGRESS': ReadinessBlockerCopy(
+    code: 'RD_ADAPTIVE_EXECUTION_IN_PROGRESS',
+    title: 'An Adaptive Routing call is already in progress',
+    incomplete:
+        'A consent has been recorded for this pool and its call has not '
+        'completed. Only one call may run at a time.',
+    affects:
+        'A second generation. The running call is not affected and must not be '
+        'duplicated.',
+    nextStep:
+        'Wait for the running call to finish, then refresh. If it never '
+        'completes, the call must be resolved before another one is offered.',
+  ),
   'AR_EGD_APPROVED_EVIDENCE_CATALOGUE_REQUIRED': ReadinessBlockerCopy(
     code: 'AR_EGD_APPROVED_EVIDENCE_CATALOGUE_REQUIRED',
     title: 'The evidence catalogue is not approved',
