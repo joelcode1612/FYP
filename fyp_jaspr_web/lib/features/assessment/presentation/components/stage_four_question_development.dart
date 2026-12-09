@@ -119,14 +119,6 @@ class _StageFourQuestionDevelopmentState
   /// resumes preparation for the same binding.
   bool _preparationDropped = false;
 
-  /// Whether the owner has asked to look at the routing review queue.
-  ///
-  /// The single primary action opens Section 2 in place instead of navigating:
-  /// the section is a `<details>` directly below the dashboard, so expanding it
-  /// is the whole of "take me to the unresolved questions" and needs no anchor
-  /// or scripted scroll.
-  bool _designSectionOpen = false;
-
   Stage4DevelopmentNotifier get _notifier =>
       context.read(stage4DevelopmentProvider.notifier);
 
@@ -249,16 +241,6 @@ class _StageFourQuestionDevelopmentState
     setState(() => _recoveryPopupOpen = true);
   }
 
-  /// Expands Section 2 so the routing review queue is in view.
-  ///
-  /// This is the whole of "take me to the unresolved questions": the section is
-  /// the next thing under the dashboard, so opening it needs no anchor and no
-  /// scripted scroll.
-  void _openDesignSection() {
-    if (!mounted || _designSectionOpen) return;
-    setState(() => _designSectionOpen = true);
-  }
-
   void _closeRecoveryPopup() {
     if (!mounted || !_recoveryPopupOpen) return;
     setState(() => _recoveryPopupOpen = false);
@@ -347,13 +329,7 @@ class _StageFourQuestionDevelopmentState
         // status; every execution control inside stays disabled by its own
         // backend gate until its prerequisite is genuinely satisfied.
         if (!_preparationDropped && state.binding != null) ...[
-          details(
-            attributes: {
-              'id': 's4d-adaptive-design',
-              if (_designSectionOpen) 'open': 'true',
-            },
-            classes: 's4d-dash__section',
-            [
+          details(classes: 's4d-dash__section', [
             summary([
               Component.text('2 · Adaptive design'),
               span(classes: 's4d-dash__summary-state', [
@@ -635,7 +611,7 @@ class _StageFourQuestionDevelopmentState
       // a pool exists. Before that the section would be reporting on a pool the
       // backend has not built.
       if (_designValidated(state)) _readinessStrip(readiness),
-      ..._stage4PrimaryAction(state, readiness),
+      ..._stage4PrimaryAction(state),
     ]);
   }
 
@@ -744,10 +720,7 @@ class _StageFourQuestionDevelopmentState
 
   /// The single primary action for the current required operation. Ordering
   /// follows the execution sequence; each branch returns at most one control.
-  List<Component> _stage4PrimaryAction(
-    Stage4DevelopmentState state,
-    RoutingDispositionReadiness readiness,
-  ) {
+  List<Component> _stage4PrimaryAction(Stage4DevelopmentState state) {
     if (state.generating || state.consentBusy) return const [];
     if (state.consentRequired != null) {
       // The consent overlay is the active interaction; the dashboard adds
@@ -840,23 +813,11 @@ class _StageFourQuestionDevelopmentState
         ]),
       ];
     }
-    // A confirmed pool whose routing dispositions are unresolved is the actual
-    // next operation, so it takes the primary slot ahead of continuation.
-    // The action only opens the review queue — nothing is adopted here, and no
-    // proposal is resolved by pressing it.
-    if (readiness.needsOwnerAction) {
-      return [
-        div(classes: 's4d-dash__primary', [
-          p([Component.text(readiness.detail)]),
-          button(
-            classes: 'primary',
-            attributes: const {'type': 'button'},
-            events: events(onClick: _openDesignSection),
-            [Component.text(readiness.actionLabel!)],
-          ),
-        ]),
-      ];
-    }
+    // Routing dispositions are reported by the readiness strip, not acted on
+    // from here. The operations that actually clear them already exist inside
+    // Section 2 — generation, the recovery action, review, adoption and the
+    // independent confirmation — so the dashboard adds no second route into
+    // them and no navigation action that merely expands a section.
     if (component.onContinue != null) {
       return [
         div(classes: 's4d-dash__primary', [

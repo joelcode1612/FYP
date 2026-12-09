@@ -157,11 +157,13 @@ class RoutingDispositionReadiness {
     ];
   }
 
-  /// Whether the owner can act on this from Stage 4.
-  bool get needsOwnerAction =>
-      stage == RoutingDispositionStage.proposalsGenerated ||
-      stage == RoutingDispositionStage.decisionsRequired ||
-      stage == RoutingDispositionStage.outdated;
+  /// Whether the pool is blocked on routing at all.
+  ///
+  /// This is a *status*, not a call to action. The operations that clear a gap
+  /// already exist in the Adaptive Design section — generation, the recovery
+  /// action, review, adoption and independent confirmation — so this module
+  /// deliberately names no action of its own.
+  bool get hasUnresolved => stage != RoutingDispositionStage.resolved;
 
   String get headline => switch (stage) {
     RoutingDispositionStage.notStarted => 'Adaptive Routing has not started',
@@ -199,21 +201,6 @@ class RoutingDispositionReadiness {
     RoutingDispositionStage.resolved =>
       '$confirmed of $confirmed confirmed questions have exactly one current '
           'owner disposition.',
-  };
-
-  /// The label for the one action that clears the current situation, or null
-  /// when no owner act is required.
-  String? get actionLabel => switch (stage) {
-    RoutingDispositionStage.proposalsGenerated ||
-    RoutingDispositionStage.decisionsRequired =>
-      'Review $unresolved unresolved routing disposition'
-          '${unresolved == 1 ? '' : 's'}',
-    RoutingDispositionStage.outdated =>
-      'Review $outdated outdated routing disposition'
-          '${outdated == 1 ? '' : 's'}',
-    RoutingDispositionStage.notStarted => 'Start Adaptive Routing',
-    RoutingDispositionStage.readFailed => 'Retry the readiness read',
-    _ => null,
   };
 }
 

@@ -52,7 +52,7 @@ void main() {
       expect(r.ready, isTrue);
       expect(r.resolved, 7);
       expect(r.unresolved, 0);
-      expect(r.actionLabel, isNull);
+      expect(r.hasUnresolved, isFalse);
     });
 
     test('a failed read is never reported as ready or as empty', () {
@@ -114,7 +114,7 @@ void main() {
       expect(r.stage, RoutingDispositionStage.proposalsGenerated);
       expect(r.unresolved, 2);
       expect(r.resolved, 5);
-      expect(r.actionLabel, 'Review 2 unresolved routing dispositions');
+      expect(r.hasUnresolved, isTrue);
     });
 
     test('a reviewed candidate awaiting adoption is a decision, not a proposal',
@@ -159,7 +159,7 @@ void main() {
 
       expect(r.blocked.single.gap, DispositionGap.outdated);
       expect(r.stage, RoutingDispositionStage.outdated);
-      expect(r.actionLabel, 'Review 1 outdated routing disposition');
+      expect(r.hasUnresolved, isTrue);
     });
 
     test('a superseded-only question is outdated, not proposed', () {

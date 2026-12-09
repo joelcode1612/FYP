@@ -296,6 +296,116 @@ void main() {
       expect(find.text('Conditional follow-up'), findsNothing);
     });
 
+    testComponents('a trigger resolves its label from another card\'s question',
+        (tester) async {
+      // The gating question usually belongs to a different design, so its
+      // options are not on the dependent card. Resolution must look across the
+      // whole payload, which is the only place the label exists.
+      final dependent = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:dependent',
+        'kind': 'ADDITIONAL',
+        'applied': true,
+        'title': 'Price question',
+        'questions': ['v7:dep'],
+        'rule': 'Show the price question when the offer is accepted.',
+        'contribution': 'Conditional acceptability.',
+        'limitation': 'Uncovered when rejected.',
+        'test_only': false,
+        'not_applied_reason': '',
+        'provenance': {
+          'candidate_status': 'ADOPTED',
+          'conditions': [
+            {
+              'fact': 'Q06_ANSWER',
+              'kind': 'ANSWER_OPTION',
+              'question_id': 'v7:other',
+              'option_index': 0,
+              'code': 'ACCEPT',
+            },
+          ],
+          'routing_effects': [
+            {'question_id': 'v7:dep', 'effect': 'ADMIT'},
+          ],
+        },
+        'question_details': [
+          {'question_id': 'v7:dep', 'wording': 'Would you order it?', 'options': []},
+        ],
+      });
+      final source = AdaptiveDesign.fromJson({
+        'design_id': 'fixed-core:v7:other',
+        'kind': 'FIXED_CORE',
+        'applied': true,
+        'title': 'Offer question',
+        'questions': ['v7:other'],
+        'rule': 'Always asked.',
+        'contribution': 'Establishes the offer.',
+        'limitation': 'None.',
+        'test_only': false,
+        'not_applied_reason': '',
+        'question_details': [
+          {
+            'question_id': 'v7:other',
+            'wording': 'Do you accept this offer?',
+            'options': [
+              {'code': 'ACCEPT', 'label': 'Yes, I accept'},
+              {'code': 'REJECT', 'label': 'No'},
+            ],
+          },
+        ],
+      });
+
+      tester.pumpComponent(
+        AdaptiveDesignCards(designs: [dependent, source]),
+      );
+
+      expect(find.textContaining('Yes, I accept'), findsOneComponent);
+      // Twice on purpose: the source card's own wording row, and the trigger
+      // sentence on the dependent card.
+      expect(find.textContaining('Do you accept this offer?'),
+          findsNComponents(2));
+      expect(find.textContaining('Asked when'), findsOneComponent);
+      // Never the raw code or the fact token as the option text.
+      expect(find.textContaining('label not recorded'), findsNothing);
+      expect(find.textContaining('Q06_ANSWER'), findsNothing);
+    });
+
+    testComponents('an unlabelled option says so instead of inventing a label',
+        (tester) async {
+      final design = AdaptiveDesign.fromJson({
+        'design_id': 'candidate:unlabelled',
+        'kind': 'ADDITIONAL',
+        'applied': true,
+        'title': 'Unlabelled trigger',
+        'questions': ['v7:dep'],
+        'rule': 'Withhold when the code matches.',
+        'contribution': 'Keeps the gate explicit.',
+        'limitation': 'Uncovered otherwise.',
+        'test_only': false,
+        'not_applied_reason': '',
+        'provenance': {
+          'candidate_status': 'ADOPTED',
+          'conditions': [
+            {
+              'fact': 'Q06_ANSWER',
+              'kind': 'ANSWER_OPTION',
+              'question_id': 'v7:dep',
+              'code': 'C2',
+            },
+          ],
+          'routing_effects': [
+            {'question_id': 'v7:dep', 'effect': 'WITHHOLD'},
+          ],
+        },
+        'question_details': [
+          {'question_id': 'v7:dep', 'wording': 'Wording here', 'options': []},
+        ],
+      });
+      tester.pumpComponent(AdaptiveDesignCards(designs: [design]));
+
+      expect(find.textContaining('option C2 (label not recorded)'),
+          findsOneComponent);
+    });
+
     testComponents('the fixed core and the fixtures are their own categories',
         (tester) async {
       tester.pumpComponent(AdaptiveDesignCards(designs: _designsOf('populated')));

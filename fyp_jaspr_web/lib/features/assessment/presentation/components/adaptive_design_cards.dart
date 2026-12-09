@@ -71,7 +71,43 @@ class AdaptiveDesignCards extends StatelessComponent {
             'illustrated here.',
       );
     }
-    return div([for (final group in _groups()) _group(group)]);
+    final index = _questionIndex();
+    return div([for (final group in _groups()) _group(group, index)]);
+  }
+
+  /// Every question the payload describes, keyed by id.
+  ///
+  /// A condition on one card can name a source question that belongs to a
+  /// *different* card — the gating question is often not among the dependent
+  /// design's own `questions`. Resolving labels per card would therefore miss
+  /// the common case, so the lookup is built once across the whole response.
+  /// `question_details` is the only authoritative source for a wording or an
+  /// option label; nothing is composed here.
+  Map<String, _QuestionFacts> _questionIndex() {
+    final out = <String, _QuestionFacts>{};
+    for (final design in designs) {
+      for (final q in design.questionDetails) {
+        final id = '${q['question_id'] ?? ''}';
+        if (id.isEmpty) continue;
+        final wording = '${q['wording'] ?? ''}'.trim();
+        final options = <String, String>{};
+        final raw = q['options'];
+        if (raw is List) {
+          for (final option in raw) {
+            if (option is! Map) continue;
+            final code = '${option['code'] ?? ''}';
+            final label = '${option['label'] ?? ''}'.trim();
+            if (code.isNotEmpty && label.isNotEmpty) options[code] = label;
+          }
+        }
+        final prior = out[id];
+        out[id] = _QuestionFacts(
+          wording: wording.isNotEmpty ? wording : (prior?.wording ?? ''),
+          options: {...?prior?.options, ...options},
+        );
+      }
+    }
+    return out;
   }
 
   Component _blocked(String title, String body) => div(classes: 'cq-blocked', [
@@ -150,7 +186,7 @@ class AdaptiveDesignCards extends StatelessComponent {
     ];
   }
 
-  Component _group(_DesignGroup group) {
+  Component _group(_DesignGroup group, Map<String, _QuestionFacts> index) {
     // `span`, not `p`: the same heading markup is placed inside `<summary>`,
     // which accepts phrasing content only.
     final heading = [
@@ -161,7 +197,9 @@ class AdaptiveDesignCards extends StatelessComponent {
     ];
     final body = [
       p(classes: 'cqr-group__note', [Component.text(group.note)]),
-      div(classes: 'cqr-designs', [for (final d in group.designs) _card(d)]),
+      div(classes: 'cqr-designs', [
+        for (final d in group.designs) _card(d, index),
+      ]),
     ];
     if (group.collapsed) {
       return details(classes: 'cqr-group cqr-group--collapsible', [
@@ -177,7 +215,8 @@ class AdaptiveDesignCards extends StatelessComponent {
 
   // -- one card -----------------------------------------------------------
 
-  Component _card(AdaptiveDesign design) => article(
+  Component _card(AdaptiveDesign design, Map<String, _QuestionFacts> index) =>
+      article(
     classes: 'cqr-design',
     attributes: {'aria-label': design.title.isEmpty ? 'Design' : design.title},
     [
@@ -203,8 +242,8 @@ class AdaptiveDesignCards extends StatelessComponent {
       // wording come from `question_details`, so a reader sees "«Too
       // expensive» of How would you describe the price?" rather than a fact
       // token or a row id.
-      if (_conditionalSummary(design).isNotEmpty)
-        _row('Conditional follow-up', _conditionalSummary(design)),
+      if (_conditionalSummary(design, index).isNotEmpty)
+        _row('Conditional follow-up', _conditionalSummary(design, index)),
       _row('Research contribution', design.contribution),
       _row('Research limitation', design.limitation),
       if (design.provenance['transition_design'] is Map) ...[
@@ -318,7 +357,10 @@ class AdaptiveDesignCards extends StatelessComponent {
   ///
   /// Returns an empty string when the record carries no resolved condition, so
   /// a card with no conditional clause says nothing rather than claiming one.
-  String _conditionalSummary(AdaptiveDesign design) {
+  String _conditionalSummary(
+    AdaptiveDesign design,
+    Map<String, _QuestionFacts> index,
+  ) {
     final conditions = _conditions(design);
     if (conditions.isEmpty) return '';
     final parts = <String>[];
@@ -327,13 +369,14 @@ class AdaptiveDesignCards extends StatelessComponent {
       final sourceId = '${condition['question_id'] ?? ''}';
       if (kind == 'ANSWER_OPTION' && sourceId.isNotEmpty) {
         final option = _optionLabel(
+          index,
           sourceId,
           condition['code'] is String ? condition['code'] as String : null,
           condition['option_index'] is int
               ? condition['option_index'] as int
               : null,
         );
-        parts.add('«$option» of ${_questionLabel(sourceId)}');
+        parts.add('«$option» of ${_questionLabel(index, sourceId)}');
       } else if (kind == 'ANSWER_OPTION_UNRESOLVED') {
         // The backend could not resolve this fact to an option. Saying so is
         // the honest report; naming a guess would be a second source of truth.
@@ -349,46 +392,46 @@ class AdaptiveDesignCards extends StatelessComponent {
     final withheld = _effectOf(design) == 'WITHHOLD';
     final target = design.questions.isEmpty
         ? 'this question'
-        : _questionLabel(design.questions.first);
+        : _questionLabel(index, design.questions.first);
     return withheld
         ? 'Withheld when ${parts.join(' and ')} — $target is not asked.'
         : 'Asked when ${parts.join(' and ')} — $target is shown.';
   }
 
-  /// The wording of [questionId] when any card carries it, else the id.
+  /// The wording of [questionId] when the payload records it, else the id.
   ///
   /// The `/designs` payload sends no pool position, so a "Q01" style number
-  /// cannot be derived without inventing an ordering. The wording is the
-  /// readable form the server does provide; the id remains the fallback so a
-  /// card is never blank.
-  String _questionLabel(String questionId) {
-    for (final design in designs) {
-      for (final q in design.questionDetails) {
-        if ('${q['question_id']}' != questionId) continue;
-        final wording = '${q['wording'] ?? ''}'.trim();
-        if (wording.isNotEmpty) return wording;
-      }
-    }
-    return questionId;
+  /// cannot be derived without inventing an ordering; the wording is the
+  /// readable form the server does provide, and the id remains the fallback so
+  /// a card is never blank.
+  String _questionLabel(Map<String, _QuestionFacts> index, String questionId) {
+    final wording = index[questionId]?.wording ?? '';
+    return wording.isEmpty ? questionId : wording;
   }
 
-  /// The label of the answer option [code] on [questionId], else the code.
-  String _optionLabel(String questionId, String? code, int? index) {
-    for (final design in designs) {
-      for (final q in design.questionDetails) {
-        if ('${q['question_id']}' != questionId) continue;
-        final options = q['options'];
-        if (options is! List) continue;
-        for (final option in options) {
-          if (option is! Map) continue;
-          if (code == null || '${option['code']}' != code) continue;
-          final label = '${option['label'] ?? option['text'] ?? ''}'.trim();
-          if (label.isNotEmpty) return label;
-        }
-      }
+  /// The label of the answer option [code] on [questionId].
+  ///
+  /// The label is read from the authoritative source question's own `options`
+  /// entry, which may live on another card. When the payload records no label
+  /// for the code, the code is shown and explicitly marked as unlabelled rather
+  /// than being presented as though it were the option's text.
+  String _optionLabel(
+    Map<String, _QuestionFacts> index,
+    String questionId,
+    String? code,
+    int? index0,
+  ) {
+    final options = index[questionId]?.options ?? const <String, String>{};
+    if (code != null && code.isNotEmpty) {
+      final label = options[code];
+      if (label != null && label.isNotEmpty) return label;
+      return 'option $code (label not recorded)';
     }
-    if (code != null && code.isNotEmpty) return 'option $code';
-    return 'option ${index ?? '?'}';
+    if (index0 != null) {
+      final entries = options.values.toList();
+      if (index0 >= 0 && index0 < entries.length) return entries[index0];
+    }
+    return 'an option this record does not identify';
   }
 
   // -- field rendering ----------------------------------------------------
@@ -425,6 +468,20 @@ class AdaptiveDesignCards extends StatelessComponent {
         .join(' → ');
     return 'Start → $path → Complete. No answer-based skips.';
   }
+}
+
+/// One question as the `/designs` payload describes it: its wording and the
+/// label recorded for each answer-option code.
+///
+/// Both come from `question_details`, which is the authoritative source for a
+/// wording and an option label. Nothing is derived here.
+class _QuestionFacts {
+  const _QuestionFacts({required this.wording, required this.options});
+
+  final String wording;
+
+  /// `code` → `label`, exactly as the backend recorded them.
+  final Map<String, String> options;
 }
 
 /// One review category: a heading, an explanation of what the category is, the
