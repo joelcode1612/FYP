@@ -2405,7 +2405,10 @@ class _StageFourQuestionDevelopmentState
               : 'Reviewed'
         : 'Pending review';
     return article(
-      classes: 'question${checked ? ' checked' : ''}',
+      // The reference names this card `.question-card`; retain the existing
+      // `.question` class so every Stage 4 rule and test that targets it keeps
+      // working while the approved visual treatment is applied as well.
+      classes: 'question question-card${checked ? ' checked' : ''}',
       attributes: {'aria-label': 'Question $number'},
       [
         div(classes: 'qtop', [
@@ -2415,11 +2418,11 @@ class _StageFourQuestionDevelopmentState
           ]),
           span(
             classes:
-                'qreview-status ${status == "Approved"
-                    ? "approved"
+                'qreview-status status-chip ${status == "Approved"
+                    ? "approved is-done"
                     : status == "Rejected"
-                    ? "rejected"
-                    : "pending"}',
+                    ? "rejected is-fail"
+                    : "pending is-warn"}',
             attributes: {'role': 'status'},
             [Component.text(status)],
           ),
@@ -2957,16 +2960,18 @@ class _StageFourQuestionDevelopmentState
         ? 'In progress'
         : 'Pending';
     return div(
+      // Reference `.checkitem` alongside the existing row class: the approved
+      // treatment is applied without removing the stage's own semantics.
       classes:
-          'checklist-row ${complete
-              ? "complete"
+          'checklist-row checkitem ${complete
+              ? "complete done"
               : active
               ? "active"
               : "pending"}',
       attributes: {'role': 'listitem', 'aria-label': '$label: $status'},
       [
         span(
-          classes: 'completion-indicator',
+          classes: 'completion-indicator mark',
           attributes: {'aria-hidden': 'true'},
           [
             Component.text(
@@ -2979,7 +2984,7 @@ class _StageFourQuestionDevelopmentState
           ],
         ),
         span(classes: 'checklist-label', [Component.text(label)]),
-        small([Component.text(status)]),
+        small(classes: 'check-state', [Component.text(status)]),
       ],
     );
   }
