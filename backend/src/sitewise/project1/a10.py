@@ -11,10 +11,33 @@ What it cannot do
 -----------------
 Produce ``ADMITTED`` in this checkout. Reaching ``ADMITTED`` requires, at the same
 time, an adopted claim register (D-01), an approved suppression floor (D-02), a
-section whose state is ``REPORTABLE_WITH_VALID_EVIDENCE`` (D-03), and every
-blocking gate closed by a dated act (D-05..D-20). None of those holds, so the
-production evaluator returns ``HELD`` or ``REFUSED`` for every input — which is
-the intended behaviour, not a gap in the code.
+section whose *adopted render status* is ``REPORTABLE_WITH_VALID_EVIDENCE``
+(D-03), and every blocking gate closed by a dated act (D-05..D-20). None of those
+holds, so the production evaluator returns ``HELD`` or ``REFUSED`` for every
+input -- which is the intended behaviour, not a gap in the code.
+
+Each of those four is now *loadable* rather than merely nameable:
+:mod:`sitewise.project1.a10_registers` reads a record for each decision, so the
+day an act exists the path from it to an admission is a configuration change and
+not a code change.
+
+Two corrections this evaluator carries
+--------------------------------------
+1. **C4 tests availability, not a render status.** The section check used to
+   compare the section's *availability* value against the *render status* name
+   ``REPORTABLE_WITH_VALID_EVIDENCE``. Those are different vocabularies that
+   share no value, so the predicate was unsatisfiable for every section the
+   contract defines, and C4 refused them all before C5 could name the real
+   blocker. Now a section that is merely specified-but-gated passes C4 and is
+   refused at C5 with its gate list, and the D-03 render status is what decides
+   reportability.
+
+2. **An undefined gate identifier is refused, not held.** ``A10_GATE_OPEN``
+   means "waiting on a dated act". A gate identifier the contract does not define
+   can never be closed by any act, so it is returned as
+   ``A10_GATE_REFERENCE_UNDEFINED`` with status ``REFUSED``. That keeps a
+   contract defect from sitting in the same state as a substantive approval that
+   is merely pending, which is exactly how it stayed invisible before.
 
 Three structural guarantees
 ---------------------------
@@ -82,6 +105,11 @@ REFUSAL_CODES: dict[str, str] = {
     'A10_ITEM_NOT_IN_SECTION': 'C4',
     # C5 — gate closure
     'A10_GATE_OPEN': 'C5',
+    #: A blocking identifier does not name a gate the contract defines. Distinct
+    #: from ``A10_GATE_OPEN`` because no owner act can ever close it: it is a
+    #: contract defect, refused rather than held, so it can never masquerade as
+    #: a substantive prerequisite that is merely pending.
+    'A10_GATE_REFERENCE_UNDEFINED': 'C5',
     # C6 — suppression
     'A10_SUPPRESSION_FLOOR_NOT_APPROVED': 'C6',
     'A10_SUPPRESSION_CONTROL_VIOLATED': 'C6',
@@ -108,6 +136,28 @@ _HEX64 = frozenset('0123456789abcdef')
 
 def _is_hex64(value: object) -> bool:
     return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX64
+
+
+#: Failures that wait on a dated act rather than on the caller.
+_HELD_CODES = frozenset({
+    'A10_SECTION_NOT_REPORTABLE',
+    'A10_SUPPRESSION_FLOOR_NOT_APPROVED',
+})
+
+
+def refusal_status(code: str) -> str:
+    """``HELD`` when the caller is waiting on an act; ``REFUSED`` otherwise.
+
+    A gate a dated act can close is a hold. A gate identifier the contract does
+    not define (``A10_GATE_REFERENCE_UNDEFINED``) can never be closed by any
+    act, so it is a refusal -- that is what keeps a contract defect from sitting
+    in the same state as a substantive approval that is merely pending. Every
+    other failure means the caller supplied something wrong, which the caller
+    must change, so it is a refusal too.
+    """
+    if code in _HELD_CODES:
+        return HELD
+    return HELD if code.startswith('A10_GATE_OPEN') else REFUSED
 
 
 # ---------------------------------------------------------------------------
@@ -394,12 +444,9 @@ class AdmissionEvaluator:
                 claim: Claim | None = None) -> ReportAdmissionDecision:
         if code not in REFUSAL_CODES:
             raise WorkflowHeld('A10_REFUSAL_CODE_UNREGISTERED')
-        status = HELD if code.startswith('A10_GATE_OPEN') else REFUSED
-        # A missing prerequisite is HELD (waiting on an act); a wrong input is
-        # REFUSED (the caller must change something). Section eligibility and
-        # gate closure are holds; everything else is a refusal.
-        if code in ('A10_SECTION_NOT_REPORTABLE', 'A10_SUPPRESSION_FLOOR_NOT_APPROVED'):
-            status = HELD
+        # A missing prerequisite is HELD (waiting on an act); a wrong input, or
+        # a prerequisite no act can satisfy, is REFUSED.
+        status = refusal_status(code)
         return self._build(request, status=status, reason=code,
                            failed_component=REFUSAL_CODES[code],
                            now=now, gates=gates, suppression=suppression,
@@ -518,17 +565,44 @@ class AdmissionEvaluator:
             return self._refuse(request, 'A10_FEATURE_SLOT_REQUIRED', now=now)
 
         # C4 — section eligibility.
-        if getattr(section, 'state', '') in ('RENDERABLE_ADMINISTRATIVE',):
+        #
+        #    What decides this is the section's *availability* state, not a
+        #    render status. The previous test compared the availability field to
+        #    the render-status name ``REPORTABLE_WITH_VALID_EVIDENCE``, two
+        #    vocabularies that share no value, so it refused every section the
+        #    contract defines -- and it did so before C5, hiding the real
+        #    blocker. Now a section that is merely specified-but-gated passes
+        #    here and is refused at C5 with its gate list.
+        admissibility = a10_gates.section_admissibility(section)
+        if admissibility == a10_gates.ADMISSIBILITY_NO_CUSTOMER_SECTION:
+            return self._refuse(request, 'A10_SECTION_NOT_REPORTABLE', now=now)
+        if admissibility == a10_gates.ADMISSIBILITY_ADMINISTRATIVE_ONLY:
             return self._refuse(request, 'A10_SECTION_ADMINISTRATIVE_ONLY', now=now)
-        if not getattr(section, 'reportable_with_valid_evidence', False):
+        if admissibility == a10_gates.ADMISSIBILITY_MISSING_STIMULUS:
             return self._refuse(request, 'A10_SECTION_NOT_REPORTABLE', now=now)
 
-        # C5 — gate closure.
+        # C5 — gate closure. An identifier that is not a real gate is refused,
+        # not held: an owner act can close a real gate, never an undefined one.
         open_gates = self.gates.open_gates_for_section(request.section_id)
-        if open_gates:
+        defective = tuple(g for g in open_gates
+                          if getattr(g, 'category', None) == a10_gates.INCORRECT_REFERENCE)
+        if defective:
+            return self._refuse(
+                request, 'A10_GATE_REFERENCE_UNDEFINED', now=now,
+                gates=tuple(g.gate for g in defective))
+        substantive = tuple(g for g in open_gates
+                            if getattr(g, 'category', None) != a10_gates.INCORRECT_REFERENCE)
+        if substantive:
             return self._refuse(
                 request, 'A10_GATE_OPEN', now=now,
-                gates=tuple(g.gate for g in open_gates))
+                gates=tuple(g.gate for g in substantive))
+
+        # C5b — D-03. Every real gate is closed, but a section still reports
+        #    only what the owner has declared reportable. Deriving this from the
+        #    adopted render status is what makes D-03 reachable: the availability
+        #    value alone never satisfies it, and an adoption does.
+        if not getattr(section, 'reportable_with_valid_evidence', False):
+            return self._refuse(request, 'A10_SECTION_NOT_REPORTABLE', now=now)
 
         # C6 — suppression. The evaluator's policy is authoritative: a request
         # naming a different policy version is refused rather than silently
@@ -659,5 +733,5 @@ __all__ = [
     'REFUSED', 'REFUSAL_CODES', 'Actor', 'AdmissionEvaluator', 'AdmissionPolicy',
     'AdmissionRequest', 'EvidenceSnapshot', 'GateProvider', 'ReportAdmissionDecision',
     'SectionProvider', 'SuppressionResult', 'chart_admission_from_decision',
-    'evaluate_suppression',
+    'evaluate_suppression', 'refusal_status',
 ]

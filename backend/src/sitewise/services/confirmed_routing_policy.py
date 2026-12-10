@@ -62,7 +62,25 @@ def confirm_independent(session,engine,*,actor_id,assessment_id,candidate_id,exp
 
 
 def assemble(session,engine,*,actor_id,assessment_id,expected_revision,include_execution_policy=True):
-    context,pool=_pool(engine,actor_id,assessment_id,expected_revision)
+    context,pool=_pool(engine,actor_id,assessment_id,expected_revision,allow_empty=True)
+    if context is None:
+        # An empty confirmed pool is an expected intermediate state on the way to
+        # a policy, not a conflicting operation, so it is reported the same way
+        # every other "not yet" answer is: ``ready: false`` with a named
+        # requirement. HTTP 409 stays reserved for a revision or a binding that
+        # is genuinely wrong (``RD_CURRENT_REVISION_REQUIRED`` above).
+        #
+        # Before this, the empty pool was not handled here at all. It travelled
+        # into the AR prompt-context builder, whose ``_assert_pool`` raised
+        # ``AR_APPLICATION_CONFIRMED_POOL_EMPTY`` -- so a read-only status poll
+        # of an assessment that had simply not confirmed its questions yet
+        # answered 409 on every refresh. The frontend already has copy for
+        # ``RD_CONFIRMED_POOL_EMPTY`` ("No confirmed question pool" → confirm a
+        # selection in Section 1), which is the status the owner needed.
+        return {'ready':False,
+                'blockers':[{'question_id':None,'reason':'RD_CONFIRMED_POOL_EMPTY',
+                             'available':0}],
+                'bundle':None}
     rows=session.execute(text('SELECT * FROM project1.routing_design_candidates WHERE assessment_id=:a AND context_digest=:ctx ORDER BY created_at,id'),
         {'a':str(assessment_id),'ctx':context.digest()}).mappings().all()
     selected={};authority_ids=[];blockers=[]

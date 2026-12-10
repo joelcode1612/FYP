@@ -268,11 +268,49 @@ key.properties
 !/backend/tests/test_dynamic_publication_development_scope.py
 !/backend/tests/test_adaptive_journey_plan.py
 !/backend/tests/test_cq_collection_progress.py
+# End Collection must refuse a *new* respondent at the session boundary while an
+# existing session continues under LEAVE_OPEN, and the shared advisory lock must
+# be taken before the closure predicate is read.
+!/backend/tests/test_cq_collection_closure_gate.py
 # Report module: the screening item and the measurement inventory are derived from
 # the published release, not from a fixed Q01 slot or a single snapshot.
 !/backend/tests/test_release_derived_diagnostics.py
+# Report module: the EE-01 authority ladder is derived, never asserted.
+!/backend/tests/test_ee01_authority_derivation.py
+# Report module: a released question's report section comes from the adopted
+# objective contract, not from a retired Stage 5 approval form.
+!/backend/tests/test_report_mapping_derivation.py
+# Report module: the production adoption records (D-01 claim register, D-02
+# suppression floor) load, refuse, and stay distinguishable from an absence.
+!/backend/tests/test_a10_adoption_loading.py
+# Report module: opening the report and disclosing a finding are separate
+# levels; one unmeasured question may not close a readable document.
+!/backend/tests/test_report_access_levels.py
+# Report module: every gate identity carries a classification, the identifiers
+# the contract never defines are corrected or reported rather than left to
+# refuse silently, and a section's availability is never read as a render status.
+!/backend/tests/test_a10_gate_taxonomy.py
+# Report module (F06): a permanent objective, an approved additional objective,
+# a confirmed question and a released question are classified once; a design
+# record is never presented as respondent evidence; a later revision cannot
+# silently change an earlier published questionnaire.
+!/backend/tests/test_report_inventory_provenance.py
+# CP-R00H (#16-#18): the sealed explanation-model identity lives in one place;
+# the explanation service and the context validator reference it, not a copy.
+!/backend/tests/test_explanation_model_identity.py
+# CP-R09: per-question measurement reconciliation, chart admission discipline and
+# explanation provenance over the synthetic Q01 fixture (offline; no DB, no provider).
+!/backend/tests/test_report_measurement_reconciliation.py
 !/backend/tests/test_cp_qg_recovery_generation.py
 !/backend/tests/test_qg_recovery.py
+# CP-Mandate-O: a retry generates only the remaining eligible questions -- the
+# five shortfall scenarios, the cumulative scope account and the slot-ordinal
+# binding that makes a retry addressable at all (offline; no DB, no provider).
+!/backend/tests/test_cp_qg_retry_remaining_scope.py
+# CP-B01: a disclosed backup model is composed, consented and rescued exactly
+# once, only for a conclusive refusal, and never for an unknown outcome
+# (offline; scripted provider, no dispatch).
+!/backend/tests/test_qg_backup_fallback.py
 !/backend/tests/test_security_audit_gotrue.py
 !/backend/tests/test_expanded64_recovery.py
 !/backend/tests/project1/test_adaptive_customer_service_paths.py

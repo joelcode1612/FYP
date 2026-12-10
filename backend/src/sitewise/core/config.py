@@ -253,6 +253,31 @@ class Settings(BaseSettings):
     # any kind could run. Declaring the field is what makes both the default and
     # an explicit operator choice reachable.
     project1_bdj_policy: str = ""
+    # A10 adoption records. Two governance acts decide whether any measurement
+    # may appear in a report: D-01 (adopt a claim register) and D-02 (set the
+    # suppression floor). Each is recorded in a document, and the document's
+    # SHA-256 is what makes "the policy in force" a checkable claim rather than
+    # a convention. Both are empty by default, which loads as NOT_CONFIGURED
+    # and refuses every admission -- the same behaviour the evaluator's own
+    # defaults produce, but now distinguishable from a record that exists and
+    # failed to load. See `project1.a10_registers`.
+    #
+    # These are paths, not storage: no table is created and no schema changes.
+    # The pin is optional but recommended; when set, a record whose bytes differ
+    # is refused rather than used, because a policy that was edited after
+    # adoption is not the policy that was adopted.
+    project1_a10_claim_register_path: str = ""
+    project1_a10_claim_register_sha256: str = ""
+    project1_a10_suppression_policy_path: str = ""
+    project1_a10_suppression_policy_sha256: str = ""
+    # D-03: which report sections the owner has declared reportable. Recorded
+    # the same way as D-01/D-02, and for the same reason: without it no section
+    # can ever reach REPORTABLE_WITH_VALID_EVIDENCE, so no claim can be
+    # admitted even with a perfect claim register and an approved floor. Empty
+    # by default, which loads as NOT_CONFIGURED and leaves every section
+    # non-reportable -- the documented state before an owner act.
+    project1_a10_reportable_sections_path: str = ""
+    project1_a10_reportable_sections_sha256: str = ""
     # Explicit private-lab opt-in. Neither field changes the default Dss target.
     project1_isolated_database_name: str = ""
     project1_isolated_database_port: int = 0
@@ -343,6 +368,17 @@ class Settings(BaseSettings):
     # remains; see REMOVED_SETTINGS.
     tokenharbor_structured_mode: str = "json_schema"
     tokenharbor_timeout_seconds: int = 30
+    #: Owner-approved per-call budget for Question Generation, in seconds.
+    #:
+    #: This is deliberately separate from ``tokenharbor_timeout_seconds``. That
+    #: one is the deployment-wide default, and the deployment currently sets it
+    #: to the 180 s ceiling so a slow explanation or routing-design call is not
+    #: cut off. The owner approved 40 s for QG specifically, and routing-design
+    #: carries its own authorization-scoped timeout, so folding the two together
+    #: meant a QG dispatch silently ran with 4.5x the approved budget. The QG
+    #: manifest, its consent block and the adapter all read this value, so the
+    #: disclosed budget and the enforced budget are the same number.
+    qg_timeout_seconds: int = 40
     #: Provisional Direct-QG evaluation cap only. The code default stays at the
     #: historical 4,000; the isolated test environment opts into 12,000. A
     #: value above MAX_TOKENHARBOR_MAX_TOKENS is refused, never clamped.
@@ -585,6 +621,19 @@ def provider_timeout_seconds() -> int:
     ceiling is a single reviewable change and the call sites cannot drift.
     """
     return max(1, min(settings.tokenharbor_timeout_seconds,
+                      MAX_TOKENHARBOR_TIMEOUT_SECONDS))
+
+
+def qg_provider_timeout_seconds() -> int:
+    """The effective per-call timeout for Question Generation, in seconds.
+
+    Clamped to the same ceiling every provider call uses, so raising the QG
+    budget for an experiment cannot exceed what the deployment permits. Kept
+    distinct from :func:`provider_timeout_seconds` so that setting the QG
+    baseline to the owner-approved 40 s does not move the routing-design or
+    explanation budgets, which are governed separately.
+    """
+    return max(1, min(settings.qg_timeout_seconds,
                       MAX_TOKENHARBOR_TIMEOUT_SECONDS))
 
 

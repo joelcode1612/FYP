@@ -581,6 +581,22 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// state — the listing never invents rows.
   Future<ApiResult<AssessmentHistory>>? _historyFuture;
 
+  /// The last successfully retrieved history page.
+  ///
+  /// A background refresh replaces [_historyFuture], but must not remove the
+  /// cards already on screen: without this snapshot the [FutureBuilder] drops
+  /// to `waiting` for one frame and the whole listing becomes a skeleton.
+  AssessmentHistory? _listingSnapshot;
+
+  /// The most recent listing failure. Kept beside the snapshot so a failed
+  /// refresh can show a scoped retry above the real cards instead of
+  /// replacing them with an empty state.
+  AssessmentFailure? _listingFailure;
+
+  /// True while one history read is in flight. Guards against duplicate reads
+  /// from a rebuild and from simultaneous change-bus notifications.
+  bool _listingInFlight = false;
+
   /// `all` | `in-progress` | `completed` — the listing's status filter.
   String _listFilter = 'all';
 
@@ -739,6 +755,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     // Entering or leaving the listing view: its reads and dialog state are
     // rebuilt from scratch so a stale record never survives the round trip.
     _historyFuture = null;
+    _listingSnapshot = null;
+    _listingFailure = null;
+    _listingInFlight = false;
     _listFilter = 'all';
     _listSearch = '';
     _createOpen = false;
@@ -871,7 +890,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       // stop listening to an assessment this page no longer shows.
       _load = null;
       _loadKey = '';
-      _historyFuture = _loadListing();
+      _beginListingLoad(force: true);
     });
     // Detached outside `setState` so the bus is never mutated during a build
     // phase triggered by the rebuild above.
@@ -1298,6 +1317,14 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _openReportById();
       return;
     }
+    // While the listing is on screen a write must refresh its cards, but the
+    // cards already shown stay mounted: the read is single-flight and adopts
+    // its result into the listing snapshot rather than replacing the future
+    // with a skeleton.
+    if (_activePropertyId.isEmpty) {
+      _beginListingLoad(force: true);
+      return;
+    }
     final propertyId = _record?.propertyId ?? component.propertyId;
     if (propertyId.isEmpty) return;
     final scopes = scopesFor(reason);
@@ -1502,11 +1529,42 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   Future<ApiResult<AssessmentHistory>> _loadListing() =>
       _api.history(limit: 50);
 
-  void _reloadListing() => setState(() {
-    _historyFuture = _loadListing();
-    _notice = null;
-    _writeError = null;
-  });
+  /// Starts one history read and adopts its result without issuing another.
+  ///
+  /// The read is single-flight: a rebuild, a change-bus burst and a manual
+  /// retry all converge on the future already in flight. The snapshot is
+  /// adopted as soon as the answer arrives, so a later refresh keeps the real
+  /// cards on screen while the new read runs.
+  Future<ApiResult<AssessmentHistory>> _beginListingLoad({bool force = false}) {
+    final existing = _historyFuture;
+    // A rebuild reuses the completed future; only an explicit retry starts a
+    // new read, and even then a read already in flight is never duplicated.
+    if (existing != null && (!force || _listingInFlight)) return existing;
+    final future = _loadListing();
+    _listingInFlight = true;
+    _historyFuture = future;
+    future.then((result) {
+      if (!mounted) return;
+      _listingInFlight = false;
+      setState(() {
+        if (result.ok) {
+          _listingSnapshot = result.value;
+          _listingFailure = null;
+        } else {
+          _listingFailure = result.failure;
+        }
+      });
+    });
+    return future;
+  }
+
+  void _reloadListing() {
+    setState(() {
+      _notice = null;
+      _writeError = null;
+    });
+    _beginListingLoad(force: true);
+  }
 
   // ------------------------------------------------------------ create dialog
 
@@ -1579,7 +1637,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _creating = false;
       _createOpen = false;
       _selectedRefs.clear();
-      _historyFuture = _loadListing();
+      _beginListingLoad(force: true);
       // No `_notice` here: the workspace replaces this view immediately, so a
       // banner about the listing would be a message about a page the
       // entrepreneur is no longer looking at.
@@ -1630,7 +1688,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         return;
       }
       _deleteTarget = null;
-      _historyFuture = _loadListing();
+      _beginListingLoad(force: true);
       // The selected card and any open report belonged to the deleted record.
       if (_selectedAssessmentId == target.assessmentId) {
         _selectedAssessmentId = null;
@@ -1708,18 +1766,31 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
+          // Opening a row is a detail navigation, not a page load: only the
+          // detail slot shows a skeleton, and the reader keeps a way back to
+          // the listing that is still mounted underneath.
           return _shell(
             showHead: !_openedInPlace,
-            title: 'Location assessment',
-            subtitle: 'Loading the assessment for this property…',
-            child: const div(classes: 'asw-grid', [
-              div(classes: 'stack stack--md', [
-                Skeleton(variant: 'block'),
-                Skeleton(variant: 'row', count: 5),
+            title: _openedInPlace ? 'Opening assessment…' : 'Location assessment',
+            subtitle: _openedInPlace
+                ? 'Reading the saved record for this property…'
+                : 'Loading the assessment for this property…',
+            actions: [
+              if (_openedInPlace)
+                ActionButton(
+                  'Back to assessments',
+                  variant: 'secondary',
+                  onClick: _closeAssessment,
+                ),
+            ],
+            child: section(classes: 'panel panel--flush asw-entry__detail', [
+              div(classes: 'panel__head', [
+                span(classes: 'panel__title', [
+                  Component.text('Assessment details'),
+                ]),
               ]),
-              div(classes: 'stack stack--md', [
-                Skeleton(variant: 'block'),
-                Skeleton(variant: 'block'),
+              div(classes: 'panel__body', [
+                const Skeleton(variant: 'row', count: 5),
               ]),
             ]),
           );
@@ -1862,11 +1933,43 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// The listing's body without the page shell, so it can stay mounted above
   /// an in-place workspace detail.
   Component _listingBody() {
-    final history = _historyFuture ??= _loadListing();
+    final history = _beginListingLoad();
     return div(classes: 'stack stack--sections', [
       FutureBuilder<ApiResult<AssessmentHistory>>(
         future: history,
         builder: (context, snapshot) {
+          // A refresh keeps the last verified page mounted. Only a first read,
+          // with nothing to preserve, earns a skeleton.
+          final cached = _listingSnapshot;
+          if (cached != null) {
+            final failure = _listingFailure ??
+                (snapshot.connectionState == ConnectionState.done &&
+                        snapshot.data != null &&
+                        !snapshot.data!.ok
+                    ? snapshot.data!.failure
+                    : null);
+            return div(classes: 'stack stack--sm', [
+              if (failure != null)
+                div(classes: 'notice notice-danger', [
+                  div(classes: 'stack stack--xs', [
+                    Component.text(
+                      'The assessment list could not be refreshed. '
+                      'The records below are the last successful read.',
+                    ),
+                    ActionButton(
+                      'Try again',
+                      variant: 'secondary',
+                      onClick: _reloadListing,
+                    ),
+                  ]),
+                ]),
+              _listingPanel(cached),
+              if (snapshot.connectionState != ConnectionState.done)
+                span(classes: 'small asw-muted', [
+                  Component.text('Refreshing assessments…'),
+                ]),
+            ]);
+          }
           if (snapshot.connectionState != ConnectionState.done) {
             return section(classes: 'panel', [
               div(classes: 'panel__head', [
@@ -1880,27 +1983,31 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
             ]);
           }
           final result = snapshot.data;
-          if (result == null || !result.ok) {
-            final failure = result?.failure;
-            if (failure?.kind == AssessmentFailureKind.unauthorized) {
-              return const EmptyState(
-                title: 'You are not signed in to this workspace',
-                body:
-                    'Assessments belong to your account, so the service '
-                    'will only return them to a signed-in entrepreneur.',
-                action: ActionLink(
-                  'Go to sign in',
-                  href: '/login',
-                  variant: 'primary',
-                ),
+          final failure =
+              _listingFailure ??
+              result?.failure ??
+              const AssessmentFailure(
+                message: 'The listing received no response. Nothing has been changed.',
               );
-            }
+          if (failure.kind == AssessmentFailureKind.unauthorized) {
+            return const EmptyState(
+              title: 'You are not signed in to this workspace',
+              body:
+                  'Assessments belong to your account, so the service '
+                  'will only return them to a signed-in entrepreneur.',
+              action: ActionLink(
+                'Go to sign in',
+                href: '/login',
+                variant: 'primary',
+              ),
+            );
+          }
+          // A malformed payload is a retrieval error, never a claim that the
+          // account has no assessments.
+          if (result == null || !result.ok) {
             return EmptyState(
               title: 'Your assessments did not load',
-              body:
-                  failure?.message ??
-                  'The listing received no response. Nothing has been '
-                      'changed.',
+              body: failure.message,
               action: ActionButton('Try again', onClick: _reloadListing),
             );
           }
@@ -2204,7 +2311,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         span(classes: 'panel__title', [Component.text('Assessment details')]),
         div(classes: 'asw-entry__detailactions', [
           ActionButton(
-            'Continue assessment',
+            record.isCompleted ? 'Open completed assessment' : 'Continue assessment',
             variant: 'secondary',
             icon: 'arrow_forward',
             onClick: () => _openAssessment(

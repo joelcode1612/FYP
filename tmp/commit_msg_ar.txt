@@ -1,0 +1,23 @@
+fix(ar): bind a conditional follow-up to the question that actually offers its values
+
+The derived-fact resolver matched a follow-up's target population against option
+codes and labels by token length. A question whose option merely repeats the
+follow-up's construct phrase therefore beat the question that offers the
+enumerated values.
+
+Measured on fa3f8b7b-92df-45bb-9a38-e58e0764e40b: the follow-up reads
+"Respondents who report any of the declared service format values: Dine-in,
+Takeaway". O03 offers an option literally named SERVICE_FORMAT; O04 offers
+DINE_IN and TAKEAWAY. The resolver chose O03, so the derived fact became
+"answered SERVICE_FORMAT", evaluated FALSE for a respondent who answered
+Dine-in, left the follow-up AR_EGD_INAPPLICABLE, and produced a questionnaire
+that could not be submitted (adaptive status EVIDENCE_INSUFFICIENT with
+EV_O05 unresolved).
+
+Scoring now counts matched values first, so the enumeration wins. With the
+correct source, the follow-up's condition covers every substantive answer of
+O04, which means it is not conditional at all; raising
+AR_APPLICATION_DERIVED_FACT_CODEBOOK_UNRESOLVED blocked the whole Adaptive
+Design, and the previous silent mis-binding produced an unusable questionnaire.
+Such a follow-up is now treated as independent, with the declaration recorded
+in the metadata so the plan's intent stays visible.

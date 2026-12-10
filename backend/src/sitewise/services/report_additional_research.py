@@ -32,6 +32,8 @@ from typing import Any, Mapping
 
 from sqlalchemy import text
 
+from sitewise.services import report_inventory_provenance as provenance
+
 #: Reported for every Section B item until the upstream measurement contract
 #: defines one. Not a zero, not a failure: an unestablished attribute.
 UNMEASURED = 'UNMEASURED'
@@ -72,6 +74,7 @@ def load_restored_report_sources(session, *, actor_id, m2_assessment_id):
                          objectives=[{'id': o['id'], 'exact_text': o['name'] + ': ' + o['definition'],
                                       'verified': o['scope'] == 'Permanent' or o['id'] in approved,
                                       'owner_decision': 'PERMANENT' if o['scope'] == 'Permanent' else 'APPROVED',
+                                      'objective_provenance': provenance.objective_provenance(o['id']),
                                       'approval_status': o['status'], 'measurement_ready': o['ready']}
                                      for o in objectives],
                          questions=[{'candidate_id': q['candidate_id'], 'objective_id': q['objective_id'],

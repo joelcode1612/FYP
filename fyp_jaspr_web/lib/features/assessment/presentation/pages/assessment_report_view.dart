@@ -1697,7 +1697,13 @@ final class AssessmentReportView extends StatelessComponent {
       // questionnaire-derived distribution. It is a demonstration, so it is
       // appended *after* the held R03 state and never replaces it.
       if (measurement != null) ..._measurementChartSection(measurement),
-      if (q01Preview != null) ..._q01PreviewSection(q01Preview!),
+      // F08 / CP-R10: the synthetic Q01 demonstration renders only when the
+      // development gate is open. The boundary is enforced *here*, not left to
+      // the caller that currently passes `null`: a future caller that hands in
+      // a fixture on a production build must not be able to leak synthetic
+      // evidence into an entrepreneur-facing report.
+      if (q01Preview != null && syntheticPreviewEnabled)
+        ..._q01PreviewSection(q01Preview!),
       ...registerPanels,
     ];
   }
@@ -2805,7 +2811,14 @@ final class AssessmentReportView extends StatelessComponent {
   /// development gate is open. Because the fixture's chart is
   /// `SYNTHETIC_PREVIEW_ONLY` with a `HELD` admission block, this section can
   /// draw bars without ever becoming report-admissible.
+  ///
+  /// F08 / CP-R10: the method also refuses itself when the development gate is
+  /// closed. The gate is enforced at the call site *and* here, so a direct
+  /// invocation cannot bypass it — a synthetic chart is a visual claim about a
+  /// measurement, and it must never appear in a production report because one
+  /// caller forgot to pass `null`.
   List<Component> _q01PreviewSection(Q01SyntheticPreview preview) {
+    if (!syntheticPreviewEnabled) return const [];
     final chart = preview.chart;
     return [
       _card(

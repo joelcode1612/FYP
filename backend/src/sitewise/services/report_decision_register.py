@@ -55,6 +55,8 @@ from typing import Any
 
 from sqlalchemy import text
 
+from sitewise.services import report_inventory_provenance as provenance
+
 CONTRACT_VERSION = 'report-decision-register/1'
 
 #: At least one current decision record. Renders as an administrative register.
@@ -218,6 +220,13 @@ def _counts(register: dict) -> dict:
     return {
         'objectives': len(register['objectives']),
         'objectives_verified': sum(1 for o in register['objectives'] if o['verified']),
+        'objectives_permanent': sum(
+            1 for o in register['objectives']
+            if o.get('objective_provenance') == provenance.PERMANENT_OBJECTIVE),
+        'objectives_additional_admitted': sum(
+            1 for o in register['objectives']
+            if o.get('objective_provenance')
+            == provenance.APPROVED_ADDITIONAL_OBJECTIVE),
         'proposals': len(register['proposals']),
         'proposals_approved': sum(
             1 for p in register['proposals'] if p['review_state'] == 'APPROVED'),
@@ -320,6 +329,7 @@ def load_decision_register(
             'owner_decision': o['owner_decision'],
             'approval_status': o['approval_status'],
             'objective_contract': o['objective_contract'],
+            'objective_provenance': provenance.objective_provenance(o['id']),
             'verified': bool(o['verified']),
             'assessment_revision': int(revision),
         } for o in objectives],

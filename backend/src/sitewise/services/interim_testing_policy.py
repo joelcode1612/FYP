@@ -89,18 +89,9 @@ DEFERRED_REQUIREMENTS: tuple[DeferredRequirement, ...] = (
                      'from stored evidence.',
         regression_tests=('tests/project1/test_stage3_completion.py',),
     ),
-    DeferredRequirement(
-        identifier='CP-TEMP-01/S4',
-        contract='STAGE_4_RULE',
-        status=DEFERRED,
-        reason='Stage 4 completion (per-objective coverage and composition '
-               'validity) is not finalised.',
-        affected=('services/assessment_progress.py',
-                  'services/questionnaire_composition.py'),
-        reactivation='Owner finalises the coverage rule; re-enable and confirm '
-                     'a partially covered stage reports BLOCKED, not COMPLETE.',
-        regression_tests=('tests/project1/test_stage_progress_rules.py',),
-    ),
+    # CP-TEMP-01/S4 is gone, not deferred: the owner removed the Stage 4
+    # readiness requirement outright (CP21, 2026-12-10). A deferral entry would
+    # claim the rule still exists and is merely suspended.
     DeferredRequirement(
         identifier='CP-TEMP-01/CVG',
         contract='sitewise-question-coverage/2',
@@ -108,7 +99,8 @@ DEFERRED_REQUIREMENTS: tuple[DeferredRequirement, ...] = (
         reason='Coverage is used only as a stage-completion restriction here; '
                'its readback stays available as evidence.',
         affected=('services/assessment_progress.py',),
-        reactivation='Reactivate together with STAGE_4_RULE.',
+        reactivation='Coverage stays a Stage 5 assembly predicate '
+                     '(S5-04); it is no longer a Stage 4 rule.',
         regression_tests=('tests/project1/test_stage_progress_rules.py',),
     ),
     DeferredRequirement(

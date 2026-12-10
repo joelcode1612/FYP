@@ -1,0 +1,226 @@
+[
+ {
+  "id": "3a5354c6-ba5e-5341-bd79-f0de1228409c",
+  "objective": "O01",
+  "stem": "How interested would you be in this fast food concept for meal-break visits, with takeaway and dine-in, as described above? Select one.",
+  "purpose": "VALIDATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "INT_VERY",
+   "INT_SOMEWHAT",
+   "NEITHER",
+   "UNINT_SOMEWHAT",
+   "UNINT_NOT_AT_ALL",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Closely related to prior time-bound visit-likelihood items; distinctness rests on interest wording and absence of a time window and is not established. No price, named product, package size or channel is measured. Families are not screened, so segment inference is limited. Self-report only."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+  "source_refs": [
+   "objective:O01"
+  ]
+ },
+ {
+  "id": "bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+  "objective": "O01",
+  "stem": "If a fast food outlet matching the concept described above opened at this location, for which one occasion would it be most useful to you? Select one.",
+  "purpose": "EXPLORATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "MEAL_BREAK",
+   "FAMILY_MEAL",
+   "FRIENDS_GATHERING",
+   "QUICK_SOLO_STOP",
+   "NONE_OF_THESE",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Hypothetical, not observed visits or demand. Single-choice forces one occasion and cannot capture multiple useful occasions. The hypothetical occasion list is not claimed exhaustive. Family status is not verified at item level."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+  "source_refs": [
+   "objective:O01"
+  ]
+ },
+ {
+  "id": "861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+  "objective": "O02",
+  "stem": "The proposed fast food outlet plans to serve these two drink categories. If you wanted a drink there, which category would you prefer?",
+  "purpose": "VALIDATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "COFFEE_AND_TEA",
+   "OTHER_BEVERAGES",
+   "NO_PREFERENCE",
+   "NEITHER",
+   "NOT_SURE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Only two drink categories are confirmed; no named products, sizes, prices or non-drink categories are specified, and the item measures preference, not purchase likelihood, actual visits or service format. Single choice omits strength of preference, and NEITHER, NOT_SURE and PREFER_NOT_TO_ANSWER reduce discriminating power. Segment membership is verified later at sampling."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+  "source_refs": [
+   "objective:O02"
+  ]
+ },
+ {
+  "id": "03fa7534-9a97-594a-9302-0c8dfbe7c881",
+  "objective": "O02",
+  "stem": "For a takeaway meal break from the proposed fast food outlet, which of the planned drink categories would you prefer to have with your food? Select one.",
+  "purpose": "EXPLORATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "COFFEE_TEA",
+   "OTHER_BEVERAGES",
+   "NO_PREFERENCE",
+   "NEITHER",
+   "NOT_SURE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Category labels are not named products; no price, package size or exact item is offered. The takeaway and meal-break framing narrows the same confirmed category pair used by a prior drink-preference item, so overlap must be checked before fielding. Family segment membership is not verified at item level, and travel mode is not measured here."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+  "source_refs": [
+   "objective:O02"
+  ]
+ },
+ {
+  "id": "ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+  "objective": "O03",
+  "stem": "Before deciding whether a fast-food meal is worth the price, which price or mandatory-charge information do you most need to see? Select one.",
+  "purpose": "EXPLORATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "ITEM_PRICE",
+   "PORTION_SIZE",
+   "MANDATORY_CHARGES",
+   "TOTAL_PAYABLE",
+   "DELIVERY_FEE",
+   "SERVICE_CHARGE",
+   "PROMO_CONDITIONS",
+   "TAX_INCLUSIVE",
+   "NONE_NEEDED",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Hypothetical framing only; no exact product, quantity, price or charge is asserted, so this does not fulfil O03 exact-offer acceptability. Single choice forces one dominant need and cannot capture combinations. No reference period applies."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+  "source_refs": [
+   "objective:O03"
+  ]
+ },
+ {
+  "id": "6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+  "objective": "O04",
+  "stem": "Thinking about the proposed fast food outlet, which service format would you most likely choose for a meal break?",
+  "purpose": "EXPLORATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "DINE_IN",
+   "TAKEAWAY",
+   "EITHER_EQUALLY",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Formats are hypothetical suggestions, not confirmed offerings. No reference period applies. Preference is stated, not observed behaviour. Prior Q11 measured a similar construct for a caf\u00e9 concept; this item is narrowed to the fast food concept and meal-break occasion."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+  "source_refs": [
+   "objective:O04"
+  ]
+ },
+ {
+  "id": "0e514025-730d-50ac-af00-1054188abe46",
+  "objective": "O04",
+  "stem": "For the proposed fast food outlet, which service format would you mainly choose?",
+  "purpose": "VALIDATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "TAKEAWAY",
+   "DINE_IN",
+   "EITHER_EQUALLY",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Stated preference only, not observed channel use. Only two confirmed formats exist; no other mode is offered. Walking is travel mode, not a service format."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+  "source_refs": [
+   "objective:O04"
+  ]
+ },
+ {
+  "id": "d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+  "objective": "O05",
+  "stem": "When choosing a caf\u00e9 for a takeaway or dine-in meal break, how important is having a workspace with Wi-Fi to you?",
+  "purpose": "VALIDATION",
+  "format": "ORDERED_SCALE",
+  "codes": [
+   "NOT_AT_ALL",
+   "SLIGHTLY",
+   "MODERATELY",
+   "VERY",
+   "EXTREMELY",
+   "NOT_APPLICABLE",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Single confirmed feature only; the planned convenience emphasis has no source-bound confirmed feature, so the construct is narrowed. Conditional population excludes respondents not choosing takeaway or dine-in. No time window; no prices, channels or additional features are asserted."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+  "source_refs": [
+   "objective:O05"
+  ]
+ },
+ {
+  "id": "fc1aa2b6-660c-5945-9765-a90852fce3c1",
+  "objective": "O06",
+  "stem": "How interested would you be in a fast food outlet offering takeaway and dine-in for meal-break visits, if it opened in this area? Select one.",
+  "purpose": "VALIDATION",
+  "format": "SINGLE_CHOICE",
+  "codes": [
+   "VI",
+   "SI",
+   "NE",
+   "SU",
+   "VU",
+   "CJ",
+   "PNA"
+  ],
+  "applicability": [],
+  "limitations": [
+   "Interest is stated, not observed behaviour. Family segment membership is unverified, so this item cannot by itself attribute interest to families. No price, product or package detail is referenced, so results do not test offer terms."
+  ],
+  "obligation": "OPTIONAL",
+  "measurement_purpose": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+  "source_refs": [
+   "objective:O06"
+  ]
+ }
+]

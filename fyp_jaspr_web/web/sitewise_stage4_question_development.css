@@ -752,6 +752,32 @@
 .s4d .s4d-ar__blockers { border-left: 4px solid #d97706; background: #fffbeb; }
 .s4d .s4d-ar__blockers p { margin: 5px 0 0; font-size: 13px; }
 
+/* Authorization state, stated as a status rather than implied by a disabled
+   control. Four tones only: ready, running, done, held. */
+.s4d .s4d-ar__status {
+  margin: 14px 0; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: #f8fafc; overflow-wrap: anywhere;
+  border-left: 4px solid var(--asw-faint, #5b6b85);
+}
+.s4d .s4d-ar__status strong { display: block; font-size: 13.5px; }
+.s4d .s4d-ar__status p { margin: 5px 0 0; font-size: 13px; }
+.s4d .s4d-ar__status--ready {
+  border-left-color: var(--blue); background: #f5f8ff;
+}
+.s4d .s4d-ar__status--running {
+  border-left-color: #0e7490; background: #ecfeff;
+}
+.s4d .s4d-ar__status--done {
+  border-left-color: #047857; background: #ecfdf5;
+}
+.s4d .s4d-ar__status--held {
+  border-left-color: #d97706; background: #fffbeb;
+}
+.s4d .s4d-ar__expiry {
+  margin: 8px 0 0; font-size: 12.5px; color: #334155;
+  font-variant-numeric: tabular-nums;
+}
+
 .s4d .s4d-ar__stage {
   margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
 }

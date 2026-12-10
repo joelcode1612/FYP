@@ -103,10 +103,15 @@ def test_no_valid_receipts_means_no_progress(monkeypatch):
     monkeypatch.setattr(service, '_ee01', lambda _c, _cid: {'qualified_sessions': None})
     monkeypatch.setattr(service, '_scope_of', lambda _c, _cid: 'CUSTOMER_RESEARCH')
     monkeypatch.setattr(service, '_open_reasons', lambda _c, _cid: {})
-    monkeypatch.setattr(service, '_eligibility_cross_check', lambda _c, _cid: {})
+    monkeypatch.setattr(service, '_eligibility_cross_check', lambda _c, _campaign: {})
+    monkeypatch.setattr(
+        service, '_measurement_inventory',
+        lambda _c, _campaign: {'complete': False, 'released_questions': 0,
+                               'inventoried_questions': 0, 'unmeasured_questions': []},
+    )
     progress = service._progress(
         object(),
-        {'id': 'campaign-1'},
+        {'id': 'campaign-1', 'release_id': 'release-1'},
         {'respondent_target': 3, 'lifecycle_state': 'OPEN'},
     )
     assert progress['eligible_submitted_respondents'] == 0

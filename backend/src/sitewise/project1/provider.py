@@ -259,7 +259,13 @@ class TokenHarbor:
         self.last_execution = {'model_requested': self.model, 'model_returned': None,
             # Populated from prepare_payload before dispatch. Recorded so the
             # governed receipt states the exact output cap used by this call.
-            'max_tokens': None, 'identity_verified': False,
+            'max_tokens': None,
+            # The budget this adapter was actually constructed with. Without it
+            # a receipt says a call failed but not against what, so the same
+            # failure cannot be attributed to a 30 s or a 180 s regime after the
+            # fact. Recorded here rather than at the call site because this is
+            # the only number ``complete`` enforces.
+            'timeout_seconds': self.timeout, 'identity_verified': False,
             'http_status': None, 'usage': None, 'finish_reason': None,
             'provider_reported_cost': None, 'cost_currency': None,
             'schema_validation': 'NOT_VALIDATED', 'dispatched': False, 'dispatch_attempted': False}

@@ -26,10 +26,12 @@ accepted":
 
 ``computation``            a measurement row exists and its stored metadata
                            hash still matches its content
-``scientific_acceptance``  never asserted here; the stored gates say the
-                           A/revision/scientific adapter is unverified
-``report_authorization``   the stored readback status, which is currently
-                           ``REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE``
+``scientific_acceptance``  derived by ``derive_authority`` from the release's
+                           MEASUREMENT authority, the snapshot's integrity and
+                           the presence of a valid substantive response
+``report_authorization``   the same derivation, expressed as the question the
+                           report path asks: may this measurement's findings be
+                           read at all
 
 What is deliberately absent
 ---------------------------
@@ -143,6 +145,71 @@ def evidence_class(scope, origin) -> str:
     return 'UNCLASSIFIED'
 
 
+#: The authority ladder. Each value answers "what may be said about this
+#: measurement", not "was a row written". They are ordered: a later state
+#: requires every earlier condition.
+AUTHORITY_UNVERIFIED = 'AUTHORITY_UNVERIFIED'
+AUTHORITY_SYNTHETIC_TEST_ONLY = 'AUTHORITY_SYNTHETIC_TEST_ONLY'
+AUTHORITY_MEASUREMENT_AUTHORIZED = 'AUTHORITY_MEASUREMENT_AUTHORIZED'
+AUTHORITY_VERIFIED = 'AUTHORITY_VERIFIED'
+
+#: Gaps that are properties of the *design*, not of this run. They travel with
+#: every authorized measurement because no amount of evidence removes them:
+#: invited respondents are not a probability sample, and a descriptive
+#: distribution is not a viability or demand claim.
+DESIGN_GAPS = ('POPULATION_MEMBERSHIP_NOT_VERIFIED', 'MEASUREMENT_CLAIM_UNAUTHORIZED')
+
+
+def derive_authority(*, scope, origin, measurement_authority, counts=None,
+                     measurement_status=None, integrity_ok=True) -> dict:
+    """Derive the measurement's authority from its own evidence.
+
+    This replaces three asserted constants (``authority`` in the snapshot
+    metadata, ``scientific_acceptance`` and ``report_authorization`` in the
+    projection) with one function, so the same snapshot cannot be described two
+    different ways by two readers.
+
+    ``counts`` is ``(Q, S, A, V)`` when the caller already holds them. A reader
+    that must not expose measurement counts -- the metadata projection does not
+    select them -- passes ``measurement_status`` instead, and the presence of a
+    valid substantive response is inferred from the status the measurement
+    itself wrote: ``NOT_SHOWN`` and ``NOT_ESTIMABLE`` both mean ``V = 0``,
+    ``WITHHELD_NOT_AUTHORIZED`` means ``V > 0``.
+
+    A production measurement is ``AUTHORITY_VERIFIED`` only when the release
+    carried a MEASUREMENT authority event (``measurement_authority ==
+    'AUTHORIZED'``), the snapshot's own content still matches its hash, and at
+    least one valid substantive response exists. Nothing weaker is promoted.
+    """
+    if counts is not None:
+        q, s, a, v = (int(x or 0) for x in counts)
+        has_response = v > 0
+    else:
+        q = s = a = v = None
+        has_response = measurement_status not in (None, 'NOT_SHOWN', 'NOT_ESTIMABLE')
+    measured = {'q': q, 's': s, 'a': a, 'v': v}
+
+    if not integrity_ok:
+        return {'authority': AUTHORITY_UNVERIFIED,
+                'gaps': ['SNAPSHOT_INTEGRITY_INVALID'],
+                'reportable': False, 'counts': measured}
+    if origin == 'SYNTHETIC_TEST' or scope == PREVIEW_SCOPE:
+        return {'authority': AUTHORITY_SYNTHETIC_TEST_ONLY,
+                'gaps': ['SYNTHETIC_DATA_NOT_REPORTABLE'],
+                'reportable': False, 'counts': measured}
+    if scope != CUSTOMER_SCOPE or measurement_authority != 'AUTHORIZED':
+        return {'authority': AUTHORITY_UNVERIFIED,
+                'gaps': ['MEASUREMENT_AUTHORITY_MISSING'],
+                'reportable': False, 'counts': measured}
+    if not has_response:
+        return {'authority': AUTHORITY_MEASUREMENT_AUTHORIZED,
+                'gaps': ['NO_VALID_SUBSTANTIVE_RESPONSES', *DESIGN_GAPS],
+                'reportable': False, 'counts': measured}
+    return {'authority': AUTHORITY_VERIFIED,
+            'gaps': list(DESIGN_GAPS),
+            'reportable': True, 'counts': measured}
+
+
 def _project(row) -> dict:
     metadata = row['metadata_json'] or {}
     origin = metadata.get('origin')
@@ -159,6 +226,14 @@ def _project(row) -> dict:
     gates = list(context.get('gates') or [])
     if origin == 'SYNTHETIC_TEST' and 'SYNTHETIC_DATA_NOT_REPORTABLE' not in gates:
         gates.append('SYNTHETIC_DATA_NOT_REPORTABLE')
+
+    # Authority is derived here rather than read from three asserted constants.
+    # The projection deliberately does not select Q/S/A/V, so the status the
+    # measurement wrote stands in for "is there a valid substantive response".
+    derived = derive_authority(
+        scope=row['scope'], origin=origin,
+        measurement_authority=metadata.get('measurement_authority'),
+        measurement_status=row['status'], integrity_ok=integrity_ok)
 
     return {
         'snapshot_id': str(row['snapshot_id']),
@@ -182,13 +257,15 @@ def _project(row) -> dict:
         'cutoff_basis': metadata.get('cutoff_basis'),
         'measurement_status': row['status'],
         'computation': 'COMPUTED' if integrity_ok else 'INTEGRITY_INVALID',
-        'scientific_acceptance': 'NOT_ACCEPTED',
-        'report_authorization': 'NOT_AUTHORIZED',
+        'scientific_acceptance': ('ACCEPTED' if derived['authority'] == AUTHORITY_VERIFIED
+                                  else 'NOT_ACCEPTED'),
+        'report_authorization': ('AUTHORIZED' if derived['reportable']
+                                 else 'NOT_AUTHORIZED'),
         'admission_status': row['admission_status'] or 'NOT_RECORDED',
         'finding_count': len(findings),
-        'authority': context.get('authority') or 'AUTHORITY_UNVERIFIED',
+        'authority': derived['authority'],
         'gates': gates,
-        'scientific_gaps': list(metadata.get('scientific_gaps') or []),
+        'scientific_gaps': derived['gaps'],
         'measurement_values_exposed': False,
     }
 

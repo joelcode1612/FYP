@@ -13,6 +13,7 @@ from uuid import uuid4
 from sqlalchemy import text
 from sitewise.domain.customer_questionnaire import digest
 from sitewise.domain.cq_runtime import CqRefused
+from sitewise.services.ee01_measurement_metadata import derive_authority
 
 
 def plain(value):
@@ -183,20 +184,33 @@ class Ee01Service:
                         'consent_version': m['consent_version'], 'stimulus_hash': digest(expected_stimuli),
                         'qualification_versions': sorted({u['control']['qualification_version'] for u in units if u['control']}),
                         'research_mode': 'DEVELOPER_PREVIEW' if synthetic else 'CUSTOMER_DEMAND_SURVEY', 'rule': rule,
-                        'authority': 'AUTHORITY_UNVERIFIED', 'privacy_policy': 'WITHHOLD_ALL_FINDINGS',
                         'selection': 'LATEST_ATTEMPT' if rule.startswith('CUST03') else 'LATEST_ACCEPTED',
-                        'cutoff_basis': 'COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF',
-                        'scientific_gaps': ['A_DEFINITION_UNRESOLVED', 'REVISION_POLICY_UNVERIFIED', 'MEASUREMENT_CLAIM_UNAUTHORIZED']}
+                        'cutoff_basis': 'COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF'}
+            # Authority is derived from this snapshot's own evidence, never
+            # asserted. ``measurement_authority`` is set below, before the
+            # derivation runs, so the production branch and the synthetic branch
+            # are described by one rule instead of two constants.
+            if production:
+                metadata['measurement_authority'] = 'AUTHORIZED'
+            authority_state = derive_authority(
+                scope='PRODUCTION' if production else 'ISOLATED_TEST',
+                origin='SYNTHETIC_TEST' if synthetic else None,
+                measurement_authority=metadata.get('measurement_authority'),
+                counts=(Q, S, A, V))
+            metadata['authority'] = authority_state['authority']
+            metadata['scientific_gaps'] = authority_state['gaps']
+            metadata['real_reportable'] = authority_state['reportable']
             metadata.update(question_id=q['id'],question_version=q['version'],
                 question_content_hash=digest(q),measurement_specification=q.get('measurement_specification'),
                 transition_design_digest=(release['policy_json'].get('confirmed_pool_transitions') or {}).get('design_digest'))
             if production:
-                metadata.update(measurement_authority='AUTHORIZED',measurement_policy=rule,
+                # The event identity is recorded; the authority verdict was
+                # already derived above and is not restated as a constant here.
+                metadata.update(measurement_policy=rule,
                     measurement_authority_event_id=str(measurement_authority['event_id']),
                     measurement_authority_policy_hash=measurement_authority['policy_hash'],
-                    scientific_gaps=['MEASUREMENT_CLAIM_UNAUTHORIZED','REPORT_ADMISSION_REQUIRED'],
                     qualification='INVITED_CONSENTED_RESPONDENT_NOT_VERIFIED_POPULATION_MEMBERSHIP',
-                    real_reportable=False,report_admission_granted=False)
+                    report_admission_granted=False)
             if q.get('measurement_specification'):
                 # Preserve separately reported codes such as NONE and
                 # PREFER_NOT_TO_SAY without assigning them V-based percentages.
@@ -471,6 +485,21 @@ class Ee01Service:
 
     @staticmethod
     def _store_held_context(c, row):
+        """Record the explanation engine's held context for this snapshot.
+
+        ``authority`` stays ``AUTHORITY_UNVERIFIED`` on purpose. This context is
+        the *explanation* admission artifact, and the explanation engine refuses
+        any other value: ``prepare()`` raises ``EXPLANATION_ADAPTER_UNVERIFIED``
+        and the read service raises ``EXPLANATION_SOURCE_BINDING_INVALID`` for a
+        context that claims an adopted authority, because V1.0 has no disclosure
+        gate for that path.
+
+        The measurement's own authority is derived separately and stored on the
+        snapshot metadata (``derive_authority``). Report access reads that
+        derivation; it does not read this context. Keeping the two apart is what
+        stops a verified measurement from silently changing the governance
+        position of the explanation engine.
+        """
         context = {'snapshot_id': row['id'], 'fingerprint': row['fingerprint'],
                    'assessment_id': row['assessment_id'], 'campaign_id': row['campaign_id'],
                    'source_hash': row['source_hash'], 'rules_hash': row['rules_hash'],

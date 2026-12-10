@@ -868,9 +868,29 @@ class AssessmentService:
         capabilities: dict | None = None,
     ) -> dict:
         if prop is None:
-            prop = self.catalog.get_property(assessment.property_id)
+            # Catalogue decoration is optional to the *record*: a transient
+            # analytics-side failure must not hide a persisted assessment.
+            try:
+                prop = self.catalog.get_property(assessment.property_id)
+            except Exception as exc:  # noqa: BLE001 - optional decoration
+                logger.warning(
+                    'Catalogue decoration unavailable for assessment %s (%s); '
+                    'the record is returned with its property_id only.',
+                    assessment.assessment_id, type(exc).__name__,
+                )
+                prop = None
         if capabilities is None:
-            capabilities = decision_support_capabilities(assessment.property_id, self.session)
+            # An empty map is read by the web client as "not available", which
+            # is the honest fallback when the capability probe itself failed.
+            try:
+                capabilities = decision_support_capabilities(
+                    assessment.property_id, self.session)
+            except Exception as exc:  # noqa: BLE001 - optional probe
+                logger.warning(
+                    'Capability probe unavailable for assessment %s (%s).',
+                    assessment.assessment_id, type(exc).__name__,
+                )
+                capabilities = {}
 
         requirements = None
         if assessment.requirements:
@@ -1088,20 +1108,55 @@ class AssessmentService:
 
     def history_payload(self, user_id: uuid.UUID, limit: int = 50, offset: int = 0) -> dict:
         records = self.repo.list_by_user(user_id, limit=limit, offset=offset)
-        properties = self.catalog.get_properties([r.property_id for r in records])
-        # Model availability is a server-wide property, so probe it once for the
-        # page rather than once per row.
-        capabilities = decision_support_capabilities(
-            records[0].property_id if records else "", self.session
+
+        # Every enrichment below is optional evidence about a record that has
+        # already been read from the owner-scoped table. None of them may turn
+        # a successful history read into a 500: the client renders a missing
+        # property as "Property <id>", absent counts as "-", and unavailable
+        # capabilities as an honest verdict. This is the list-survival rule
+        # that keeps an unrelated store outage from looking like data loss.
+        def _optional(label: str, read, fallback):
+            try:
+                return read()
+            except Exception as exc:  # noqa: BLE001 - optional dependency
+                logger.warning(
+                    'Assessment history %s is unavailable (%s); the records '
+                    'are returned without that decoration.',
+                    label, type(exc).__name__,
+                )
+                return fallback
+
+        properties = _optional(
+            'catalogue properties',
+            lambda: self.catalog.get_properties([r.property_id for r in records]),
+            {},
         )
-        participation = self._participation_counts(
-            [r.assessment_id for r in records]
+        # Model availability is a server-wide property, so probe it once for
+        # the page rather than once per row.
+        capabilities = _optional(
+            'capabilities',
+            lambda: decision_support_capabilities(
+                records[0].property_id if records else "", self.session),
+            {},
+        )
+        participation = _optional(
+            'participation counts',
+            lambda: self._participation_counts([r.assessment_id for r in records]),
+            {},
         )
         # Same idea for the M2 confirmations that decide stage 2: one read for
         # the page, not one per row.
-        self._load_m2_confirmations(user_id, [r.assessment_id for r in records])
+        _optional(
+            'M2 confirmations',
+            lambda: self._load_m2_confirmations(
+                user_id, [r.assessment_id for r in records]),
+            None,
+        )
         # And the same once-per-page read for the evidence behind stages 3-5.
-        self._load_progress(user_id, records)
+        _optional('stage progress', lambda: self._load_progress(user_id, records), None)
+        properties = properties or {}
+        capabilities = capabilities or {}
+        participation = participation or {}
         rows = []
         for r in records:
             row = self.payload(

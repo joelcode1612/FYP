@@ -1,0 +1,125 @@
+[
+ {
+  "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "30765a61-d506-42a3-929d-521f9057a88e",
+   "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ },
+ {
+  "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "ef776b47-94dc-4446-af32-469d149015ad",
+   "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ },
+ {
+  "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "862b3de8-61bf-4b74-9c13-53cff3970b05",
+   "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ },
+ {
+  "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "c43dc5db-3d00-4fa5-a26e-66a9958475b6",
+   "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ },
+ {
+  "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "83aff76f-6e8a-4275-b3e2-c62d4e9616c8",
+   "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ },
+ {
+  "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "967c3293-d29b-40a9-912b-7933a346f919",
+   "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ },
+ {
+  "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+  "decision": "PROPOSE",
+  "status": 200,
+  "body": {
+   "candidate_id": "ebd83afb-e2db-4bff-8021-b1f9e63f0741",
+   "rule_id": "23dde682-ce0d-4be9-b7e9-c282cce70e8c",
+   "status": "ADOPTED",
+   "binding": {
+    "assessment_id": "696d4b6c-f035-4c95-a2b4-d41aecdf5d40",
+    "assessment_revision": 19,
+    "business_context_id": "26e12ebd-acc9-5447-87d5-43c069477680",
+    "objective_id": "O05",
+    "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+    "question_version": "f1dd9c3d7498851a193647151ceb908fd488434b3265c13c3c8bc72dcefe038b"
+   },
+   "test_only": false
+  }
+ },
+ {
+  "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "acceb79a-6bcc-4b61-ac44-dcd2055ed08d",
+   "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ },
+ {
+  "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "status": 200,
+  "body": {
+   "confirmation_event_id": "41f1e8bd-9af3-4172-a63b-c4526ec678bf",
+   "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+   "independent_confirmed": true,
+   "candidate_status": "UNDER_REVIEW",
+   "conditional_rule_created": false,
+   "fielding_authorized": false
+  }
+ }
+]

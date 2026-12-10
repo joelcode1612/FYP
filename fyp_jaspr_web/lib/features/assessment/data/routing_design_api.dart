@@ -253,18 +253,25 @@ class ApiRoutingDesignRepository {
         'cannot be addressed. Re-read the designs before confirming.',
       );
     }
-    if (design.provenance['candidate_status'] == 'CANDIDATE') {
-      await _client.post(
-        '$_base/assessments/$assessmentId/candidates/$id/review',
-        {'receipt': 'Owner reviewed LIVE independent question in Stage 5.'},
-      );
-    }
+    // Review first, unconditionally.
+    //
+    // This used to be gated on `candidate_status == 'CANDIDATE'`. The card
+    // labels a live proposal "LIVE", so the condition never matched, the review
+    // was silently skipped, and `confirm-independent` answered 409
+    // `RD_INDEPENDENCE_CONFIRMATION_NOT_ELIGIBLE` — the design stayed
+    // un-adoptable while the button kept offering the action. The row's own
+    // status is the authority; `begin_review` absorbs a repeat for a row that is
+    // already under review, so no client-side guess is needed.
+    await _client.post(
+      '$_base/assessments/$assessmentId/candidates/$id/review',
+      {'receipt': 'Owner reviewed LIVE independent question in Stage 4.'},
+    );
     await _client.post(
       '$_base/assessments/$assessmentId/candidates/$id/confirm-independent',
       {
         'expected_revision': revision,
         'receipt':
-            'Owner adopted independent-question applicability in Stage 5.',
+            'Owner adopted independent-question applicability in Stage 4.',
         'test_only': false,
       },
     );

@@ -11,6 +11,12 @@ from copy import deepcopy
 from typing import Any
 
 from sitewise.project1.contracts import WorkflowHeld, canonical, digest
+#: The sealed provider model identity. A stored explanation result records the
+#: model it was produced under, and that identity is the constant the store was
+#: written against — not the mutable ``settings.ar_pool_model`` a *new* dispatch
+#: asks for. Comparing against the constant keeps every historical result
+#: verifying while removing the duplicated literal (CP-R00H #17).
+from sitewise.project1.provider import MODEL as SEALED_MODEL
 
 CONTEXT_VERSION = 'EE01-CONTEXT-AWARE/1'
 PROMPT_VERSION = 'EE01-CONTEXT-AWARE-1-CAND'
@@ -120,7 +126,7 @@ def persisted_context_view(result: dict, context: dict) -> dict:
             or set(result.get('validation_rules') or []) != {f'V{i:02}' for i in range(1, 11)}
             or result.get('validation_failures') or result.get('audit_gap')
             or result.get('admitted') is not False
-            or result.get('model_requested') != 'deepseek-v4.1-flash-1017'
+            or result.get('model_requested') != SEALED_MODEL
             or result.get('model_returned') != result.get('model_requested')
             or not result.get('run_id') or not result.get('attempt_no')
             or not result.get('result_id') or not result.get('request_sha256')):
@@ -179,7 +185,7 @@ def persisted_entrepreneur_view(result: dict, context: dict, concept: dict | Non
             or set(result.get('validation_rules') or []) != {f'V{i:02}' for i in range(1, 11)}
             or result.get('validation_failures') or result.get('audit_gap')
             or result.get('admitted') is not False
-            or result.get('model_requested') != 'deepseek-v4.1-flash-1017'
+            or result.get('model_requested') != SEALED_MODEL
             or result.get('model_returned') != result.get('model_requested')
             or not result.get('run_id') or not result.get('attempt_no')
             or not result.get('result_id') or not result.get('request_sha256')):

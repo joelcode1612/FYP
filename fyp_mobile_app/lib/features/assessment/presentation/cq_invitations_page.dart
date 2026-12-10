@@ -37,6 +37,15 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
   bool busy = true;
   bool _refreshing = false;
   Timer? _autoRefresh;
+
+  /// Set when the backend refused this account's session.
+  ///
+  /// A 30-second timer that keeps firing after a sign-out is not a refresh, it
+  /// is an unauthenticated request loop: every tick produced another 401 that
+  /// the page could only report as a message the respondent had already read.
+  /// Polling is therefore suspended on an authentication refusal and re-armed
+  /// by the first load that authenticates again.
+  bool _sessionLost = false;
   String? message;
   List<CqInvitation> invitations = [];
   List<Map<String, dynamic>> developerRuns = [];
@@ -46,10 +55,15 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Future.microtask(_load);
-    // CP08: automatically pick up newly distributed questionnaires while the
-    // list is on screen, so publication does not require a manual pull.
+    _armAutoRefresh();
+  }
+
+  /// CP08: automatically pick up newly distributed questionnaires while the
+  /// list is on screen, so publication does not require a manual pull.
+  void _armAutoRefresh() {
+    _autoRefresh?.cancel();
     _autoRefresh = Timer.periodic(_autoRefreshInterval, (_) {
-      if (mounted && !_refreshing) _load(silent: true);
+      if (mounted && !_refreshing && !_sessionLost) _load(silent: true);
     });
   }
 
@@ -63,8 +77,11 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Returning to the app re-reads immediately instead of waiting for the
-    // next tick, which is when a respondent is most likely to look.
-    if (state == AppLifecycleState.resumed && mounted) _load(silent: true);
+    // next tick, which is when a respondent is most likely to look. It must not
+    // resurrect a loop the sign-out already stopped.
+    if (state == AppLifecycleState.resumed && mounted && !_sessionLost) {
+      _load(silent: true);
+    }
   }
 
   /// Re-read invitations. [silent] is used by pull-to-refresh: the gesture
@@ -110,7 +127,20 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
                 ? 'You have no questionnaires to answer right now.'
                 : null);
       });
+      if (_sessionLost) {
+        // The session is usable again (a fresh sign-in, or a token the transport
+        // managed to refresh). Resume the loop the refusal stopped, so a
+        // respondent who signs back in does not have to leave the page open and
+        // wait for nothing.
+        _sessionLost = false;
+        _armAutoRefresh();
+      }
     } on UnauthorizedFailure catch (e) {
+      // No authenticated session: stop asking. The message stays on screen and
+      // a manual pull-to-refresh still works, so recovery does not depend on a
+      // timer that would only repeat the same refusal.
+      _sessionLost = true;
+      _autoRefresh?.cancel();
       if (mounted) {
         setState(() => message = e.userMessage);
       }
@@ -131,15 +161,23 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage>
       _refreshing = false;
       if (mounted) setState(() => busy = false);
     }
-    // Separate optional capability. An ordinary account has no granted runs;
-    // failure here never changes participation or its existing hold message.
-    try {
-      final runs = await ApiSyntheticInspectionRepository(
-        ServiceLocator.apiClient,
-      ).runs();
-      if (mounted) setState(() => developerRuns = runs);
-    } catch (_) {
-      if (mounted) setState(() => developerRuns = []);
+    // Separate optional capability, and a developer-only endpoint. An ordinary
+    // account must not call it at all. The previous code fetched it
+    // unconditionally and only hid the *result* behind `CqDevelopmentAccess`,
+    // so every ordinary session issued one request per load and per 30-second
+    // refresh: 401 with no lab bearer, 404 SYNTHETIC_PREVIEW_DISABLED when
+    // authenticated. The gate belongs on the request, not on the rendering.
+    if (CqDevelopmentAccess.enabled) {
+      try {
+        final runs = await ApiSyntheticInspectionRepository(
+          ServiceLocator.apiClient,
+        ).runs();
+        if (mounted) setState(() => developerRuns = runs);
+      } catch (_) {
+        if (mounted) setState(() => developerRuns = []);
+      }
+    } else if (developerRuns.isNotEmpty && mounted) {
+      setState(() => developerRuns = []);
     }
   }
 

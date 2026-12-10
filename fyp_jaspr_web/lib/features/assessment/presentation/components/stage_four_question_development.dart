@@ -35,16 +35,17 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/qg_recovery_policy.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/routing_disposition_readiness.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_section_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_adaptive_routing_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
-import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage4_adaptive_routing_panel.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage4_section_status_chip.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_preparation_panel_v2.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage4_recovery_shortfall_dialog.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/dashboard_kit.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
@@ -103,13 +104,14 @@ class StageFourQuestionDevelopment extends StatefulComponent {
 class _StageFourQuestionDevelopmentState
     extends State<StageFourQuestionDevelopment>
     with AssessmentChangeSync<StageFourQuestionDevelopment> {
-  /// The stable campaign outcome already offered to the owner.
+  /// The single authority over the recovery popup.
   ///
-  /// This is local UI acknowledgement, not a completion claim: it prevents a
-  /// rebuild or a readiness refresh from reopening the same popup. A new
-  /// campaign has a different identity and is offered once on its own merits.
-  String? _handledRecoveryOutcome;
-  bool _recoveryPopupOpen = false;
+  /// CP-B08B: one popup, one acknowledgement, one retry. The gate owns both
+  /// facts (is it warranted, has this outcome been answered) so no second
+  /// surface can track the same state and disagree. It is not a completion
+  /// claim: a new campaign has a different identity and is offered on its own
+  /// merits.
+  final QgRecoveryPopupGate _recoveryGate = QgRecoveryPopupGate();
 
   Stage4DevelopmentNotifier get _notifier =>
       context.read(stage4DevelopmentProvider.notifier);
@@ -135,8 +137,7 @@ class _StageFourQuestionDevelopmentState
     if (oldComponent.marketplaceAssessmentId !=
         component.marketplaceAssessmentId) {
       attachChangeSyncTo(component.marketplaceAssessmentId);
-      _handledRecoveryOutcome = null;
-      _recoveryPopupOpen = false;
+      _recoveryGate.reset();
       Future.microtask(() => _notifier.bind(component.marketplaceAssessmentId));
     }
   }
@@ -206,7 +207,7 @@ class _StageFourQuestionDevelopmentState
       _mainPanel(state, routing),
       _rail(state, routing),
     ]);
-    if (!_recoveryPopupOpen) return div(classes: 's4d', [layout]);
+    if (!_recoveryGate.isOpen) return div(classes: 's4d', [layout]);
     return div(classes: 's4d', [layout, _recoveryDialog(state)]);
   }
 
@@ -217,25 +218,30 @@ class _StageFourQuestionDevelopmentState
   /// fingerprint contract is introduced, and an ordinary rebuild cannot reopen
   /// a notice the owner has already answered.
   void _scheduleRecoveryPopup(Stage4DevelopmentState state) {
-    if (_recoveryPopupOpen) return;
-    if (!_shouldAutoOpenRecovery(state)) return;
-    final identity = _recoveryOutcomeIdentity(state);
-    if (identity.isEmpty || identity == _handledRecoveryOutcome) return;
-    _handledRecoveryOutcome = identity;
+    final opened = _recoveryGate.offer(
+      identity: _recoveryOutcomeIdentity(state),
+      hasBlockingUnknownDispatches: state.hasBlockingUnknownDispatches,
+      canStartRecovery: _canStartRecovery(state),
+      report: state.recovery,
+      eligible: _recoveryEligibleQuantity(state),
+    );
+    if (!opened) return;
     Future.microtask(() {
       if (!mounted) return;
-      setState(() => _recoveryPopupOpen = true);
+      setState(() {});
     });
   }
 
   void _openRecoveryPopup() {
     if (!mounted) return;
-    setState(() => _recoveryPopupOpen = true);
+    if (!_recoveryGate.openByRequest()) return;
+    setState(() {});
   }
 
   void _closeRecoveryPopup() {
-    if (!mounted || !_recoveryPopupOpen) return;
-    setState(() => _recoveryPopupOpen = false);
+    if (!mounted || !_recoveryGate.isOpen) return;
+    _recoveryGate.close();
+    setState(() {});
   }
 
   Future<void> _retryRecovery() async {
@@ -513,21 +519,40 @@ class _StageFourQuestionDevelopmentState
     ]);
   }
 
-  /// The server has answered the current preparation pass with a usable pool.
+  /// The server has answered the current preparation pass with a usable pool,
+  /// and that pool can carry an Adaptive Design.
   ///
   /// This is deliberately not the same as `confirmed`: an owner must still be
   /// able to see the saved questions and record intended answers before the
   /// confirmed-pool readback can exist. It is also not a completion claim —
   /// the Continue control and Stage 5 remain gated by the server's own
   /// readiness verdict.
-  bool _designValidated(Stage4DevelopmentState state) {
-    final remaining =
-        state.generationScope?.outstanding ?? state.recovery?.remaining ?? 0;
-    return state.questionsRead &&
-        state.questions.isNotEmpty &&
-        !state.generationFailed &&
-        remaining == 0;
-  }
+  ///
+  /// CP17.3: this is deliberately **not** a generation-yield test. It used to
+  /// require `remaining == 0`, which turned a historical shortfall into a
+  /// permanent block: with 6 of 7 questions saved the outstanding count never
+  /// reached zero, so Sections 2 and 3 rendered "Waiting — question generation
+  /// incomplete" for ever and the owner could not design routing over the six
+  /// questions already confirmed. A completed assessment in this project
+  /// reached Adaptive Design, EGD-CS and publication with nine confirmed
+  /// questions out of ten requested, which is the behaviour this must allow.
+  ///
+  /// Three different authorities are kept apart:
+  /// * **generation yield** — reported by the preparation surface and by the
+  ///   retry action, and it gates nothing downstream;
+  /// * **pool confirmation** — `state.confirmed`, checked by both section
+  ///   indicators and enforced by the backend;
+  /// * **measurement validity and execution readiness** — the server's own
+  ///   verdicts, read by Section 2 and Section 3.
+  ///
+  /// Dropping the term weakens nothing. An unconfirmed pool still reports
+  /// "confirm the question pool", and the backend still refuses a consent or a
+  /// dispatch whose confirmed pool is empty, stale or over the 15-question
+  /// maximum.
+  bool _designValidated(Stage4DevelopmentState state) =>
+      state.questionsRead &&
+      state.questions.isNotEmpty &&
+      !state.generationFailed;
 
   AdaptivePreparationViewV2 _preparationView(Stage4DevelopmentState state) {
     if (state.loading) return AdaptivePreparationViewV2.busy;
@@ -777,11 +802,34 @@ class _StageFourQuestionDevelopmentState
     final remaining = scope?.outstanding ?? report?.remaining ?? 0;
     final eligible = scope?.eligible ?? _recoveryEligibleQuantity(state);
     if (remaining > 0) {
-      final retryLabel = scope != null
-          ? 'Retry $eligible eligible missing question'
-                '${eligible == 1 ? '' : 's'}'
-          : 'Retry $remaining missing question'
-                '${remaining == 1 ? '' : 's'}';
+      // One source of truth for "can a retry be offered": the label is null
+      // exactly when no remaining slot is eligible, so the button and the
+      // explanation can never disagree about whether the action exists.
+      final retryLabel = qgRetryActionLabel(eligible, scopeBacked: scope != null);
+      // "Retry 0" is not an action. When no remaining slot is eligible, the
+      // honest surface states why and offers a refresh; a Retry button here
+      // opened a dialog whose only action could not dispatch.
+      if (retryLabel == null) {
+        return [
+          div(classes: 's4d-dash__primary', [
+            p([
+              Component.text(
+                'Question generation is incomplete. '
+                '${scope?.persistedUnique ?? report?.persisted ?? 0} of '
+                '${scope?.originalRequested ?? report?.requested ?? 0} '
+                'questions saved; $remaining remain unresolved. No remaining '
+                'question is currently eligible for retry. '
+                '${_notifier.retryBlockReason(state)}',
+              ),
+            ]),
+            button(
+              attributes: const {'type': 'button'},
+              events: events(onClick: _notifier.load),
+              [Component.text('Re-check generation state')],
+            ),
+          ]),
+        ];
+      }
       return [
         div(classes: 's4d-dash__primary', [
           p([
@@ -1082,217 +1130,6 @@ class _StageFourQuestionDevelopmentState
     _ => '$count questions',
   };
 
-  /// One integrated Question Generation surface.
-  ///
-  /// Counts, percentage, activity and the next action all come from the same
-  /// authoritative campaign report. A stored batch is a result, not a lock:
-  /// the server owns the pass ceiling, consent and budget.
-  // Retained for diagnostic fixtures and the recovery dialog. V2 no longer
-  // renders this card in the normal Stage 4 interface.
-  // ignore: unused_element
-  Component _generationPanel(Stage4DevelopmentState state) {
-    final locked =
-        state.generating || state.consentBusy || state.consentRequired != null;
-    final counts = _generationCounts(state);
-    final report = state.recovery;
-    final badge = report == null
-        ? state.generating
-              ? ('Running', 'is-running')
-              : ('Not started', 'is-neutral')
-        : switch (report.outcome) {
-            'COMPLETE' => ('Complete', 'is-complete'),
-            'PARTIAL' => ('Partial', 'is-partial'),
-            'NONE' => ('No questions saved', 'is-none'),
-            _ => ('Awaiting status', 'is-neutral'),
-          };
-    final percent = counts.percent ?? 0;
-    return div(classes: 'subpanel s4d-gen', [
-      div(classes: 'section-title', [
-        h3([Component.text('Question Generation')]),
-        span(classes: 's4d-gen__badge ${badge.$2}', [Component.text(badge.$1)]),
-      ]),
-      p(classes: 'hint', [
-        Component.text(
-          'Review the campaign result before starting another request. '
-          'Generated questions still need your review and confirmation.',
-        ),
-      ]),
-      div(classes: 's4d-gen__metrics', [
-        _generationMetric('Requested', '${counts.requested}'),
-        _generationMetric('Generated', '${counts.generated}'),
-        _generationMetric('Remaining', '${counts.remaining}'),
-      ]),
-      div(classes: 's4d-gen__progress', [
-        div(classes: 's4d-gen__progress-copy', [
-          span([
-            Component.text(
-              counts.requested == 0
-                  ? 'No generation requested yet'
-                  : '${counts.generated} of ${counts.requested} '
-                        'question${counts.requested == 1 ? '' : 's'} generated',
-            ),
-          ]),
-          strong([Component.text(counts.percent == null ? '—' : '$percent%')]),
-        ]),
-        div(
-          classes: 'meter s4d-gen__meter',
-          attributes: {
-            'role': 'progressbar',
-            'aria-label': 'Question generation yield',
-            'aria-valuemin': '0',
-            'aria-valuemax': '100',
-            'aria-valuenow': '$percent',
-            'aria-valuetext': counts.percent == null
-                ? 'Generation percentage is not available yet'
-                : '$percent percent of requested questions generated',
-          },
-          [
-            span(attributes: {'style': 'width: $percent%'}, const []),
-          ],
-        ),
-      ]),
-      if (state.priorRecovery != null &&
-          state.recovery != null &&
-          state.recovery!.requested < state.priorRecovery!.requested &&
-          state.priorCampaignId != state.batch?.campaignId)
-        p(classes: 'hint s4d-gen__scope-note', [
-          Component.text(
-            'Original campaign: ${state.priorRecovery!.requested} requested, '
-            '${state.priorRecovery!.persisted} saved, '
-            '${state.priorRecovery!.remaining} missing. Manual recovery: '
-            '${state.recovery!.requested} requested, '
-            '${state.recovery!.persisted} saved.',
-          ),
-        ]),
-      div(
-        classes: 's4d-gen__activities',
-        attributes: const {'role': 'list'},
-        [
-          for (final activity in _generationActivities(state))
-            div(
-              classes: [
-                's4d-gen__activity',
-                's4d-gen__activity--${activity.tone}',
-                if (activity.active) 's4d-gen__activity--active',
-              ].join(' '),
-              attributes: const {'role': 'listitem'},
-              [
-                span(classes: 's4d-gen__activity-dot', const []),
-                span(classes: 's4d-gen__activity-label', [
-                  Component.text(activity.label),
-                ]),
-                span(classes: 's4d-gen__activity-state', [
-                  Component.text(activity.status),
-                ]),
-                if (activity.active)
-                  loadingState(
-                    _activeRoundDetail(state),
-                    mode: LoadingMode.inline,
-                    classes: 's4d-gen__activity-loading',
-                  ),
-              ],
-            ),
-        ],
-      ),
-      if (report != null && report.maximumRecoveryRounds == 0)
-        p(classes: 'hint', [
-          Component.text(
-            'No automatic recovery was authorized for this campaign.',
-          ),
-        ]),
-      if (state.consentBusy)
-        loadingState(
-          'Preparing the execution authorization…',
-          detail: 'No request has been dispatched by this step.',
-          classes: 's4d-loading',
-        ),
-      label(
-        attributes: const {'for': 's4d-quantity'},
-        [Component.text('Number of new questions')],
-      ),
-      div(classes: 'count-row', [
-        button(
-          attributes: {
-            'type': 'button',
-            'aria-label': 'Decrease quantity',
-            if (locked || state.quantity <= kStage4GenerationRequestMinimum)
-              'disabled': 'true',
-          },
-          events: events(
-            onClick: () => _notifier.setQuantity(state.quantity - 1),
-          ),
-          [Component.text('−')],
-        ),
-        input(
-          classes: 's4d-quantity',
-          attributes: {
-            'id': 's4d-quantity',
-            'type': 'number',
-            'min': '$kStage4GenerationRequestMinimum',
-            'max': '$kStage4GenerationRequestMaximum',
-            'step': '1',
-            'value': '${state.quantity}',
-            'aria-label': 'Number of new questions',
-            if (locked) 'disabled': 'true',
-          },
-          events: events<String>(
-            onInput: (value) {
-              final parsed = int.tryParse(value.trim());
-              if (parsed != null) _notifier.setQuantity(parsed);
-            },
-          ),
-        ),
-        button(
-          attributes: {
-            'type': 'button',
-            'aria-label': 'Increase quantity',
-            if (locked || state.quantity >= kStage4GenerationRequestMaximum)
-              'disabled': 'true',
-          },
-          events: events(
-            onClick: () => _notifier.setQuantity(state.quantity + 1),
-          ),
-          [Component.text('+')],
-        ),
-        span(classes: 'muted', [
-          Component.text('New candidates requested in this generation'),
-        ]),
-      ]),
-      p(classes: 'hint', [
-        Component.text(
-          'Requests are limited to $kStage4GenerationRequestMinimum–'
-          '$kStage4GenerationRequestMaximum questions. The number generated '
-          'may be lower than requested.',
-        ),
-      ]),
-      p(classes: 'hint s4d-pool-maximum', [
-        Component.text(
-          'Maximum final questionnaire size: '
-          '$kStage4ConfirmedQuestionnaireMaximum questions.',
-        ),
-      ]),
-      if (report != null && counts.remaining > 0 && !state.generating)
-        _shortfallNotice(state, counts),
-      _generationPrimaryAction(state),
-      if (state.generationMessage != null)
-        p(
-          classes: 'status-text${state.generationFailed ? ' error' : ''}',
-          attributes: const {'role': 'status'},
-          [
-            Component.text(
-              state.generationMessage!.length > 180
-                  ? "${state.generationMessage!.substring(0, 180)}…"
-                  : state.generationMessage!,
-            ),
-          ],
-        ),
-      if (state.consentRequired != null)
-        _consentPanel(state, state.consentRequired!),
-      if (state.consentError != null && state.consentRequired == null)
-        p(classes: 'status-text error', [Component.text(state.consentError!)]),
-    ]);
-  }
-
   ({int requested, int generated, int remaining, int? percent})
   _generationCounts(Stage4DevelopmentState state) {
     // The cumulative scope is the only account that does not reset when a
@@ -1330,248 +1167,6 @@ class _StageFourQuestionDevelopmentState
     );
   }
 
-  Component _generationMetric(String label, String value) =>
-      div(classes: 's4d-gen__metric', [
-        strong([Component.text(value)]),
-        span([Component.text(label)]),
-      ]);
-
-  /// One campaign-round row.
-  ///
-  /// The global `generating` flag is never used here as evidence about a
-  /// round. Only [Stage4ActiveExecution] names the one activity that may be
-  /// running; every other row is judged from its own server round record.
-  ({String label, String status, String tone, bool active}) _generationActivity(
-    String label,
-    int round,
-    Stage4DevelopmentState state,
-  ) {
-    final report = state.recovery;
-    final active = state.activeExecution;
-    final activeRound = switch (active?.kind) {
-      Stage4ExecutionKind.initial => 0,
-      Stage4ExecutionKind.automaticRecovery => active?.round,
-      _ => null,
-    };
-    final isActive = activeRound == round;
-    final ran =
-        report?.rounds.where((r) => r.round == round).toList() ?? const [];
-    final QgGenerationRound? entry = ran.isEmpty ? null : ran.last;
-
-    // A round record alone is not success. Terminal evidence is a stop reason,
-    // classified verdicts/outcomes, or a server-reported zero shortfall.
-    final hasTerminalEvidence =
-        entry != null &&
-        (entry.stoppedBecause != null ||
-            entry.verdicts.isNotEmpty ||
-            entry.outcomeCounts.isNotEmpty ||
-            (report?.remaining ?? 0) == 0);
-    if (isActive && state.generating && !hasTerminalEvidence) {
-      return (label: label, status: 'Processing', tone: 'blue', active: true);
-    }
-    // A partially written in-flight round may have a record but no verdict yet.
-    // It is still the one active row, not evidence that it finished.
-    if (isActive &&
-        state.generating &&
-        entry != null &&
-        entry.stoppedBecause == null &&
-        entry.verdicts.isEmpty &&
-        entry.outcomeCounts.isEmpty) {
-      return (label: label, status: 'Processing', tone: 'blue', active: true);
-    }
-
-    if (entry != null) {
-      final stopReason = entry.stoppedBecause;
-      final recoverable = entry.verdicts.any((v) => v.recoverable);
-      final remaining = report?.remaining ?? 0;
-      if (stopReason == 'TARGET_MET' ||
-          (remaining == 0 &&
-              (entry.persisted > 0 || report?.outcome == 'COMPLETE'))) {
-        return (label: label, status: 'Completed', tone: 'blue', active: false);
-      }
-      if (stopReason == 'UNRESOLVED_EXECUTION') {
-        // An initial round that saved something but stopped on unknown provider
-        // outcomes has a terminal *partial* result, not a pending status. Any
-        // later round with this stop reason was blocked before dispatch.
-        if (round == 0 && entry.persisted > 0 && (report?.remaining ?? 0) > 0) {
-          return (label: label, status: 'Partial', tone: 'warn', active: false);
-        }
-        return (
-          label: label,
-          status: round == 0 ? 'Failed' : 'Blocked',
-          tone: 'warn',
-          active: false,
-        );
-      }
-      if (stopReason == 'AUTHORIZATION_REFUSED' ||
-          stopReason == 'RECOVERY_PLAN_REFUSED' ||
-          recoverable && remaining > 0) {
-        return (
-          label: label,
-          status: recoverable && remaining > 0 ? 'Action required' : 'Failed',
-          tone: 'warn',
-          active: false,
-        );
-      }
-      if (stopReason == 'RECOVERY_ROUND_LIMIT' ||
-          stopReason == 'NO_RECOVERABLE_FAILURE' ||
-          stopReason == 'NO_MEASUREMENT_CAPACITY' ||
-          stopReason == 'EXECUTION_BUDGET_EXHAUSTED' ||
-          stopReason == 'TOKEN_BUDGET_EXHAUSTED' ||
-          entry.dispatched == 0 && entry.held > 0) {
-        return (label: label, status: 'Blocked', tone: 'warn', active: false);
-      }
-      if (remaining > 0 && recoverable) {
-        return (
-          label: label,
-          status: 'Action required',
-          tone: 'warn',
-          active: false,
-        );
-      }
-      if (remaining > 0) {
-        return (label: label, status: 'Failed', tone: 'warn', active: false);
-      }
-      return (label: label, status: 'Completed', tone: 'blue', active: false);
-    }
-
-    if (isActive && state.generating) {
-      return (label: label, status: 'Processing', tone: 'blue', active: true);
-    }
-    if (round == 0 && state.batch != null && report == null) {
-      final produced =
-          state.batch!.completed > 0 || state.batch!.questionsReturned > 0;
-      return (
-        label: label,
-        status: produced ? 'Completed' : 'Failed',
-        tone: produced ? 'blue' : 'warn',
-        active: false,
-      );
-    }
-    if (report == null) {
-      return (
-        label: label,
-        status: 'Not started',
-        tone: 'neutral',
-        active: false,
-      );
-    }
-    final priorStops =
-        report.rounds
-            .where(
-              (entry) => entry.round < round && entry.stoppedBecause != null,
-            )
-            .toList()
-          ..sort((newer, older) => older.round.compareTo(newer.round));
-    final stoppedBeforeThisRound = priorStops.isNotEmpty;
-    final blockingStop =
-        stoppedBeforeThisRound &&
-        priorStops.first.stoppedBecause == 'UNRESOLVED_EXECUTION';
-    if (blockingStop) {
-      // Round 1 was prevented by the unresolved initial outcomes; later rounds
-      // were never entered at all. Neither is a completed recovery success.
-      return (
-        label: label,
-        status: round <= 1 ? 'Blocked' : 'Not executed',
-        tone: round <= 1 ? 'warn' : 'neutral',
-        active: false,
-      );
-    }
-    if (round > report.maximumRecoveryRounds ||
-        stoppedBeforeThisRound ||
-        report.outcome == 'COMPLETE' ||
-        report.remaining == 0) {
-      // A round the campaign never entered is not a completed round. It is
-      // unnecessary because the server stopped earlier or the request was met.
-      return (
-        label: label,
-        status: 'Not required',
-        tone: 'neutral',
-        active: false,
-      );
-    }
-    if (report.exhausted) {
-      return (label: label, status: 'Blocked', tone: 'warn', active: false);
-    }
-    return (
-      label: label,
-      status: 'Not started',
-      tone: 'neutral',
-      active: false,
-    );
-  }
-
-  /// A manual retry is a new authorized execution, so it gets its own row.
-  /// The original campaign's rows keep their terminal states.
-  ({String label, String status, String tone, bool active})
-  _manualRecoveryActivity(Stage4DevelopmentState state) {
-    const label = 'Manual recovery';
-    final active = state.activeExecution;
-    if (active != null && active.isManual) {
-      if (state.generating) {
-        return (label: label, status: 'Processing', tone: 'blue', active: true);
-      }
-      return (
-        label: label,
-        status: 'Checking status',
-        tone: 'neutral',
-        active: false,
-      );
-    }
-    final previous = state.priorRecovery;
-    if (previous == null) {
-      return (
-        label: label,
-        status: 'Not started',
-        tone: 'neutral',
-        active: false,
-      );
-    }
-    final current = state.recovery;
-    final scope = state.generationScope;
-    if (current == null && scope == null) {
-      return (
-        label: label,
-        status: 'No result recorded',
-        tone: 'warn',
-        active: false,
-      );
-    }
-    final outstanding = scope?.outstanding ?? current?.remaining ?? 0;
-    if (outstanding > 0) {
-      return (
-        label: label,
-        status: 'Action required',
-        tone: 'warn',
-        active: false,
-      );
-    }
-    final saved = scope?.persistedUnique ?? current?.persisted ?? 0;
-    if (saved <= previous.persisted) {
-      return (
-        label: label,
-        status: 'No questions saved',
-        tone: 'warn',
-        active: false,
-      );
-    }
-    return (label: label, status: 'Completed', tone: 'blue', active: false);
-  }
-
-  List<({String label, String status, String tone, bool active})>
-  _generationActivities(Stage4DevelopmentState state) {
-    final rows = [
-      _generationActivity('Initial generation', 0, state),
-      _generationActivity('Automatic recovery — Round 1', 1, state),
-      _generationActivity('Automatic recovery — Round 2', 2, state),
-    ];
-    if (state.activeExecution?.isManual == true ||
-        state.priorRecovery != null) {
-      rows.add(_manualRecoveryActivity(state));
-    }
-    return rows;
-  }
-
   String _activeRoundDetail(Stage4DevelopmentState state) {
     final active = state.activeExecution;
     if (active?.isManual == true) {
@@ -1587,221 +1182,27 @@ class _StageFourQuestionDevelopmentState
         : 'The initial generation round is running.';
   }
 
-  Component _shortfallNotice(
-    Stage4DevelopmentState state,
-    ({int requested, int generated, int remaining, int? percent}) counts,
-  ) {
-    final report = state.recovery!;
-    final eligible = _recoveryEligibleQuantity(state);
-    final canRetry = eligible > 0 && _canStartRecovery(state);
-    final savedSentence = counts.generated == 0
-        ? 'No generated questions are saved.'
-        : 'Your ${counts.generated} generated '
-              'question${counts.generated == 1 ? ' is' : 's are'} saved.';
-    final blocked = canRetry ? '' : _recoveryBlockReason(state);
-    return div(
-      classes: 's4d-gen__notice',
-      attributes: const {'role': 'status'},
-      [
-        strong([
-          Component.text(
-            '${counts.remaining} question${counts.remaining == 1 ? '' : 's'} '
-            'still missing',
-          ),
-        ]),
-        p([
-          Component.text(
-            'Automatic recovery has ended. $savedSentence Choose how you would '
-            'like to continue.',
-          ),
-        ]),
-        p(classes: 's4d-gen__notice-outcome', [
-          Component.text(_outcomeSentence(report)),
-        ]),
-        if (blocked.isNotEmpty)
-          p(classes: 's4d-gen__notice-reason', [Component.text(blocked)]),
-        if (report.failureCategories.isNotEmpty)
-          details(classes: 's4d-gen__notice-details', [
-            summary([Component.text('Why these questions are missing')]),
-            for (final entry in report.failureCategories.entries)
-              div(classes: 's4d-report__failure', [
-                span(classes: 's4d-report__failure-label', [
-                  Component.text(
-                    '${_failureLabel(entry.key, report)} '
-                    '(${entry.value} slot${entry.value == 1 ? '' : 's'})',
-                  ),
-                ]),
-                ?_failureReason(entry.key, report),
-              ]),
-          ]),
-      ],
-    );
-  }
-
-  Component _generationPrimaryAction(Stage4DevelopmentState state) {
-    if (state.generating) {
-      return button(
-        classes: 'primary full',
-        attributes: const {'type': 'button', 'disabled': 'true'},
-        [Component.text('Generating…')],
-      );
-    }
-    if (state.consentBusy) {
-      return button(
-        classes: 'primary full',
-        attributes: const {'type': 'button', 'disabled': 'true'},
-        [Component.text('Preparing authorization…')],
-      );
-    }
-    if (state.consentRequired != null) {
-      return button(
-        classes: 'primary full',
-        attributes: const {'type': 'button', 'disabled': 'true'},
-        [Component.text('Awaiting your authorization…')],
-      );
-    }
-    final report = state.recovery;
-    if (report != null && report.remaining > 0) {
-      if (_canStartRecovery(state) && _recoveryEligibleQuantity(state) > 0) {
-        return button(
-          classes: 'primary full',
-          attributes: const {'type': 'button'},
-          events: events(onClick: _openRecoveryPopup),
-          [Component.text('Resolve generation shortfall')],
-        );
-      }
-      return a(
-        href: '#s4d-generated-questions',
-        classes: 'primary full s4d-gen__review-link',
-        [Component.text('Review generated questions')],
-      );
-    }
-    final ready = state.selectedObjectiveIds.isNotEmpty;
-    return button(
-      classes: 'primary full',
-      attributes: {
-        'type': 'button',
-        if (!ready) ...{
-          'disabled': 'true',
-          'title': 'Tick at least one research objective to generate for.',
-        },
-      },
-      events: events(onClick: _notifier.generate),
-      [Component.text('Generate questions')],
-    );
-  }
-
   /// How many outstanding measurement slots the server allows for a retry.
   ///
   /// A slot is objective + purpose + ordinal. The cumulative scope is the
   /// authority; the campaign-verdict calculation is only a fallback for older
-  /// servers that do not emit that scope.
-  int _recoveryEligibleQuantity(Stage4DevelopmentState state) {
-    final scope = state.generationScope;
-    if (scope != null) return scope.eligible;
-    final report = state.recovery;
-    if (report == null) return 0;
-    final ids = <String>[];
-    for (final round in report.rounds.reversed) {
-      for (final verdict in round.verdicts) {
-        final id = verdict.objectiveId.trim();
-        if (verdict.recoverable && id.isNotEmpty && !ids.contains(id)) {
-          ids.add(id);
-        }
-      }
-    }
-    return ids.isEmpty
-        ? 0
-        : (report.remaining < ids.length ? report.remaining : ids.length);
-  }
+  /// servers that do not emit that scope. The rule itself lives in
+  /// `qg_recovery_policy.dart` so it can be exercised without a browser.
+  int _recoveryEligibleQuantity(Stage4DevelopmentState state) =>
+      qgRecoveryEligibleQuantity(
+        scope: state.generationScope,
+        report: state.recovery,
+      );
 
   bool _canStartRecovery(Stage4DevelopmentState state) =>
       !state.generating && !state.consentBusy && state.consentRequired == null;
 
-  String _recoveryBlockReason(Stage4DevelopmentState state) {
-    final outstanding =
-        state.generationScope?.outstanding ?? state.recovery?.remaining ?? 0;
-    if (outstanding <= 0 || _recoveryEligibleQuantity(state) > 0) return '';
-    final scope = state.generationScope;
-    if (scope != null) {
-      final parts = <String>[
-        if (scope.unknown > 0) '${scope.unknown} need reconciliation',
-        if (scope.terminal > 0) '${scope.terminal} are terminal',
-        if (scope.blocked - scope.terminal > 0)
-          '${scope.blocked - scope.terminal} are otherwise blocked',
-      ];
-      final slotReasons = <String>{
-        for (final slot in scope.outstandingSlots)
-          if ((slot.reason ?? slot.label ?? '').trim().isNotEmpty)
-            '${slot.key}: ${(slot.reason ?? slot.label)!.trim()}',
-      };
-      if (slotReasons.isNotEmpty) parts.add(slotReasons.join('; '));
-      return parts.isEmpty
-          ? 'The server reports $outstanding unresolved slots but no eligible '
-                'scope for another request.'
-          : 'The remaining slots cannot be retried: ${parts.join('; ')}.';
-    }
-    final report = state.recovery;
-    if (report == null) {
-      return 'The server reported no eligible remaining scope.';
-    }
-    final reasons = <String>{};
-    for (final round in report.rounds.reversed) {
-      for (final verdict in round.verdicts) {
-        if (verdict.recoverable) continue;
-        final text = verdict.reason?.trim().isNotEmpty == true
-            ? verdict.reason!.trim()
-            : verdict.label.trim();
-        if (text.isNotEmpty) reasons.add(text);
-      }
-    }
-    if (reasons.isEmpty) {
-      for (final entry in report.failureCategories.entries) {
-        reasons.add(_failureLabel(entry.key, report));
-      }
-    }
-    if (reasons.isEmpty) {
-      return 'The server reports $outstanding remaining '
-          'question${outstanding == 1 ? '' : 's'} but no eligible scope '
-          'for another request.';
-    }
-    return 'The remaining questions cannot be retried under the current '
-        'recovery rules: ${reasons.join('; ')}.';
-  }
-
-  String _recoveryOutcomeIdentity(Stage4DevelopmentState state) {
-    // An unconfirmed dispatch is its own decision, identified by the exact set
-    // of ids the server named: a different set is a different decision and must
-    // be shown again rather than inheriting the previous answer.
-    final blocking = state.blockingUnknownDispatchIds;
-    if (blocking.isNotEmpty) return 'unconfirmed|${blocking.join(',')}';
-    final report = state.recovery;
-    if (report == null) return '';
-    final categories = report.failureCategories.entries
-        .map((entry) => '${entry.key}=${entry.value}')
-        .join(',');
-    return [
-      state.batch?.campaignId ?? '',
-      '${report.requested}',
-      '${report.persisted}',
-      '${report.remaining}',
-      report.outcome,
-      '${report.recoveryRoundsUsed}',
-      '${report.maximumRecoveryRounds}',
-      categories,
-    ].join('|');
-  }
-
-  bool _shouldAutoOpenRecovery(Stage4DevelopmentState state) {
-    // The hold is not a shortfall: nothing can be retried until the owner
-    // answers it, so the dialog opens on its own rather than waiting to be
-    // found.
-    if (state.hasBlockingUnknownDispatches) return true;
-    final report = state.recovery;
-    if (report == null || report.remaining <= 0) return false;
-    if (_recoveryEligibleQuantity(state) <= 0) return false;
-    return _canStartRecovery(state);
-  }
+  String _recoveryOutcomeIdentity(Stage4DevelopmentState state) =>
+      qgRecoveryOutcomeIdentity(
+        blockingUnknownDispatchIds: state.blockingUnknownDispatchIds,
+        campaignId: state.batch?.campaignId ?? '',
+        report: state.recovery,
+      );
 
   /// The owner's decision about dispatches whose outcome never arrived.
   ///
@@ -1961,161 +1362,26 @@ class _StageFourQuestionDevelopmentState
     final generated = counts.generated;
     final outstanding = counts.remaining;
     final requested = counts.requested;
-    final ineligible = outstanding - eligible;
-    final savedSentence = generated == 0
-        ? 'No generated questions are saved. Retrying will only target the '
-              'remaining eligible questions.'
-        : 'Your $generated saved question${generated == 1 ? '' : 's'} will be '
-              'preserved. Retrying will only target the remaining eligible '
-              'question${eligible == 1 ? '' : 's'}.';
-    final partialScope = eligible < outstanding
-        ? div(classes: 's4d-recovery__scope', [
-            p([
-              Component.text(
-                '$eligible question${eligible == 1 ? '' : 's'} available '
-                'for retry.',
-              ),
-            ]),
-            p([
-              Component.text(
-                'The other $ineligible missing '
-                'question${ineligible == 1 ? '' : 's'} '
-                '${ineligible == 1 ? 'is' : 'are'} not currently eligible '
-                'for recovery.',
-              ),
-            ]),
-          ])
-        : null;
-    return SitewiseDialog(
-      title: 'Complete your question generation',
-      ariaLabel: 'Question generation shortfall',
-      panelClass: 's4d-recovery-dialog',
-      onClose: _closeRecoveryPopup,
-      body: div(classes: 's4d-recovery', [
-        div(classes: 's4d-recovery__header', [
-          div(classes: 's4d-recovery__heading', [
-            h3([Component.text('Complete your question generation')]),
-            span(classes: 's4d-recovery__status', [
-              Component.text('Recovery available'),
-            ]),
-          ]),
-          button(
-            classes: 'btn btn--ghost s4d-recovery__close',
-            attributes: const {
-              'type': 'button',
-              'aria-label': 'Close recovery dialog',
-            },
-            events: events(onClick: _closeRecoveryPopup),
-            [const Icon('close', label: 'Close recovery dialog')],
-          ),
-        ]),
-        p(classes: 's4d-recovery__description', [
-          Component.text(
-            state.generationScope != null
-                ? 'You requested $requested questions. Across every campaign so '
-                      'far, $generated questions have been successfully generated '
-                      'and saved.'
-                : 'You requested $requested questions. After automatic '
-                      'recovery, $generated questions have been successfully '
-                      'generated and saved.',
-          ),
-        ]),
-        div(classes: 's4d-recovery__metrics', [
-          _generationMetric('Requested', '$requested'),
-          _generationMetric('Generated', '$generated'),
-          _generationMetric('Missing', '$outstanding'),
-        ]),
-        p(classes: 's4d-recovery__support', [Component.text(savedSentence)]),
-        ?partialScope,
-      ]),
-      actions: [
-        ActionButton(
-          state.generationScope != null
-              ? 'Retry $eligible eligible missing '
-                    'question${eligible == 1 ? '' : 's'}'
-              : 'Retry $eligible missing '
-                    'question${eligible == 1 ? '' : 's'}',
-          onClick: _retryRecovery,
-          variant: 'accent',
-        ),
-        // The review link is only offered when there is something to review:
-        // with zero saved questions the anchor target does not exist and the
-        // action would silently do nothing, which is exactly the dead-control
-        // pattern this dialog was corrected for. Availability follows the
-        // campaign's own persisted count — the same number the saved sentence
-        // above reports — or loaded candidates; with neither, the saved
-        // sentence already explains what happened instead.
-        if (report.persisted > 0 || state.questions.isNotEmpty)
-          a(
-            href: '#s4d-generated-questions',
-            classes: 'btn btn--secondary s4d-recovery__review',
-            events: events(onClick: _closeRecoveryPopup),
-            [Component.text('Review generated questions')],
-          ),
-        // "Decide later" removed (CP07): it duplicated the dialog's own close
-        // control and did nothing else. Closing always preserved saved
-        // questions and the unresolved-generation information, so no separate
-        // deferral act existed to keep.
-      ],
+    // With nothing eligible, promising that "retrying will target the remaining
+    // eligible questions" would describe an action that does not exist.
+    final savedSentence = qgRecoverySavedSentence(
+      eligible: eligible,
+      generated: generated,
     );
-  }
-
-  /// The server's own reason for the first slot in this category, when it gave
-  /// one. A category without a code still names what the owner must change.
-  Component? _failureReason(String category, QgRecoveryReport report) {
-    for (final round in report.rounds.reversed) {
-      for (final verdict in round.verdicts) {
-        if (verdict.category != category) continue;
-        final reason = verdict.reason;
-        if (reason == null || reason.isEmpty) continue;
-        return span(classes: 's4d-report__failure-reason', [
-          Component.text(reason),
-        ]);
-      }
-    }
-    return null;
-  }
-
-  String _failureLabel(String category, QgRecoveryReport report) {
-    for (final round in report.rounds.reversed) {
-      for (final verdict in round.verdicts) {
-        if (verdict.category == category && verdict.label.isNotEmpty) {
-          return verdict.label;
-        }
-      }
-    }
-    return switch (category) {
-      'TRANSIENT_PROVIDER' => 'Provider was temporarily unavailable',
-      'UNKNOWN_OUTCOME' => 'Execution outcome unknown',
-      'CORRECTABLE_VALIDATION' =>
-        'Response did not meet the measurement contract',
-      'DUPLICATE' => 'Measurement already exists',
-      'STIMULUS_HELD' => 'Required business information is missing',
-      'OBJECTIVE_HELD' => 'Objective is not eligible for generation',
-      'AUTHORIZATION' => 'Execution is not authorized',
-      'BUDGET' => 'Execution budget exhausted',
-      'PERSISTENCE' => 'Question could not be stored',
-      'ABSTAINED' => 'Model declined to measure this construct',
-      _ => 'Unclassified failure',
-    };
-  }
-
-  String _outcomeSentence(QgRecoveryReport report) {
-    final recovery = report.recoveryRoundsUsed == 0
-        ? ''
-        : report.recoveryRoundsUsed == 1
-        ? ' One automatic recovery round ran.'
-        : ' ${report.recoveryRoundsUsed} automatic recovery rounds ran.';
-    return switch (report.outcome) {
-      'COMPLETE' =>
-        'Every requested question was validated and saved.$recovery',
-      'PARTIAL' =>
-        '${report.persisted} of ${report.requested} questions were saved; '
-            '${report.remaining} could not be produced.$recovery',
-      _ =>
-        'No question could be produced for this request.$recovery The reasons '
-            'above are what must change before another attempt.',
-    };
+    // The dialog is its own component so its rendered output can be asserted
+    // without a live backend. Every decision stays here: the component receives
+    // values, never the notifier state, so it cannot form a second opinion.
+    return Stage4RecoveryShortfallDialog(
+      requested: requested,
+      generated: generated,
+      outstanding: outstanding,
+      eligible: eligible,
+      scopeBacked: state.generationScope != null,
+      savedSentence: savedSentence,
+      hasReviewableQuestions: report.persisted > 0 || state.questions.isNotEmpty,
+      onRetry: _retryRecovery,
+      onClose: _closeRecoveryPopup,
+    );
   }
 
   /// The owner-facing disclosure for the exact requests a pass would send.
@@ -3155,11 +2421,13 @@ class _StageFourQuestionDevelopmentState
     final account = batch?.accounting ?? {};
     final planned = (account['planned_executable'] as num?)?.toInt();
     final terminal = (account['terminal_executable'] as num?)?.toInt();
-    // The tick is the server's Stage 4 verdict, not a generation campaign
-    // receipt. `assessment_progress.STAGE_4_RULE` requires Stage 3 complete,
-    // verified objectives, confirmed coverage and a VALID composed document;
-    // a finished generation pass satisfies none of those by itself.
-    final preparationComplete =
+    // The server's Stage 4 verdict is still shown — as a progress tick, not as
+    // a gate (CP21). The standalone "Authoritative Stage 4 readiness"
+    // requirement was removed, so nothing below consults this value to decide
+    // whether an operation may run. The individual QG, Adaptive Design, EGD-CS,
+    // composition and publication verdicts keep their own controls and their own
+    // server-side gates.
+    final stageFourProgress =
         (component.workflowReadiness?['stage_4'] as Map?)?['complete'] == true;
     final selected = state.selectedQuestions;
     // A recorded grant for this selection, or a batch that genuinely dispatched
@@ -3200,7 +2468,14 @@ class _StageFourQuestionDevelopmentState
       h3([Component.text('Stage 4 completion')]),
       p(classes: 'hint', [
         Component.text(
-          'Current server readiness, not the presence of generated data.',
+          // The server's Stage 4 verdict, stated as progress. It is not a gate:
+          // the standalone readiness requirement was removed (CP21), so every
+          // operation below is refused or accepted by its own server check.
+          stageFourProgress
+              ? 'Stage 4 progress: question development is on the record. '
+                'Each operation below is gated by its own server check.'
+              : 'Stage 4 progress: no question development on the record yet. '
+                'Each operation below is gated by its own server check.',
         ),
       ]),
       div(
@@ -3241,14 +2516,12 @@ class _StageFourQuestionDevelopmentState
             policy.isCompleted,
             active: routing.busy != null,
           ),
-          // Own requirement kept separate from the section indicators: the
-          // server's Stage 4 verdict, never a receipt from a generation pass.
-          _checklistRow(
-            'Authoritative Stage 4 readiness',
-            preparationComplete,
-            active:
-                !preparationComplete && (state.generating || state.confirming),
-          ),
+          // The standalone "Authoritative Stage 4 readiness" row is removed
+          // (CP21). It was a second, aggregate validator standing in front of
+          // operations that already gate themselves, and it reported its own
+          // status and error messages. No replacement row is added: the tick
+          // above is the visual indicator, and the individual operations state
+          // their own state where they are performed.
         ],
       ),
       button(
@@ -3258,15 +2531,16 @@ class _StageFourQuestionDevelopmentState
           // `confirmed` is the pool readback's verdict for the current ticked
           // set, so this is the server's answer, not this page's claim. An
           // empty selection cannot enable it: nothing has been confirmed.
+          //
+          // Stage 4 readiness is no longer part of this condition (CP21). The
+          // continuation depends on the confirmed pool — which is what Stage 5
+          // actually composes from — and on nothing else this page can invent.
           if (!state.confirmed ||
               state.selectedQuestionIds.isEmpty ||
-              !preparationComplete ||
               component.onContinue == null) ...{
             'disabled': 'true',
             'title': state.selectedQuestionIds.isEmpty
                 ? 'Tick the questions to use, then confirm them.'
-                : !preparationComplete
-                ? 'The server has not completed Stage 4 preparation yet.'
                 : 'The confirmed-question-pool readback does not yet hold '
                       'every ticked question. Re-confirm the ones named above.',
           },

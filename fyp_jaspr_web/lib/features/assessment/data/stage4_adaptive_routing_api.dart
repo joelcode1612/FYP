@@ -30,6 +30,18 @@ abstract interface class Stage4AdaptiveRoutingPort {
     String manifestSha256,
     String requestId,
   );
+  /// The grant this owner may still execute, or the state that replaced it.
+  ///
+  /// Read-only. It exists because the authorization's only client-side handle
+  /// used to be an in-memory identifier: refreshing the page, changing stage or
+  /// restarting the app silently discarded a permission the backend still held,
+  /// and the pool then refused a replacement because that live grant made the
+  /// execution look already in progress. Asking the server is the only way to
+  /// tell "the owner has no grant" from "this browser forgot the grant".
+  Future<Map<String, dynamic>> executionAuthorization(
+    String assessmentId, {
+    int? expectedRevision,
+  });
   Future<Map<String, dynamic>> execute(
     String assessmentId,
     String authorizationId,
@@ -129,6 +141,17 @@ final class ApiStage4AdaptiveRoutingRepository
   );
 
   @override
+  Future<Map<String, dynamic>> executionAuthorization(
+    String assessmentId, {
+    int? expectedRevision,
+  }) => _client.get(
+    '$_base/assessments/$assessmentId/confirmed-pool-execution/authorization',
+    query: expectedRevision == null
+        ? null
+        : {'expected_revision': '$expectedRevision'},
+  );
+
+  @override
   Future<Map<String, dynamic>> execute(
     String assessmentId,
     String authorizationId,
@@ -175,20 +198,39 @@ final class ApiStage4AdaptiveRoutingRepository
     },
   );
 
+  /// CANDIDATE → UNDER_REVIEW, then record the independence confirmation.
+  ///
+  /// Both steps are required. `confirm-independent` refuses a row that is still
+  /// `CANDIDATE` with `RD_INDEPENDENCE_CONFIRMATION_NOT_ELIGIBLE` (HTTP 409),
+  /// and `assemble()` only counts a confirmation on an `UNDER_REVIEW` row — so
+  /// skipping the review left the design permanently un-adoptable while the
+  /// interface still showed a "confirm independence" action.
+  ///
+  /// The review is sent unconditionally rather than behind a status test: the
+  /// candidate's own row status is the authority and the client cannot read it
+  /// reliably from a display label. `begin_review` absorbs a repeat for a row
+  /// that is already under review, so this is safe to call on either state.
   @override
   Future<Map<String, dynamic>> confirmIndependent(
     String assessmentId,
     String candidateId,
     int expectedRevision,
     String receipt,
-  ) => _client.post(
-    '$_base/assessments/$assessmentId/candidates/$candidateId/confirm-independent',
-    {
-      'expected_revision': expectedRevision,
-      'receipt': receipt,
-      'test_only': false,
-    },
-  );
+  ) async {
+    await reviewCandidate(
+      assessmentId,
+      candidateId,
+      'Owner reviewed LIVE independent question in Stage 4.',
+    );
+    return _client.post(
+      '$_base/assessments/$assessmentId/candidates/$candidateId/confirm-independent',
+      {
+        'expected_revision': expectedRevision,
+        'receipt': receipt,
+        'test_only': false,
+      },
+    );
+  }
 
   @override
   Future<Map<String, dynamic>> poolPolicy(

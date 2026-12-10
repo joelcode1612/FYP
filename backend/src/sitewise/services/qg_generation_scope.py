@@ -159,6 +159,80 @@ def _campaign_slots(campaign, saved_by_auth):
             }
 
 
+def slot_ordinals_from_scope(scope):
+    """The ordinal queues a manual retry must address, per (objective, purpose).
+
+    A retry is not a new measurement plan: it completes named slots of the
+    parent scope. ``prepare_requests`` numbers ordinals from zero inside the
+    campaign it is planning, so a retry for the tenth question of a ten-question
+    scope produced ordinal 0 and ``assert_plan_matches_scope`` refused it — the
+    retry could only ever address a shortfall that happened to be the leading
+    ordinals. Passing this map into the planner makes the retry's descriptor the
+    scope's descriptor, which is also what the granted consent rows carry.
+
+    The queues are in the scope's own order, so the k-th request the planner
+    makes for a given (objective, purpose) takes the k-th eligible ordinal for
+    it. That is exactly the shape ``assert_plan_matches_scope`` requires: a
+    valid retry plan is every eligible slot, in that order.
+    """
+    queues: dict[tuple[str, str], list[int]] = {}
+    for slot in (scope or {}).get('eligible_slots') or []:
+        queues.setdefault((slot['objective_id'], slot['purpose']), []).append(
+            int(slot['ordinal']))
+    return queues
+
+
+def bind_recovery_slots(rows, slot_ordinals):
+    """Address a planned retry onto the parent scope's slot numbers.
+
+    ``rows`` are the planner's slot descriptors in plan order, and
+    ``slot_ordinals`` is what :func:`slot_ordinals_from_scope` returned. The k-th
+    row for a given ``(objective_id, purpose)`` takes the k-th eligible ordinal
+    for that pair, so the plan describes exactly the slots the scope owns rather
+    than a fresh 0..n-1 enumeration of this campaign's own plan.
+
+    Numbering from zero was not a cosmetic difference: a retry for the tenth
+    question of a ten-question scope presented ordinal 0, and
+    :func:`assert_plan_matches_scope` refused it as ``QG_RECOVERY_SCOPE_MISMATCH``.
+    A retry could therefore only ever address a shortfall that happened to be
+    the leading ordinals.
+
+    Running past a queue means the plan asks for more slots than the scope has.
+    That is the widening the exactness check exists to refuse, so it is refused
+    here, before a slot descriptor is minted.
+    """
+    taken: dict[tuple[str, str], int] = {}
+    rebound = []
+    for row in rows:
+        key = (str(row.get('objective_id') or ''), str(row.get('purpose') or ''))
+        queue = slot_ordinals.get(key) or []
+        index = taken.get(key, 0)
+        if index >= len(queue):
+            raise WorkflowHeld('QG_RECOVERY_SCOPE_MISMATCH')
+        taken[key] = index + 1
+        rebound.append({**row, 'ordinal': queue[index]})
+    return rebound
+
+
+def rebind_requests(requests, slot_ordinals):
+    """Apply :func:`bind_recovery_slots` to a planner's ``(source, prov, info)``.
+
+    ``None`` or an empty map leaves the plan exactly as the planner built it.
+    ``None`` is the initial-generation case: a first campaign numbers its own
+    slots from zero and nothing about that path moves. An empty map means the
+    assessment has no readable scope at all, which
+    :func:`assert_plan_matches_scope` already refuses with its own, more specific
+    code (``QG_RECOVERY_SCOPE_CAMPAIGN_NOT_FOUND``) -- raising here instead would
+    replace a precise refusal with a generic one.
+    """
+    if not slot_ordinals:
+        return requests
+    rebound = bind_recovery_slots([info for _source, _prov, info in requests],
+                                  slot_ordinals)
+    return [(source, prov, info)
+            for (source, prov, _original), info in zip(requests, rebound)]
+
+
 def assert_plan_matches_scope(scope, requests, recovery_of_campaign_id):
     """Refuse a retry that does not describe the server's eligible slots.
 
@@ -542,3 +616,8 @@ def active_question_ids(conn, *, actor_id, assessment_id):
     return {str(row['question_id'])
             for row in conn.execute(statement, {'a': str(assessment_id),
                                                 'ids': ids}).mappings().all()}
+
+
+__all__ = ['INITIAL', 'MANUAL_RECOVERY', 'active_generation', 'active_question_ids',
+           'assert_plan_matches_scope', 'bind_recovery_slots', 'compute', 'read',
+           'rebind_requests', 'slot_ordinals_from_scope']

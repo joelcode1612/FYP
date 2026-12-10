@@ -501,6 +501,19 @@ SELECT id FROM project1.routing_design_rules
 def begin_review(session, candidate_id: str, *, actor: str, receipt: str, semantic_verdict=None) -> str:
     """CANDIDATE → UNDER_REVIEW. The act that makes adoption reachable."""
     row = _load(session, candidate_id)
+    # Already reviewed. Recording the same act twice is not a second review, so
+    # it is not an error: this makes "review, then confirm independence"
+    # retryable, and it lets a client that cannot read the row's own status send
+    # the call unconditionally instead of guessing from a display label.
+    #
+    # The safeguard is untouched. A candidate that has never been reviewed still
+    # has to pass the transition below, and adoption still cannot be reached from
+    # CANDIDATE. Only a repeat of the review is absorbed.
+    #
+    # A supplied ``semantic_verdict`` is a *new* finding, so it is not absorbed
+    # here; it takes the normal path and records its own event.
+    if row['status'] == STATUS_UNDER_REVIEW and semantic_verdict is None:
+        return candidate_id
     check_transition(row['status'], STATUS_UNDER_REVIEW, decision=row['decision'],
                      actor=actor, receipt=receipt,
                      semantic_state=row.get('semantic_state'))

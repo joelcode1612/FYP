@@ -41,9 +41,40 @@ class _DashboardPageState extends State<DashboardPage> {
   /// read never blanks the whole page: the header, Quick Actions and the
   /// Current Assessment card always render; a failed read degrades only the
   /// section that needs it (an em dash on the KPI, an inline retry on Recent).
-  late Future<HistoryLoad> _history = _loadHistory();
+  late Future<HistoryLoad> _history = _beginHistoryLoad();
+
+  /// The last successful history read. A change-bus refresh must not drop the
+  /// Recent Assessments cards back to a skeleton while the new read runs.
+  HistoryLoad? _historySnapshot;
+
+  /// Most recent refresh failure, kept next to the snapshot so a failed
+  /// background read can show a scoped retry without hiding real records.
+  AssessmentFailure? _historyFailure;
+
+  bool _historyInFlight = false;
+
+  /// Starts one single-flight history read and adopts its result.
+  Future<HistoryLoad> _beginHistoryLoad() {
+    if (_historyInFlight) return _history;
+    final future = _loadHistory();
+    _historyInFlight = true;
+    future.then((load) {
+      if (!mounted) return;
+      _historyInFlight = false;
+      setState(() {
+        if (load.failure == null) {
+          _historySnapshot = load;
+          _historyFailure = null;
+        } else {
+          _historyFailure = load.failure;
+        }
+      });
+    });
+    return future;
+  }
+
   void _assessmentChanged() {
-    if (mounted) setState(() => _history = _loadHistory());
+    if (mounted) setState(() => _history = _beginHistoryLoad());
   }
 
   @override
@@ -83,7 +114,8 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  void _reloadHistory() => setState(() => _history = _loadHistory());
+  void _reloadHistory() =>
+      setState(() => _history = _beginHistoryLoad());
 
   /// First word of the backend-verified profile name — never a hardcoded
   /// demo identity. An empty name degrades to a plain welcome.
@@ -229,10 +261,8 @@ class _DashboardPageState extends State<DashboardPage> {
     return FutureBuilder<HistoryLoad>(
       future: _history,
       builder: (context, snapshot) {
-        final load = snapshot.data;
-        if (snapshot.connectionState != ConnectionState.done ||
-            load == null ||
-            load.failure != null) {
+        final load = _historySnapshot ?? snapshot.data;
+        if (load == null || load.failure != null) {
           return Component.text('—');
         }
         return Component.text(format(load.value!));
@@ -246,11 +276,9 @@ class _DashboardPageState extends State<DashboardPage> {
     return FutureBuilder<HistoryLoad>(
       future: _history,
       builder: (context, snapshot) {
-        final load = snapshot.data;
+        final load = _historySnapshot ?? snapshot.data;
         final reports =
-            (snapshot.connectionState == ConnectionState.done &&
-                load != null &&
-                load.failure == null)
+            (load != null && load.failure == null)
             ? load.value!.reportsTotal
             : null;
         return Component.text(reports == 1 ? 'Report ready' : 'Reports ready');
@@ -390,6 +418,35 @@ class _DashboardPageState extends State<DashboardPage> {
         FutureBuilder<HistoryLoad>(
           future: _history,
           builder: (context, snapshot) {
+            // Keep the last successful rows mounted during a background
+            // refresh: replacing them with a skeleton made the dashboard's
+            // assessment list look as if it had failed to load.
+            final cached = _historySnapshot;
+            if (cached != null) {
+              final rows = cached.value!.items.take(4).toList();
+              return div(classes: 'sw-dash-recent-stack', [
+                if (_historyFailure != null)
+                  div(classes: 'sw-home-empty', [
+                    p(classes: 'sw-home-detail', [
+                      Component.text(
+                        'Recent assessments could not be refreshed. '
+                        'Showing the last successful read.',
+                      ),
+                    ]),
+                    ActionButton(
+                      'Try again',
+                      variant: 'secondary',
+                      onClick: _reloadHistory,
+                    ),
+                  ]),
+                if (rows.isEmpty) _recentEmpty(),
+                if (rows.isNotEmpty) _featuredCard(rows.first),
+                if (rows.length > 1)
+                  div(classes: 'sw-dash-recent', [
+                    for (final record in rows.skip(1)) _recentRow(record),
+                  ]),
+              ]);
+            }
             if (snapshot.connectionState != ConnectionState.done) {
               return div(classes: 'sw-dash-recent', [
                 const Skeleton(variant: 'row', count: 2),
@@ -398,7 +455,9 @@ class _DashboardPageState extends State<DashboardPage> {
             final load = snapshot.data;
             if (load == null || load.failure != null) {
               return div(classes: 'sw-dash-recent', [
-                _recentError(load?.failure?.message),
+                _recentError(
+                  _historyFailure?.message ?? load?.failure?.message,
+                ),
               ]);
             }
             final rows = load.value!.items.take(4).toList();
@@ -655,9 +714,35 @@ class _CurrentAssessment extends StatefulComponent {
 class _CurrentAssessmentState extends State<_CurrentAssessment> {
   static const _api = AssessmentApi();
 
-  late Future<ApiResult<AssessmentRecord?>> _future = _api.current();
+  late Future<ApiResult<AssessmentRecord?>> _future = _beginCurrentLoad();
+
+  /// The last record that was actually read. A change-bus refresh replaces the
+  /// future but must not blank this card while the new read is in flight.
+  AssessmentRecord? _recordSnapshot;
+  AssessmentFailure? _currentFailure;
+  bool _currentInFlight = false;
+
+  Future<ApiResult<AssessmentRecord?>> _beginCurrentLoad() {
+    if (_currentInFlight) return _future;
+    final future = _api.current();
+    _currentInFlight = true;
+    future.then((result) {
+      if (!mounted) return;
+      _currentInFlight = false;
+      setState(() {
+        if (result.ok) {
+          _recordSnapshot = result.value;
+          _currentFailure = null;
+        } else {
+          _currentFailure = result.failure;
+        }
+      });
+    });
+    return future;
+  }
+
   void _assessmentChanged() {
-    if (mounted) setState(() => _future = _api.current());
+    if (mounted) setState(() => _future = _beginCurrentLoad());
   }
 
   @override
@@ -672,21 +757,44 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
     super.dispose();
   }
 
-  void _reload() => setState(() => _future = _api.current());
+  void _reload() => setState(() => _future = _beginCurrentLoad());
 
   @override
   Component build(BuildContext context) {
     return FutureBuilder<ApiResult<AssessmentRecord?>>(
       future: _future,
       builder: (context, snapshot) {
+        final cached = _recordSnapshot;
+        if (cached != null) {
+          return _frame(div(classes: 'stack stack--sm', [
+            if (_currentFailure != null)
+              div(classes: 'sw-home-empty', [
+                p(classes: 'sw-home-detail', [
+                  Component.text(
+                    'The current assessment could not be refreshed. '
+                    'Showing the last successful read.',
+                  ),
+                ]),
+                ActionButton(
+                  'Try again',
+                  variant: 'secondary',
+                  onClick: _reload,
+                ),
+              ]),
+            _summary(cached),
+          ]));
+        }
         if (snapshot.connectionState != ConnectionState.done) {
           return _frame(const Skeleton(variant: 'row', count: 3));
         }
         final result = snapshot.data;
-        if (result == null) return _frame(_inlineError('No response.', null));
-        if (!result.ok) {
+        final failure = _currentFailure ?? result?.failure;
+        if (result == null || !result.ok) {
           return _frame(
-            _inlineError(result.failure!.message, result.failure!.kind),
+            _inlineError(
+              failure?.message ?? 'No response.',
+              failure?.kind,
+            ),
           );
         }
         final record = result.value;

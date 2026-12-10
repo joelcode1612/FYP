@@ -34,10 +34,43 @@ class MobileApiClient implements ApiClient {
 
   static final HttpClient _http = HttpClient();
 
-  String? _bearer() {
+  /// A refresh already in progress, shared by every caller that needs it.
+  ///
+  /// Two screens polling at the same moment must not each start their own
+  /// refresh: the second would present a token the first had already replaced,
+  /// and one of them would be signed out by the resulting refusal.
+  Future<String?>? _refreshInFlight;
+
+  Future<String?> _refreshOnce() {
+    final existing = _refreshInFlight;
+    if (existing != null) return existing;
+    final future = () async {
+      try {
+        final refreshed = await Supabase.instance.client.auth.refreshSession();
+        return refreshed.session?.accessToken;
+      } on Object {
+        return null;
+      } finally {
+        _refreshInFlight = null;
+      }
+    }();
+    _refreshInFlight = future;
+    return future;
+  }
+
+  Future<String?> _bearer() async {
     if (_tokenOverride != null) return _tokenOverride();
     try {
-      return Supabase.instance.client.auth.currentSession?.accessToken;
+      final auth = Supabase.instance.client.auth;
+      final session = auth.currentSession;
+      if (session == null) return null;
+      if (!session.isExpired) return session.accessToken;
+      // An expired access token is not a signed-out user: the refresh token is
+      // still valid, so the supported mechanism is used before the call fails.
+      // Sending a token the client already knows is expired could only produce
+      // the 401 this exists to avoid. If the refresh is refused, there is no
+      // session, and the caller is told so without a pointless round-trip.
+      return await _refreshOnce();
     } on Object {
       // Supabase.initialize() never ran: fail closed downstream (no header).
       return null;
@@ -51,15 +84,12 @@ class MobileApiClient implements ApiClient {
     ).replace(queryParameters: (query == null || query.isEmpty) ? null : query);
   }
 
-  Future<Map<String, dynamic>> _send(
+  Future<({int status, String text})> _attempt(
     String method,
-    Uri uri, [
+    Uri uri,
+    String token, [
     Map<String, dynamic>? body,
   ]) async {
-    final token = _bearer();
-    if (token == null) {
-      throw const UnauthorizedFailure('No authenticated session is available.');
-    }
     late final String text;
     late final int status;
     HttpClientRequest? active;
@@ -108,6 +138,31 @@ class MobileApiClient implements ApiClient {
     } on TimeoutException {
       throw RequestTimeoutFailure(outcomeUnknown: method != 'GET');
     }
+    return (status: status, text: text);
+  }
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    Uri uri, [
+    Map<String, dynamic>? body,
+  ]) async {
+    final token = await _bearer();
+    if (token == null) {
+      throw const UnauthorizedFailure('No authenticated session is available.');
+    }
+    var result = await _attempt(method, uri, token, body);
+    if (result.status == 401) {
+      // One bounded recovery, never a loop. A 401 is refused before the request
+      // has any effect, so replaying it is safe for POST/PATCH too. The retry
+      // only happens when a refresh actually produced a different token; a
+      // session the server has revoked fails here exactly as it should.
+      final refreshed = await _refreshOnce();
+      if (refreshed != null && refreshed != token) {
+        result = await _attempt(method, uri, refreshed, body);
+      }
+    }
+    final status = result.status;
+    final text = result.text;
     if (status < 200 || status >= 300) {
       throw _failureForStatus(status, text);
     }
@@ -202,7 +257,7 @@ class MobileApiClient implements ApiClient {
     required List<int> bytes,
     required String contentType,
   }) async {
-    final token = _bearer();
+    final token = await _bearer();
     if (token == null) {
       throw const NetworkFailure('No authenticated session is available.');
     }
@@ -239,7 +294,7 @@ class MobileApiClient implements ApiClient {
     required String filePath,
     required String contentType,
   }) async {
-    final token = _bearer();
+    final token = await _bearer();
     if (token == null) {
       throw const NetworkFailure('No authenticated session is available.');
     }
@@ -264,7 +319,7 @@ class MobileApiClient implements ApiClient {
 
   @override
   Future<List<int>> downloadBinary(String path) async {
-    final token = _bearer();
+    final token = await _bearer();
     if (token == null) {
       throw const NetworkFailure('No authenticated session is available.');
     }

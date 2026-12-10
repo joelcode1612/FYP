@@ -729,6 +729,28 @@ def pool_execution_preview(assessment_id: UUID,user: Owner,response: Response,ex
     except WorkflowHeld as exc: raise _held(exc) from None
 
 
+@router.get('/assessments/{assessment_id}/confirmed-pool-execution/authorization')
+def pool_execution_authorization(assessment_id: UUID,user: Owner,response: Response,
+                                 expected_revision: int | None = None):
+    """The owner's still-executable grant, so a reload does not lose it.
+
+    Read-only: it dispatches nothing, grants nothing and creates no attempt. It
+    exists because the grant's only client-side handle used to be an in-memory
+    identifier, so refreshing the page silently discarded a permission the
+    backend still held — and the pool then refused a replacement, because the
+    live grant made the execution look already in progress.
+
+    Declared before ``…/confirmed-pool-execution/{authorization_id}`` so the
+    literal segment is matched as a route rather than parsed as a UUID.
+    """
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.routing_pool_integration import authorization_recovery
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try: return authorization_recovery(get_m2_engine(),actor_id=user.user_id,
+        assessment_id=assessment_id,expected_revision=expected_revision)
+    except WorkflowHeld as exc: raise _held(exc) from None
+
+
 @router.post('/assessments/{assessment_id}/confirmed-pool-execution/consent')
 def pool_execution_consent(assessment_id: UUID,body: PoolExecutionConsentRequest,user: Owner,response: Response):
     from sitewise.db.m2_session import get_m2_engine

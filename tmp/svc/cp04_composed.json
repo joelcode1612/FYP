@@ -1,0 +1,4163 @@
+{
+ "contract_version": "sitewise-composed-questionnaire/1",
+ "assessment_id": "696d4b6c-f035-4c95-a2b4-d41aecdf5d40",
+ "assessment_revision": 19,
+ "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f",
+ "composition_status": "VALID",
+ "population_status": "POPULATED",
+ "additional_status": "AVAILABLE",
+ "sections": [
+  {
+   "key": "B_ADDITIONAL",
+   "title": "Confirmed questionnaire",
+   "review_controls": "PER_ITEM",
+   "item_count": 9,
+   "items": [
+    {
+     "question_purpose": "VALIDATION",
+     "measurement_purpose": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+     "measurement_rules": {
+      "construct": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+      "population": "All eligible respondents in the confirmed study population (family customers are the planned segment).",
+      "interpretation": "Codes select the preferred drink category stated at the time of answering; NO_PREFERENCE means equal preference, NEITHER means no interest in either category, NOT_SURE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. Refusal, uncertainty and neither are not negative preference evidence.",
+      "reference_period": "Not applicable; stated preference is not time-bound.",
+      "denominator_codes": [
+       "COFFEE_AND_TEA",
+       "OTHER_BEVERAGES",
+       "NO_PREFERENCE",
+       "NEITHER"
+      ],
+      "non_substantive_codes": [
+       "NOT_SURE",
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+     "potential_improvement_only": false,
+     "item_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "section": "B_ADDITIONAL",
+     "display_order": 0,
+     "source": "QG_CANDIDATE",
+     "stem": "The proposed fast food outlet plans to serve these two drink categories. If you wanted a drink there, which category would you prefer?",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "COFFEE_AND_TEA",
+       "label": "Coffee and tea",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "OTHER_BEVERAGES",
+       "label": "Other beverages",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NO_PREFERENCE",
+       "label": "No preference between the two",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NEITHER",
+       "label": "Neither \u2014 I would not choose a drink from either category",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NOT_SURE",
+       "label": "Not sure",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 5,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "type": "nominal_single",
+     "codes": [
+      "COFFEE_AND_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "COFFEE_AND_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "COFFEE_AND_TEA": "ANSWERED_SUBSTANTIVE",
+      "OTHER_BEVERAGES": "ANSWERED_SUBSTANTIVE",
+      "NO_PREFERENCE": "ANSWERED_SUBSTANTIVE",
+      "NEITHER": "ANSWERED_SUBSTANTIVE",
+      "NOT_SURE": "ANSWERED_NON_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "COFFEE_AND_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O02",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "bb3de7f12f275cf44f9d7ea8444c341d6bf84cc385458de289529676e99da341",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "COFFEE_AND_TEA",
+        "label": "Coffee and tea",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "OTHER_BEVERAGES",
+        "label": "Other beverages",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NO_PREFERENCE",
+        "label": "No preference between the two",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NEITHER",
+        "label": "Neither \u2014 I would not choose a drink from either category",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NOT_SURE",
+        "label": "Not sure",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 5,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+      "population": "All eligible respondents in the confirmed study population (family customers are the planned segment).",
+      "limitations": "Only two drink categories are confirmed; no named products, sizes, prices or non-drink categories are specified, and the item measures preference, not purchase likelihood, actual visits or service format. Single choice omits strength of preference, and NEITHER, NOT_SURE and PREFER_NOT_TO_ANSWER reduce discriminating power. Segment membership is verified later at sampling.",
+      "interpretation": "Codes select the preferred drink category stated at the time of answering; NO_PREFERENCE means equal preference, NEITHER means no interest in either category, NOT_SURE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. Refusal, uncertainty and neither are not negative preference evidence.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": "Not applicable; stated preference is not time-bound."
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "OTHER_BEVERAGES"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "VALIDATION",
+     "measurement_purpose": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+     "measurement_rules": {
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+      "population": "All eligible respondents in the confirmed study population; family status is not verified at item level.",
+      "interpretation": "Codes INT_VERY and INT_SOMEWHAT denote stated interest; UNINT_SOMEWHAT and UNINT_NOT_AT_ALL denote stated disinterest; NEITHER is indifference, CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. This is stated interest, not demand, patronage or observed visits.",
+      "reference_period": "Not applicable; stated interest carries no time window.",
+      "denominator_codes": [
+       "INT_VERY",
+       "INT_SOMEWHAT",
+       "NEITHER",
+       "UNINT_SOMEWHAT",
+       "UNINT_NOT_AT_ALL"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+     "potential_improvement_only": false,
+     "item_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "section": "B_ADDITIONAL",
+     "display_order": 1,
+     "source": "QG_CANDIDATE",
+     "stem": "How interested would you be in this fast food concept for meal-break visits, with takeaway and dine-in, as described above? Select one.",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "INT_VERY",
+       "label": "Very interested",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "INT_SOMEWHAT",
+       "label": "Somewhat interested",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NEITHER",
+       "label": "Neither interested nor uninterested",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "UNINT_SOMEWHAT",
+       "label": "Somewhat uninterested",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "UNINT_NOT_AT_ALL",
+       "label": "Not at all interested",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge",
+       "order": 5,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 6,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "type": "nominal_single",
+     "codes": [
+      "INT_VERY",
+      "INT_SOMEWHAT",
+      "NEITHER",
+      "UNINT_SOMEWHAT",
+      "UNINT_NOT_AT_ALL",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "INT_VERY",
+      "INT_SOMEWHAT",
+      "NEITHER",
+      "UNINT_SOMEWHAT",
+      "UNINT_NOT_AT_ALL"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "INT_VERY": "ANSWERED_SUBSTANTIVE",
+      "INT_SOMEWHAT": "ANSWERED_SUBSTANTIVE",
+      "NEITHER": "ANSWERED_SUBSTANTIVE",
+      "UNINT_SOMEWHAT": "ANSWERED_SUBSTANTIVE",
+      "UNINT_NOT_AT_ALL": "ANSWERED_SUBSTANTIVE",
+      "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "INT_VERY",
+      "INT_SOMEWHAT",
+      "NEITHER",
+      "UNINT_SOMEWHAT",
+      "UNINT_NOT_AT_ALL",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O01",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "b5e0c7a61ba43fefe4f71244876773a7e148d88885891a9b840e2f028980f825",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "INT_VERY",
+        "label": "Very interested",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "INT_SOMEWHAT",
+        "label": "Somewhat interested",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NEITHER",
+        "label": "Neither interested nor uninterested",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "UNINT_SOMEWHAT",
+        "label": "Somewhat uninterested",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "UNINT_NOT_AT_ALL",
+        "label": "Not at all interested",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "CANNOT_JUDGE",
+        "label": "Cannot judge",
+        "lower": null,
+        "order": 5,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 6,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+      "population": "All eligible respondents in the confirmed study population; family status is not verified at item level.",
+      "limitations": "Closely related to prior time-bound visit-likelihood items; distinctness rests on interest wording and absence of a time window and is not established. No price, named product, package size or channel is measured. Families are not screened, so segment inference is limited. Self-report only.",
+      "interpretation": "Codes INT_VERY and INT_SOMEWHAT denote stated interest; UNINT_SOMEWHAT and UNINT_NOT_AT_ALL denote stated disinterest; NEITHER is indifference, CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. This is stated interest, not demand, patronage or observed visits.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": "Not applicable; stated interest carries no time window."
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "INT_SOMEWHAT"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "VALIDATION",
+     "measurement_purpose": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+     "measurement_rules": {
+      "construct": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+      "population": "Respondents who report Takeaway or Dine-in as their main service format for the described caf\u00e9 (conditional follow-up population).",
+      "interpretation": "Higher selected positions indicate greater stated importance of the confirmed workspace/Wi-Fi feature among respondents who chose takeaway or dine-in; it is not observed use, satisfaction or ranked comparison across features.",
+      "reference_period": "Not applicable; stated importance, not a recall window.",
+      "denominator_codes": [
+       "NOT_AT_ALL",
+       "SLIGHTLY",
+       "MODERATELY",
+       "VERY",
+       "EXTREMELY"
+      ],
+      "non_substantive_codes": [
+       "NOT_APPLICABLE",
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+     "potential_improvement_only": false,
+     "item_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "section": "B_ADDITIONAL",
+     "display_order": 2,
+     "source": "QG_CANDIDATE",
+     "stem": "When choosing a caf\u00e9 for a takeaway or dine-in meal break, how important is having a workspace with Wi-Fi to you?",
+     "response_format": "ORDERED_SCALE",
+     "options": [
+      {
+       "code": "NOT_AT_ALL",
+       "label": "Not at all important",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "SLIGHTLY",
+       "label": "Slightly important",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "MODERATELY",
+       "label": "Moderately important",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "VERY",
+       "label": "Very important",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "EXTREMELY",
+       "label": "Extremely important",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NOT_APPLICABLE",
+       "label": "Not applicable to me",
+       "order": 5,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge",
+       "order": 6,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 7,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "type": "ordinal_single",
+     "codes": [
+      "NOT_AT_ALL",
+      "SLIGHTLY",
+      "MODERATELY",
+      "VERY",
+      "EXTREMELY",
+      "NOT_APPLICABLE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "NOT_AT_ALL",
+      "SLIGHTLY",
+      "MODERATELY",
+      "VERY",
+      "EXTREMELY"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "NOT_AT_ALL": "ANSWERED_SUBSTANTIVE",
+      "SLIGHTLY": "ANSWERED_SUBSTANTIVE",
+      "MODERATELY": "ANSWERED_SUBSTANTIVE",
+      "VERY": "ANSWERED_SUBSTANTIVE",
+      "EXTREMELY": "ANSWERED_SUBSTANTIVE",
+      "NOT_APPLICABLE": "ANSWERED_NON_SUBSTANTIVE",
+      "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "NOT_AT_ALL",
+      "SLIGHTLY",
+      "MODERATELY",
+      "VERY",
+      "EXTREMELY",
+      "NOT_APPLICABLE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O05",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "f1dd9c3d7498851a193647151ceb908fd488434b3265c13c3c8bc72dcefe038b",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "NOT_AT_ALL",
+        "label": "Not at all important",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "SLIGHTLY",
+        "label": "Slightly important",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "MODERATELY",
+        "label": "Moderately important",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "VERY",
+        "label": "Very important",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "EXTREMELY",
+        "label": "Extremely important",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NOT_APPLICABLE",
+        "label": "Not applicable to me",
+        "lower": null,
+        "order": 5,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "CANNOT_JUDGE",
+        "label": "Cannot judge",
+        "lower": null,
+        "order": 6,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 7,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+      "population": "Respondents who report Takeaway or Dine-in as their main service format for the described caf\u00e9 (conditional follow-up population).",
+      "limitations": "Single confirmed feature only; the planned convenience emphasis has no source-bound confirmed feature, so the construct is narrowed. Conditional population excludes respondents not choosing takeaway or dine-in. No time window; no prices, channels or additional features are asserted.",
+      "interpretation": "Higher selected positions indicate greater stated importance of the confirmed workspace/Wi-Fi feature among respondents who chose takeaway or dine-in; it is not observed use, satisfaction or ranked comparison across features.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "ORDERED_SCALE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": "Not applicable; stated importance, not a recall window."
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "SLIGHTLY"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "EXPLORATION",
+     "measurement_purpose": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+     "measurement_rules": {
+      "construct": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+      "population": "All eligible respondents in the confirmed study population (families).",
+      "interpretation": "DINE_IN and TAKEAWAY indicate a directional format preference; EITHER_EQUALLY indicates indifference, not uncertainty. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator.",
+      "reference_period": "",
+      "denominator_codes": [
+       "DINE_IN",
+       "TAKEAWAY",
+       "EITHER_EQUALLY"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+     "potential_improvement_only": true,
+     "item_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "section": "B_ADDITIONAL",
+     "display_order": 3,
+     "source": "QG_CANDIDATE",
+     "stem": "Thinking about the proposed fast food outlet, which service format would you most likely choose for a meal break?",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "DINE_IN",
+       "label": "Dine in at the outlet",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "TAKEAWAY",
+       "label": "Take away",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "EITHER_EQUALLY",
+       "label": "Either would suit me equally",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge from the description",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "type": "nominal_single",
+     "codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "DINE_IN": "ANSWERED_SUBSTANTIVE",
+      "TAKEAWAY": "ANSWERED_SUBSTANTIVE",
+      "EITHER_EQUALLY": "ANSWERED_SUBSTANTIVE",
+      "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O04",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "aceced2a2cdc48f8a1c10683a4751c0472e088fcf7fd25ec91c921df5167c070",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "DINE_IN",
+        "label": "Dine in at the outlet",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "TAKEAWAY",
+        "label": "Take away",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "EITHER_EQUALLY",
+        "label": "Either would suit me equally",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "CANNOT_JUDGE",
+        "label": "Cannot judge from the description",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+      "population": "All eligible respondents in the confirmed study population (families).",
+      "limitations": "Formats are hypothetical suggestions, not confirmed offerings. No reference period applies. Preference is stated, not observed behaviour. Prior Q11 measured a similar construct for a caf\u00e9 concept; this item is narrowed to the fast food concept and meal-break occasion.",
+      "interpretation": "DINE_IN and TAKEAWAY indicate a directional format preference; EITHER_EQUALLY indicates indifference, not uncertainty. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": ""
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "TAKEAWAY"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "VALIDATION",
+     "measurement_purpose": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+     "measurement_rules": {
+      "construct": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+      "population": "All eligible respondents in the confirmed study population.",
+      "interpretation": "Higher TAKEAWAY or DINE_IN share indicates a stated dominant format preference; EITHER_EQUALLY is genuine indifference, not uncertainty.",
+      "reference_period": "",
+      "denominator_codes": [
+       "TAKEAWAY",
+       "DINE_IN",
+       "EITHER_EQUALLY"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+     "potential_improvement_only": false,
+     "item_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "section": "B_ADDITIONAL",
+     "display_order": 4,
+     "source": "QG_CANDIDATE",
+     "stem": "For the proposed fast food outlet, which service format would you mainly choose?",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "TAKEAWAY",
+       "label": "Takeaway",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "DINE_IN",
+       "label": "Dine-in",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "EITHER_EQUALLY",
+       "label": "Either, about equally",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "type": "nominal_single",
+     "codes": [
+      "TAKEAWAY",
+      "DINE_IN",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "TAKEAWAY",
+      "DINE_IN",
+      "EITHER_EQUALLY"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "TAKEAWAY": "ANSWERED_SUBSTANTIVE",
+      "DINE_IN": "ANSWERED_SUBSTANTIVE",
+      "EITHER_EQUALLY": "ANSWERED_SUBSTANTIVE",
+      "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "TAKEAWAY",
+      "DINE_IN",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O04",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "9c9f6a69704df22d75cbef67168ef8da61add5bd0da2f414c77aba5f93bfdb5a",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "TAKEAWAY",
+        "label": "Takeaway",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "DINE_IN",
+        "label": "Dine-in",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "EITHER_EQUALLY",
+        "label": "Either, about equally",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "CANNOT_JUDGE",
+        "label": "Cannot judge",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+      "population": "All eligible respondents in the confirmed study population.",
+      "limitations": "Stated preference only, not observed channel use. Only two confirmed formats exist; no other mode is offered. Walking is travel mode, not a service format.",
+      "interpretation": "Higher TAKEAWAY or DINE_IN share indicates a stated dominant format preference; EITHER_EQUALLY is genuine indifference, not uncertainty.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": ""
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "EITHER_EQUALLY"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "EXPLORATION",
+     "measurement_purpose": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+     "measurement_rules": {
+      "construct": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+      "population": "All eligible respondents in the confirmed study population (families in the confirmed study area).",
+      "interpretation": "Selecting one code identifies the single information element the respondent reports needing most before judging value; it is not an acceptability rating, a willingness-to-pay estimate or an optimal-price inference. NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-informational and are not treated as negative price attitudes.",
+      "reference_period": "",
+      "denominator_codes": [
+       "ITEM_PRICE",
+       "PORTION_SIZE",
+       "MANDATORY_CHARGES",
+       "TOTAL_PAYABLE",
+       "DELIVERY_FEE",
+       "SERVICE_CHARGE",
+       "PROMO_CONDITIONS",
+       "TAX_INCLUSIVE",
+       "NONE_NEEDED",
+       "CANNOT_JUDGE"
+      ],
+      "non_substantive_codes": [
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+     "potential_improvement_only": true,
+     "item_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "section": "B_ADDITIONAL",
+     "display_order": 5,
+     "source": "QG_CANDIDATE",
+     "stem": "Before deciding whether a fast-food meal is worth the price, which price or mandatory-charge information do you most need to see? Select one.",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "ITEM_PRICE",
+       "label": "The price of the item itself",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PORTION_SIZE",
+       "label": "The portion size or quantity included",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "MANDATORY_CHARGES",
+       "label": "Any mandatory charges added to the bill",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "TOTAL_PAYABLE",
+       "label": "The total amount payable in the end",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "DELIVERY_FEE",
+       "label": "The delivery fee, if delivered",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "SERVICE_CHARGE",
+       "label": "The service charge, if any",
+       "order": 5,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PROMO_CONDITIONS",
+       "label": "Conditions attached to any promotion or discount",
+       "order": 6,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "TAX_INCLUSIVE",
+       "label": "Whether the displayed price already includes tax",
+       "order": 7,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NONE_NEEDED",
+       "label": "None of these; I would not need extra price information",
+       "order": 8,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "I cannot judge this",
+       "order": 9,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 10,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "type": "nominal_single",
+     "codes": [
+      "ITEM_PRICE",
+      "PORTION_SIZE",
+      "MANDATORY_CHARGES",
+      "TOTAL_PAYABLE",
+      "DELIVERY_FEE",
+      "SERVICE_CHARGE",
+      "PROMO_CONDITIONS",
+      "TAX_INCLUSIVE",
+      "NONE_NEEDED",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "ITEM_PRICE",
+      "PORTION_SIZE",
+      "MANDATORY_CHARGES",
+      "TOTAL_PAYABLE",
+      "DELIVERY_FEE",
+      "SERVICE_CHARGE",
+      "PROMO_CONDITIONS",
+      "TAX_INCLUSIVE",
+      "NONE_NEEDED",
+      "CANNOT_JUDGE"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "ITEM_PRICE": "ANSWERED_SUBSTANTIVE",
+      "PORTION_SIZE": "ANSWERED_SUBSTANTIVE",
+      "MANDATORY_CHARGES": "ANSWERED_SUBSTANTIVE",
+      "TOTAL_PAYABLE": "ANSWERED_SUBSTANTIVE",
+      "DELIVERY_FEE": "ANSWERED_SUBSTANTIVE",
+      "SERVICE_CHARGE": "ANSWERED_SUBSTANTIVE",
+      "PROMO_CONDITIONS": "ANSWERED_SUBSTANTIVE",
+      "TAX_INCLUSIVE": "ANSWERED_SUBSTANTIVE",
+      "NONE_NEEDED": "ANSWERED_SUBSTANTIVE",
+      "CANNOT_JUDGE": "ANSWERED_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "ITEM_PRICE",
+      "PORTION_SIZE",
+      "MANDATORY_CHARGES",
+      "TOTAL_PAYABLE",
+      "DELIVERY_FEE",
+      "SERVICE_CHARGE",
+      "PROMO_CONDITIONS",
+      "TAX_INCLUSIVE",
+      "NONE_NEEDED",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O03",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "bc8075eb9666ea423c63de68eab8bb6919a6fcc883801350edeb0004131ec55d",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "ITEM_PRICE",
+        "label": "The price of the item itself",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PORTION_SIZE",
+        "label": "The portion size or quantity included",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "MANDATORY_CHARGES",
+        "label": "Any mandatory charges added to the bill",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "TOTAL_PAYABLE",
+        "label": "The total amount payable in the end",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "DELIVERY_FEE",
+        "label": "The delivery fee, if delivered",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "SERVICE_CHARGE",
+        "label": "The service charge, if any",
+        "lower": null,
+        "order": 5,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PROMO_CONDITIONS",
+        "label": "Conditions attached to any promotion or discount",
+        "lower": null,
+        "order": 6,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "TAX_INCLUSIVE",
+        "label": "Whether the displayed price already includes tax",
+        "lower": null,
+        "order": 7,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NONE_NEEDED",
+        "label": "None of these; I would not need extra price information",
+        "lower": null,
+        "order": 8,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "CANNOT_JUDGE",
+        "label": "I cannot judge this",
+        "lower": null,
+        "order": 9,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 10,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+      "population": "All eligible respondents in the confirmed study population (families in the confirmed study area).",
+      "limitations": "Hypothetical framing only; no exact product, quantity, price or charge is asserted, so this does not fulfil O03 exact-offer acceptability. Single choice forces one dominant need and cannot capture combinations. No reference period applies.",
+      "interpretation": "Selecting one code identifies the single information element the respondent reports needing most before judging value; it is not an acceptability rating, a willingness-to-pay estimate or an optimal-price inference. NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-informational and are not treated as negative price attitudes.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": ""
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "ITEM_PRICE"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "EXPLORATION",
+     "measurement_purpose": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+     "measurement_rules": {
+      "construct": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+      "population": "All eligible respondents in the confirmed study population; family status and occasion membership are not verified at item level.",
+      "interpretation": "A named occasion code indicates the single most useful hypothetical use case for the described concept. NONE_OF_THESE is a substantive no-occasion answer; CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal, neither being a negative preference.",
+      "reference_period": "",
+      "denominator_codes": [
+       "MEAL_BREAK",
+       "FAMILY_MEAL",
+       "FRIENDS_GATHERING",
+       "QUICK_SOLO_STOP",
+       "NONE_OF_THESE"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+     "potential_improvement_only": true,
+     "item_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "section": "B_ADDITIONAL",
+     "display_order": 6,
+     "source": "QG_CANDIDATE",
+     "stem": "If a fast food outlet matching the concept described above opened at this location, for which one occasion would it be most useful to you? Select one.",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "MEAL_BREAK",
+       "label": "A meal break",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "FAMILY_MEAL",
+       "label": "A family meal together",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "FRIENDS_GATHERING",
+       "label": "A gathering with friends",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "QUICK_SOLO_STOP",
+       "label": "A quick stop on my own",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NONE_OF_THESE",
+       "label": "None of these \u2014 no occasion would be useful",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge from the description",
+       "order": 5,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 6,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "type": "nominal_single",
+     "codes": [
+      "MEAL_BREAK",
+      "FAMILY_MEAL",
+      "FRIENDS_GATHERING",
+      "QUICK_SOLO_STOP",
+      "NONE_OF_THESE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "MEAL_BREAK",
+      "FAMILY_MEAL",
+      "FRIENDS_GATHERING",
+      "QUICK_SOLO_STOP",
+      "NONE_OF_THESE"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "MEAL_BREAK": "ANSWERED_SUBSTANTIVE",
+      "FAMILY_MEAL": "ANSWERED_SUBSTANTIVE",
+      "FRIENDS_GATHERING": "ANSWERED_SUBSTANTIVE",
+      "QUICK_SOLO_STOP": "ANSWERED_SUBSTANTIVE",
+      "NONE_OF_THESE": "ANSWERED_SUBSTANTIVE",
+      "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "MEAL_BREAK",
+      "FAMILY_MEAL",
+      "FRIENDS_GATHERING",
+      "QUICK_SOLO_STOP",
+      "NONE_OF_THESE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O01",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "09a543a79007c1480cccf909d1571aebc4c4d129c3904d47285e058dc5843e2e",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "MEAL_BREAK",
+        "label": "A meal break",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "FAMILY_MEAL",
+        "label": "A family meal together",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "FRIENDS_GATHERING",
+        "label": "A gathering with friends",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "QUICK_SOLO_STOP",
+        "label": "A quick stop on my own",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NONE_OF_THESE",
+        "label": "None of these \u2014 no occasion would be useful",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "CANNOT_JUDGE",
+        "label": "Cannot judge from the description",
+        "lower": null,
+        "order": 5,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 6,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+      "population": "All eligible respondents in the confirmed study population; family status and occasion membership are not verified at item level.",
+      "limitations": "Hypothetical, not observed visits or demand. Single-choice forces one occasion and cannot capture multiple useful occasions. The hypothetical occasion list is not claimed exhaustive. Family status is not verified at item level.",
+      "interpretation": "A named occasion code indicates the single most useful hypothetical use case for the described concept. NONE_OF_THESE is a substantive no-occasion answer; CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal, neither being a negative preference.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": ""
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "MEAL_BREAK"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "EXPLORATION",
+     "measurement_purpose": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+     "measurement_rules": {
+      "construct": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+      "population": "All eligible respondents in the confirmed study population; families are the planned segment, not verified at item level.",
+      "interpretation": "Reads as stated preference between the two confirmed drink categories in a takeaway meal-break context, not observed purchases, demand or price response. COFFEE_TEA and OTHER_BEVERAGES indicate category preference; NO_PREFERENCE is an explicit tie, not indifference to the outlet overall.",
+      "reference_period": "",
+      "denominator_codes": [
+       "COFFEE_TEA",
+       "OTHER_BEVERAGES",
+       "NO_PREFERENCE"
+      ],
+      "non_substantive_codes": [
+       "NEITHER",
+       "NOT_SURE",
+       "PREFER_NOT_TO_ANSWER"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+     "potential_improvement_only": true,
+     "item_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "section": "B_ADDITIONAL",
+     "display_order": 7,
+     "source": "QG_CANDIDATE",
+     "stem": "For a takeaway meal break from the proposed fast food outlet, which of the planned drink categories would you prefer to have with your food? Select one.",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "COFFEE_TEA",
+       "label": "Coffee and tea",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "OTHER_BEVERAGES",
+       "label": "Other beverages",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NO_PREFERENCE",
+       "label": "No preference between the two",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NEITHER",
+       "label": "Neither \u2014 I would not choose a drink from either category",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NOT_SURE",
+       "label": "Not sure",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer",
+       "order": 5,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "type": "nominal_single",
+     "codes": [
+      "COFFEE_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "substantive_codes": [
+      "COFFEE_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "COFFEE_TEA": "ANSWERED_SUBSTANTIVE",
+      "OTHER_BEVERAGES": "ANSWERED_SUBSTANTIVE",
+      "NO_PREFERENCE": "ANSWERED_SUBSTANTIVE",
+      "NEITHER": "ANSWERED_NON_SUBSTANTIVE",
+      "NOT_SURE": "ANSWERED_NON_SUBSTANTIVE",
+      "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "COFFEE_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "objective_id": "O02",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "a613f321f6d98f1ba963189147de45704bdc4be20dc8b431486387209b4e097c",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "COFFEE_TEA",
+        "label": "Coffee and tea",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "OTHER_BEVERAGES",
+        "label": "Other beverages",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NO_PREFERENCE",
+        "label": "No preference between the two",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NEITHER",
+        "label": "Neither \u2014 I would not choose a drink from either category",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NOT_SURE",
+        "label": "Not sure",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 5,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+      "population": "All eligible respondents in the confirmed study population; families are the planned segment, not verified at item level.",
+      "limitations": "Category labels are not named products; no price, package size or exact item is offered. The takeaway and meal-break framing narrows the same confirmed category pair used by a prior drink-preference item, so overlap must be checked before fielding. Family segment membership is not verified at item level, and travel mode is not measured here.",
+      "interpretation": "Reads as stated preference between the two confirmed drink categories in a takeaway meal-break context, not observed purchases, demand or price response. COFFEE_TEA and OTHER_BEVERAGES indicate category preference; NO_PREFERENCE is an explicit tie, not indifference to the outlet overall.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": ""
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "NO_PREFERENCE"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    },
+    {
+     "question_purpose": "VALIDATION",
+     "measurement_purpose": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+     "measurement_rules": {
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+      "population": "All eligible respondents in the confirmed study population; family segment membership is not verified at item level.",
+      "interpretation": "Higher codes indicate lower stated interest; NE is indifference, CJ is inability to judge and PNA is refusal, none of which are negative interest. Segment-level comparison requires verified segment membership collected elsewhere.",
+      "reference_period": "",
+      "denominator_codes": [
+       "VI",
+       "SI",
+       "NE",
+       "SU",
+       "VU",
+       "CJ"
+      ],
+      "non_substantive_codes": [
+       "PNA"
+      ]
+     },
+     "business_anchor": null,
+     "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+     "potential_improvement_only": false,
+     "item_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "section": "B_ADDITIONAL",
+     "display_order": 8,
+     "source": "QG_CANDIDATE",
+     "stem": "How interested would you be in a fast food outlet offering takeaway and dine-in for meal-break visits, if it opened in this area? Select one.",
+     "response_format": "SINGLE_CHOICE",
+     "options": [
+      {
+       "code": "VI",
+       "label": "Very interested",
+       "order": 0,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "SI",
+       "label": "Somewhat interested",
+       "order": 1,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "NE",
+       "label": "Neither interested nor uninterested",
+       "order": 2,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "SU",
+       "label": "Somewhat uninterested",
+       "order": 3,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "VU",
+       "label": "Not at all interested",
+       "order": 4,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "CJ",
+       "label": "Cannot judge from the description",
+       "order": 5,
+       "order_source": "PERSISTED_V7"
+      },
+      {
+       "code": "PNA",
+       "label": "Prefer not to answer",
+       "order": 6,
+       "order_source": "PERSISTED_V7"
+      }
+     ],
+     "id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "type": "nominal_single",
+     "codes": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "VU",
+      "CJ",
+      "PNA"
+     ],
+     "substantive_codes": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "VU",
+      "CJ"
+     ],
+     "exclusive_codes": [],
+     "option_to_state_map": {
+      "VI": "ANSWERED_SUBSTANTIVE",
+      "SI": "ANSWERED_SUBSTANTIVE",
+      "NE": "ANSWERED_SUBSTANTIVE",
+      "SU": "ANSWERED_SUBSTANTIVE",
+      "VU": "ANSWERED_SUBSTANTIVE",
+      "CJ": "ANSWERED_SUBSTANTIVE",
+      "PNA": "ANSWERED_NON_SUBSTANTIVE"
+     },
+     "max_selections": 1,
+     "min_selections": 1,
+     "counts_toward_max_selections": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "VU",
+      "CJ",
+      "PNA"
+     ],
+     "objective_id": "O06",
+     "objective_admission_id": null,
+     "measurement_id": null,
+     "measurement_version": null,
+     "question_version": "6c54cfdef74b3413950dcd30174ab66d4905086ca969a8daa4cdf38a043394a3",
+     "measurement_specification": {
+      "unit": "",
+      "options": [
+       {
+        "code": "VI",
+        "label": "Very interested",
+        "lower": null,
+        "order": 0,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "lower": null,
+        "order": 1,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "NE",
+        "label": "Neither interested nor uninterested",
+        "lower": null,
+        "order": 2,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "SU",
+        "label": "Somewhat uninterested",
+        "lower": null,
+        "order": 3,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "VU",
+        "label": "Not at all interested",
+        "lower": null,
+        "order": 4,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "CJ",
+        "label": "Cannot judge from the description",
+        "lower": null,
+        "order": 5,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       },
+       {
+        "code": "PNA",
+        "label": "Prefer not to answer",
+        "lower": null,
+        "order": 6,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+       }
+      ],
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+      "population": "All eligible respondents in the confirmed study population; family segment membership is not verified at item level.",
+      "limitations": "Interest is stated, not observed behaviour. Family segment membership is unverified, so this item cannot by itself attribute interest to families. No price, product or package detail is referenced, so results do not test offer terms.",
+      "interpretation": "Higher codes indicate lower stated interest; NE is indifference, CJ is inability to judge and PNA is refusal, none of which are negative interest. Segment-level comparison requires verified segment membership collected elsewhere.",
+      "max_selections": 1,
+      "min_selections": 1,
+      "exclusive_codes": [],
+      "response_format": "SINGLE_CHOICE",
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "reference_period": ""
+     },
+     "question_obligation": "OPTIONAL",
+     "review_decision": "APPROVE_FOR_REVIEW",
+     "review_recorded_at": null,
+     "owner_intended_option": null,
+     "owner_intended_options": [
+      "VI"
+     ],
+     "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+     "candidate_state": "VALIDATED",
+     "structural_status": "STRUCTURALLY_VALID",
+     "semantic_status": "UNDER_REVIEW",
+     "provenance_status": "SOURCE_BOUND",
+     "semantic_basis": "OWNER_REVIEW",
+     "execution_mode": "LIVE",
+     "dispatched": true,
+     "unresolved_slots": [],
+     "approval_state": "NOT_APPROVED",
+     "fielding_authorized": false,
+     "publication_authorized": false,
+     "scientifically_accepted": false,
+     "review_controls": "PER_ITEM"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "question_purpose": "VALIDATION",
+   "measurement_purpose": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+   "measurement_rules": {
+    "construct": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+    "population": "All eligible respondents in the confirmed study population (family customers are the planned segment).",
+    "interpretation": "Codes select the preferred drink category stated at the time of answering; NO_PREFERENCE means equal preference, NEITHER means no interest in either category, NOT_SURE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. Refusal, uncertainty and neither are not negative preference evidence.",
+    "reference_period": "Not applicable; stated preference is not time-bound.",
+    "denominator_codes": [
+     "COFFEE_AND_TEA",
+     "OTHER_BEVERAGES",
+     "NO_PREFERENCE",
+     "NEITHER"
+    ],
+    "non_substantive_codes": [
+     "NOT_SURE",
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+   "potential_improvement_only": false,
+   "item_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+   "section": "B_ADDITIONAL",
+   "display_order": 0,
+   "source": "QG_CANDIDATE",
+   "stem": "The proposed fast food outlet plans to serve these two drink categories. If you wanted a drink there, which category would you prefer?",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "COFFEE_AND_TEA",
+     "label": "Coffee and tea",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "OTHER_BEVERAGES",
+     "label": "Other beverages",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NO_PREFERENCE",
+     "label": "No preference between the two",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NEITHER",
+     "label": "Neither \u2014 I would not choose a drink from either category",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NOT_SURE",
+     "label": "Not sure",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 5,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+   "type": "nominal_single",
+   "codes": [
+    "COFFEE_AND_TEA",
+    "OTHER_BEVERAGES",
+    "NO_PREFERENCE",
+    "NEITHER",
+    "NOT_SURE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "COFFEE_AND_TEA",
+    "OTHER_BEVERAGES",
+    "NO_PREFERENCE",
+    "NEITHER"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "COFFEE_AND_TEA": "ANSWERED_SUBSTANTIVE",
+    "OTHER_BEVERAGES": "ANSWERED_SUBSTANTIVE",
+    "NO_PREFERENCE": "ANSWERED_SUBSTANTIVE",
+    "NEITHER": "ANSWERED_SUBSTANTIVE",
+    "NOT_SURE": "ANSWERED_NON_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "COFFEE_AND_TEA",
+    "OTHER_BEVERAGES",
+    "NO_PREFERENCE",
+    "NEITHER",
+    "NOT_SURE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O02",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "bb3de7f12f275cf44f9d7ea8444c341d6bf84cc385458de289529676e99da341",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "COFFEE_AND_TEA",
+      "label": "Coffee and tea",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "OTHER_BEVERAGES",
+      "label": "Other beverages",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NO_PREFERENCE",
+      "label": "No preference between the two",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NEITHER",
+      "label": "Neither \u2014 I would not choose a drink from either category",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NOT_SURE",
+      "label": "Not sure",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 5,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+    "population": "All eligible respondents in the confirmed study population (family customers are the planned segment).",
+    "limitations": "Only two drink categories are confirmed; no named products, sizes, prices or non-drink categories are specified, and the item measures preference, not purchase likelihood, actual visits or service format. Single choice omits strength of preference, and NEITHER, NOT_SURE and PREFER_NOT_TO_ANSWER reduce discriminating power. Segment membership is verified later at sampling.",
+    "interpretation": "Codes select the preferred drink category stated at the time of answering; NO_PREFERENCE means equal preference, NEITHER means no interest in either category, NOT_SURE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. Refusal, uncertainty and neither are not negative preference evidence.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": "Not applicable; stated preference is not time-bound."
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "OTHER_BEVERAGES"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "VALIDATION",
+   "measurement_purpose": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+   "measurement_rules": {
+    "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+    "population": "All eligible respondents in the confirmed study population; family status is not verified at item level.",
+    "interpretation": "Codes INT_VERY and INT_SOMEWHAT denote stated interest; UNINT_SOMEWHAT and UNINT_NOT_AT_ALL denote stated disinterest; NEITHER is indifference, CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. This is stated interest, not demand, patronage or observed visits.",
+    "reference_period": "Not applicable; stated interest carries no time window.",
+    "denominator_codes": [
+     "INT_VERY",
+     "INT_SOMEWHAT",
+     "NEITHER",
+     "UNINT_SOMEWHAT",
+     "UNINT_NOT_AT_ALL"
+    ],
+    "non_substantive_codes": [
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+   "potential_improvement_only": false,
+   "item_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+   "section": "B_ADDITIONAL",
+   "display_order": 1,
+   "source": "QG_CANDIDATE",
+   "stem": "How interested would you be in this fast food concept for meal-break visits, with takeaway and dine-in, as described above? Select one.",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "INT_VERY",
+     "label": "Very interested",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "INT_SOMEWHAT",
+     "label": "Somewhat interested",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NEITHER",
+     "label": "Neither interested nor uninterested",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "UNINT_SOMEWHAT",
+     "label": "Somewhat uninterested",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "UNINT_NOT_AT_ALL",
+     "label": "Not at all interested",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "CANNOT_JUDGE",
+     "label": "Cannot judge",
+     "order": 5,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 6,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+   "type": "nominal_single",
+   "codes": [
+    "INT_VERY",
+    "INT_SOMEWHAT",
+    "NEITHER",
+    "UNINT_SOMEWHAT",
+    "UNINT_NOT_AT_ALL",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "INT_VERY",
+    "INT_SOMEWHAT",
+    "NEITHER",
+    "UNINT_SOMEWHAT",
+    "UNINT_NOT_AT_ALL"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "INT_VERY": "ANSWERED_SUBSTANTIVE",
+    "INT_SOMEWHAT": "ANSWERED_SUBSTANTIVE",
+    "NEITHER": "ANSWERED_SUBSTANTIVE",
+    "UNINT_SOMEWHAT": "ANSWERED_SUBSTANTIVE",
+    "UNINT_NOT_AT_ALL": "ANSWERED_SUBSTANTIVE",
+    "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "INT_VERY",
+    "INT_SOMEWHAT",
+    "NEITHER",
+    "UNINT_SOMEWHAT",
+    "UNINT_NOT_AT_ALL",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O01",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "b5e0c7a61ba43fefe4f71244876773a7e148d88885891a9b840e2f028980f825",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "INT_VERY",
+      "label": "Very interested",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "INT_SOMEWHAT",
+      "label": "Somewhat interested",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NEITHER",
+      "label": "Neither interested nor uninterested",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "UNINT_SOMEWHAT",
+      "label": "Somewhat uninterested",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "UNINT_NOT_AT_ALL",
+      "label": "Not at all interested",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "CANNOT_JUDGE",
+      "label": "Cannot judge",
+      "lower": null,
+      "order": 5,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 6,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+    "population": "All eligible respondents in the confirmed study population; family status is not verified at item level.",
+    "limitations": "Closely related to prior time-bound visit-likelihood items; distinctness rests on interest wording and absence of a time window and is not established. No price, named product, package size or channel is measured. Families are not screened, so segment inference is limited. Self-report only.",
+    "interpretation": "Codes INT_VERY and INT_SOMEWHAT denote stated interest; UNINT_SOMEWHAT and UNINT_NOT_AT_ALL denote stated disinterest; NEITHER is indifference, CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal. This is stated interest, not demand, patronage or observed visits.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": "Not applicable; stated interest carries no time window."
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "INT_SOMEWHAT"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "VALIDATION",
+   "measurement_purpose": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+   "measurement_rules": {
+    "construct": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+    "population": "Respondents who report Takeaway or Dine-in as their main service format for the described caf\u00e9 (conditional follow-up population).",
+    "interpretation": "Higher selected positions indicate greater stated importance of the confirmed workspace/Wi-Fi feature among respondents who chose takeaway or dine-in; it is not observed use, satisfaction or ranked comparison across features.",
+    "reference_period": "Not applicable; stated importance, not a recall window.",
+    "denominator_codes": [
+     "NOT_AT_ALL",
+     "SLIGHTLY",
+     "MODERATELY",
+     "VERY",
+     "EXTREMELY"
+    ],
+    "non_substantive_codes": [
+     "NOT_APPLICABLE",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+   "potential_improvement_only": false,
+   "item_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+   "section": "B_ADDITIONAL",
+   "display_order": 2,
+   "source": "QG_CANDIDATE",
+   "stem": "When choosing a caf\u00e9 for a takeaway or dine-in meal break, how important is having a workspace with Wi-Fi to you?",
+   "response_format": "ORDERED_SCALE",
+   "options": [
+    {
+     "code": "NOT_AT_ALL",
+     "label": "Not at all important",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "SLIGHTLY",
+     "label": "Slightly important",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "MODERATELY",
+     "label": "Moderately important",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "VERY",
+     "label": "Very important",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "EXTREMELY",
+     "label": "Extremely important",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NOT_APPLICABLE",
+     "label": "Not applicable to me",
+     "order": 5,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "CANNOT_JUDGE",
+     "label": "Cannot judge",
+     "order": 6,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 7,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+   "type": "ordinal_single",
+   "codes": [
+    "NOT_AT_ALL",
+    "SLIGHTLY",
+    "MODERATELY",
+    "VERY",
+    "EXTREMELY",
+    "NOT_APPLICABLE",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "NOT_AT_ALL",
+    "SLIGHTLY",
+    "MODERATELY",
+    "VERY",
+    "EXTREMELY"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "NOT_AT_ALL": "ANSWERED_SUBSTANTIVE",
+    "SLIGHTLY": "ANSWERED_SUBSTANTIVE",
+    "MODERATELY": "ANSWERED_SUBSTANTIVE",
+    "VERY": "ANSWERED_SUBSTANTIVE",
+    "EXTREMELY": "ANSWERED_SUBSTANTIVE",
+    "NOT_APPLICABLE": "ANSWERED_NON_SUBSTANTIVE",
+    "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "NOT_AT_ALL",
+    "SLIGHTLY",
+    "MODERATELY",
+    "VERY",
+    "EXTREMELY",
+    "NOT_APPLICABLE",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O05",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "f1dd9c3d7498851a193647151ceb908fd488434b3265c13c3c8bc72dcefe038b",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "NOT_AT_ALL",
+      "label": "Not at all important",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "SLIGHTLY",
+      "label": "Slightly important",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "MODERATELY",
+      "label": "Moderately important",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "VERY",
+      "label": "Very important",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "EXTREMELY",
+      "label": "Extremely important",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NOT_APPLICABLE",
+      "label": "Not applicable to me",
+      "lower": null,
+      "order": 5,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "CANNOT_JUDGE",
+      "label": "Cannot judge",
+      "lower": null,
+      "order": 6,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 7,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+    "population": "Respondents who report Takeaway or Dine-in as their main service format for the described caf\u00e9 (conditional follow-up population).",
+    "limitations": "Single confirmed feature only; the planned convenience emphasis has no source-bound confirmed feature, so the construct is narrowed. Conditional population excludes respondents not choosing takeaway or dine-in. No time window; no prices, channels or additional features are asserted.",
+    "interpretation": "Higher selected positions indicate greater stated importance of the confirmed workspace/Wi-Fi feature among respondents who chose takeaway or dine-in; it is not observed use, satisfaction or ranked comparison across features.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "ORDERED_SCALE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": "Not applicable; stated importance, not a recall window."
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "SLIGHTLY"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "EXPLORATION",
+   "measurement_purpose": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+   "measurement_rules": {
+    "construct": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+    "population": "All eligible respondents in the confirmed study population (families).",
+    "interpretation": "DINE_IN and TAKEAWAY indicate a directional format preference; EITHER_EQUALLY indicates indifference, not uncertainty. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator.",
+    "reference_period": "",
+    "denominator_codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EITHER_EQUALLY"
+    ],
+    "non_substantive_codes": [
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+   "potential_improvement_only": true,
+   "item_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+   "section": "B_ADDITIONAL",
+   "display_order": 3,
+   "source": "QG_CANDIDATE",
+   "stem": "Thinking about the proposed fast food outlet, which service format would you most likely choose for a meal break?",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "DINE_IN",
+     "label": "Dine in at the outlet",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "TAKEAWAY",
+     "label": "Take away",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "EITHER_EQUALLY",
+     "label": "Either would suit me equally",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "CANNOT_JUDGE",
+     "label": "Cannot judge from the description",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+   "type": "nominal_single",
+   "codes": [
+    "DINE_IN",
+    "TAKEAWAY",
+    "EITHER_EQUALLY",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "DINE_IN",
+    "TAKEAWAY",
+    "EITHER_EQUALLY"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "DINE_IN": "ANSWERED_SUBSTANTIVE",
+    "TAKEAWAY": "ANSWERED_SUBSTANTIVE",
+    "EITHER_EQUALLY": "ANSWERED_SUBSTANTIVE",
+    "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "DINE_IN",
+    "TAKEAWAY",
+    "EITHER_EQUALLY",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O04",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "aceced2a2cdc48f8a1c10683a4751c0472e088fcf7fd25ec91c921df5167c070",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "DINE_IN",
+      "label": "Dine in at the outlet",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "TAKEAWAY",
+      "label": "Take away",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "EITHER_EQUALLY",
+      "label": "Either would suit me equally",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "CANNOT_JUDGE",
+      "label": "Cannot judge from the description",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+    "population": "All eligible respondents in the confirmed study population (families).",
+    "limitations": "Formats are hypothetical suggestions, not confirmed offerings. No reference period applies. Preference is stated, not observed behaviour. Prior Q11 measured a similar construct for a caf\u00e9 concept; this item is narrowed to the fast food concept and meal-break occasion.",
+    "interpretation": "DINE_IN and TAKEAWAY indicate a directional format preference; EITHER_EQUALLY indicates indifference, not uncertainty. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": ""
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "TAKEAWAY"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "VALIDATION",
+   "measurement_purpose": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+   "measurement_rules": {
+    "construct": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+    "population": "All eligible respondents in the confirmed study population.",
+    "interpretation": "Higher TAKEAWAY or DINE_IN share indicates a stated dominant format preference; EITHER_EQUALLY is genuine indifference, not uncertainty.",
+    "reference_period": "",
+    "denominator_codes": [
+     "TAKEAWAY",
+     "DINE_IN",
+     "EITHER_EQUALLY"
+    ],
+    "non_substantive_codes": [
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+   "potential_improvement_only": false,
+   "item_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+   "section": "B_ADDITIONAL",
+   "display_order": 4,
+   "source": "QG_CANDIDATE",
+   "stem": "For the proposed fast food outlet, which service format would you mainly choose?",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "TAKEAWAY",
+     "label": "Takeaway",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "DINE_IN",
+     "label": "Dine-in",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "EITHER_EQUALLY",
+     "label": "Either, about equally",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "CANNOT_JUDGE",
+     "label": "Cannot judge",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+   "type": "nominal_single",
+   "codes": [
+    "TAKEAWAY",
+    "DINE_IN",
+    "EITHER_EQUALLY",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "TAKEAWAY",
+    "DINE_IN",
+    "EITHER_EQUALLY"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "TAKEAWAY": "ANSWERED_SUBSTANTIVE",
+    "DINE_IN": "ANSWERED_SUBSTANTIVE",
+    "EITHER_EQUALLY": "ANSWERED_SUBSTANTIVE",
+    "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "TAKEAWAY",
+    "DINE_IN",
+    "EITHER_EQUALLY",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O04",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "9c9f6a69704df22d75cbef67168ef8da61add5bd0da2f414c77aba5f93bfdb5a",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "TAKEAWAY",
+      "label": "Takeaway",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "DINE_IN",
+      "label": "Dine-in",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "EITHER_EQUALLY",
+      "label": "Either, about equally",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "CANNOT_JUDGE",
+      "label": "Cannot judge",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+    "population": "All eligible respondents in the confirmed study population.",
+    "limitations": "Stated preference only, not observed channel use. Only two confirmed formats exist; no other mode is offered. Walking is travel mode, not a service format.",
+    "interpretation": "Higher TAKEAWAY or DINE_IN share indicates a stated dominant format preference; EITHER_EQUALLY is genuine indifference, not uncertainty.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": ""
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "EITHER_EQUALLY"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "EXPLORATION",
+   "measurement_purpose": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+   "measurement_rules": {
+    "construct": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+    "population": "All eligible respondents in the confirmed study population (families in the confirmed study area).",
+    "interpretation": "Selecting one code identifies the single information element the respondent reports needing most before judging value; it is not an acceptability rating, a willingness-to-pay estimate or an optimal-price inference. NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-informational and are not treated as negative price attitudes.",
+    "reference_period": "",
+    "denominator_codes": [
+     "ITEM_PRICE",
+     "PORTION_SIZE",
+     "MANDATORY_CHARGES",
+     "TOTAL_PAYABLE",
+     "DELIVERY_FEE",
+     "SERVICE_CHARGE",
+     "PROMO_CONDITIONS",
+     "TAX_INCLUSIVE",
+     "NONE_NEEDED",
+     "CANNOT_JUDGE"
+    ],
+    "non_substantive_codes": [
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+   "potential_improvement_only": true,
+   "item_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+   "section": "B_ADDITIONAL",
+   "display_order": 5,
+   "source": "QG_CANDIDATE",
+   "stem": "Before deciding whether a fast-food meal is worth the price, which price or mandatory-charge information do you most need to see? Select one.",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "ITEM_PRICE",
+     "label": "The price of the item itself",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PORTION_SIZE",
+     "label": "The portion size or quantity included",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "MANDATORY_CHARGES",
+     "label": "Any mandatory charges added to the bill",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "TOTAL_PAYABLE",
+     "label": "The total amount payable in the end",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "DELIVERY_FEE",
+     "label": "The delivery fee, if delivered",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "SERVICE_CHARGE",
+     "label": "The service charge, if any",
+     "order": 5,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PROMO_CONDITIONS",
+     "label": "Conditions attached to any promotion or discount",
+     "order": 6,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "TAX_INCLUSIVE",
+     "label": "Whether the displayed price already includes tax",
+     "order": 7,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NONE_NEEDED",
+     "label": "None of these; I would not need extra price information",
+     "order": 8,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "CANNOT_JUDGE",
+     "label": "I cannot judge this",
+     "order": 9,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 10,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+   "type": "nominal_single",
+   "codes": [
+    "ITEM_PRICE",
+    "PORTION_SIZE",
+    "MANDATORY_CHARGES",
+    "TOTAL_PAYABLE",
+    "DELIVERY_FEE",
+    "SERVICE_CHARGE",
+    "PROMO_CONDITIONS",
+    "TAX_INCLUSIVE",
+    "NONE_NEEDED",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "ITEM_PRICE",
+    "PORTION_SIZE",
+    "MANDATORY_CHARGES",
+    "TOTAL_PAYABLE",
+    "DELIVERY_FEE",
+    "SERVICE_CHARGE",
+    "PROMO_CONDITIONS",
+    "TAX_INCLUSIVE",
+    "NONE_NEEDED",
+    "CANNOT_JUDGE"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "ITEM_PRICE": "ANSWERED_SUBSTANTIVE",
+    "PORTION_SIZE": "ANSWERED_SUBSTANTIVE",
+    "MANDATORY_CHARGES": "ANSWERED_SUBSTANTIVE",
+    "TOTAL_PAYABLE": "ANSWERED_SUBSTANTIVE",
+    "DELIVERY_FEE": "ANSWERED_SUBSTANTIVE",
+    "SERVICE_CHARGE": "ANSWERED_SUBSTANTIVE",
+    "PROMO_CONDITIONS": "ANSWERED_SUBSTANTIVE",
+    "TAX_INCLUSIVE": "ANSWERED_SUBSTANTIVE",
+    "NONE_NEEDED": "ANSWERED_SUBSTANTIVE",
+    "CANNOT_JUDGE": "ANSWERED_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "ITEM_PRICE",
+    "PORTION_SIZE",
+    "MANDATORY_CHARGES",
+    "TOTAL_PAYABLE",
+    "DELIVERY_FEE",
+    "SERVICE_CHARGE",
+    "PROMO_CONDITIONS",
+    "TAX_INCLUSIVE",
+    "NONE_NEEDED",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O03",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "bc8075eb9666ea423c63de68eab8bb6919a6fcc883801350edeb0004131ec55d",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "ITEM_PRICE",
+      "label": "The price of the item itself",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PORTION_SIZE",
+      "label": "The portion size or quantity included",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "MANDATORY_CHARGES",
+      "label": "Any mandatory charges added to the bill",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "TOTAL_PAYABLE",
+      "label": "The total amount payable in the end",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "DELIVERY_FEE",
+      "label": "The delivery fee, if delivered",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "SERVICE_CHARGE",
+      "label": "The service charge, if any",
+      "lower": null,
+      "order": 5,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PROMO_CONDITIONS",
+      "label": "Conditions attached to any promotion or discount",
+      "lower": null,
+      "order": 6,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "TAX_INCLUSIVE",
+      "label": "Whether the displayed price already includes tax",
+      "lower": null,
+      "order": 7,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NONE_NEEDED",
+      "label": "None of these; I would not need extra price information",
+      "lower": null,
+      "order": 8,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "CANNOT_JUDGE",
+      "label": "I cannot judge this",
+      "lower": null,
+      "order": 9,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 10,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+    "population": "All eligible respondents in the confirmed study population (families in the confirmed study area).",
+    "limitations": "Hypothetical framing only; no exact product, quantity, price or charge is asserted, so this does not fulfil O03 exact-offer acceptability. Single choice forces one dominant need and cannot capture combinations. No reference period applies.",
+    "interpretation": "Selecting one code identifies the single information element the respondent reports needing most before judging value; it is not an acceptability rating, a willingness-to-pay estimate or an optimal-price inference. NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-informational and are not treated as negative price attitudes.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": ""
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "ITEM_PRICE"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "EXPLORATION",
+   "measurement_purpose": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+   "measurement_rules": {
+    "construct": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+    "population": "All eligible respondents in the confirmed study population; family status and occasion membership are not verified at item level.",
+    "interpretation": "A named occasion code indicates the single most useful hypothetical use case for the described concept. NONE_OF_THESE is a substantive no-occasion answer; CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal, neither being a negative preference.",
+    "reference_period": "",
+    "denominator_codes": [
+     "MEAL_BREAK",
+     "FAMILY_MEAL",
+     "FRIENDS_GATHERING",
+     "QUICK_SOLO_STOP",
+     "NONE_OF_THESE"
+    ],
+    "non_substantive_codes": [
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+   "potential_improvement_only": true,
+   "item_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+   "section": "B_ADDITIONAL",
+   "display_order": 6,
+   "source": "QG_CANDIDATE",
+   "stem": "If a fast food outlet matching the concept described above opened at this location, for which one occasion would it be most useful to you? Select one.",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "MEAL_BREAK",
+     "label": "A meal break",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "FAMILY_MEAL",
+     "label": "A family meal together",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "FRIENDS_GATHERING",
+     "label": "A gathering with friends",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "QUICK_SOLO_STOP",
+     "label": "A quick stop on my own",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NONE_OF_THESE",
+     "label": "None of these \u2014 no occasion would be useful",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "CANNOT_JUDGE",
+     "label": "Cannot judge from the description",
+     "order": 5,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 6,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+   "type": "nominal_single",
+   "codes": [
+    "MEAL_BREAK",
+    "FAMILY_MEAL",
+    "FRIENDS_GATHERING",
+    "QUICK_SOLO_STOP",
+    "NONE_OF_THESE",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "MEAL_BREAK",
+    "FAMILY_MEAL",
+    "FRIENDS_GATHERING",
+    "QUICK_SOLO_STOP",
+    "NONE_OF_THESE"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "MEAL_BREAK": "ANSWERED_SUBSTANTIVE",
+    "FAMILY_MEAL": "ANSWERED_SUBSTANTIVE",
+    "FRIENDS_GATHERING": "ANSWERED_SUBSTANTIVE",
+    "QUICK_SOLO_STOP": "ANSWERED_SUBSTANTIVE",
+    "NONE_OF_THESE": "ANSWERED_SUBSTANTIVE",
+    "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "MEAL_BREAK",
+    "FAMILY_MEAL",
+    "FRIENDS_GATHERING",
+    "QUICK_SOLO_STOP",
+    "NONE_OF_THESE",
+    "CANNOT_JUDGE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O01",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "09a543a79007c1480cccf909d1571aebc4c4d129c3904d47285e058dc5843e2e",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "MEAL_BREAK",
+      "label": "A meal break",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "FAMILY_MEAL",
+      "label": "A family meal together",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "FRIENDS_GATHERING",
+      "label": "A gathering with friends",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "QUICK_SOLO_STOP",
+      "label": "A quick stop on my own",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NONE_OF_THESE",
+      "label": "None of these \u2014 no occasion would be useful",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "CANNOT_JUDGE",
+      "label": "Cannot judge from the description",
+      "lower": null,
+      "order": 5,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 6,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+    "population": "All eligible respondents in the confirmed study population; family status and occasion membership are not verified at item level.",
+    "limitations": "Hypothetical, not observed visits or demand. Single-choice forces one occasion and cannot capture multiple useful occasions. The hypothetical occasion list is not claimed exhaustive. Family status is not verified at item level.",
+    "interpretation": "A named occasion code indicates the single most useful hypothetical use case for the described concept. NONE_OF_THESE is a substantive no-occasion answer; CANNOT_JUDGE is uncertainty and PREFER_NOT_TO_ANSWER is refusal, neither being a negative preference.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": ""
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "MEAL_BREAK"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "EXPLORATION",
+   "measurement_purpose": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+   "measurement_rules": {
+    "construct": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+    "population": "All eligible respondents in the confirmed study population; families are the planned segment, not verified at item level.",
+    "interpretation": "Reads as stated preference between the two confirmed drink categories in a takeaway meal-break context, not observed purchases, demand or price response. COFFEE_TEA and OTHER_BEVERAGES indicate category preference; NO_PREFERENCE is an explicit tie, not indifference to the outlet overall.",
+    "reference_period": "",
+    "denominator_codes": [
+     "COFFEE_TEA",
+     "OTHER_BEVERAGES",
+     "NO_PREFERENCE"
+    ],
+    "non_substantive_codes": [
+     "NEITHER",
+     "NOT_SURE",
+     "PREFER_NOT_TO_ANSWER"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+   "potential_improvement_only": true,
+   "item_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+   "section": "B_ADDITIONAL",
+   "display_order": 7,
+   "source": "QG_CANDIDATE",
+   "stem": "For a takeaway meal break from the proposed fast food outlet, which of the planned drink categories would you prefer to have with your food? Select one.",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "COFFEE_TEA",
+     "label": "Coffee and tea",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "OTHER_BEVERAGES",
+     "label": "Other beverages",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NO_PREFERENCE",
+     "label": "No preference between the two",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NEITHER",
+     "label": "Neither \u2014 I would not choose a drink from either category",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NOT_SURE",
+     "label": "Not sure",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PREFER_NOT_TO_ANSWER",
+     "label": "Prefer not to answer",
+     "order": 5,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+   "type": "nominal_single",
+   "codes": [
+    "COFFEE_TEA",
+    "OTHER_BEVERAGES",
+    "NO_PREFERENCE",
+    "NEITHER",
+    "NOT_SURE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "substantive_codes": [
+    "COFFEE_TEA",
+    "OTHER_BEVERAGES",
+    "NO_PREFERENCE"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "COFFEE_TEA": "ANSWERED_SUBSTANTIVE",
+    "OTHER_BEVERAGES": "ANSWERED_SUBSTANTIVE",
+    "NO_PREFERENCE": "ANSWERED_SUBSTANTIVE",
+    "NEITHER": "ANSWERED_NON_SUBSTANTIVE",
+    "NOT_SURE": "ANSWERED_NON_SUBSTANTIVE",
+    "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "COFFEE_TEA",
+    "OTHER_BEVERAGES",
+    "NO_PREFERENCE",
+    "NEITHER",
+    "NOT_SURE",
+    "PREFER_NOT_TO_ANSWER"
+   ],
+   "objective_id": "O02",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "a613f321f6d98f1ba963189147de45704bdc4be20dc8b431486387209b4e097c",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "COFFEE_TEA",
+      "label": "Coffee and tea",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "OTHER_BEVERAGES",
+      "label": "Other beverages",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NO_PREFERENCE",
+      "label": "No preference between the two",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NEITHER",
+      "label": "Neither \u2014 I would not choose a drink from either category",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NOT_SURE",
+      "label": "Not sure",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PREFER_NOT_TO_ANSWER",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 5,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+    "population": "All eligible respondents in the confirmed study population; families are the planned segment, not verified at item level.",
+    "limitations": "Category labels are not named products; no price, package size or exact item is offered. The takeaway and meal-break framing narrows the same confirmed category pair used by a prior drink-preference item, so overlap must be checked before fielding. Family segment membership is not verified at item level, and travel mode is not measured here.",
+    "interpretation": "Reads as stated preference between the two confirmed drink categories in a takeaway meal-break context, not observed purchases, demand or price response. COFFEE_TEA and OTHER_BEVERAGES indicate category preference; NO_PREFERENCE is an explicit tie, not indifference to the outlet overall.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": ""
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "NO_PREFERENCE"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  },
+  {
+   "question_purpose": "VALIDATION",
+   "measurement_purpose": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+   "measurement_rules": {
+    "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+    "population": "All eligible respondents in the confirmed study population; family segment membership is not verified at item level.",
+    "interpretation": "Higher codes indicate lower stated interest; NE is indifference, CJ is inability to judge and PNA is refusal, none of which are negative interest. Segment-level comparison requires verified segment membership collected elsewhere.",
+    "reference_period": "",
+    "denominator_codes": [
+     "VI",
+     "SI",
+     "NE",
+     "SU",
+     "VU",
+     "CJ"
+    ],
+    "non_substantive_codes": [
+     "PNA"
+    ]
+   },
+   "business_anchor": null,
+   "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+   "potential_improvement_only": false,
+   "item_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+   "section": "B_ADDITIONAL",
+   "display_order": 8,
+   "source": "QG_CANDIDATE",
+   "stem": "How interested would you be in a fast food outlet offering takeaway and dine-in for meal-break visits, if it opened in this area? Select one.",
+   "response_format": "SINGLE_CHOICE",
+   "options": [
+    {
+     "code": "VI",
+     "label": "Very interested",
+     "order": 0,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "SI",
+     "label": "Somewhat interested",
+     "order": 1,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "NE",
+     "label": "Neither interested nor uninterested",
+     "order": 2,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "SU",
+     "label": "Somewhat uninterested",
+     "order": 3,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "VU",
+     "label": "Not at all interested",
+     "order": 4,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "CJ",
+     "label": "Cannot judge from the description",
+     "order": 5,
+     "order_source": "PERSISTED_V7"
+    },
+    {
+     "code": "PNA",
+     "label": "Prefer not to answer",
+     "order": 6,
+     "order_source": "PERSISTED_V7"
+    }
+   ],
+   "id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+   "type": "nominal_single",
+   "codes": [
+    "VI",
+    "SI",
+    "NE",
+    "SU",
+    "VU",
+    "CJ",
+    "PNA"
+   ],
+   "substantive_codes": [
+    "VI",
+    "SI",
+    "NE",
+    "SU",
+    "VU",
+    "CJ"
+   ],
+   "exclusive_codes": [],
+   "option_to_state_map": {
+    "VI": "ANSWERED_SUBSTANTIVE",
+    "SI": "ANSWERED_SUBSTANTIVE",
+    "NE": "ANSWERED_SUBSTANTIVE",
+    "SU": "ANSWERED_SUBSTANTIVE",
+    "VU": "ANSWERED_SUBSTANTIVE",
+    "CJ": "ANSWERED_SUBSTANTIVE",
+    "PNA": "ANSWERED_NON_SUBSTANTIVE"
+   },
+   "max_selections": 1,
+   "min_selections": 1,
+   "counts_toward_max_selections": [
+    "VI",
+    "SI",
+    "NE",
+    "SU",
+    "VU",
+    "CJ",
+    "PNA"
+   ],
+   "objective_id": "O06",
+   "objective_admission_id": null,
+   "measurement_id": null,
+   "measurement_version": null,
+   "question_version": "6c54cfdef74b3413950dcd30174ab66d4905086ca969a8daa4cdf38a043394a3",
+   "measurement_specification": {
+    "unit": "",
+    "options": [
+     {
+      "code": "VI",
+      "label": "Very interested",
+      "lower": null,
+      "order": 0,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "SI",
+      "label": "Somewhat interested",
+      "lower": null,
+      "order": 1,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "NE",
+      "label": "Neither interested nor uninterested",
+      "lower": null,
+      "order": 2,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "SU",
+      "label": "Somewhat uninterested",
+      "lower": null,
+      "order": 3,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "VU",
+      "label": "Not at all interested",
+      "lower": null,
+      "order": 4,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "CJ",
+      "label": "Cannot judge from the description",
+      "lower": null,
+      "order": 5,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     },
+     {
+      "code": "PNA",
+      "label": "Prefer not to answer",
+      "lower": null,
+      "order": 6,
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": true
+     }
+    ],
+    "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+    "population": "All eligible respondents in the confirmed study population; family segment membership is not verified at item level.",
+    "limitations": "Interest is stated, not observed behaviour. Family segment membership is unverified, so this item cannot by itself attribute interest to families. No price, product or package detail is referenced, so results do not test offer terms.",
+    "interpretation": "Higher codes indicate lower stated interest; NE is indifference, CJ is inability to judge and PNA is refusal, none of which are negative interest. Segment-level comparison requires verified segment membership collected elsewhere.",
+    "max_selections": 1,
+    "min_selections": 1,
+    "exclusive_codes": [],
+    "response_format": "SINGLE_CHOICE",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "reference_period": ""
+   },
+   "question_obligation": "OPTIONAL",
+   "review_decision": "APPROVE_FOR_REVIEW",
+   "review_recorded_at": null,
+   "owner_intended_option": null,
+   "owner_intended_options": [
+    "VI"
+   ],
+   "owner_intended_option_scope": "ENTREPRENEUR_ONLY_METADATA",
+   "candidate_state": "VALIDATED",
+   "structural_status": "STRUCTURALLY_VALID",
+   "semantic_status": "UNDER_REVIEW",
+   "provenance_status": "SOURCE_BOUND",
+   "semantic_basis": "OWNER_REVIEW",
+   "execution_mode": "LIVE",
+   "dispatched": true,
+   "unresolved_slots": [],
+   "approval_state": "NOT_APPROVED",
+   "fielding_authorized": false,
+   "publication_authorized": false,
+   "scientifically_accepted": false,
+   "review_controls": "PER_ITEM"
+  }
+ ],
+ "counts": {
+  "fixed_core": 0,
+  "additional": 9,
+  "approved_additional": 9
+ },
+ "unresolved_requirements": [],
+ "excluded_candidates": [],
+ "admitted_objective_count": 6,
+ "validation": {
+  "status": "VALID",
+  "errors": []
+ },
+ "publication_readiness": {
+  "ready": true,
+  "fielding_authorized": false,
+  "blockers": [],
+  "reasons": [],
+  "basis": "PUBLICATION_REQUIREMENTS_V2",
+  "contract_version": "publication-requirements/2",
+  "verdict": "ELIGIBLE",
+  "satisfied_count": 7,
+  "total": 7,
+  "requirements": [
+   {
+    "id": "PUB-V2-01",
+    "name": "Valid assessment",
+    "status": "SATISFIED",
+    "reason_codes": [],
+    "explanation": "The assessment is owned, confirmed and context-bound.",
+    "expected": "The assessment exists, belongs to the authenticated owner, and its current revision is confirmed with a persisted business context.",
+    "observed": "revision=19, confirmation=79f05879-e83f-4f74-9aa2-ec297515410f, context=26e12ebd-acc9-5447-87d5-43c069477680",
+    "corrective_action": "No action required.",
+    "owner_action": "NONE",
+    "affected_question_ids": [],
+    "policy_ids": [],
+    "binding": {
+     "assessment_revision": 19,
+     "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f"
+    }
+   },
+   {
+    "id": "PUB-V2-02",
+    "name": "Valid confirmed questionnaire",
+    "status": "SATISFIED",
+    "reason_codes": [],
+    "explanation": "Every confirmed question is approved, versioned and answerable.",
+    "expected": "At least one approved, confirmed and answerable question, and no more than the adopted maximum of 15.",
+    "observed": "9 confirmed question(s).",
+    "corrective_action": "No action required.",
+    "owner_action": "NONE",
+    "affected_question_ids": [
+     "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1"
+    ],
+    "policy_ids": [],
+    "binding": {
+     "assessment_revision": 19,
+     "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f"
+    }
+   },
+   {
+    "id": "PUB-V2-03",
+    "name": "Valid adaptive execution design",
+    "status": "SATISFIED",
+    "reason_codes": [],
+    "explanation": "Every confirmed question has exactly one current routing disposition and the compiled design is acyclic.",
+    "expected": "Exactly one current routing disposition for every confirmed question, with valid prerequisite and answer-option references and no contradictory or cyclic dependency. An entirely independent questionnaire is valid.",
+    "observed": "9 confirmed question(s), 9 resolved disposition(s), 9 independent, 1 conditional.",
+    "corrective_action": "No action required.",
+    "owner_action": "NONE",
+    "affected_question_ids": [],
+    "policy_ids": [
+     "cf00a8909d5eac5e5a65396dcf607779c85ba70b5063dfe3835af2c50257dc81"
+    ],
+    "binding": {
+     "assessment_revision": 19,
+     "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f"
+    }
+   },
+   {
+    "id": "PUB-V2-04",
+    "name": "Valid questionnaire completion",
+    "status": "SATISFIED",
+    "reason_codes": [],
+    "explanation": "Every reachable journey terminates; uncertainty and refusal remain terminal outcomes and are not coerced into evidence.",
+    "expected": "Every legitimate respondent journey reaches a terminal outcome, including journeys that decline to judge or prefer not to answer. No mandatory evidence is unreachable and no journey dead-ends.",
+    "observed": "9 respondent node(s), 8 independent, 1 conditional, 6 mandatory evidence requirement(s) reachable, 1 terminal outcome(s).",
+    "corrective_action": "No action required.",
+    "owner_action": "NONE",
+    "affected_question_ids": [],
+    "policy_ids": [],
+    "binding": {
+     "assessment_revision": 19,
+     "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f"
+    }
+   },
+   {
+    "id": "PUB-V2-05",
+    "name": "Publication integrity",
+    "status": "SATISFIED",
+    "reason_codes": [],
+    "explanation": "The manifest, its policy, the question-version bindings and the confirmed-pool identity all verify.",
+    "expected": "The confirmed questionnaire, the adopted execution policy, the question-version bindings, the assessment revision and the confirmed-pool identity all agree, and the manifest and any persisted release verify. These are checked automatically; the owner is not asked to approve them.",
+    "observed": "manifest=0722f822da147d28f8daa8792640744fd4a3813cbd502d3c677fa5596d03de17, policy=153335fe021902f206f15ebc832324674ce8c54936164dc55e1cfd7b7adc058d, release=424ea752-3f79-5b67-bca6-0c22c6d49a9a",
+    "corrective_action": "No action required.",
+    "owner_action": "NONE",
+    "affected_question_ids": [],
+    "policy_ids": [
+     "TransitionDesign/cf00a8909d5eac5e5a65396dcf607779c85ba70b5063dfe3835af2c50257dc81"
+    ],
+    "binding": {
+     "assessment_revision": 19,
+     "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f"
+    }
+   },
+   {
+    "id": "PUB-V2-06",
+    "name": "Publication service available",
+    "status": "SATISFIED",
+    "reason_codes": [],
+    "explanation": "The publication database and principal are operational.",
+    "expected": "The publication database is reachable, the publication principal holds the privileges it needs, and the publication service is operational. Infrastructure availability is not a property of the questionnaire.",
+    "observed": "principal=p1_cq_publisher, probe=connect + SELECT 1",
+    "corrective_action": "No action required.",
+    "owner_action": "NONE",
+    "affected_question_ids": [],
+    "policy_ids": [],
+    "binding": {
+     "assessment_revision": 19,
+     "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f"
+    }
+   },
+   {
+    "id": "PUB-V2-07",
+    "name": "Valid target respondent configuration",
+    "status": "SATISFIED",
+    "reason_codes": [],
+    "explanation": "A valid respondent target is persisted and bound to this assessment.",
+    "expected": "A persisted respondent target between 1 and 9999, bound to this assessment or its campaign. The target is a planning figure: it does not have to be reached before publication.",
+    "observed": "respondent_target=60 (bound to ASSESSMENT)",
+    "corrective_action": "No action required.",
+    "owner_action": "NONE",
+    "affected_question_ids": [],
+    "policy_ids": [],
+    "binding": {
+     "assessment_revision": 19,
+     "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f"
+    }
+   }
+  ],
+  "verification": {
+   "verified_at": "2026-12-10T00:28:09.585081+00:00",
+   "correlation_id": "b7720627-ceb1-4e44-a8ce-274716585993",
+   "assessment_revision": 19,
+   "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f",
+   "contract_version": "publication-requirements/2"
+  },
+  "detail": "Readiness is the seven PUB-V2 requirements, verified from the confirmed pool, the compiled execution design, the release manifest and the publication service. Publication and fielding remain separate owner decisions, so fielding_authorized stays false here."
+ },
+ "fielding_authorized": false,
+ "publication_authorized": false,
+ "objective_resolution": {
+  "contract_version": "sitewise-objective-resolution/2",
+  "counts": {
+   "fixed_total": 6,
+   "fixed_selected": 6,
+   "additional_admitted": 0,
+   "questionnaire_eligible": 6,
+   "other_evidence": 0,
+   "unresolved": 0,
+   "out_of_scope": 0,
+   "measurement_ready": 5
+  },
+  "objectives": [
+   {
+    "objective_id": "O01",
+    "kind": "FIXED",
+    "topic_code": "CONCEPT_INTEREST",
+    "disposition": "SELECTED",
+    "evidence_requirement": "QUESTIONNAIRE",
+    "applicable": true,
+    "measurement_ready": true
+   },
+   {
+    "objective_id": "O02",
+    "kind": "FIXED",
+    "topic_code": "PRODUCT_PREFERENCE",
+    "disposition": "SELECTED",
+    "evidence_requirement": "QUESTIONNAIRE",
+    "applicable": true,
+    "measurement_ready": true
+   },
+   {
+    "objective_id": "O03",
+    "kind": "FIXED",
+    "topic_code": "PRICE_ACCEPTABILITY",
+    "disposition": "SELECTED",
+    "evidence_requirement": "QUESTIONNAIRE",
+    "applicable": true,
+    "measurement_ready": false
+   },
+   {
+    "objective_id": "O04",
+    "kind": "FIXED",
+    "topic_code": "SERVICE_PREFERENCE",
+    "disposition": "SELECTED",
+    "evidence_requirement": "QUESTIONNAIRE",
+    "applicable": true,
+    "measurement_ready": true
+   },
+   {
+    "objective_id": "O05",
+    "kind": "FIXED",
+    "topic_code": "EXPERIENCE_PREFERENCE",
+    "disposition": "SELECTED",
+    "evidence_requirement": "QUESTIONNAIRE",
+    "applicable": true,
+    "measurement_ready": true
+   },
+   {
+    "objective_id": "O06",
+    "kind": "FIXED",
+    "topic_code": "SEGMENT_INTEREST",
+    "disposition": "SELECTED",
+    "evidence_requirement": "QUESTIONNAIRE",
+    "applicable": true,
+    "measurement_ready": true
+   }
+  ]
+ },
+ "objective_coverage": {
+  "contract_version": "sitewise-question-coverage/2",
+  "complete": true,
+  "counts": {
+   "objectives": 6,
+   "applicable": 6,
+   "covered": 6,
+   "uncovered": 0,
+   "other_evidence": 0,
+   "out_of_scope": 0,
+   "unresolved": 0,
+   "approved_questions": 9,
+   "approved_unvalidated": 0,
+   "approved_unselected": 0,
+   "covered_by_item": 0,
+   "excluded_test_doubles": 0,
+   "provenance_unknown": 0,
+   "needs_revalidation": 0,
+   "held_by_engine": 0
+  },
+  "blockers": []
+ },
+ "objective_scope": {
+  "contract_version": "stage5-objective-scope/1",
+  "status": "VERIFIED",
+  "permanent_objective_ids": [
+   "O01",
+   "O02",
+   "O03",
+   "O04",
+   "O05",
+   "O06"
+  ],
+  "approved_additional_objective_ids": [],
+  "counts": {
+   "permanent": 6,
+   "approved_additional": 0
+  }
+ }
+}

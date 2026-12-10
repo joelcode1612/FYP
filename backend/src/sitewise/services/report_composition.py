@@ -43,6 +43,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any, Mapping, Sequence
 
+from sitewise.services import report_inventory_provenance as provenance
+
 CONTRACT_VERSION = 'report-composition/1'
 
 # -- availability vocabulary ------------------------------------------------
@@ -433,16 +435,41 @@ def summarise_additional(raw: Mapping | None) -> dict:
     items = [dict(i) for i in (raw.get('items') or [])]
     for item in items:
         item['admission_stage'] = _admission_stage(item)
+    # Classify each item once. An item that reached a released or measured stage
+    # is a released question; anything earlier is a research-design record. The
+    # loader hands Section B design records only, so today every item is a
+    # design record — but the classification reads the record rather than
+    # asserting that, so a released additional question is shown as released.
+    released_ids = {str(i.get('candidate_id')) for i in items
+                    if i['admission_stage'] in (STAGE_QUESTION_RELEASED, STAGE_MEASURED)}
+    items = provenance.annotate_rows(
+        items, released_ids=released_ids, confirmed_ids=(),
+        id_key='candidate_id', objective_key='objective_id')
+    for objective in objectives:
+        objective['objective_provenance'] = provenance.objective_provenance(
+            objective.get('objective_id'))
+    objective_classes = provenance.objective_class_counts(
+        [o.get('objective_id') for o in objectives])
     counts = _stage_counts([i['admission_stage'] for i in items])
     counts['objectives'] = len(objectives)
-    counts['objectives_admitted'] = sum(
-        1 for o in objectives if o.get('objective_id')
-        and not str(o.get('objective_id')).startswith('proposal:'))
+    # ``objectives_admitted`` counted every objective whose id did not literally
+    # begin with ``proposal:``, which described an unadmitted proposal reference
+    # and a permanent objective as admitted additional objectives alike. The
+    # three classes are counted apart now, and the released-question count is
+    # zero here because Section B admits no release.
+    counts['objectives_permanent'] = objective_classes['permanent_present']
+    counts['objectives_additional_admitted'] = objective_classes['additional_admitted']
+    counts['proposal_references'] = objective_classes['proposal_references']
+    counts['unresolved_objectives'] = objective_classes['unresolved']
+    counts['design_records'] = len(items)
+    counts['released_questions'] = sum(
+        1 for i in items if i.get('provenance') == provenance.RELEASED_QUESTION)
     return {
         'status': 'AVAILABLE',
         'reason_code': None,
         'detail': None,
         'objectives': objectives,
+        'objective_provenance': objective_classes,
         'items': items,
         'counts': counts,
     }
@@ -497,13 +524,19 @@ _DECISION_KIND_LABEL = {
 
 def _decision_item(kind: str, identity: str, label: Any, state: Any,
                    detail: Any, *, objective_id: Any = None,
-                   revision: Any = None) -> dict:
+                   revision: Any = None,
+                   objective_provenance: Any = None) -> dict:
     """One row of the decision register, at the authority it actually reached.
 
     ``state`` is the row's own stored status — ``review_state`` for a proposal,
     ``decision`` for an admission, ``candidate_state`` for a question. Nothing
     here upgrades a row: a proposal the owner approved *for review* is not an
     admitted objective, and a rejected candidate is not a question.
+
+    ``objective_provenance`` names which kind of objective identity the row
+    carries — a permanent objective, an admitted additional objective or an
+    unadmitted proposal reference — so a reader can tell the three apart without
+    parsing the id.
     """
     text_value = label.strip() if isinstance(label, str) else None
     return {
@@ -514,6 +547,8 @@ def _decision_item(kind: str, identity: str, label: Any, state: Any,
         'state': (str(state) if state is not None else None),
         'detail': (str(detail) if detail is not None else None),
         'objective_id': (str(objective_id) if objective_id else None),
+        'objective_provenance': (objective_provenance or
+                                 provenance.objective_provenance(objective_id)),
         'assessment_revision': revision,
     }
 
@@ -545,6 +580,8 @@ def _decision_section(
             ' · '.join(str(x) for x in (
                 objective.get('owner_decision'), objective.get('approval_status'))
                 if x) or None,
+            objective_id=objective.get('id'),
+            objective_provenance=objective.get('objective_provenance'),
             revision=objective.get('assessment_revision')))
     for proposal in register.get('proposals') or []:
         items.append(_decision_item(
@@ -650,6 +687,7 @@ def compose(
     a10_counts: Mapping | None = None,
     decision_counts: Mapping | None = None,
     adopted_decision_count: int = 0,
+    adoption: Mapping | None = None,
     embed_report: bool = False,
 ) -> dict:
     """Compose the nine-section document skeleton for one assessment.
@@ -665,6 +703,12 @@ def compose(
     claim that a register was rendered: the old body read the marketplace
     requirements blob, which is NULL once stage 2 is completed by an M2
     confirmation, so it asserted a render while carrying nothing.
+
+    ``adoption`` is :func:`sitewise.project1.a10_registers.admission_readiness`.
+    It is read here rather than at the caller so every consumer of a composed
+    document — API, view, test — sees the same answer to "is the claim register
+    adopted and is the floor set". Without it the document could only say that
+    no measurement was admitted, which is also what a broken loader says.
     """
     if section_map is None or a10_counts is None or decision_counts is None:
         from sitewise.project1 import a10_decisions, a10_gates
@@ -673,6 +717,32 @@ def compose(
         a10_counts = a10_counts if a10_counts is not None else a10_gates.counts()
         decision_counts = (decision_counts if decision_counts is not None
                            else a10_decisions.counts())
+
+    if adoption is None:
+        try:
+            from sitewise.project1 import a10_registers
+
+            adoption = a10_registers.admission_readiness()
+        except Exception as exc:  # noqa: BLE001 - a named state, never a 500
+            # An unreadable adoption source is exactly the condition this read
+            # exists to expose, so it is reported rather than swallowed.
+            adoption = {
+                'contract_version': 'a10-adoption/1',
+                'claim_register': {'status': 'SOURCE_UNREADABLE',
+                                   'decision_id': 'D-01',
+                                   'reason': f'ADOPTION_READ_FAILED:{type(exc).__name__}'},
+                'suppression_policy': {'status': 'SOURCE_UNREADABLE',
+                                       'decision_id': 'D-02',
+                                       'reason': f'ADOPTION_READ_FAILED:{type(exc).__name__}'},
+                'reportable_sections_record': {'status': 'SOURCE_UNREADABLE',
+                                               'decision_id': 'D-03',
+                                               'reason': f'ADOPTION_READ_FAILED:{type(exc).__name__}'},
+                'reportable_sections': [],
+                'incorrect_gate_references': [],
+                'blocking_decisions': ['D-01', 'D-02', 'D-03'],
+                'can_admit': False,
+                'defects': [],
+            }
 
     assessment_id = str((assessment or {}).get('assessment_id') or '') or None
     revision = (assessment or {}).get('requirements_version')
@@ -942,6 +1012,37 @@ def compose(
                 'this assessment, so this document composes states and sources '
                 'only. It never publishes a measurement.'
             ),
+            # Why nothing was admitted, stated as a fact about the registers
+            # rather than left to be inferred from an empty section list. The
+            # three statuses are kept apart because they call for three
+            # different actions: no decision taken, a decision that cannot be
+            # read, or a decision that is in force and still not enough.
+            #
+            # D-03 travels with them. It is the record that decides whether a
+            # section may render a finding at all, so a document that listed
+            # only the claim register and the floor would leave the reason a
+            # section is still withheld unstated.
+            'adoption': {
+                'contract_version': adoption.get('contract_version'),
+                'claim_register_status': (adoption.get('claim_register') or {}).get('status'),
+                'claim_register_reason': (adoption.get('claim_register') or {}).get('reason'),
+                'suppression_policy_status':
+                    (adoption.get('suppression_policy') or {}).get('status'),
+                'suppression_policy_reason':
+                    (adoption.get('suppression_policy') or {}).get('reason'),
+                'reportable_sections_status':
+                    (adoption.get('reportable_sections_record') or {}).get('status'),
+                'reportable_sections':
+                    list(adoption.get('reportable_sections') or []),
+                'blocking_decisions': list(adoption.get('blocking_decisions') or []),
+                # Referenced as gates, undefined in the contract: contract
+                # defects an owner act cannot close. Reported apart from the
+                # decisions so they cannot look like a pending approval.
+                'incorrect_gate_references':
+                    list(adoption.get('incorrect_gate_references') or []),
+                'can_admit_a_measurement': bool(adoption.get('can_admit')),
+                'defect_count': len(adoption.get('defects') or []),
+            },
         },
     }
 
@@ -1398,6 +1499,11 @@ def _additional_section(
             assessment_id=assessment_id, assessment_revision=revision,
         ))
 
+    by_question_provenance = {name: 0 for name in provenance.QUESTION_PROVENANCE}
+    for item in items:
+        cls = str(item.get('provenance') or provenance.RESEARCH_DESIGN_RECORD)
+        by_question_provenance[cls] = by_question_provenance.get(cls, 0) + 1
+
     return _section(
         index='06', dom_id='asw-rpt-extras', title='Additional questions',
         purpose='Questions added beyond the fixed core, and whether they were measured.',
@@ -1407,5 +1513,21 @@ def _additional_section(
                'reason': 'Section B has no measurement contract, so no chart can '
                          'be specified for an additional item.'},
         extra={'additional_counts': counts,
-               'objectives': objectives},
+               'objectives': objectives,
+               'provenance': {
+                   'contract_version': provenance.CONTRACT,
+                   'objective_provenance': (
+                       summary.get('objective_provenance')
+                       or provenance.objective_class_counts([])),
+                   'by_question_provenance': by_question_provenance,
+                   'released_questions': by_question_provenance[
+                       provenance.RELEASED_QUESTION],
+                   'design_records': by_question_provenance[
+                       provenance.RESEARCH_DESIGN_RECORD],
+                   'note': (
+                       'Section 06 lists the additional research objectives and '
+                       'the question-design records for them. A design record is '
+                       'not a released question and carries no respondent '
+                       'evidence, whatever its wording.'),
+               }},
     )

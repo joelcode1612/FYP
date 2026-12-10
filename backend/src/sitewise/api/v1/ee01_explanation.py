@@ -16,6 +16,11 @@ from sitewise.core.config import settings
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.domain.cq_runtime import CqRefused
 from sitewise.project1.contracts import WorkflowHeld
+#: The sealed provider model identity, read from the one place that seals it.
+#: Restating the literal here duplicated the identity and would let the
+#: validation in :mod:`sitewise.project1.explanation_context` and this service
+#: disagree (CP-R00H #16/#18).
+from sitewise.project1.provider import MODEL as SEALED_MODEL
 
 router = APIRouter()
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
@@ -89,7 +94,10 @@ class ProductionV2ExplanationService:
 
     PROMPT_VERSION = 'EE01-ENTREPRENEUR-REPORT-2'
     PROMPT_SHA256 = ('3495c7701e6b24f1aa55656861396fcb974f4f19efb38d0c803dface462fb1ec')
-    MODEL = 'deepseek-v4.1-flash-1017'
+    #: The one sealed identity, not a second copy of it. ``provider.dispatch_model``
+    #: remains the accessor a new dispatch uses; this attribute is the identity a
+    #: stored result was produced under.
+    MODEL = SEALED_MODEL
     MAX_OUTPUT_TOKENS = 8000
     MAX_INPUT_BYTES = 64000
 

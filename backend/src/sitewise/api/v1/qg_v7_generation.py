@@ -5,6 +5,7 @@ V7 storage, review and selection URLs remain compatible with historical data.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from typing import Annotated,Literal
 from uuid import UUID
 
@@ -147,22 +148,65 @@ def _refused(exc: WorkflowHeld) -> HTTPException:
                          headers={'Cache-Control': 'no-store'})
 
 
+@contextmanager
+def _single_dispatch(engine, assessment_id):
+    """Refuse a second generation pass for one assessment while one is running.
+
+    The web client already holds its own in-flight flag, but the client is not
+    the only caller: two tabs, a retry racing a status refresh, or a second
+    device can reach this route at once. Each call plans its own campaign, so
+    without a server-side guard both would dispatch the same slots -- a
+    duplicate generation, which the fallback policy is careful to avoid one gate
+    earlier.
+
+    A session-scoped advisory lock is used rather than a table marker because
+    the guard must cover the provider calls, which happen outside any single
+    transaction. It is released in ``finally`` *and* the connection is closed,
+    because a lock left on a pooled connection would outlive the request and
+    block the next legitimate pass.
+
+    The lock is keyed on the assessment, not on the confirmation: one assessment
+    runs one generation campaign at a time. That is deliberately conservative --
+    two scopes for the same assessment are still one dispatch budget.
+    """
+    from sqlalchemy import text
+
+    key = 'qg-dispatch:' + str(assessment_id)
+    connection = engine.connect()
+    try:
+        held = connection.execute(
+            text('SELECT pg_try_advisory_lock(hashtextextended(:k,0))'),
+            {'k': key}).scalar()
+        if not held:
+            raise WorkflowHeld('QG_EXECUTION_ALREADY_IN_PROGRESS')
+        try:
+            yield
+        finally:
+            connection.execute(
+                text('SELECT pg_advisory_unlock(hashtextextended(:k,0))'),
+                {'k': key})
+            connection.commit()
+    finally:
+        connection.close()
+
+
 @router.post('/assessments/{assessment_id}/qg-v7/generate')
 def generate(assessment_id: UUID, payload: GenerateRequest, user: Owner,
              engine: M2Engine, response: Response):
     response.headers['Cache-Control'] = 'no-store'
     try:
         from sitewise.services.legacy_qg_generation import generate as legacy_generate
-        return legacy_generate(
-            engine, actor_id=user.user_id, assessment_id=assessment_id,
-            confirmation_id=payload.confirmation_id,
-            context_id=payload.context_id,
-            objective_ids=payload.objective_ids,
-            quantity=payload.quantity, model=payload.model, consent_id=payload.consent_id,
-            question_counts=payload.question_counts,
-            request_purposes=payload.request_purposes,
-            recovery_of_campaign_id=payload.recovery_of_campaign_id,
-            output_token_limit=payload.output_token_limit)
+        with _single_dispatch(engine, assessment_id):
+            return legacy_generate(
+                engine, actor_id=user.user_id, assessment_id=assessment_id,
+                confirmation_id=payload.confirmation_id,
+                context_id=payload.context_id,
+                objective_ids=payload.objective_ids,
+                quantity=payload.quantity, model=payload.model, consent_id=payload.consent_id,
+                question_counts=payload.question_counts,
+                request_purposes=payload.request_purposes,
+                recovery_of_campaign_id=payload.recovery_of_campaign_id,
+                output_token_limit=payload.output_token_limit)
     except WorkflowHeld as exc:
         raise _refused(exc) from None
 

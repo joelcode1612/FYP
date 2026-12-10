@@ -1,0 +1,311 @@
+{
+ "contract_version": "egd-execution-policy-draft/1",
+ "policy": {
+  "version": "egd-cs-policy/1",
+  "selection_policy_id": "CONFIRMED_POOL_ORDER/1",
+  "stopping_policy_id": "ALL_APPLICABLE_RESOLVED/1",
+  "catalogue_id": "CONFIRMED-POOL-EVIDENCE-CATALOGUE",
+  "catalogue_version": "1",
+  "catalogue_digest": "964dda82d54e399afa794aa4844af388312acc042202dd2979fb09fb0d22b068",
+  "catalogue_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19",
+  "requirements": [
+   {
+    "requirement_id": "EV_O01",
+    "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+    "population": "All eligible respondents in the confirmed study population; family status is not verified at item level.",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O02",
+    "construct": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+    "population": "All eligible respondents in the confirmed study population (family customers are the planned segment).",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O03",
+    "construct": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+    "population": "All eligible respondents in the confirmed study population (families in the confirmed study area).",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O04",
+    "construct": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+    "population": "All eligible respondents in the confirmed study population (families).",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O05",
+    "construct": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+    "population": "Respondents who report Takeaway or Dine-in as their main service format for the described caf\u00e9 (conditional follow-up population).",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_O06",
+    "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+    "population": "All eligible respondents in the confirmed study population; family segment membership is not verified at item level.",
+    "mandatory": true,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   },
+   {
+    "requirement_id": "EV_FACT_DERIVED_APPLICATION_69216BD58B6D",
+    "construct": "Server-owned routing fact DERIVED_APPLICATION_69216BD58B6D derived from v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b; observed either way.",
+    "population": "Respondents who answer the question this fact is derived from.",
+    "mandatory": false,
+    "applicability": [],
+    "unavailable_reason": "",
+    "evidence_role": "RESEARCH"
+   }
+  ],
+  "mappings": [
+   {
+    "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+    "requirement_id": "EV_O02",
+    "substantive_codes": [
+     "COFFEE_AND_TEA",
+     "OTHER_BEVERAGES",
+     "NO_PREFERENCE",
+     "NEITHER"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+    "requirement_id": "EV_O01",
+    "substantive_codes": [
+     "INT_VERY",
+     "INT_SOMEWHAT",
+     "NEITHER",
+     "UNINT_SOMEWHAT",
+     "UNINT_NOT_AT_ALL"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+    "requirement_id": "EV_O05",
+    "substantive_codes": [
+     "NOT_AT_ALL",
+     "SLIGHTLY",
+     "MODERATELY",
+     "VERY",
+     "EXTREMELY"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+    "requirement_id": "EV_O04",
+    "substantive_codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EITHER_EQUALLY"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+    "requirement_id": "EV_O04",
+    "substantive_codes": [
+     "TAKEAWAY",
+     "DINE_IN",
+     "EITHER_EQUALLY"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+    "requirement_id": "EV_O03",
+    "substantive_codes": [
+     "ITEM_PRICE",
+     "PORTION_SIZE",
+     "MANDATORY_CHARGES",
+     "TOTAL_PAYABLE",
+     "DELIVERY_FEE",
+     "SERVICE_CHARGE",
+     "PROMO_CONDITIONS",
+     "TAX_INCLUSIVE",
+     "NONE_NEEDED",
+     "CANNOT_JUDGE"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+    "requirement_id": "EV_O01",
+    "substantive_codes": [
+     "MEAL_BREAK",
+     "FAMILY_MEAL",
+     "FRIENDS_GATHERING",
+     "QUICK_SOLO_STOP",
+     "NONE_OF_THESE"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+    "requirement_id": "EV_O02",
+    "substantive_codes": [
+     "COFFEE_TEA",
+     "OTHER_BEVERAGES",
+     "NO_PREFERENCE"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+    "requirement_id": "EV_O06",
+    "substantive_codes": [
+     "VI",
+     "SI",
+     "NE",
+     "SU",
+     "VU",
+     "CJ"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   },
+   {
+    "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+    "requirement_id": "EV_FACT_DERIVED_APPLICATION_69216BD58B6D",
+    "substantive_codes": [
+     "TRUE",
+     "FALSE"
+    ],
+    "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+   }
+  ],
+  "question_rules": [
+   {
+    "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+    "item_obligation": "ASK_WHEN_APPLICABLE",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   },
+   {
+    "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+    "item_obligation": "EVIDENCE_ONLY",
+    "priority": null,
+    "stimulus_versions": [],
+    "availability": "AVAILABLE",
+    "unavailable_reason": ""
+   }
+  ],
+  "hard_dependencies": [
+   [
+    "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+    "DERIVED:DERIVED_APPLICATION_69216BD58B6D"
+   ]
+  ],
+  "priority_mode": "DISABLED",
+  "equivalence_approval_refs": [
+   [
+    "EV_O01",
+    "Owner confirmed each listed question measures the same requirement."
+   ],
+   [
+    "EV_O02",
+    "Owner confirmed each listed question measures the same requirement."
+   ],
+   [
+    "EV_O04",
+    "Owner confirmed each listed question measures the same requirement."
+   ]
+  ],
+  "alternative_attempt_policy_refs": [],
+  "evidence_completion_policy_id": "",
+  "allow_supplementary_omission": false,
+  "allow_incomplete_submission": false,
+  "group_policy_id": "",
+  "burden_policy_id": ""
+ },
+ "terminal_policies": [],
+ "manifest_digest": "85f5b81b405cc94ad79ac38e7cc55cd1d297f9bdb4bc4080482605552402677d",
+ "question_count": 9,
+ "requirement_count": 7,
+ "review_required": true,
+ "adopted": false,
+ "publication_authorized": false
+}

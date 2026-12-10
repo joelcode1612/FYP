@@ -124,13 +124,17 @@ def execution_limits(output_token_limit=4000):
         raise WorkflowHeld('LEGACY_QG_OUTPUT_LIMIT_NOT_SUPPORTED')
     return {'maximum_output_tokens':output_token_limit,
             'maximum_input_bytes':provider.MAX_INPUT_BYTES,
-            'timeout_seconds':config.provider_timeout_seconds(),
+            # The QG-specific budget, not the deployment-wide default. This dict
+            # is disclosed in the manifest, sealed into the consent block and
+            # then read back by the adapter, so whatever is returned here is the
+            # timeout the provider call actually runs under.
+            'timeout_seconds':config.qg_provider_timeout_seconds(),
             'maximum_concurrency':10,
             'maximum_recovery_rounds':MAX_RECOVERY_ROUNDS,
             'automatic_retries':False}
 
 
-def envelope_limits(*, initial_calls, output_token_limit=4000):
+def envelope_limits(*, initial_calls, output_token_limit=4000, backup_calls=0):
     """The ceilings one campaign may consume, derived from its own plan.
 
     Every number is a hard limit the generator checks before dispatching, not a
@@ -138,15 +142,29 @@ def envelope_limits(*, initial_calls, output_token_limit=4000):
     granted, and ``maximum_total_tokens`` is what those calls can emit at the
     adopted output ceiling. Cost is deliberately absent — this deployment has no
     price table, so a cost ceiling would be a number nobody enforces.
+
+    ``backup_calls`` is the number of *paired* slots bound to the disclosed
+    alternate model. They are consented slots exactly like the primary ones, so
+    they are part of the ceiling: a rescue is a real provider call that spends
+    real allowance, and leaving it out would disclose a ceiling the campaign is
+    allowed to exceed by up to a factor of two. The default of ``0`` is the
+    no-alternate case, where this function returns byte-for-byte what it always
+    did — so a deployment that has not authorized an alternate cannot have its
+    recorded ceilings disturbed by this parameter existing.
     """
     limits = execution_limits(output_token_limit)
     rounds = 1 + MAX_RECOVERY_ROUNDS
     calls = int(initial_calls) * rounds
+    # Negative or non-integer input is not a plan, so it cannot widen a ceiling.
+    backups = max(0, int(backup_calls))
+    total = calls + backups
     return {**limits,
             'initial_provider_calls': int(initial_calls),
             'maximum_recovery_rounds': MAX_RECOVERY_ROUNDS,
-            'maximum_provider_calls': calls,
-            'maximum_total_tokens': calls * int(output_token_limit),
+            'maximum_primary_calls': calls,
+            'maximum_backup_calls': backups,
+            'maximum_provider_calls': total,
+            'maximum_total_tokens': total * int(output_token_limit),
             # One question per call is the adopted ceiling, so the most this
             # campaign can ever save is its initial slot count. Recovery rounds
             # re-spend calls against that same ceiling; they do not raise it.
@@ -167,6 +185,31 @@ def default_qg_model() -> str:
     """
     from sitewise.core import config
     return config.settings.qg_model or provider.MODEL
+
+
+def qg_backup_model() -> str | None:
+    """The authorized alternate QG model, or ``None`` when QG fallback is off.
+
+    Returns a model only when the deployment has deliberately turned the QG
+    fallback on *and* the named alternate is one this deployment is allowed to
+    dispatch. It is deliberately not derived from
+    ``tokenharbor_fallback_enabled``: that switch governs the BDJ and
+    explanation paths, and a QG dispatch is a separate permission because the
+    QG consent binds one model identity and is single-use.
+
+    Returning ``None`` is the normal case. It means no backup slot is disclosed,
+    no backup consent is minted and the dispatch path is byte-for-byte what it
+    was — so switching the QG fallback off can never leave a half-built rescue
+    that the disclosure would refuse one gate later.
+    """
+    from sitewise.core import config
+    from sitewise.services.qg_v7_generation import ALLOWED_MODELS
+    if not config.settings.tokenharbor_qg_fallback_enabled:
+        return None
+    backup = (config.settings.tokenharbor_fallback_model or '').strip()
+    if not backup or backup == default_qg_model() or backup not in ALLOWED_MODELS:
+        return None
+    return backup
 
 
 def call_binding(source, provenance, authority, model, objective_id=None, *,
@@ -233,16 +276,34 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
     if _unknown:
         raise WorkflowHeld('QG_V7_REGISTRY_OBJECTIVE_REQUIRED')
     from sitewise.services.legacy_qg_generation import prepare_requests
-    requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
-        objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes)
-    inherited_acknowledgement=False
-    prior=None
-    expected_unknown=[]
+    # The cumulative scope is read before the plan is addressed because a retry
+    # has to be planned *in the scope's ordinal space*: the slot descriptors the
+    # owner is about to grant must be the ones the scope already owns. Addressing
+    # them afterwards is what made a retry for the tenth question of a
+    # ten-question scope present ordinal 0 and get refused as
+    # QG_RECOVERY_SCOPE_MISMATCH.
     from sitewise.services.qg_generation_status import read as status_read
     current=status_read(engine,actor_id=actor_id,assessment_id=assessment_id,
         confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
+    requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
+        objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes)
+    if recovery_of_campaign_id:
+        from sitewise.services.qg_generation_scope import (
+            rebind_requests, slot_ordinals_from_scope)
+        requests=rebind_requests(requests,
+            slot_ordinals_from_scope(current.get('generation_scope')))
+    inherited_acknowledgement=False
+    prior=None
+    expected_unknown=[]
     blocking_unknown=list(current.get('blocking_unknown_authorization_ids') or [])
     in_flight=list(current.get('pending_authorization_ids') or [])
+    # CP11: an attempt interrupted between ``issue()`` and ``qg_attempt.reserve()``
+    # leaves an authorization with no run and no consumption. It is recoverable,
+    # not blocking — the provider client is constructed only after ``reserve()``
+    # succeeds, so no paid call can have happened, and a retry reuses the same
+    # authorization. It is reported below so the owner is told what will be
+    # reused; it is never added to ``in_flight``.
+    interrupted=list(current.get('interrupted_authorization_ids') or [])
     if recovery_acknowledgement is None:
         # Inherit the previous decision only while it still has capacity. Once a
         # recovery envelope is fully spent, inheriting it would truncate a later
@@ -322,16 +383,17 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         remaining=None
     else:
         remaining=None
-    calls=[];request_details=[]
+    calls=[];request_details=[];backup_calls=[]
     # Ordinal within (objective, purpose): the third part of a slot descriptor,
     # and the reason two requests for the same purpose in the same round are
-    # still separately authorized.
-    ordinals={}
-    planned=[]
-    for source,p,info in requests:
-        key=(info['objective_id'],info['purpose'])
-        planned.append((source,p,info,ordinals.get(key,0)))
-        ordinals[key]=ordinals.get(key,0)+1
+    # still separately authorized. It is taken from the planner rather than
+    # re-enumerated here, because a retry's ordinals come from the parent scope
+    # and renumbering them would describe slots that were never granted.
+    planned=[(source,p,info,int(info.get('ordinal') or 0)) for source,p,info in requests]
+    # The alternate model, when this deployment has authorized one. ``None``
+    # (the default) leaves the manifest, the consent rows and the dispatch path
+    # exactly as they were.
+    backup_model=qg_backup_model()
     with engine.connect() as conn:
         _bind(conn,actor_id)
         schema=adopted(conn)
@@ -351,6 +413,16 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
             for round_index in range(0, 1 + MAX_RECOVERY_ROUNDS):
                 calls.append(call_binding(source,p,authority,model,
                     round_index=round_index,purpose=info['purpose'],ordinal=ordinal))
+                if backup_model:
+                    # A paired slot bound to the *alternate* model, disclosed and
+                    # consented beside the primary one. It is granted here but
+                    # authorized only when the primary ends in a conclusive
+                    # provider refusal, so an unused backup slot never appears as
+                    # an outstanding dispatch. Counting it in ``calls`` would
+                    # widen the dispatch ceiling and invalidate every recorded
+                    # acknowledgement, so it travels in its own list.
+                    backup_calls.append(call_binding(source,p,authority,backup_model,
+                        round_index=round_index,purpose=info['purpose'],ordinal=ordinal))
             request_details.append(info)
     if recovery_of_campaign_id:
         # Validate the executable slots, not merely the requested objectives:
@@ -410,13 +482,27 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
                 'allowed':[same_campaign_envelope,targeted_envelope]})
         remaining=max(0,ceiling-reserved)
         calls=sorted(calls,key=lambda call:call['round'])[:remaining]
+        if backup_calls:
+            # The backup list is built in lockstep with ``calls``, so it has to be
+            # cut to the same surviving slots. A backup kept for a dropped primary
+            # slot could never be authorized (its partner never dispatches under
+            # that plan), but it would still be disclosed and counted in the
+            # ceiling, which overstates the plan the owner approved.
+            kept={(c['round'],c['ordinal'],c['objective_id'],c['purpose'])
+                  for c in calls}
+            backup_calls=[b for b in backup_calls
+                          if (b['round'],b['ordinal'],b['objective_id'],b['purpose']) in kept]
     eligible=list(dict.fromkeys(info['objective_id'] for _,_,info in requests))
     concurrency=max(1,min(10,len(request_details)))
     limits={**envelope_limits(initial_calls=len(request_details),
-                              output_token_limit=output_token_limit),
+                              output_token_limit=output_token_limit,
+                              backup_calls=len(backup_calls)),
             'maximum_concurrency':concurrency}
     if remaining is not None:
-        limits.update(maximum_provider_calls=len(calls),maximum_total_tokens=len(calls)*output_token_limit)
+        limits.update(maximum_provider_calls=len(calls)+len(backup_calls),
+                      maximum_primary_calls=len(calls),
+                      maximum_backup_calls=len(backup_calls),
+                      maximum_total_tokens=(len(calls)+len(backup_calls))*output_token_limit)
     rounds=[{'round':0,'label':'Initial','provider_calls':len(request_details),
              'questions_requested':quantity,
              'question_capacity':'UP_TO_ONE_PER_CALL'}]
@@ -442,12 +528,22 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         'cost_basis':'NO_PRICE_TABLE_DEPLOYMENT_BUDGET_IS_CALLS_AND_TOKENS',
         'authorization_bindings_are_per_objective':True,
         # ``max_calls`` is the dispatch ceiling across the initial round and every
-        # granted recovery round. ``maximum_questions`` is not that number: the
+        # granted recovery round, plus any paired alternate-model slots the owner
+        # authorized: a rescue is a real dispatch, so a ceiling that ignored it
+        # would be exceeded on the first rescued slot. ``maximum_questions`` is
+        # not that number: the
         # campaign may never persist more questions than the owner asked for, so
         # recovery rounds re-spend calls on the same shortfall, they do not buy
         # extra questions. Disclosing len(calls) here would overstate the result.
-        'max_calls':len(calls),'requests':request_details,'execution_mode':'CONCURRENT_INDIVIDUAL','maximum_concurrency':concurrency,'selected_objective_ids':eligible,'maximum_questions':limits['maximum_questions'],'requested_question_count':quantity,'maximum_questions_per_call':1,'max_attempts_per_call':1,'automatic_retries':False,
-        'fielding_authorized':False,'question_approval':False}
+        'max_calls':len(calls)+len(backup_calls),'requests':request_details,'execution_mode':'CONCURRENT_INDIVIDUAL','maximum_concurrency':concurrency,'selected_objective_ids':eligible,'maximum_questions':limits['maximum_questions'],'requested_question_count':quantity,'maximum_questions_per_call':1,'max_attempts_per_call':1,'automatic_retries':False,
+        'fielding_authorized':False,'question_approval':False,
+        # The exact model identities this grant covers. When one model is
+        # authorized this is a single-element list and nothing downstream
+        # changes; when the owner has authorized an alternate, it is named here
+        # so the disclosure the owner agrees to and the identities the dispatch
+        # may use are the same set rather than an implied one.
+        'authorized_models':[model]+([backup_model] if backup_model else []),
+        'backup_calls':backup_calls,'maximum_backup_calls':len(backup_calls)}
     if recovery_acknowledgement is not None:
         manifest['recovery_acknowledgement']=recovery_acknowledgement
         manifest['cumulative_dispatch_ceiling']=recovery_acknowledgement['cumulative_dispatch_ceiling']
@@ -478,9 +574,24 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
                 if n:
                     covered += 1
     manifest['covered_by_existing_consent'] = covered
+    # Deliberately outside the digested manifest: this is a reconciliation
+    # notice, not a term of the consent. Putting it inside would change
+    # ``manifest_sha256`` whenever the recovery state moved, and ``grant()``
+    # would then refuse a disclosure the owner had just read.
     return {'manifest':manifest,'manifest_sha256':digest(manifest),
             'schema_adopted':schema,'ready_for_consent':schema and bool(calls),
-            'ready_for_covered_dispatch':schema and bool(calls) and covered == len(calls)}
+            'ready_for_covered_dispatch':schema and bool(calls) and covered == len(calls),
+            'interrupted_before_dispatch':(
+                {'authorization_ids':interrupted,
+                 'recovery':'REUSE_EXISTING_AUTHORIZATION',
+                 'provider_call_occurred':False,
+                 'budget_spent':False,
+                 'note':('An earlier attempt stopped after the authorization was '
+                         'issued and before the attempt was reserved. No provider '
+                         'call was made and no budget was spent. Retrying reuses '
+                         'the same authorization on this assessment; no new '
+                         'assessment is required.')}
+                if interrupted else None)}
 
 
 def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
@@ -496,11 +607,18 @@ def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
     if not preview['manifest']['calls']:
         raise WorkflowHeld('QG_V7_NO_READY_OBJECTIVE')
     now = datetime.now(timezone.utc)
+    # Every slot the manifest discloses is granted, primary and alternate
+    # alike. A granted-but-unused slot is only a permission: it becomes a
+    # dispatch, and therefore an outstanding reservation, only when an
+    # authorization is issued against it.
+    primary_calls=list(preview['manifest']['calls'])
+    backup_calls=list(preview['manifest'].get('backup_calls') or [])
+    granted_calls=primary_calls+backup_calls
     consent_ids=[]
     with engine.begin() as conn:
         _bind(conn,actor_id)
         _require_schema(conn)
-        for index,call in enumerate(preview['manifest']['calls']):
+        for index,call in enumerate(granted_calls):
             consent_id=str(uuid4())
             block={'contract_version':CONTRACT,'granted':True,
                    'granted_by':str(actor_id),'manifest_sha256':manifest_sha256,
@@ -537,6 +655,8 @@ def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
                                 'round':call['round'],
                                 'purpose':call.get('purpose'),
                                 'ordinal':call.get('ordinal'),
+                                'model':call['model'],
+                                'backup':index >= len(primary_calls),
                                 'consent_id':consent_id})
     return {'granted':True,'consent_ids':consent_ids,'manifest_sha256':manifest_sha256,
             'maximum_provider_calls':preview['manifest']['execution_limits']['maximum_provider_calls'],

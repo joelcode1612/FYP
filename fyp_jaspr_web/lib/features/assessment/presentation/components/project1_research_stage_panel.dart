@@ -1800,17 +1800,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
   String _s(Object? value) => value is String ? value : '';
   String _v(Object? value) => value?.toString() ?? '';
 
-  /// The server's completion verdict for one stage, read from the readiness
-  /// payload the page fetched. Absent, unreadable or non-boolean means *not
-  /// complete* — the same fail-closed reading the backend applies, and never a
-  /// local guess about what the record probably says.
-  bool _stageComplete(String stageKey) {
-    final readiness = component.workflowReadiness;
-    if (readiness == null) return false;
-    final stage = readiness[stageKey];
-    if (stage is! Map) return false;
-    return stage['complete'] == true;
-  }
+  // ``_stageComplete(stageKey)`` was removed with the Stage 4 readiness
+  // requirement (CP21). Its only remaining caller read `stage_4.complete`, and
+  // keeping a generic server-verdict helper alive with no consumer invites the
+  // next reader to reintroduce exactly the aggregate gate that was removed.
 
   /// Whether the server has suspended Stage 3-5 completion *enforcement*.
   ///
@@ -1876,28 +1869,6 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
     classes: tone == 'neutral' ? 'p1-chip' : 'p1-chip p1-chip--$tone',
     [Component.text(text)],
   );
-
-  /// The blocked state, stated in one line.
-  ///
-  /// It used to be a full card stacked above the candidate list, which both
-  /// pushed the page's content down and made a page-level fact look like a
-  /// section of that list. The statement itself is kept: it is the server's
-  /// readiness verdict, and a page that dropped it would be implying Stage 4
-  /// can generate and review when the server says otherwise.
-  Component _readinessLine() => div(classes: 'p1-s4status', [
-    span(classes: 'p1-s4status__dot', []),
-    strong(classes: 'p1-s4status__t', [
-      Component.text('${stageLabels['ai_explanation']} is not ready yet'),
-    ]),
-    _chip('Blocked', tone: 'amber'),
-    span(classes: 'p1-s4status__d', [
-      Component.text(
-        'Server-authoritative readiness — stage completion is not yet '
-        'available. You can inspect verified candidates; generation and review '
-        'remain subject to server checks.',
-      ),
-    ]),
-  ]);
 
   Component _row(String label, String value, {bool muted = false}) =>
       div(classes: 'p1-row', [
@@ -2403,7 +2374,6 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
   /// that do the same governed thing are two chances to mislead, so the footer
   /// keeps only "Back to Stage 3" and this is the single authority.
   Component _questionnaireReadiness(Map<String, dynamic> data) {
-    final stageReady = _stageComplete('stage_4');
     final candidates = _rows(data['candidates']);
     // Only conditions this payload can actually answer are listed. The spec
     // names six; two of them — generation outcomes resolved, and per-candidate
@@ -2430,27 +2400,23 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
     // — and the note below says plainly that the requirement is deferred rather
     // than satisfied.
     final deferred = _enforcementDeferred();
-    final canContinue = (stageReady && reviewsComplete) || deferred;
+    // CP21: the standalone Stage 4 readiness requirement is removed, so this
+    // continuation no longer consults it. What remains is the retained
+    // operational evidence — the owner's own review decision on every generated
+    // question — plus the interim-testing deferral. Stage 5 still refuses to
+    // compose from a pool it has not accepted, on its own server check.
+    final canContinue = reviewsComplete || deferred;
     return section(classes: 'p1-railready', [
       h4(classes: 'p1-railsum__title', [
         Component.text('Questionnaire readiness'),
       ]),
       _checkRow('Fixed questionnaire available', previewAvailable),
       _checkRow('Required entrepreneur reviews completed', reviewsComplete),
-      // The old "Scientific admission requirements satisfied" row was removed:
-      // it read `measurement_approved`, not admission, so it presented a
-      // measurement gap as an admission failure. Stage 5 still reports the
-      // authoritative QR-03 status in its readiness details.
-      //
-      // This row used to read "Publication prerequisites satisfied" against a
-      // hardcoded `false`. It now reports the backend's Stage 4 completion
-      // verdict (`STAGE_4_RULE` (a)–(d)), so the label names that and nothing
-      // else: publication readiness is a separate authority question and is
-      // reported on Stage 5, never here.
-      _checkRow(
-        '${stageLabels['ai_explanation']} requirements satisfied',
-        stageReady,
-      ),
+      // The "Stage 4 requirements satisfied" row was removed with the
+      // requirement itself (CP21). It reported the aggregate readiness verdict,
+      // and leaving it here would have kept a status and its error messages for
+      // a check that no longer exists. The two rows above are the operational
+      // evidence; nothing replaced the removed one.
       div(classes: 'p1-railready__action', [
         if (canContinue)
           button(
@@ -2474,26 +2440,16 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
               !hasGeneratedQuestions
                   ? '${stageLabels['assessment_report']} is not available yet: '
                         'no questions have been generated.'
-                  : stageReady
-                  ? '${stageLabels['assessment_report']} is waiting for your '
-                        'review decision on the generated questions.'
-                  : '${stageLabels['assessment_report']} is blocked by a '
-                        'requirement that is not yet met.',
+                  : '${stageLabels['assessment_report']} is waiting for your '
+                        'review decision on the generated questions.',
             ),
           ]),
-        if (deferred && !(stageReady && reviewsComplete))
+        if (deferred && !reviewsComplete)
           p(classes: 'p1-muted', [
             Component.text(
               'Completion checks are suspended for controlled testing, so this '
               'stage can be opened for review. Nothing is recorded as complete, '
               'and the checks above still report their real verdicts.',
-            ),
-          ])
-        else if (!stageReady)
-          p(classes: 'p1-muted', [
-            Component.text(
-              '${stageLabels['assessment_report']} requires saved decisions and '
-              'server readiness.',
             ),
           ])
         else if (!reviewsComplete)
@@ -2975,7 +2931,6 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
             objective['approval_status'] == 'CONFIRMED_BY_OWNER')
           objective,
     ];
-    final blocked = !_stageComplete('stage_4');
     final visible = [
       for (final candidate in candidates)
         if (_matchesFilter(candidate)) candidate,
@@ -3022,9 +2977,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
             'Both are on screen at once, because a reader comparing them should '
             'not have to hold one in memory.',
       ),
-      // The blocked state is a page-level fact, so it sits above the question
-      // sets as one line rather than as a card inside the candidate list.
-      if (blocked) _readinessLine(),
+      // The page-level "Stage 4 is not ready yet" banner is removed with the
+      // requirement it reported (CP21). Each control on this page states its own
+      // state where it is used; a single aggregate banner claimed a hold over
+      // operations that gate themselves.
       div(classes: 'p1-cols p1-cols--single', [
         div(classes: 'p1-col p1-col--main', [
           // The two sets used to be two tabs, one visible at a time. They are
@@ -3491,11 +3447,11 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
         // is available when it is not.
         p(classes: 'p1-foot__hint', [
           Component.text(
-            _stageComplete('stage_4') && candidates.isNotEmpty
-                ? '${stageLabels['assessment_report']} is available from the '
-                      'readiness card.'
-                : '${stageLabels['assessment_report']} requires saved decisions '
-                      'and server readiness.',
+            // No Stage 4 readiness term (CP21): the continuation is gated by the
+            // owner's review decisions in the readiness card, and the removed
+            // requirement no longer decides anything here.
+            '${stageLabels['assessment_report']} is available from the '
+            'readiness card once every generated question has an owner decision.',
           ),
         ]),
       ]),

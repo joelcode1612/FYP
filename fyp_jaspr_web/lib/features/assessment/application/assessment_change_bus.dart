@@ -71,6 +71,24 @@ Set<ChangeScope> scopesFor(String reason) {
       ChangeScope.readiness,
     };
   }
+  if (reason == 'qg-generation-finished') {
+    // A finished run persists question rows *and* can move the assessment
+    // record: the stage counters and the stepper ticks are derived from the
+    // record, not from the candidate list. Announcing only the narrow `qg-`
+    // scope left Stage 2/3 painted with the class they had before the run, so
+    // the step stayed a number until the reader reloaded the page.
+    //
+    // This is deliberately its own reason rather than widening the `qg-` prefix
+    // below: a per-question tick during a run cannot complete a stage, and
+    // re-reading the record for every one of them would trade a stale tick for
+    // a duplicate request per question.
+    return const {
+      ChangeScope.record,
+      ChangeScope.questions,
+      ChangeScope.pool,
+      ChangeScope.readiness,
+    };
+  }
   if (reason.startsWith('qg-') || reason == 'candidate-revised') {
     return const {
       ChangeScope.questions,
@@ -259,6 +277,15 @@ mixin AssessmentChangeSync<T extends StatefulComponent> on State<T> {
   Future<void> onAssessmentChangedFor(String reason) => onAssessmentChanged();
 
   String _attachedKey = '';
+
+  /// The assessment this State last *finished reading*, including one it has
+  /// since detached from.
+  ///
+  /// Kept apart from [_attachedKey] so a re-attachment can tell "I have never
+  /// read this assessment" (adopt the current revision and do nothing) from
+  /// "I read it at revision N and the bus has moved since" (that change was
+  /// missed and must be recovered).
+  String _lastSyncKey = '';
   int _seenRevision = 0;
   bool _refreshInFlight = false;
   bool _refreshQueued = false;
@@ -269,15 +296,35 @@ mixin AssessmentChangeSync<T extends StatefulComponent> on State<T> {
   /// Subscribes to [assessmentId], replacing any previous subscription.
   ///
   /// Safe to call on every build: a repeat call with the same id does nothing.
+  ///
+  /// ## Recovering a change that happened while detached
+  ///
+  /// `attach` returns the revision current at subscription, which is the right
+  /// seed for a *first* attachment: the caller has just read the server, so
+  /// adopting it prevents a pointless second read. It is the wrong seed for a
+  /// re-attachment, because a revision that moved while nothing was listening
+  /// would be adopted as already seen and never re-read — the reader keeps a
+  /// stale record (and a stale stage tick) until the page is reloaded.
+  ///
+  /// So a re-attachment to the assessment this State had already read at an
+  /// older revision schedules exactly one coalesced refresh. It runs through
+  /// [_runChangeRefresh], which already collapses concurrent triggers, so a
+  /// burst of missed changes still costs one read.
   void attachChangeSyncTo(String assessmentId) {
     if (assessmentId.isEmpty) return;
     if (_attachedKey == assessmentId) return;
+    final previousKey = _lastSyncKey;
+    final previousSeen = _seenRevision;
     detachChangeSync();
     _attachedKey = assessmentId;
     _seenRevision = AssessmentChangeBus.instance.attach(
       assessmentId,
       _handleChange,
     );
+    _lastSyncKey = assessmentId;
+    if (previousKey == assessmentId && _seenRevision > previousSeen) {
+      unawaited(_runChangeRefresh());
+    }
   }
 
   void detachChangeSync() {

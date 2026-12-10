@@ -1,0 +1,204 @@
+{
+  "checks": {
+    "assessment_exists": true,
+    "campaign_points_at_assessment": true,
+    "campaign_points_at_release": true,
+    "manifest_hash_matches": true,
+    "released_questions_is_11": true,
+    "participants_is_60": true,
+    "distinct_participants_is_60": true,
+    "synthetic_cases_is_60": true
+  },
+  "evidence": {
+    "assessment": [
+      {
+        "id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+        "revision": 44,
+        "confirmed_revision": 44
+      }
+    ],
+    "links": [
+      {
+        "link_id": "0ee0cfa6-d8f2-4db5-a1dc-92f5c88e1606",
+        "m2_assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "marketplace_assessment_id": "bd70d7c6-cc80-4f95-98f5-f71b08d2f6f2",
+        "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "created_at": "2026-12-01 18:06:47.661847+08:00",
+        "created_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "revoked_at": null,
+        "revoked_by": null,
+        "revoke_reason": null
+      }
+    ],
+    "campaign": [
+      {
+        "id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "release_id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+        "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56"
+      }
+    ],
+    "release": [
+      {
+        "id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+        "manifest_hash": "f42e19f0e034406a3b1509a7aa391907041258ddc6bebb40fa231d285243931c",
+        "source_class": "SYNTHETIC_FIXTURE",
+        "created_at": "2026-12-03 07:31:41.166085+08:00"
+      }
+    ],
+    "questions": [
+      {
+        "n": 11
+      }
+    ],
+    "participants": [
+      {
+        "n": 60,
+        "distinct_users": 60
+      }
+    ],
+    "sessions_by_state": [
+      {
+        "state": "ACTIVE",
+        "n": 60
+      }
+    ],
+    "receipts": [
+      {
+        "n": 0
+      }
+    ],
+    "effective_answers": [
+      {
+        "n": 11
+      }
+    ],
+    "synthetic_cases": [
+      {
+        "n": 60
+      }
+    ],
+    "import_runs": [
+      {
+        "run_id": "b41300e7-7c71-5079-a8ec-a18e3f0c2c30",
+        "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "package_sha256": "5b3aa6fac7b549e87ff12f9816718d7cfbb2be53e9a4fda206085219211008b9",
+        "plan_sha256": "5b3aa6fac7b549e87ff12f9816718d7cfbb2be53e9a4fda206085219211008b9",
+        "origin": "SYNTHETIC_TEST",
+        "effective_mode": "DEVELOPER_PREVIEW",
+        "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+        "real_reportable": false,
+        "operator_receipt": "Owner LIVE-EE01 instruction 3 December 2026: 60 existing synthetic accounts; exact eleven-question counterpart; no production authority.",
+        "manifest_json": {
+          "release_id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+          "account_ids": [
+            "001dab01-9fb7-43d3-91b0-3ab184634151",
+            "003dd756-d5b2-494c-a41e-ca0d674be6fd",
+            "0840cd88-41f0-4ff1-a901-a8e6965a694a",
+            "086d0ff7-ebb4-4f79-9abe-60c7bb0dc9f3",
+            "0ecfe2c5-090b-4c9b-8302-830db3667897",
+            "17e08f8f-d006-4be4-a1b3-1bc3a12bab76",
+            "1ed4298c-73d7-4eb5-be33-ade146322411",
+            "21a81666-4456-4707-a647-58895b3fb05b",
+            "2a3385de-c67c-44f8-bbc1-aad908daac5f",
+            "397ad1c8-dc6f-4fbd-97fd-bd46b1d94279",
+            "3a010533-d1b5-4143-ae43-13f1e8bab676",
+            "3d774394-b873-454c-933a-e322156300cc",
+            "41954764-85be-4059-a771-8c86acac3ddc",
+            "4599dc12-fbc9-446e-9b18-627c26f492ed",
+            "4d8c8100-05d0-478a-a4f0-b88dec65f93d",
+            "4db315bd-3a39-4ed5-bef3-d1bc0c41e664",
+            "51bbe757-aaca-4019-b983-eb7ae298edd0",
+            "55fbb600-5264-42c4-bcb8-1ea48ec2d70d",
+            "593f52ff-5744-44b9-856f-08324a87c054",
+            "5a99ee39-3c5c-44f8-8f72-51e6d43edd81",
+            "604c3ac9-7d3b-4411-914f-04a618304758",
+            "66eb07ea-e8f5-49b5-bc2b-9903fff022b2",
+            "6887cfa9-5f5b-47d4-91fa-382d0b3c0b48",
+            "68c9e63a-83f3-4186-bde7-6cb0e911c7ed",
+            "6e976c1c-6ea1-40b5-ac9a-79cf2c4d9408",
+            "7c177963-2955-4186-a7b3-9893babba93f",
+            "867db3d1-e6d6-4d89-b568-0f2b4d946f83",
+            "875f1714-70fe-46f8-a3e4-5e73615dbac6",
+            "87cfbbde-db89-4af4-8baf-2640e57fbe73",
+            "8ea0a1cf-7284-4596-a74a-9aa31170e5de",
+            "8ecdcaad-995b-4088-9af4-349009c1639b",
+            "91f133ac-13ed-4d1a-894a-e23e1fac86d5",
+            "97349c76-439d-4330-8b66-1366cd5844ed",
+            "aae40cc6-e420-4a47-b8e0-4ee52a5f3bcd",
+            "ac8354d1-f3c2-409d-9ac7-811bb8e6a633",
+            "b40c3355-cda0-4991-9ab4-595d5bc53f03",
+            "b49dba0c-a20b-4602-af83-354f5d94153b",
+            "beafee45-4f45-4073-9364-e42963d1d526",
+            "c16cf137-15d5-4fb3-8125-cb13376fd9ab",
+            "c68282fa-d1ce-4417-a78f-080412712747",
+            "d3ef5e0c-c114-4578-8053-45f35bf65d63",
+            "d5a5b2fd-a6dd-451d-87e4-372056b74322",
+            "d6f15422-91d4-45db-a2ca-dba949674dd7",
+            "d93a19cc-9813-4bf5-a5e9-3dfd0b807e80",
+            "dbab1844-7f7c-4e4f-86b9-856a48fdc5e2",
+            "e4fbc00e-e35b-4422-bca8-445fde1e6375",
+            "e6160fe3-e881-4905-8ba7-eee2785c4c30",
+            "eadba56e-7b32-48fd-b1ce-edf4953ace6a",
+            "eda29be7-ab39-448e-9f3e-cfa06a0dc0ea",
+            "f2ecda2e-a679-4f3c-ad11-7b7116216ab4",
+            "fa66b147-0295-4936-ae7e-4b893eeb1bbb",
+            "00b4fdb4-0829-460d-8cac-f52ad46b8e97",
+            "01d58f00-fb6f-4adf-8809-aacbca96f5c5",
+            "0317bc29-24a2-4820-8bf6-3d1882a9dbf0",
+            "0516fe32-cf4e-447f-ad8a-eee4e9c2003a",
+            "0821996d-5bbb-4516-abd1-06aa490e2b0e",
+            "084e5483-2ff6-46d4-a579-ccb60936404e",
+            "089853aa-e4f4-4751-9e1a-ae5de0564675",
+            "093ee0a6-9127-477d-a4e4-e18b9687165b",
+            "09da70d9-87f8-4b83-a24e-b190cd8e50cd"
+          ],
+          "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+          "source_release_id": "8597e328-988e-5b23-84c7-7df5bd8279c0"
+        },
+        "created_at": "2026-12-03 07:31:41.166085+08:00"
+      }
+    ],
+    "execution_events": [
+      {
+        "n": 45
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "afb417e6-90f5-4829-a654-23b3ae902329",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "release_id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+        "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+        "status": "NOT_SHOWN",
+        "q": 0,
+        "s": 0,
+        "a": 0,
+        "v": 0,
+        "cutoff": "2026-12-03 07:33:05.131891+08:00",
+        "created_at": "2026-12-03 07:33:05.332224+08:00",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "real_reportable": "false"
+      }
+    ],
+    "source_units": [
+      {
+        "n": 60
+      }
+    ],
+    "category_cells": [
+      {
+        "n": 6
+      }
+    ],
+    "readbacks": [
+      {
+        "snapshot_id": "afb417e6-90f5-4829-a654-23b3ae902329",
+        "status": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+        "created_at": "2026-12-03 07:33:05.332224+08:00"
+      }
+    ]
+  }
+}

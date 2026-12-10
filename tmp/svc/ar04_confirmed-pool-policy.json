@@ -1,0 +1,633 @@
+{
+ "ready": true,
+ "blockers": [],
+ "bundle": {
+  "design": {
+   "configuration_id": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+   "revision": 19,
+   "start": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+   "questions": [
+    {
+     "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "codes": [
+      "COFFEE_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "COFFEE_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE"
+     ]
+    },
+    {
+     "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "codes": [
+      "TAKEAWAY",
+      "DINE_IN",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "TAKEAWAY",
+      "DINE_IN",
+      "EITHER_EQUALLY"
+     ]
+    },
+    {
+     "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "codes": [
+      "INT_VERY",
+      "INT_SOMEWHAT",
+      "NEITHER",
+      "UNINT_SOMEWHAT",
+      "UNINT_NOT_AT_ALL",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "INT_VERY",
+      "INT_SOMEWHAT",
+      "NEITHER",
+      "UNINT_SOMEWHAT",
+      "UNINT_NOT_AT_ALL"
+     ]
+    },
+    {
+     "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY"
+     ]
+    },
+    {
+     "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "codes": [
+      "COFFEE_AND_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "COFFEE_AND_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER"
+     ]
+    },
+    {
+     "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "codes": [
+      "MEAL_BREAK",
+      "FAMILY_MEAL",
+      "FRIENDS_GATHERING",
+      "QUICK_SOLO_STOP",
+      "NONE_OF_THESE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "MEAL_BREAK",
+      "FAMILY_MEAL",
+      "FRIENDS_GATHERING",
+      "QUICK_SOLO_STOP",
+      "NONE_OF_THESE"
+     ]
+    },
+    {
+     "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "codes": [
+      "ITEM_PRICE",
+      "PORTION_SIZE",
+      "MANDATORY_CHARGES",
+      "TOTAL_PAYABLE",
+      "DELIVERY_FEE",
+      "SERVICE_CHARGE",
+      "PROMO_CONDITIONS",
+      "TAX_INCLUSIVE",
+      "NONE_NEEDED",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "ITEM_PRICE",
+      "PORTION_SIZE",
+      "MANDATORY_CHARGES",
+      "TOTAL_PAYABLE",
+      "DELIVERY_FEE",
+      "SERVICE_CHARGE",
+      "PROMO_CONDITIONS",
+      "TAX_INCLUSIVE",
+      "NONE_NEEDED",
+      "CANNOT_JUDGE"
+     ]
+    },
+    {
+     "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "codes": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "VU",
+      "CJ",
+      "PNA"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "VU",
+      "CJ"
+     ]
+    },
+    {
+     "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+     "codes": [
+      "TRUE",
+      "FALSE"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "TRUE",
+      "FALSE"
+     ]
+    },
+    {
+     "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "codes": [
+      "NOT_AT_ALL",
+      "SLIGHTLY",
+      "MODERATELY",
+      "VERY",
+      "EXTREMELY",
+      "NOT_APPLICABLE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [
+      {
+       "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+       "operator": "EQ",
+       "code": "TRUE"
+      }
+     ],
+     "resolution_codes": [
+      "NOT_AT_ALL",
+      "SLIGHTLY",
+      "MODERATELY",
+      "VERY",
+      "EXTREMELY"
+     ]
+    }
+   ],
+   "transitions": [
+    {
+     "source": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "destination": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "conditions": []
+    },
+    {
+     "source": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "destination": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "conditions": []
+    },
+    {
+     "source": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "destination": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "conditions": []
+    },
+    {
+     "source": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "destination": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "conditions": []
+    },
+    {
+     "source": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "destination": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "conditions": []
+    },
+    {
+     "source": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "destination": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "conditions": []
+    },
+    {
+     "source": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "destination": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "conditions": []
+    },
+    {
+     "source": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "destination": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+     "conditions": []
+    },
+    {
+     "source": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+     "destination": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "conditions": []
+    },
+    {
+     "source": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "destination": "POOL_COMPLETE",
+     "conditions": []
+    }
+   ],
+   "terminals": [
+    {
+     "terminal_id": "POOL_COMPLETE",
+     "kind": "NORMAL_COMPLETE",
+     "reason": "All applicable confirmed-pool questions resolved.",
+     "policy_id": ""
+    }
+   ],
+   "version": "ar-transition-egd/1",
+   "execution_mode": "EGD_CS_READY_SET/1",
+   "ready_set_policy": {
+    "version": "egd-cs-policy/1",
+    "selection_policy_id": "CONFIRMED_POOL_ORDER/1",
+    "stopping_policy_id": "ALL_APPLICABLE_RESOLVED/1",
+    "catalogue_id": "CONFIRMED-POOL-EVIDENCE-CATALOGUE",
+    "catalogue_version": "1",
+    "catalogue_digest": "964dda82d54e399afa794aa4844af388312acc042202dd2979fb09fb0d22b068",
+    "catalogue_approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19",
+    "requirements": [
+     {
+      "requirement_id": "EV_O01",
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+      "population": "All eligible respondents in the confirmed study population; family status is not verified at item level.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+     },
+     {
+      "requirement_id": "EV_O02",
+      "construct": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+      "population": "All eligible respondents in the confirmed study population (family customers are the planned segment).",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+     },
+     {
+      "requirement_id": "EV_O03",
+      "construct": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+      "population": "All eligible respondents in the confirmed study population (families in the confirmed study area).",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+     },
+     {
+      "requirement_id": "EV_O04",
+      "construct": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+      "population": "All eligible respondents in the confirmed study population (families).",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+     },
+     {
+      "requirement_id": "EV_O05",
+      "construct": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+      "population": "Respondents who report Takeaway or Dine-in as their main service format for the described caf\u00e9 (conditional follow-up population).",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+     },
+     {
+      "requirement_id": "EV_O06",
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+      "population": "All eligible respondents in the confirmed study population; family segment membership is not verified at item level.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+     },
+     {
+      "requirement_id": "EV_FACT_DERIVED_APPLICATION_69216BD58B6D",
+      "construct": "Server-owned routing fact DERIVED_APPLICATION_69216BD58B6D derived from v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b; observed either way.",
+      "population": "Respondents who answer the question this fact is derived from.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+     }
+    ],
+    "mappings": [
+     {
+      "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+      "requirement_id": "EV_O02",
+      "substantive_codes": [
+       "COFFEE_AND_TEA",
+       "OTHER_BEVERAGES",
+       "NO_PREFERENCE",
+       "NEITHER"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+      "requirement_id": "EV_O01",
+      "substantive_codes": [
+       "INT_VERY",
+       "INT_SOMEWHAT",
+       "NEITHER",
+       "UNINT_SOMEWHAT",
+       "UNINT_NOT_AT_ALL"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+      "requirement_id": "EV_O05",
+      "substantive_codes": [
+       "NOT_AT_ALL",
+       "SLIGHTLY",
+       "MODERATELY",
+       "VERY",
+       "EXTREMELY"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+      "requirement_id": "EV_O04",
+      "substantive_codes": [
+       "DINE_IN",
+       "TAKEAWAY",
+       "EITHER_EQUALLY"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+      "requirement_id": "EV_O04",
+      "substantive_codes": [
+       "TAKEAWAY",
+       "DINE_IN",
+       "EITHER_EQUALLY"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+      "requirement_id": "EV_O03",
+      "substantive_codes": [
+       "ITEM_PRICE",
+       "PORTION_SIZE",
+       "MANDATORY_CHARGES",
+       "TOTAL_PAYABLE",
+       "DELIVERY_FEE",
+       "SERVICE_CHARGE",
+       "PROMO_CONDITIONS",
+       "TAX_INCLUSIVE",
+       "NONE_NEEDED",
+       "CANNOT_JUDGE"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+      "requirement_id": "EV_O01",
+      "substantive_codes": [
+       "MEAL_BREAK",
+       "FAMILY_MEAL",
+       "FRIENDS_GATHERING",
+       "QUICK_SOLO_STOP",
+       "NONE_OF_THESE"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+      "requirement_id": "EV_O02",
+      "substantive_codes": [
+       "COFFEE_TEA",
+       "OTHER_BEVERAGES",
+       "NO_PREFERENCE"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+      "requirement_id": "EV_O06",
+      "substantive_codes": [
+       "VI",
+       "SI",
+       "NE",
+       "SU",
+       "VU",
+       "CJ"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     },
+     {
+      "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+      "requirement_id": "EV_FACT_DERIVED_APPLICATION_69216BD58B6D",
+      "substantive_codes": [
+       "TRUE",
+       "FALSE"
+      ],
+      "approval_ref": "Owner review of exact EGD-CS evidence catalogue for revision 19"
+     }
+    ],
+    "question_rules": [
+     {
+      "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     },
+     {
+      "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+     }
+    ],
+    "hard_dependencies": [
+     [
+      "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+      "DERIVED:DERIVED_APPLICATION_69216BD58B6D"
+     ]
+    ],
+    "priority_mode": "DISABLED",
+    "equivalence_approval_refs": [
+     [
+      "EV_O01",
+      "Owner confirmed each listed question measures the same requirement."
+     ],
+     [
+      "EV_O02",
+      "Owner confirmed each listed question measures the same requirement."
+     ],
+     [
+      "EV_O04",
+      "Owner confirmed each listed question measures the same requirement."
+     ]
+    ],
+    "alternative_attempt_policy_refs": [],
+    "evidence_completion_policy_id": "",
+    "allow_supplementary_omission": false,
+    "allow_incomplete_submission": false,
+    "group_policy_id": "",
+    "burden_policy_id": ""
+   },
+   "derived_facts": [
+    {
+     "fact_id": "DERIVED_APPLICATION_69216BD58B6D",
+     "version": "AR-DERIVED-BOOLEAN-FACT/1",
+     "source_question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "true_codes": [
+      "DINE_IN",
+      "TAKEAWAY"
+     ],
+     "resolution_codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY"
+     ],
+     "approval_ref": "APPLICATION_CONFIRMED_POOL/ab54afef5826e472",
+     "definition_digest": "ede335e0c8e77002c8ac2b775ce69dd92293a503a6793bea2dd69697df9ca53b",
+     "pool_fingerprint": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+     "authority": "SERVER_OWNED_DERIVED_FACT"
+    }
+   ]
+  },
+  "design_digest": "cf00a8909d5eac5e5a65396dcf607779c85ba70b5063dfe3835af2c50257dc81",
+  "context_digest": "c3bb83c00b66ca9d51c4b83d5fd439ac5ce15cd95ca9f9e19dd4f34194a747ec",
+  "question_versions": {
+   "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c": "bb3de7f12f275cf44f9d7ea8444c341d6bf84cc385458de289529676e99da341",
+   "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c": "b5e0c7a61ba43fefe4f71244876773a7e148d88885891a9b840e2f028980f825",
+   "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b": "f1dd9c3d7498851a193647151ceb908fd488434b3265c13c3c8bc72dcefe038b",
+   "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b": "aceced2a2cdc48f8a1c10683a4751c0472e088fcf7fd25ec91c921df5167c070",
+   "v7:0e514025-730d-50ac-af00-1054188abe46": "9c9f6a69704df22d75cbef67168ef8da61add5bd0da2f414c77aba5f93bfdb5a",
+   "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1": "bc8075eb9666ea423c63de68eab8bb6919a6fcc883801350edeb0004131ec55d",
+   "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322": "09a543a79007c1480cccf909d1571aebc4c4d129c3904d47285e058dc5843e2e",
+   "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881": "a613f321f6d98f1ba963189147de45704bdc4be20dc8b431486387209b4e097c",
+   "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1": "6c54cfdef74b3413950dcd30174ab66d4905086ca969a8daa4cdf38a043394a3"
+  },
+  "adoption_ids": [
+   "83aff76f-6e8a-4275-b3e2-c62d4e9616c8",
+   "862b3de8-61bf-4b74-9c13-53cff3970b05",
+   "23dde682-ce0d-4be9-b7e9-c282cce70e8c",
+   "c43dc5db-3d00-4fa5-a26e-66a9958475b6",
+   "ef776b47-94dc-4446-af32-469d149015ad",
+   "acceb79a-6bcc-4b61-ac44-dcd2055ed08d",
+   "967c3293-d29b-40a9-912b-7933a346f919",
+   "30765a61-d506-42a3-929d-521f9057a88e",
+   "41f1e8bd-9af3-4172-a63b-c4526ec678bf"
+  ],
+  "pool_confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "fielding_authorized": false,
+  "execution_policy_adoption_id": "3fb09a0d-a0a7-42b9-baa4-e9eaccc32f73",
+  "evidence_catalogue_adoption_ids": [
+   "70ce572d-8ef8-4153-ac1b-3e720c20e41c"
+  ],
+  "terminal_policies": []
+ }
+}

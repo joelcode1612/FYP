@@ -1,0 +1,315 @@
+{
+  "contract": "sitewise-adaptive-pattern-evidence/1",
+  "authority": "UNIT-TEST-ONLY-NOT-SCIENTIFIC-ADOPTION",
+  "scope": "INTERNAL_TEST_ONLY",
+  "note": "Pure-engine replay of synthetic fixtures. No DB write, no provider dispatch. These are mechanics proofs, never adoption of the actual instrument.",
+  "patterns": [
+    {
+      "pattern": "P01",
+      "name": "Screen-out",
+      "design_digest": "c85443e7cffe9ac24592937402249e2a109c0112d58dae4027d90dbdcc70851a",
+      "configuration_id": "SYN-CP073",
+      "revision": 1,
+      "questions": [
+        "a"
+      ],
+      "scenarios": [
+        {
+          "label": "authorized screen-out on a qualification answer",
+          "expected": "status SCREEN_OUT",
+          "refusal": null,
+          "observed": {
+            "status": "SCREEN_OUT",
+            "next_question_id": null,
+            "can_submit": null,
+            "unresolved_mandatory": null,
+            "trace": [
+              {
+                "question_id": "a",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": null,
+                "state": null
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "label": "negative business interest is NOT screen authority",
+          "expected": "refused AR_TERMINATION_UNAUTHORIZED (an unmatched screen terminal never completes)",
+          "refusal": "AR_TERMINATION_UNAUTHORIZED",
+          "observed": null,
+          "ok": true
+        },
+        {
+          "label": "screen-out without an adopted stopping policy",
+          "expected": "refused AR_TERMINATION_UNAUTHORIZED",
+          "refusal": "AR_TERMINATION_UNAUTHORIZED",
+          "observed": null,
+          "ok": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "pattern": "P02",
+      "name": "Conditional branching",
+      "design_digest": "74c6faf7602825dd3e00982118af8aa5e2734998ed889ff97156b82f98eae586",
+      "configuration_id": "SYN-CP073",
+      "revision": 1,
+      "questions": [
+        "a",
+        "b"
+      ],
+      "scenarios": [
+        {
+          "label": "answer YES on 'a' routes to the dependent question",
+          "expected": "next_question_id == 'b'",
+          "refusal": null,
+          "observed": {
+            "status": "AWAITING_ANSWER",
+            "next_question_id": "b",
+            "can_submit": null,
+            "unresolved_mandatory": null,
+            "trace": [
+              {
+                "question_id": "a",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "label": "answer NO on 'a' routes straight to completion",
+          "expected": "status NORMAL_COMPLETE (the other branch is taken)",
+          "refusal": null,
+          "observed": {
+            "status": "NORMAL_COMPLETE",
+            "next_question_id": null,
+            "can_submit": null,
+            "unresolved_mandatory": null,
+            "trace": [
+              {
+                "question_id": "a",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": null,
+                "state": null
+              }
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "pattern": "P03",
+      "name": "Question skipping",
+      "design_digest": "86d3e8b79e49b58d7d60de798cf63895256dbab834c66368d266ee1c941b020f",
+      "configuration_id": "SYN-CP073",
+      "revision": 1,
+      "questions": [
+        "a",
+        "b"
+      ],
+      "scenarios": [
+        {
+          "label": "an inapplicable question is skipped, not answered negatively",
+          "expected": "trace records 'b' as SKIP_NOT_APPLICABLE and completes normally",
+          "refusal": null,
+          "observed": {
+            "status": "NORMAL_COMPLETE",
+            "next_question_id": null,
+            "can_submit": null,
+            "unresolved_mandatory": null,
+            "trace": [
+              {
+                "question_id": "a",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": "b",
+                "state": "SKIP_NOT_APPLICABLE"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": null,
+                "state": null
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "label": "explicitly routed-out prerequisite propagates without a fabricated answer",
+          "expected": "both 'b' and 'c' SKIP_NOT_APPLICABLE, only 'a' resolved, NORMAL_COMPLETE",
+          "refusal": null,
+          "observed": {
+            "status": "NORMAL_COMPLETE",
+            "next_question_id": null,
+            "can_submit": null,
+            "unresolved_mandatory": null,
+            "trace": [
+              {
+                "question_id": "a",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": "b",
+                "state": "SKIP_NOT_APPLICABLE"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": "c",
+                "state": "SKIP_NOT_APPLICABLE"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": null,
+                "state": null
+              }
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "pattern": "P04",
+      "name": "Early completion",
+      "design_digest": "4ce0d8c8361d48a9b0e342ba54942e171d32dd73972be0014903f5836e516ae7",
+      "configuration_id": "SYN-CP073",
+      "revision": 1,
+      "questions": [
+        "a"
+      ],
+      "scenarios": [
+        {
+          "label": "authorized early completion on the adopted stop condition",
+          "expected": "status EARLY_COMPLETE",
+          "refusal": null,
+          "observed": {
+            "status": "EARLY_COMPLETE",
+            "next_question_id": null,
+            "can_submit": null,
+            "unresolved_mandatory": null,
+            "trace": [
+              {
+                "question_id": "a",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": null,
+                "state": null
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "label": "early completion cannot override an outstanding mandatory measurement",
+          "expected": "refused AR_MEASUREMENT_OBLIGATIONS_UNRESOLVED",
+          "refusal": "AR_MEASUREMENT_OBLIGATIONS_UNRESOLVED",
+          "observed": null,
+          "ok": true
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "pattern": "P05",
+      "name": "Normal completion",
+      "design_digest": "e213dce32e064f96e3aaa9e83a2f9c8671c4dfc1ec8bd8957f1348ec202c8b1d",
+      "configuration_id": "SYN-CP073",
+      "revision": 1,
+      "questions": [
+        "a",
+        "b"
+      ],
+      "scenarios": [
+        {
+          "label": "completion once every required question is answered",
+          "expected": "status NORMAL_COMPLETE with no unresolved mandatory items",
+          "refusal": null,
+          "observed": {
+            "status": "NORMAL_COMPLETE",
+            "next_question_id": null,
+            "can_submit": null,
+            "unresolved_mandatory": null,
+            "trace": [
+              {
+                "question_id": "a",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": "b",
+                "state": "RESOLVED"
+              },
+              {
+                "question_id": null,
+                "state": null
+              },
+              {
+                "question_id": null,
+                "state": null
+              }
+            ]
+          },
+          "ok": true
+        },
+        {
+          "label": "a jump past a mandatory measurement is refused, not completed",
+          "expected": "refused AR_MEASUREMENT_OBLIGATIONS_UNRESOLVED",
+          "refusal": "AR_MEASUREMENT_OBLIGATIONS_UNRESOLVED",
+          "observed": null,
+          "ok": true
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ],
+  "verdict": "PASS"
+}

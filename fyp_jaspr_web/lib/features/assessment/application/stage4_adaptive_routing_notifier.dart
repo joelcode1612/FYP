@@ -19,6 +19,89 @@ final stage4AdaptiveRoutingPortsProvider =
   (ref) => const ApiStage4AdaptiveRoutingRepository(WebApiClient()),
 );
 
+/// What the owner can do about the Adaptive Routing dispatch right now.
+///
+/// These are the backend's own authorization states, named once for the
+/// interface. They are deliberately not collapsed: "a consent was recorded" and
+/// "a call is running" were the same value before, which is why recording a
+/// consent made the panel report an execution already in progress.
+enum Stage4ExecutionStatus {
+  /// Nothing has been granted for this pool.
+  consentRequired('Consent required'),
+
+  /// A grant exists, describes this exact pool, and has not been spent.
+  consentRecorded('Consent recorded — ready to execute'),
+
+  /// An attempt was spent and has not been accounted for, inside its timeout.
+  processing('Processing'),
+
+  /// A usable design was recorded for this pool.
+  completed('Completed'),
+
+  /// A call completed and produced nothing usable. The grant is spent.
+  failed('Failed — no usable design'),
+
+  /// An attempt was spent and no answer was recorded. Never re-dispatch blind.
+  reconciliationRequired('Reconciliation required'),
+
+  /// The grant was not spent and its window has closed. Nothing was sent.
+  expired('Consent expired'),
+
+  /// The grant no longer describes this pool, prompt or context.
+  outdated('Consent outdated');
+
+  const Stage4ExecutionStatus(this.label);
+
+  final String label;
+
+  /// True when a new dispatch must not start in this state.
+  bool get blocksDispatch =>
+      this == processing ||
+      this == completed ||
+      this == reconciliationRequired ||
+      this == consentRecorded;
+
+  /// True when a fresh consent is the correct next action.
+  bool get acceptsNewConsent =>
+      this == consentRequired || this == expired || this == outdated ||
+      this == failed;
+}
+
+/// Maps the backend's `consent_state` onto the interface's vocabulary.
+///
+/// An unrecognised state is reported as [Stage4ExecutionStatus.consentRequired]
+/// only when the backend also says a consent may be recorded. Anything else is
+/// reported as reconciliation, because offering a consent the server would
+/// refuse is worse than asking the owner to wait.
+Stage4ExecutionStatus stage4ExecutionStatusOf(
+  String? consentState, {
+  required bool consentAllowed,
+  required bool hasAuthorization,
+}) {
+  switch (consentState) {
+    case 'AUTHORIZED':
+      return Stage4ExecutionStatus.consentRecorded;
+    case 'PROCESSING':
+      return Stage4ExecutionStatus.processing;
+    case 'COMPLETED':
+      return Stage4ExecutionStatus.completed;
+    case 'FAILED':
+      return Stage4ExecutionStatus.failed;
+    case 'UNKNOWN_OUTCOME':
+      return Stage4ExecutionStatus.reconciliationRequired;
+    case 'EXPIRED':
+      return Stage4ExecutionStatus.expired;
+    case 'OUTDATED':
+      return Stage4ExecutionStatus.outdated;
+    case 'CONSENT_REQUIRED':
+      return Stage4ExecutionStatus.consentRequired;
+    default:
+      return consentAllowed && !hasAuthorization
+          ? Stage4ExecutionStatus.consentRequired
+          : Stage4ExecutionStatus.reconciliationRequired;
+  }
+}
+
 final class Stage4AdaptiveRoutingState {
   const Stage4AdaptiveRoutingState({
     this.binding,
@@ -28,6 +111,7 @@ final class Stage4AdaptiveRoutingState {
     this.executionPreview,
     this.authorizationId,
     this.executionResult,
+    this.authorizationRecovery,
     this.candidates = const [],
     this.designs = const [],
     this.poolPolicy,
@@ -59,6 +143,14 @@ final class Stage4AdaptiveRoutingState {
   final String? authorizationId;
   final Map<String, dynamic>? executionResult;
 
+  /// The server's answer to "does this owner still hold a usable grant?".
+  ///
+  /// Populated by [Stage4AdaptiveRoutingNotifier.recoverAuthorization] and used
+  /// only to report state when the fuller preview could not be read. It is
+  /// never treated as permission: [authorizationId] stays the only handle, and
+  /// the server re-verifies it on execute.
+  final Map<String, dynamic>? authorizationRecovery;
+
   final List<Map<String, dynamic>> candidates;
   final List<AdaptiveDesign> designs;
   final Map<String, dynamic>? poolPolicy;
@@ -85,6 +177,70 @@ final class Stage4AdaptiveRoutingState {
   }
 
   bool get consentReady => executionPreview?['ready_for_consent'] == true;
+
+  /// The server's authorization verdict, from whichever authoritative read
+  /// succeeded most recently.
+  ///
+  /// Never derived from `authorizationId != null`: an expired or pool-mismatched
+  /// grant still has an id, and reading that as "ready to execute" is exactly
+  /// the confusion this state exists to remove.
+  String get executionConsentState =>
+      _consentStateOf(executionPreview) ??
+      _consentStateOf(authorizationRecovery) ??
+      'CONSENT_REQUIRED';
+
+  static String? _consentStateOf(Map<String, dynamic>? payload) {
+    final raw = payload?['consent_state'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  /// The authorization record the server says is still executable, if any.
+  Map<String, dynamic>? get recoverableAuthorization {
+    for (final payload in [executionPreview, authorizationRecovery]) {
+      final raw = payload?['authorization'];
+      if (raw is Map) return Map<String, dynamic>.from(raw);
+    }
+    return null;
+  }
+
+  /// True when the previous grant cannot be reused and a fresh one is required.
+  bool get renewalRequired =>
+      executionPreview?['renewal_required'] == true ||
+      authorizationRecovery?['renewal_required'] == true;
+
+  /// The refusal code that retired the previous grant, if one did.
+  String? get renewalReason {
+    final fromPreview = executionPreview?['renewal_reason'];
+    if (fromPreview is String && fromPreview.isNotEmpty) return fromPreview;
+    final fromRecovery = authorizationRecovery?['renewal_reason'];
+    if (fromRecovery is String && fromRecovery.isNotEmpty) return fromRecovery;
+    return null;
+  }
+
+  /// When the recorded grant stops being executable.
+  DateTime? get authorizationExpiresAt {
+    final raw = recoverableAuthorization?['expires_at'];
+    if (raw is! String || raw.isEmpty) return null;
+    return DateTime.tryParse(raw)?.toLocal();
+  }
+
+  /// Whole seconds left before the recorded grant expires.
+  int? get authorizationSecondsRemaining {
+    final raw = recoverableAuthorization?['seconds_remaining'];
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    final expiry = authorizationExpiresAt;
+    if (expiry == null) return null;
+    final left = expiry.difference(DateTime.now()).inSeconds;
+    return left < 0 ? 0 : left;
+  }
+
+  /// What the owner can do about the dispatch, in the interface's vocabulary.
+  Stage4ExecutionStatus get executionStatus => stage4ExecutionStatusOf(
+    executionConsentState,
+    consentAllowed: consentReady,
+    hasAuthorization: authorizationId != null,
+  );
 
   bool get wholePoolReady => poolPolicy?['ready'] == true;
 
@@ -211,9 +367,21 @@ final class Stage4AdaptiveRoutingState {
   /// The two codes below are the ones the acceptance report saw presented as
   /// completion blockers. They are classified here once so the panel and the
   /// details view cannot disagree.
+  ///
+  /// The authorization-state codes are execution scope for the same reason: an
+  /// expired consent, an unknown outcome or a spent grant each describe whether
+  /// *another dispatch* may start. They say nothing about whether the routing
+  /// already recorded is complete, and leaving them in the preparation list is
+  /// what once made a finished pool look like it was blocking its own adoption.
   static bool isExecutionScopeCode(String code) =>
       code == 'RD_FRESH_EXECUTION_CONSENT_REQUIRED' ||
-      code == 'RD_ADAPTIVE_RESULTS_ALREADY_CURRENT';
+      code == 'RD_ADAPTIVE_RESULTS_ALREADY_CURRENT' ||
+      code == 'RD_ADAPTIVE_EXECUTION_IN_PROGRESS' ||
+      code == 'RD_ADAPTIVE_OUTCOME_UNKNOWN' ||
+      code == 'RD_ADAPTIVE_EXECUTION_FAILED' ||
+      code == 'RD_POOL_AUTHORIZATION_EXPIRED' ||
+      code == 'RD_POOL_AUTHORIZATION_OUTDATED' ||
+      code == 'RD_POOL_AUTHORIZATION_SUPERSEDED';
 
   Stage4AdaptiveRoutingState copyWith({
     Stage4DevelopmentArgs? binding,
@@ -228,6 +396,7 @@ final class Stage4AdaptiveRoutingState {
     bool clearAuthorizationId = false,
     Map<String, dynamic>? executionResult,
     bool clearExecutionResult = false,
+    Map<String, dynamic>? authorizationRecovery,
     List<Map<String, dynamic>>? candidates,
     List<AdaptiveDesign>? designs,
     Map<String, dynamic>? poolPolicy,
@@ -261,6 +430,8 @@ final class Stage4AdaptiveRoutingState {
     executionResult: clearExecutionResult
         ? null
         : (executionResult ?? this.executionResult),
+    authorizationRecovery:
+        authorizationRecovery ?? this.authorizationRecovery,
     candidates: candidates ?? this.candidates,
     designs: designs ?? this.designs,
     poolPolicy: clearPoolPolicy ? null : (poolPolicy ?? this.poolPolicy),
@@ -398,14 +569,62 @@ class Stage4AdaptiveRoutingNotifier
         args.assessmentId,
         args.expectedRevision,
       );
-      if (ref.mounted) {
-        state = state.copyWith(
-          executionPreview: value,
-          sourceErrors: _without('consent'),
-        );
-      }
+      if (!ref.mounted) return;
+      final grant = _grantIdOf(value);
+      state = state.copyWith(
+        executionPreview: value,
+        // The server is the record. A read that names a grant restores it —
+        // this is what makes a consent survive a reload that dropped the
+        // in-memory handle — and a read that names none clears a stale one.
+        authorizationId: grant,
+        clearAuthorizationId: grant == null,
+        sourceErrors: _without('consent'),
+      );
     } catch (error) {
       _sourceError('consent', error);
+    }
+  }
+
+  /// The executable authorization id a payload names, if any.
+  ///
+  /// Two payloads can answer this — the full preview nests the record under
+  /// `authorization`, the recovery route also names it at the top level — so the
+  /// extraction lives in one place rather than at each call site.
+  static String? _grantIdOf(Map<String, dynamic> payload) {
+    final nested = payload['authorization'];
+    if (nested is Map) {
+      final id = nested['authorization_id'];
+      if (id is String && id.trim().isNotEmpty) return id.trim();
+    }
+    final flat = payload['authorization_id'];
+    if (flat is String && flat.trim().isNotEmpty) return flat.trim();
+    return null;
+  }
+
+  /// Re-read the preview after an action that already succeeded.
+  ///
+  /// Unlike [_readPreview], a failed read here keeps the previous payload. The
+  /// action's own receipt is already authoritative — the server validated the
+  /// grant before returning it — so a transient read error must not make a
+  /// consent the owner just recorded look absent.
+  Future<void> _refreshPreviewAfterAction() async {
+    final args = state.binding;
+    if (args == null) return;
+    try {
+      final value = await _ports.executionPreview(
+        args.assessmentId,
+        args.expectedRevision,
+      );
+      if (!ref.mounted) return;
+      final grant = _grantIdOf(value);
+      state = state.copyWith(
+        executionPreview: value,
+        authorizationId: grant,
+        clearAuthorizationId: grant == null,
+        sourceErrors: _without('consent'),
+      );
+    } catch (_) {
+      // Keep what the action already established.
     }
   }
 
@@ -533,15 +752,81 @@ class Stage4AdaptiveRoutingNotifier
         args.assessmentId,
         args.expectedRevision,
       );
+      final grant = _grantIdOf(value);
       state = state.copyWith(
         executionPreview: value,
         consentAcknowledged: false,
         executeAcknowledged: false,
-        clearAuthorizationId: true,
+        // Reading the disclosure is not a decision. It used to clear the
+        // authorization id, so the owner's "Re-read disclosure" click silently
+        // discarded a grant the backend still held and the panel then reported
+        // a consent that had withdrawn itself. The read now adopts whatever the
+        // server says, which is either the same grant or a stated reason it is
+        // gone — never a client-side deletion.
+        authorizationId: grant,
+        clearAuthorizationId: grant == null,
         sourceErrors: _without('consent'),
-        message: 'The exact execution disclosure was read. No consent was granted.',
+        message: grant != null
+            ? 'The exact execution disclosure was re-read. Your recorded '
+                  'consent for this manifest is still valid.'
+            : 'The exact execution disclosure was read. No consent was granted.',
       );
     });
+  }
+
+  /// Ask the server whether a valid grant already exists for this pool.
+  ///
+  /// This is the recovery path for a client that lost its in-memory handle: a
+  /// page refresh, a stage change, a notifier re-initialisation or a restarted
+  /// app. The answer is authoritative — ownership, assessment binding, pool
+  /// compatibility, manifest identity, expiry and consumption are all re-checked
+  /// server-side — so a grant is only restored when it could actually be
+  /// executed. Local storage is deliberately not the record.
+  Future<void> recoverAuthorization() async {
+    final args = state.binding;
+    if (args == null) return;
+    await _act('Checking for a recorded execution consent', () async {
+      final value = await _ports.executionAuthorization(
+        args.assessmentId,
+        expectedRevision: args.expectedRevision,
+      );
+      final grant = _grantIdOf(value);
+      final state0 =
+          Stage4AdaptiveRoutingState._consentStateOf(value) ??
+              'CONSENT_REQUIRED';
+      state = state.copyWith(
+        authorizationRecovery: value,
+        authorizationId: grant,
+        clearAuthorizationId: grant == null,
+        sourceErrors: _without('consent'),
+        message: grant != null
+            ? 'A recorded consent for this exact pool is still valid. It can be '
+                  'executed now, and it covers one call.'
+            : _recoveryMessage(state0, value),
+      );
+    });
+  }
+
+  String _recoveryMessage(String consentState, Map<String, dynamic> payload) {
+    final reason = payload['renewal_reason'];
+    if (consentState == 'PROCESSING') {
+      return 'A consented call is still within its timeout. Wait for it to '
+          'finish before recording another consent.';
+    }
+    if (consentState == 'UNKNOWN_OUTCOME') {
+      return 'A consented call was spent and no answer was recorded. It must be '
+          'reconciled before another dispatch is authorised.';
+    }
+    if (consentState == 'COMPLETED') {
+      return 'A usable design is already recorded for this pool. Review and '
+          'adopt it; a further generation is not offered.';
+    }
+    if (reason is String && reason.isNotEmpty) {
+      return 'No executable consent is on file. The previous one was retired '
+          '($reason), so a fresh consent is required.';
+    }
+    return 'No consent is on file for this pool. Re-read the disclosure to '
+        'record one.';
   }
 
   /// Records an owner decision. It never calls the cloud provider.
@@ -584,6 +869,9 @@ class Stage4AdaptiveRoutingNotifier
             ? 'The earlier consent for this exact manifest is still valid.'
             : 'Execution consent recorded for this exact manifest. No provider call has been made.',
       );
+      // Adopt the server's own verdict so the panel can say "consent recorded —
+      // ready to execute" rather than re-deriving it from the id alone.
+      await _refreshPreviewAfterAction();
     });
   }
 
@@ -632,7 +920,7 @@ class Stage4AdaptiveRoutingNotifier
       // Re-read the disclosure so the panel shows the server's own current
       // verdict — after a successful run this is
       // RD_ADAPTIVE_RESULTS_ALREADY_CURRENT, not a stale "ready for consent".
-      await _readPreview();
+      await _refreshPreviewAfterAction();
       await _readCandidates();
       await _readDesigns();
       await _readPolicy();

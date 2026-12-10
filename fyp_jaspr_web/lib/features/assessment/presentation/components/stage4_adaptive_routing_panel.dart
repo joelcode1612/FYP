@@ -281,6 +281,11 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     final preview = state.executionPreview;
     final manifest = (preview?['manifest'] as Map?) ?? const {};
     final authorization = state.authorizationId;
+    // The server's own authorization state. Every control below is chosen from
+    // this, not from "is there an id?" — an expired or pool-mismatched grant
+    // still has an id, and treating that as executable was the defect.
+    final status = state.executionStatus;
+    final grant = state.recoverableAuthorization;
     // CP-F03: when this exact pool already has current results, a consent
     // control would be asking the owner to authorise a second cloud execution
     // for work that is already done. The whole consent block is therefore not
@@ -336,6 +341,9 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
     }
     return div(classes: 's4d-ar__stage', [
       h4([Component.text('2. Consent and execute')]),
+      // The state is always stated. A disabled control with no explanation is
+      // what made a recorded consent look like it had withdrawn itself.
+      _executionStatusBanner(state, notifier, status),
       if (preview == null)
         p(classes: 'muted', [
           Component.text(
@@ -371,6 +379,11 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
             'Manifest SHA-256: ${preview['manifest_sha256'] ?? 'not read'}',
           ),
         ]),
+        // The consent form exists only when a *new* consent is the right next
+        // action. A recorded grant is not "not ready for consent" — it is ready
+        // to execute, and that control is rendered separately below.
+        if (status.acceptsNewConsent) ...[
+          if (state.renewalRequired) _renewalNotice(state),
         label(classes: 's4d-ar__check', [
           input(
             checked: state.consentAcknowledged,
@@ -418,11 +431,44 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
         // only explains those codes.
         if (preview['ready_for_consent'] != true)
           _consentBlocked(state.consentBlockers),
+        ],
       ],
-      if (authorization != null) ...[
+      // Executable only while the server still calls this grant AUTHORIZED. The
+      // id alone is not the test: an expired or pool-mismatched grant keeps its
+      // id, and offering Execute for one produces a refusal the owner cannot act
+      // on.
+      if (status == Stage4ExecutionStatus.consentRecorded) ...[
         div(classes: 's4d-ar__grant', [
           strong([Component.text('Owner consent recorded')]),
-          p([Component.text('Authorization: $authorization')]),
+          if (authorization != null)
+            p([Component.text('Authorization: $authorization')])
+          else ...[
+            // The backend holds a valid grant but this client has no handle for
+            // it — the ordinary result of a reload that happened before recovery
+            // ran. The permission is not withdrawn; it is simply not addressable
+            // from here, and the server can hand it back.
+            p(classes: 'muted', [
+              Component.text(
+                'This browser does not hold the handle for the recorded consent. '
+                'The permission is still on file and has not been withdrawn.',
+              ),
+            ]),
+            div(classes: 's4d-ar__actions', [
+              button(
+                attributes: _attrs(disabled: state.busy != null),
+                events: events(onClick: notifier.recoverAuthorization),
+                [Component.text('Recover recorded consent')],
+              ),
+            ]),
+          ],
+          if (grant?['expires_at'] case final String expiry)
+            p(classes: 's4d-ar__expiry', [
+              Component.text(
+                'Executable until $expiry'
+                '${state.authorizationSecondsRemaining == null ? '' : ' — ${_remainingLabel(state.authorizationSecondsRemaining!)} left'}'
+                '. This grant is single-use: it covers one call.',
+              ),
+            ]),
           p(classes: 'muted', [
             Component.text(
               'No cloud call has been made by recording consent. The next control '
@@ -434,7 +480,7 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
               checked: state.executeAcknowledged,
               attributes: _attrs(
                 type: 'checkbox',
-                disabled: state.busy != null,
+                disabled: state.busy != null || authorization == null,
                 ariaLabel:
                     'I approve executing the recorded Adaptive Routing consent',
               ),
@@ -453,7 +499,9 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
             button(
               classes: 'primary',
               attributes: _attrs(
-                disabled: state.busy != null || !state.executeAcknowledged,
+                disabled: state.busy != null ||
+                    !state.executeAcknowledged ||
+                    authorization == null,
               ),
               events: events(onClick: notifier.executeCloudDesign),
               [Component.text('Execute Adaptive Routing design')],
@@ -486,6 +534,106 @@ class Stage4AdaptiveRoutingPanel extends StatelessComponent {
         ]),
       ]),
     ]);
+  }
+
+  /// The authorization state, stated in the owner's words.
+  ///
+  /// Every branch names what the state means, what it affects and the one act
+  /// available. Nothing is inferred from a disabled control: the tone and the
+  /// copy both come from the server's own `consent_state`, so "a consent was
+  /// recorded" and "a call is running" can never render identically again.
+  Component _executionStatusBanner(
+    Stage4AdaptiveRoutingState state,
+    Stage4AdaptiveRoutingNotifier notifier,
+    Stage4ExecutionStatus status,
+  ) {
+    final (tone, detail) = switch (status) {
+      Stage4ExecutionStatus.consentRequired => (
+        'held',
+        'No consent has been recorded for this exact pool. Nothing is running, '
+            'and nothing has been sent to the provider.',
+      ),
+      Stage4ExecutionStatus.consentRecorded => (
+        'ready',
+        'A consent for this exact manifest is recorded and has not been used. '
+            'Recording it sent nothing; the execute control is the only one that '
+            'does.',
+      ),
+      Stage4ExecutionStatus.processing => (
+        'running',
+        'A consented call is within its own timeout. Wait for it to finish — a '
+            'second dispatch is refused while this one may be on the wire.',
+      ),
+      Stage4ExecutionStatus.completed => (
+        'done',
+        'A usable design is recorded for this pool. Review and adopt it below; '
+            'generating again would repeat unchanged work.',
+      ),
+      Stage4ExecutionStatus.failed => (
+        'held',
+        'The last call completed and produced nothing usable, so no design was '
+            'recorded. The consent that authorised it is spent, and a retry '
+            'needs its own permission.',
+      ),
+      Stage4ExecutionStatus.reconciliationRequired => (
+        'held',
+        'The last call was spent and no answer was recorded before its timeout. '
+            'It must be reconciled before another dispatch is authorised — '
+            're-dispatching could pay twice for work that already happened.',
+      ),
+      Stage4ExecutionStatus.expired => (
+        'held',
+        'The recorded consent was not used within its one-hour window. Nothing '
+            'was sent, so nothing was lost, and recorded designs are unaffected.',
+      ),
+      Stage4ExecutionStatus.outdated => (
+        'held',
+        'The recorded consent no longer describes this pool, prompt or research '
+            'context, so it cannot authorise this call.',
+      ),
+    };
+    return div(classes: 's4d-ar__status s4d-ar__status--$tone', [
+      strong([Component.text(status.label)]),
+      p([Component.text(detail)]),
+      if (state.renewalReason case final String reason)
+        p(classes: 'muted', [Component.text('Server reason: $reason')]),
+      if (status == Stage4ExecutionStatus.reconciliationRequired)
+        div(classes: 's4d-ar__actions', [
+          button(
+            attributes: _attrs(disabled: state.busy != null),
+            events: events(onClick: notifier.refresh),
+            [Component.text('Re-check execution state')],
+          ),
+        ]),
+    ]);
+  }
+
+  /// Why the previous grant cannot be reused, in the shared refusal catalogue's
+  /// own words. The code comes from the server; only the sentence is local.
+  Component _renewalNotice(Stage4AdaptiveRoutingState state) {
+    final reason = state.renewalReason;
+    final copy = reason == null ? null : explainReadinessBlocker(reason);
+    return div(classes: 's4d-ar__blockers', [
+      strong([Component.text('A fresh consent is required')]),
+      p([
+        Component.text(
+          copy?.title ??
+              'The previous consent cannot be reused for this call, so a new '
+                  'decision is required.',
+        ),
+      ]),
+      if (copy != null) p([Component.text(copy.nextStep)]),
+    ]);
+  }
+
+  /// A coarse, honest remainder. It is not a countdown: the panel does not poll,
+  /// so a second-precision number would be stale the moment it rendered.
+  static String _remainingLabel(int seconds) {
+    if (seconds <= 0) return 'less than a minute';
+    final minutes = seconds ~/ 60;
+    if (minutes <= 0) return 'under a minute';
+    if (minutes == 1) return 'about 1 minute';
+    return 'about $minutes minutes';
   }
 
   /// Why consent is not available, in the owner's words.

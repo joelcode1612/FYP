@@ -473,6 +473,18 @@ final class AssessmentRecord {
 
   factory AssessmentRecord.fromJson(Map<String, dynamic> json) {
     final property = (json['property'] as Map?)?.cast<String, dynamic>();
+    // Catalogue decoration is optional: a property that left the catalogue, or
+    // a row with an incomplete projection, must not make the whole assessment
+    // unreadable. The record still carries its own property_id, and the UI
+    // already renders "Property <id>" when the catalogue side is absent.
+    CommercialProperty? decodedProperty;
+    if (property != null) {
+      try {
+        decodedProperty = ApiPropertyRepository.fromJson(property);
+      } on Object {
+        decodedProperty = null;
+      }
+    }
     return AssessmentRecord(
       assessmentId: json['assessment_id'] as String,
       propertyId: json['property_id'] as String,
@@ -510,11 +522,10 @@ final class AssessmentRecord {
       nextAction: AssessmentNextAction.fromJson(
         (json['next_action'] as Map?)?.cast<String, dynamic>() ?? const {},
       ),
-      // A null property means the listing left the catalogue after the
-      // assessment was created; the page shows that rather than a blank panel.
-      property: property == null
-          ? null
-          : ApiPropertyRepository.fromJson(property),
+      // A null or undecodable property means the catalogue could not decorate
+      // this row; the page shows the identifier rather than dropping the
+      // persisted assessment from the list.
+      property: decodedProperty,
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
     );
@@ -690,7 +701,14 @@ final class AssessmentHistory {
   });
 
   factory AssessmentHistory.fromJson(Map<String, dynamic> json) {
-    final data = (json['data'] as List? ?? const []);
+    // An absent `data` list is a malformed history response, not an empty
+    // account. Throwing here makes `_call` report a retrieval failure, so the
+    // UI can offer Retry instead of claiming the owner has no assessments.
+    final raw = json['data'];
+    if (raw is! List) {
+      throw const FormatException('Assessment history has no data array');
+    }
+    final data = raw;
     bool flagOf(Object? row, String key) =>
         row is Map && row[key] == true;
     return AssessmentHistory(

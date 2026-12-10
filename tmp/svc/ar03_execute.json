@@ -1,0 +1,1591 @@
+{
+ "call_id": "0fb16d28-702f-5ee8-80f0-27f4b7ee96f9",
+ "configuration_id": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+ "stage": "ROUTING_DESIGN",
+ "purpose": "Propose routing dependencies for the entire owner-confirmed questionnaire pool. Question wording may contain confirmed business facts and explicitly hypothetical alternatives. No customer answers are sent. Generated routing is a draft requiring separate review and adoption.",
+ "schema_version": "project1-routing-design-context/2-citable",
+ "contract_version": "p1-routing-design/1.2",
+ "prompt_key": "ROUTING_DESIGN_POOL",
+ "prompt_version": "AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-STRICTDEP-1",
+ "prompt_fingerprint": "b26635bbecbb9d627822d86f369f7c0a8dc8b8676a7a0ec4ab414bd7a1e1f465",
+ "prompt_sha256": "85665d339ea9fffe8f05d465ae0b1d2f1af8a3dafb55c119b32dd3e3f675ea72",
+ "context_digest": "c3bb83c00b66ca9d51c4b83d5fd439ac5ce15cd95ca9f9e19dd4f34194a747ec",
+ "request_id": "0fb16d28-702f-5ee8-80f0-27f4b7ee96f9:85665d339ea9fffe8f05d465ae0b1d2f1af8a3dafb55c119b32dd3e3f675ea72",
+ "request_sha256": "438552551047f019c5758ad817f962b7dbe21a5c43baef6e2747a212d0753edc",
+ "requested_model": "deepseek-v4.1-flash:free",
+ "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+ "provider_enabled_by": "RD_AUTHORIZATION",
+ "global_provider_switch": true,
+ "authorized_by": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+ "operator_receipt": "Owner explicit confirmed-pool consent c9b38ff6-bc70-4f92-b6b3-1bef9f5fe0cc",
+ "attempts": 1,
+ "retries": 0,
+ "budget_slot": 88,
+ "answer_origin": "CLOUD_PROVIDER",
+ "input_packet": {
+  "schema_version": "project1-routing-design-context/2-citable",
+  "source_fingerprint": "c3bb83c00b66ca9d51c4b83d5fd439ac5ce15cd95ca9f9e19dd4f34194a747ec",
+  "configuration_id": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+  "context_digest": "c3bb83c00b66ca9d51c4b83d5fd439ac5ce15cd95ca9f9e19dd4f34194a747ec",
+  "contract_version": "p1-routing-design/1.2",
+  "fixed_objectives": [
+   {
+    "objective_id": "O01",
+    "mandatory": true
+   },
+   {
+    "objective_id": "O02",
+    "mandatory": true
+   },
+   {
+    "objective_id": "O03",
+    "mandatory": true
+   },
+   {
+    "objective_id": "O04",
+    "mandatory": true
+   },
+   {
+    "objective_id": "O05",
+    "mandatory": true
+   },
+   {
+    "objective_id": "O06",
+    "mandatory": true
+   }
+  ],
+  "additional_objectives": [],
+  "questions": [
+   {
+    "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+    "question_version": "bb3de7f12f275cf44f9d7ea8444c341d6bf84cc385458de289529676e99da341",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "The proposed fast food outlet plans to serve these two drink categories. If you wanted a drink there, which category would you prefer?",
+    "codes": [
+     "COFFEE_AND_TEA",
+     "OTHER_BEVERAGES",
+     "NO_PREFERENCE",
+     "NEITHER",
+     "NOT_SURE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O02"
+    ],
+    "measurement_specification": {
+     "question_purpose": "VALIDATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated preference between the two confirmed drink categories, with no-preference, neither, uncertainty and refusal options kept separate.",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population (family customers are the planned segment).",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "MANDATORY_WHEN_APPLICABLE",
+      "denominator_codes": [
+       "COFFEE_AND_TEA",
+       "OTHER_BEVERAGES",
+       "NO_PREFERENCE",
+       "NEITHER"
+      ],
+      "non_substantive_codes": [
+       "NOT_SURE",
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "Preference among confirmed products, including neither/no preference where appropriate.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O02-VALIDATION-O02-VALIDATION-1"
+     },
+     "options": [
+      {
+       "code": "COFFEE_AND_TEA",
+       "label": "Coffee and tea"
+      },
+      {
+       "code": "OTHER_BEVERAGES",
+       "label": "Other beverages"
+      },
+      {
+       "code": "NO_PREFERENCE",
+       "label": "No preference between the two"
+      },
+      {
+       "code": "NEITHER",
+       "label": "Neither \u2014 I would not choose a drink from either category"
+      },
+      {
+       "code": "NOT_SURE",
+       "label": "Not sure"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+    "question_version": "b5e0c7a61ba43fefe4f71244876773a7e148d88885891a9b840e2f028980f825",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "How interested would you be in this fast food concept for meal-break visits, with takeaway and dine-in, as described above? Select one.",
+    "codes": [
+     "INT_VERY",
+     "INT_SOMEWHAT",
+     "NEITHER",
+     "UNINT_SOMEWHAT",
+     "UNINT_NOT_AT_ALL",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O01"
+    ],
+    "measurement_specification": {
+     "question_purpose": "VALIDATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in available), measured as general interest without a visit-likelihood time window.",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population; family status is not verified at item level.",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "MANDATORY_WHEN_APPLICABLE",
+      "denominator_codes": [
+       "INT_VERY",
+       "INT_SOMEWHAT",
+       "NEITHER",
+       "UNINT_SOMEWHAT",
+       "UNINT_NOT_AT_ALL"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "General concept interest grounded in the confirmed concept, without assuming unstated service formats.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O01-VALIDATION-O01-VALIDATION-1"
+     },
+     "options": [
+      {
+       "code": "INT_VERY",
+       "label": "Very interested"
+      },
+      {
+       "code": "INT_SOMEWHAT",
+       "label": "Somewhat interested"
+      },
+      {
+       "code": "NEITHER",
+       "label": "Neither interested nor uninterested"
+      },
+      {
+       "code": "UNINT_SOMEWHAT",
+       "label": "Somewhat uninterested"
+      },
+      {
+       "code": "UNINT_NOT_AT_ALL",
+       "label": "Not at all interested"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+    "question_version": "f1dd9c3d7498851a193647151ceb908fd488434b3265c13c3c8bc72dcefe038b",
+    "origin": "CONFIRMED",
+    "response_format": "ORDERED_SCALE",
+    "stem": "When choosing a caf\u00e9 for a takeaway or dine-in meal break, how important is having a workspace with Wi-Fi to you?",
+    "codes": [
+     "NOT_AT_ALL",
+     "SLIGHTLY",
+     "MODERATELY",
+     "VERY",
+     "EXTREMELY",
+     "NOT_APPLICABLE",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O05"
+    ],
+    "measurement_specification": {
+     "question_purpose": "VALIDATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents.",
+      "planned_measurement_role": "CONDITIONAL_FOLLOW_UP",
+      "target_population": "Respondents who report any of the declared service format values: Takeaway, Dine-in.",
+      "population": "Respondents who report Takeaway or Dine-in as their main service format for the described caf\u00e9 (conditional follow-up population).",
+      "applicability": "ANSWER_DRIVEN_CONDITIONAL_FOLLOW_UP",
+      "evidence_tier": "CONDITIONALLY_MANDATORY_WHEN_APPLICABLE",
+      "denominator_codes": [
+       "NOT_AT_ALL",
+       "SLIGHTLY",
+       "MODERATELY",
+       "VERY",
+       "EXTREMELY"
+      ],
+      "non_substantive_codes": [
+       "NOT_APPLICABLE",
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "Importance of the confirmed convenience emphasis.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O05-VALIDATION-O05-VALIDATION-1"
+     },
+     "options": [
+      {
+       "code": "NOT_AT_ALL",
+       "label": "Not at all important"
+      },
+      {
+       "code": "SLIGHTLY",
+       "label": "Slightly important"
+      },
+      {
+       "code": "MODERATELY",
+       "label": "Moderately important"
+      },
+      {
+       "code": "VERY",
+       "label": "Very important"
+      },
+      {
+       "code": "EXTREMELY",
+       "label": "Extremely important"
+      },
+      {
+       "code": "NOT_APPLICABLE",
+       "label": "Not applicable to me"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+    "question_version": "aceced2a2cdc48f8a1c10683a4751c0472e088fcf7fd25ec91c921df5167c070",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "Thinking about the proposed fast food outlet, which service format would you most likely choose for a meal break?",
+    "codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EITHER_EQUALLY",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O04"
+    ],
+    "measurement_specification": {
+     "question_purpose": "EXPLORATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated preference among explicitly hypothetical service modes for the proposed fast food concept, including neither/no preference.",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population (families).",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "SUPPLEMENTARY",
+      "denominator_codes": [
+       "DINE_IN",
+       "TAKEAWAY",
+       "EITHER_EQUALLY"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "Stated preference among explicitly hypothetical service modes relevant to the concept, including neither/no preference. Dine-in, takeaway or other alternatives are research suggestions, never confirmed offerings; do not measure satisfaction with an existing service.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O04-EXPLORATION-O04-EXPLORATION-2"
+     },
+     "options": [
+      {
+       "code": "DINE_IN",
+       "label": "Dine in at the outlet"
+      },
+      {
+       "code": "TAKEAWAY",
+       "label": "Take away"
+      },
+      {
+       "code": "EITHER_EQUALLY",
+       "label": "Either would suit me equally"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge from the description"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+    "question_version": "9c9f6a69704df22d75cbef67168ef8da61add5bd0da2f414c77aba5f93bfdb5a",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "For the proposed fast food outlet, which service format would you mainly choose?",
+    "codes": [
+     "TAKEAWAY",
+     "DINE_IN",
+     "EITHER_EQUALLY",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O04"
+    ],
+    "measurement_specification": {
+     "question_purpose": "VALIDATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated preference among the confirmed allowed service fulfilment formats (takeaway, dine-in).",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population.",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "MANDATORY_WHEN_APPLICABLE",
+      "denominator_codes": [
+       "TAKEAWAY",
+       "DINE_IN",
+       "EITHER_EQUALLY"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "Preference among confirmed allowed service modes; withhold if the service-mode contradiction remains.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O04-VALIDATION-O04-VALIDATION-1"
+     },
+     "options": [
+      {
+       "code": "TAKEAWAY",
+       "label": "Takeaway"
+      },
+      {
+       "code": "DINE_IN",
+       "label": "Dine-in"
+      },
+      {
+       "code": "EITHER_EQUALLY",
+       "label": "Either, about equally"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+    "question_version": "bc8075eb9666ea423c63de68eab8bb6919a6fcc883801350edeb0004131ec55d",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "Before deciding whether a fast-food meal is worth the price, which price or mandatory-charge information do you most need to see? Select one.",
+    "codes": [
+     "ITEM_PRICE",
+     "PORTION_SIZE",
+     "MANDATORY_CHARGES",
+     "TOTAL_PAYABLE",
+     "DELIVERY_FEE",
+     "SERVICE_CHARGE",
+     "PROMO_CONDITIONS",
+     "TAX_INCLUSIVE",
+     "NONE_NEEDED",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O03"
+    ],
+    "measurement_specification": {
+     "question_purpose": "EXPLORATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Price-decision information needs: the single price or mandatory-charge detail a customer most needs before judging whether a fast-food meal is worth the price.",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population (families in the confirmed study area).",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "SUPPLEMENTARY",
+      "denominator_codes": [
+       "ITEM_PRICE",
+       "PORTION_SIZE",
+       "MANDATORY_CHARGES",
+       "TOTAL_PAYABLE",
+       "DELIVERY_FEE",
+       "SERVICE_CHARGE",
+       "PROMO_CONDITIONS",
+       "TAX_INCLUSIVE",
+       "NONE_NEEDED",
+       "CANNOT_JUDGE"
+      ],
+      "non_substantive_codes": [
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O03-EXPLORATION-O03-EXPLORATION-1"
+     },
+     "options": [
+      {
+       "code": "ITEM_PRICE",
+       "label": "The price of the item itself"
+      },
+      {
+       "code": "PORTION_SIZE",
+       "label": "The portion size or quantity included"
+      },
+      {
+       "code": "MANDATORY_CHARGES",
+       "label": "Any mandatory charges added to the bill"
+      },
+      {
+       "code": "TOTAL_PAYABLE",
+       "label": "The total amount payable in the end"
+      },
+      {
+       "code": "DELIVERY_FEE",
+       "label": "The delivery fee, if delivered"
+      },
+      {
+       "code": "SERVICE_CHARGE",
+       "label": "The service charge, if any"
+      },
+      {
+       "code": "PROMO_CONDITIONS",
+       "label": "Conditions attached to any promotion or discount"
+      },
+      {
+       "code": "TAX_INCLUSIVE",
+       "label": "Whether the displayed price already includes tax"
+      },
+      {
+       "code": "NONE_NEEDED",
+       "label": "None of these; I would not need extra price information"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "I cannot judge this"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+    "question_version": "09a543a79007c1480cccf909d1571aebc4c4d129c3904d47285e058dc5843e2e",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "If a fast food outlet matching the concept described above opened at this location, for which one occasion would it be most useful to you? Select one.",
+    "codes": [
+     "MEAL_BREAK",
+     "FAMILY_MEAL",
+     "FRIENDS_GATHERING",
+     "QUICK_SOLO_STOP",
+     "NONE_OF_THESE",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O01"
+    ],
+    "measurement_specification": {
+     "question_purpose": "EXPLORATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated usefulness of the confirmed fast food concept for one hypothetical occasion, asked as a single most-useful occasion rather than visit likelihood or a list of occasions.",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population; family status and occasion membership are not verified at item level.",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "MANDATORY_WHEN_APPLICABLE",
+      "denominator_codes": [
+       "MEAL_BREAK",
+       "FAMILY_MEAL",
+       "FRIENDS_GATHERING",
+       "QUICK_SOLO_STOP",
+       "NONE_OF_THESE"
+      ],
+      "non_substantive_codes": [
+       "CANNOT_JUDGE",
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "General concept interest grounded in the confirmed concept, without assuming unstated service formats.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O01-VALIDATION-O01-VALIDATION-1"
+     },
+     "options": [
+      {
+       "code": "MEAL_BREAK",
+       "label": "A meal break"
+      },
+      {
+       "code": "FAMILY_MEAL",
+       "label": "A family meal together"
+      },
+      {
+       "code": "FRIENDS_GATHERING",
+       "label": "A gathering with friends"
+      },
+      {
+       "code": "QUICK_SOLO_STOP",
+       "label": "A quick stop on my own"
+      },
+      {
+       "code": "NONE_OF_THESE",
+       "label": "None of these \u2014 no occasion would be useful"
+      },
+      {
+       "code": "CANNOT_JUDGE",
+       "label": "Cannot judge from the description"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+    "question_version": "a613f321f6d98f1ba963189147de45704bdc4be20dc8b431486387209b4e097c",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "For a takeaway meal break from the proposed fast food outlet, which of the planned drink categories would you prefer to have with your food? Select one.",
+    "codes": [
+     "COFFEE_TEA",
+     "OTHER_BEVERAGES",
+     "NO_PREFERENCE",
+     "NEITHER",
+     "NOT_SURE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "objective_ids": [
+     "O02"
+    ],
+    "measurement_specification": {
+     "question_purpose": "EXPLORATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated preference between the two confirmed planned drink categories for a takeaway meal break, with no-preference, neither, uncertainty and refusal kept separate.",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population; families are the planned segment, not verified at item level.",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "SUPPLEMENTARY",
+      "denominator_codes": [
+       "COFFEE_TEA",
+       "OTHER_BEVERAGES",
+       "NO_PREFERENCE"
+      ],
+      "non_substantive_codes": [
+       "NEITHER",
+       "NOT_SURE",
+       "PREFER_NOT_TO_ANSWER"
+      ],
+      "planned_construct": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O01-EXPLORATION-O01-EXPLORATION-2"
+     },
+     "options": [
+      {
+       "code": "COFFEE_TEA",
+       "label": "Coffee and tea"
+      },
+      {
+       "code": "OTHER_BEVERAGES",
+       "label": "Other beverages"
+      },
+      {
+       "code": "NO_PREFERENCE",
+       "label": "No preference between the two"
+      },
+      {
+       "code": "NEITHER",
+       "label": "Neither \u2014 I would not choose a drink from either category"
+      },
+      {
+       "code": "NOT_SURE",
+       "label": "Not sure"
+      },
+      {
+       "code": "PREFER_NOT_TO_ANSWER",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   },
+   {
+    "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+    "question_version": "6c54cfdef74b3413950dcd30174ab66d4905086ca969a8daa4cdf38a043394a3",
+    "origin": "CONFIRMED",
+    "response_format": "SINGLE_CHOICE",
+    "stem": "How interested would you be in a fast food outlet offering takeaway and dine-in for meal-break visits, if it opened in this area? Select one.",
+    "codes": [
+     "VI",
+     "SI",
+     "NE",
+     "SU",
+     "VU",
+     "CJ",
+     "PNA"
+    ],
+    "objective_ids": [
+     "O06"
+    ],
+    "measurement_specification": {
+     "question_purpose": "VALIDATION",
+     "obligation": "OPTIONAL",
+     "selection_limits": [
+      1,
+      1
+     ],
+     "rules": {
+      "construct": "Stated interest in the confirmed fast food concept as configured (meal-break occasion, takeaway and dine-in), measured without a visit-likelihood time window.",
+      "planned_measurement_role": "INDEPENDENT",
+      "target_population": "All eligible respondents in the confirmed study population",
+      "population": "All eligible respondents in the confirmed study population; family segment membership is not verified at item level.",
+      "applicability": "ALL_ELIGIBLE_RESPONDENTS",
+      "evidence_tier": "MANDATORY_WHEN_APPLICABLE",
+      "denominator_codes": [
+       "VI",
+       "SI",
+       "NE",
+       "SU",
+       "VU",
+       "CJ"
+      ],
+      "non_substantive_codes": [
+       "PNA"
+      ],
+      "planned_construct": "Preference among confirmed products, including neither/no preference where appropriate.",
+      "planned_approval_ref": "QG_APPLICATION_PLAN/QAMP-STAGE4-O02-VALIDATION-O02-VALIDATION-1"
+     },
+     "options": [
+      {
+       "code": "VI",
+       "label": "Very interested"
+      },
+      {
+       "code": "SI",
+       "label": "Somewhat interested"
+      },
+      {
+       "code": "NE",
+       "label": "Neither interested nor uninterested"
+      },
+      {
+       "code": "SU",
+       "label": "Somewhat uninterested"
+      },
+      {
+       "code": "VU",
+       "label": "Not at all interested"
+      },
+      {
+       "code": "CJ",
+       "label": "Cannot judge from the description"
+      },
+      {
+       "code": "PNA",
+       "label": "Prefer not to answer"
+      }
+     ]
+    }
+   }
+  ],
+  "facts": {
+   "DERIVED_APPLICATION_69216BD58B6D": {
+    "fact_id": "DERIVED_APPLICATION_69216BD58B6D",
+    "kind": "BOOLEAN",
+    "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+    "domain": [
+     "TRUE",
+     "FALSE"
+    ],
+    "description": "Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents. Server-owned derivation from v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b; states: TRUE/FALSE; unresolved never becomes false; approval APPLICATION_CONFIRMED_POOL/ab54afef5826e472."
+   }
+  },
+  "derived_facts": [
+   {
+    "fact_id": "DERIVED_APPLICATION_69216BD58B6D",
+    "version": "AR-DERIVED-BOOLEAN-FACT/1",
+    "source_question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+    "true_codes": [
+     "DINE_IN",
+     "TAKEAWAY"
+    ],
+    "resolution_codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EITHER_EQUALLY"
+    ],
+    "approval_ref": "APPLICATION_CONFIRMED_POOL/ab54afef5826e472",
+    "definition_digest": "ede335e0c8e77002c8ac2b775ce69dd92293a503a6793bea2dd69697df9ca53b",
+    "pool_fingerprint": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+    "authority": "SERVER_OWNED_DERIVED_FACT"
+   }
+  ],
+  "citable_source_refs": [
+   "GOVERNED:DERIVED_APPLICATION_69216BD58B6D"
+  ],
+  "governed_dependencies": [],
+  "constant_facts": [],
+  "condition_fact_ids": [
+   "DERIVED_APPLICATION_69216BD58B6D"
+  ]
+ },
+ "input_packet_bytes": 19757,
+ "settings": {
+  "temperature": 0,
+  "structured_mode": "json_schema",
+  "attempts": 1,
+  "retries": 0,
+  "max_tokens": 10000,
+  "max_tokens_origin": "AUTHORIZATION",
+  "timeout_seconds": 120,
+  "timeout_origin": "AUTHORIZATION",
+  "output_schema": "RoutingDesignResponse+fact-enum"
+ },
+ "started_at": "2026-12-10T00:11:20.633836+00:00",
+ "raw_response": "{\n  \"proposals\": [\n    {\n      \"candidate_id\": \"PROP-O05-WORKSPACE-WIFI\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"design_title\": \"Ask Workspace/Wi-Fi importance only of service-format-selected respondents\",\n      \"related_objectives\": [\"O05\"],\n      \"related_questions\": [\"v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b\"],\n      \"research_contribution\": \"Decides whether the Workspace/Wi-Fi importance item is fielded only for respondents whose stated service format is takeaway or dine-in, so the O05 convenience-feature read is reported on a denominator of format-selected respondents instead of everyone screened in.\",\n      \"research_limitation\": \"This only governs presentation. It cannot show that the respondent visited a caf\u00e9, that the feature was actually encountered, or that family-segment membership is verified at item level.\",\n      \"cause_conditions\": [\n        {\n          \"fact\": \"DERIVED_APPLICATION_69216BD58B6D\",\n          \"operator\": \"IS_TRUE\",\n          \"values\": [],\n          \"source_ref\": \"GOVERNED:DERIVED_APPLICATION_69216BD58B6D\"\n        }\n      ],\n      \"logical_operator\": \"ALL\",\n      \"declared_dependencies\": [\"v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b\"],\n      \"routing_effects\": [\n        {\n          \"question_id\": \"v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b\",\n          \"effect\": \"ADMIT\"\n        }\n      ],\n      \"measurement_implications\": \"The denominator becomes respondents whose service-format answer is dine-in or takeaway. EITHER_EQUALLY, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are unresolved, never treated as false, so they neither admit nor are counted as a negative.\",\n      \"scientific_uncertainties\": \"Admitting the item does not establish exposure, importance causation, or that a stated format preference reflects real behaviour; it also cannot confirm the unresolved format answers either way.\"\n    }\n  ],\n  \"abstentions\": [\n    {\n      \"candidate_id\": \"ABS-861F5934-O02-DRINK-PREF\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: the two drink categories are presented to all eligible respondents and the stated preference is reportable without reading any other answer.\",\n      \"related_objectives\": [\"O02\"],\n      \"related_questions\": [\"v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c\"]\n    },\n    {\n      \"candidate_id\": \"ABS-3A5354C6-O01-INTEREST\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: general concept interest is asked of all eligible respondents and no supplied fact gates whether it can be reported.\",\n      \"related_objectives\": [\"O01\"],\n      \"related_questions\": [\"v7:3a5354c6-ba5e-5341-bd79-f0de1228409c\"]\n    },\n    {\n      \"candidate_id\": \"ABS-6FCFA106-O04-FORMAT\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: the service-format question is the source of the only derived fact and is itself asked of all eligible respondents; nothing gates it.\",\n      \"related_objectives\": [\"O04\"],\n      \"related_questions\": [\"v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b\"]\n    },\n    {\n      \"candidate_id\": \"ABS-0E514025-O04-MAIN-FORMAT\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: main service-format preference is asked of all eligible respondents; no supplied derived fact controls its presentation.\",\n      \"related_objectives\": [\"O04\"],\n      \"related_questions\": [\"v7:0e514025-730d-50ac-af00-1054188abe46\"]\n    },\n    {\n      \"candidate_id\": \"ABS-EE3F9ADD-O03-PRICE-INFO\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: price-information needs are asked of all eligible respondents and no supplied fact governs whether they can answer.\",\n      \"related_objectives\": [\"O03\"],\n      \"related_questions\": [\"v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1\"]\n    },\n    {\n      \"candidate_id\": \"ABS-BC5FB7B3-O01-OCCASION\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: the most-useful-occasion item is asked of all eligible respondents; occasion membership is not verified at item level and no fact gates it.\",\n      \"related_objectives\": [\"O01\"],\n      \"related_questions\": [\"v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322\"]\n    },\n    {\n      \"candidate_id\": \"ABS-03FA7534-O02-TAKEAWAY-DRINK\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: the takeaway meal-break drink preference is asked of all eligible respondents; no supplied executable fact gates it.\",\n      \"related_objectives\": [\"O02\"],\n      \"related_questions\": [\"v7:03fa7534-9a97-594a-9302-0c8dfbe7c881\"]\n    },\n    {\n      \"candidate_id\": \"ABS-FC1AA2B6-O06-INTEREST\",\n      \"contract_version\": \"p1-routing-design/1.2\",\n      \"abstention_code\": \"INDEPENDENT_QUESTION\",\n      \"abstention_reason\": \"Unconditional: interest in the takeaway-and-dine-in outlet is asked of all eligible respondents; no supplied derived fact gates its presentation.\",\n      \"related_objectives\": [\"O06\"],\n      \"related_questions\": [\"v7:fc1aa2b6-660c-5945-9765-a90852fce3c1\"]\n    }\n  ]\n}",
+ "parsed_response": {
+  "contract_version": "p1-routing-design/1.2",
+  "proposals": [
+   {
+    "candidate_id": "PROP-O05-WORKSPACE-WIFI",
+    "contract_version": "p1-routing-design/1.2",
+    "design_title": "Ask Workspace/Wi-Fi importance only of service-format-selected respondents",
+    "related_objectives": [
+     "O05"
+    ],
+    "related_questions": [
+     "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b"
+    ],
+    "research_contribution": "Decides whether the Workspace/Wi-Fi importance item is fielded only for respondents whose stated service format is takeaway or dine-in, so the O05 convenience-feature read is reported on a denominator of format-selected respondents instead of everyone screened in.",
+    "research_limitation": "This only governs presentation. It cannot show that the respondent visited a caf\u00e9, that the feature was actually encountered, or that family-segment membership is verified at item level.",
+    "cause_conditions": [
+     {
+      "fact": "DERIVED_APPLICATION_69216BD58B6D",
+      "operator": "IS_TRUE",
+      "values": [],
+      "source_ref": "GOVERNED:DERIVED_APPLICATION_69216BD58B6D"
+     }
+    ],
+    "logical_operator": "ALL",
+    "declared_dependencies": [
+     "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b"
+    ],
+    "routing_effects": [
+     {
+      "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+      "effect": "ADMIT"
+     }
+    ],
+    "source_references": [],
+    "measurement_implications": "The denominator becomes respondents whose service-format answer is dine-in or takeaway. EITHER_EQUALLY, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are unresolved, never treated as false, so they neither admit nor are counted as a negative.",
+    "scientific_uncertainties": "Admitting the item does not establish exposure, importance causation, or that a stated format preference reflects real behaviour; it also cannot confirm the unresolved format answers either way."
+   }
+  ],
+  "abstentions": [
+   {
+    "candidate_id": "ABS-861F5934-O02-DRINK-PREF",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: the two drink categories are presented to all eligible respondents and the stated preference is reportable without reading any other answer.",
+    "related_objectives": [
+     "O02"
+    ],
+    "related_questions": [
+     "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c"
+    ]
+   },
+   {
+    "candidate_id": "ABS-3A5354C6-O01-INTEREST",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: general concept interest is asked of all eligible respondents and no supplied fact gates whether it can be reported.",
+    "related_objectives": [
+     "O01"
+    ],
+    "related_questions": [
+     "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c"
+    ]
+   },
+   {
+    "candidate_id": "ABS-6FCFA106-O04-FORMAT",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: the service-format question is the source of the only derived fact and is itself asked of all eligible respondents; nothing gates it.",
+    "related_objectives": [
+     "O04"
+    ],
+    "related_questions": [
+     "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b"
+    ]
+   },
+   {
+    "candidate_id": "ABS-0E514025-O04-MAIN-FORMAT",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: main service-format preference is asked of all eligible respondents; no supplied derived fact controls its presentation.",
+    "related_objectives": [
+     "O04"
+    ],
+    "related_questions": [
+     "v7:0e514025-730d-50ac-af00-1054188abe46"
+    ]
+   },
+   {
+    "candidate_id": "ABS-EE3F9ADD-O03-PRICE-INFO",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: price-information needs are asked of all eligible respondents and no supplied fact governs whether they can answer.",
+    "related_objectives": [
+     "O03"
+    ],
+    "related_questions": [
+     "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1"
+    ]
+   },
+   {
+    "candidate_id": "ABS-BC5FB7B3-O01-OCCASION",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: the most-useful-occasion item is asked of all eligible respondents; occasion membership is not verified at item level and no fact gates it.",
+    "related_objectives": [
+     "O01"
+    ],
+    "related_questions": [
+     "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322"
+    ]
+   },
+   {
+    "candidate_id": "ABS-03FA7534-O02-TAKEAWAY-DRINK",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: the takeaway meal-break drink preference is asked of all eligible respondents; no supplied executable fact gates it.",
+    "related_objectives": [
+     "O02"
+    ],
+    "related_questions": [
+     "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881"
+    ]
+   },
+   {
+    "candidate_id": "ABS-FC1AA2B6-O06-INTEREST",
+    "contract_version": "p1-routing-design/1.2",
+    "abstention_code": "INDEPENDENT_QUESTION",
+    "abstention_reason": "Unconditional: interest in the takeaway-and-dine-in outlet is asked of all eligible respondents; no supplied derived fact gates its presentation.",
+    "related_objectives": [
+     "O06"
+    ],
+    "related_questions": [
+     "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1"
+    ]
+   }
+  ]
+ },
+ "validation": {
+  "result": "PARSED"
+ },
+ "provider_execution": {
+  "model_requested": "deepseek-v4.1-flash:free",
+  "model_returned": "deepseek-v4.1-flash",
+  "max_tokens": 10000,
+  "identity_verified": true,
+  "http_status": 200,
+  "usage": {
+   "prompt_tokens": 11751,
+   "completion_tokens": 3097,
+   "total_tokens": 14848
+  },
+  "finish_reason": "stop",
+  "provider_reported_cost": null,
+  "cost_currency": null,
+  "schema_validation": "VALID",
+  "dispatched": true,
+  "dispatch_attempted": true,
+  "response_sha256": "3923ccd9ed0cff4f50d6cc4329aaf2d76324acfe14c31468fa409dbbc7021b56",
+  "identity_classification": "DOCUMENTED_FREE_TIER_ALIAS",
+  "identity_alias": {
+   "applied": true,
+   "source": "https://tokenharbor.ai/docs/api/models"
+  }
+ },
+ "identity": {
+  "requested_model": "deepseek-v4.1-flash:free",
+  "returned_model": "deepseek-v4.1-flash",
+  "classification": "DOCUMENTED_FREE_TIER_ALIAS",
+  "identity_verified": true,
+  "alias_applied": true,
+  "alias_source": "https://tokenharbor.ai/docs/api/models"
+ },
+ "returned_model": "deepseek-v4.1-flash",
+ "dispatch_receipt": {
+  "dispatched": true,
+  "http_status": 200,
+  "response_sha256": "3923ccd9ed0cff4f50d6cc4329aaf2d76324acfe14c31468fa409dbbc7021b56",
+  "finish_reason": "stop",
+  "usage": {
+   "prompt_tokens": 11751,
+   "completion_tokens": 3097,
+   "total_tokens": 14848
+  },
+  "model_returned": "deepseek-v4.1-flash"
+ },
+ "structural_validation": [
+  {
+   "candidate_id": "PROP-O05-WORKSPACE-WIFI",
+   "decision": "PROPOSE",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": {
+    "facts_read": [
+     "DERIVED_APPLICATION_69216BD58B6D"
+    ],
+    "logical_operator": "ALL",
+    "declared_dependencies": [
+     "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b"
+    ],
+    "derived_dependencies": [
+     "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b"
+    ],
+    "effects": [
+     {
+      "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+      "effect": "ADMIT"
+     }
+    ],
+    "is_unconditional": false,
+    "cites_unverifiable_source": false,
+    "note": "Semantic reading only. It does not make an inadmissible candidate admissible and it is not a correctness score."
+   }
+  },
+  {
+   "candidate_id": "ABS-861F5934-O02-DRINK-PREF",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  },
+  {
+   "candidate_id": "ABS-3A5354C6-O01-INTEREST",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  },
+  {
+   "candidate_id": "ABS-6FCFA106-O04-FORMAT",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  },
+  {
+   "candidate_id": "ABS-0E514025-O04-MAIN-FORMAT",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  },
+  {
+   "candidate_id": "ABS-EE3F9ADD-O03-PRICE-INFO",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  },
+  {
+   "candidate_id": "ABS-BC5FB7B3-O01-OCCASION",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  },
+  {
+   "candidate_id": "ABS-03FA7534-O02-TAKEAWAY-DRINK",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  },
+  {
+   "candidate_id": "ABS-FC1AA2B6-O06-INTEREST",
+   "decision": "ABSTAIN_NEEDS_REVIEW",
+   "outcome": "ACCEPTED",
+   "codes": [],
+   "defects": [],
+   "semantics": null
+  }
+ ],
+ "structure": {
+  "configuration_id": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+  "context_digest": "d4a1e1eb593d32e67150a3d8586bf8fd2a3418e69a4aed8a7c5d9940e1490b90",
+  "candidates": [
+   "PROP-O05-WORKSPACE-WIFI",
+   "ABS-861F5934-O02-DRINK-PREF",
+   "ABS-3A5354C6-O01-INTEREST",
+   "ABS-6FCFA106-O04-FORMAT",
+   "ABS-0E514025-O04-MAIN-FORMAT",
+   "ABS-EE3F9ADD-O03-PRICE-INFO",
+   "ABS-BC5FB7B3-O01-OCCASION",
+   "ABS-03FA7534-O02-TAKEAWAY-DRINK",
+   "ABS-FC1AA2B6-O06-INTEREST"
+  ],
+  "proposals": 1,
+  "abstentions": 8,
+  "cycles": [],
+  "conflicts": [],
+  "additional_questions": [
+   "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+   "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+   "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+   "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+   "v7:0e514025-730d-50ac-af00-1054188abe46",
+   "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+   "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+   "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+   "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1"
+  ],
+  "questions_without_a_rule": [],
+  "structurally_sound": true,
+  "note": "Structural soundness is not scientific acceptance and not adoption authority. A conflict is a disagreement to settle, not a defect in either candidate."
+ },
+ "reference_comparison": [
+  {
+   "candidate_id": "PROP-O05-WORKSPACE-WIFI",
+   "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+   "scored": false,
+   "reason": "no reference rule for this question"
+  }
+ ],
+ "nonresponse": [
+  {
+   "candidate_id": "PROP-O05-WORKSPACE-WIFI",
+   "probes": [
+    {
+     "nonresponse_value": "REFUSED",
+     "applied_outcome": "ADMITTED",
+     "admits_question": true
+    },
+    {
+     "nonresponse_value": "NOT_ANSWERED",
+     "applied_outcome": "ADMITTED",
+     "admits_question": true
+    }
+   ],
+   "admits_nonresponse": true
+  }
+ ],
+ "design_cards": [
+  {
+   "candidate_id": "PROP-O05-WORKSPACE-WIFI",
+   "design_title": "Ask Workspace/Wi-Fi importance only of service-format-selected respondents",
+   "related_questions": [
+    {
+     "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "stem": "When choosing a caf\u00e9 for a takeaway or dine-in meal break, how important is having a workspace with Wi-Fi to you?",
+     "response_format": "ORDERED_SCALE"
+    }
+   ],
+   "related_objectives": [
+    "O05"
+   ],
+   "adaptive_rule": "When Stated importance of the confirmed Workspace / Wi-Fi feature, narrowed from the planned convenience emphasis, among service-format-selected respondents. Server-owned derivation from v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b; states: TRUE/FALSE; unresolved never becomes false; approval APPLICATION_CONFIRMED_POOL/ab54afef5826e472., this question is shown.",
+   "research_contribution": "Decides whether the Workspace/Wi-Fi importance item is fielded only for respondents whose stated service format is takeaway or dine-in, so the O05 convenience-feature read is reported on a denominator of format-selected respondents instead of everyone screened in.",
+   "research_limitation": "This only governs presentation. It cannot show that the respondent visited a caf\u00e9, that the feature was actually encountered, or that family-segment membership is verified at item level.",
+   "status": "PRETEST_CANDIDATE_NOT_ADOPTED",
+   "fielding_authorized": false,
+   "note": "A design card describes a pretest proposal. It is not an approved rule and it is not fielding authority.",
+   "source": "CLOUD_PROVIDER"
+  }
+ ],
+ "set_level": {
+  "proposals": 1,
+  "abstentions": 8,
+  "both_populated": true,
+  "admitted": 9,
+  "note": "Both lists populated is recorded as a disagreement, not a parse failure: refusing the envelope would discard two readable answers to report one inconsistency."
+ },
+ "seconds": 19.025,
+ "observed_at": "2026-12-10T00:11:39.657788+00:00",
+ "transition_design": {
+  "validation": "VALID",
+  "design": {
+   "configuration_id": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+   "revision": 19,
+   "start": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+   "questions": [
+    {
+     "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+     "codes": [
+      "TRUE",
+      "FALSE"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "TRUE",
+      "FALSE"
+     ]
+    },
+    {
+     "question_id": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "codes": [
+      "COFFEE_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "COFFEE_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    },
+    {
+     "question_id": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "codes": [
+      "TAKEAWAY",
+      "DINE_IN",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "TAKEAWAY",
+      "DINE_IN",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    },
+    {
+     "question_id": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "codes": [
+      "INT_VERY",
+      "INT_SOMEWHAT",
+      "NEITHER",
+      "UNINT_SOMEWHAT",
+      "UNINT_NOT_AT_ALL",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "INT_VERY",
+      "INT_SOMEWHAT",
+      "NEITHER",
+      "UNINT_SOMEWHAT",
+      "UNINT_NOT_AT_ALL",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    },
+    {
+     "question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    },
+    {
+     "question_id": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "codes": [
+      "COFFEE_AND_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "COFFEE_AND_TEA",
+      "OTHER_BEVERAGES",
+      "NO_PREFERENCE",
+      "NEITHER",
+      "NOT_SURE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    },
+    {
+     "question_id": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "codes": [
+      "MEAL_BREAK",
+      "FAMILY_MEAL",
+      "FRIENDS_GATHERING",
+      "QUICK_SOLO_STOP",
+      "NONE_OF_THESE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "MEAL_BREAK",
+      "FAMILY_MEAL",
+      "FRIENDS_GATHERING",
+      "QUICK_SOLO_STOP",
+      "NONE_OF_THESE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    },
+    {
+     "question_id": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "codes": [
+      "ITEM_PRICE",
+      "PORTION_SIZE",
+      "MANDATORY_CHARGES",
+      "TOTAL_PAYABLE",
+      "DELIVERY_FEE",
+      "SERVICE_CHARGE",
+      "PROMO_CONDITIONS",
+      "TAX_INCLUSIVE",
+      "NONE_NEEDED",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "ITEM_PRICE",
+      "PORTION_SIZE",
+      "MANDATORY_CHARGES",
+      "TOTAL_PAYABLE",
+      "DELIVERY_FEE",
+      "SERVICE_CHARGE",
+      "PROMO_CONDITIONS",
+      "TAX_INCLUSIVE",
+      "NONE_NEEDED",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    },
+    {
+     "question_id": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "codes": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "VU",
+      "CJ",
+      "PNA"
+     ],
+     "required": false,
+     "applicability": [],
+     "resolution_codes": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "VU",
+      "CJ",
+      "PNA"
+     ]
+    },
+    {
+     "question_id": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "codes": [
+      "NOT_AT_ALL",
+      "SLIGHTLY",
+      "MODERATELY",
+      "VERY",
+      "EXTREMELY",
+      "NOT_APPLICABLE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ],
+     "required": false,
+     "applicability": [
+      {
+       "question_id": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+       "operator": "EQ",
+       "code": "TRUE"
+      }
+     ],
+     "resolution_codes": [
+      "NOT_AT_ALL",
+      "SLIGHTLY",
+      "MODERATELY",
+      "VERY",
+      "EXTREMELY",
+      "NOT_APPLICABLE",
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+     ]
+    }
+   ],
+   "transitions": [
+    {
+     "source": "DERIVED:DERIVED_APPLICATION_69216BD58B6D",
+     "destination": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "conditions": []
+    },
+    {
+     "source": "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881",
+     "destination": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "conditions": []
+    },
+    {
+     "source": "v7:0e514025-730d-50ac-af00-1054188abe46",
+     "destination": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "conditions": []
+    },
+    {
+     "source": "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c",
+     "destination": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "conditions": []
+    },
+    {
+     "source": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "destination": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "conditions": []
+    },
+    {
+     "source": "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+     "destination": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "conditions": []
+    },
+    {
+     "source": "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+     "destination": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "conditions": []
+    },
+    {
+     "source": "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+     "destination": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "conditions": []
+    },
+    {
+     "source": "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1",
+     "destination": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "conditions": []
+    },
+    {
+     "source": "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+     "destination": "POOL_COMPLETE",
+     "conditions": []
+    }
+   ],
+   "terminals": [
+    {
+     "terminal_id": "POOL_COMPLETE",
+     "kind": "NORMAL_COMPLETE",
+     "reason": "All applicable confirmed-pool questions resolved.",
+     "policy_id": ""
+    }
+   ],
+   "version": "ar-transition-egd/1",
+   "execution_mode": "EGD_CS_READY_SET/1",
+   "ready_set_policy": null,
+   "derived_facts": [
+    {
+     "fact_id": "DERIVED_APPLICATION_69216BD58B6D",
+     "version": "AR-DERIVED-BOOLEAN-FACT/1",
+     "source_question_id": "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+     "true_codes": [
+      "DINE_IN",
+      "TAKEAWAY"
+     ],
+     "resolution_codes": [
+      "DINE_IN",
+      "TAKEAWAY",
+      "EITHER_EQUALLY"
+     ],
+     "approval_ref": "APPLICATION_CONFIRMED_POOL/ab54afef5826e472",
+     "definition_digest": "ede335e0c8e77002c8ac2b775ce69dd92293a503a6793bea2dd69697df9ca53b",
+     "pool_fingerprint": "POOL:60b56a17f7ab1c3e6ba9bb579b82261bcd125019c59f1a56052525b94411a4f1",
+     "authority": "SERVER_OWNED_DERIVED_FACT"
+    }
+   ]
+  },
+  "design_digest": "d512819813b1e6daab1e89e2b47cdd77547f7f9cbc9c895bcb4666216f819d79",
+  "adopted": false
+ },
+ "assessment_id": "696d4b6c-f035-4c95-a2b4-d41aecdf5d40",
+ "assessment_revision": 19,
+ "business_context_id": "26e12ebd-acc9-5447-87d5-43c069477680",
+ "question_bindings": {
+  "v7:861f5934-5aa4-5718-aeec-1e79c14eaf8c": {
+   "question_version": "bb3de7f12f275cf44f9d7ea8444c341d6bf84cc385458de289529676e99da341",
+   "objective_id": "O02"
+  },
+  "v7:3a5354c6-ba5e-5341-bd79-f0de1228409c": {
+   "question_version": "b5e0c7a61ba43fefe4f71244876773a7e148d88885891a9b840e2f028980f825",
+   "objective_id": "O01"
+  },
+  "v7:d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b": {
+   "question_version": "f1dd9c3d7498851a193647151ceb908fd488434b3265c13c3c8bc72dcefe038b",
+   "objective_id": "O05"
+  },
+  "v7:6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b": {
+   "question_version": "aceced2a2cdc48f8a1c10683a4751c0472e088fcf7fd25ec91c921df5167c070",
+   "objective_id": "O04"
+  },
+  "v7:0e514025-730d-50ac-af00-1054188abe46": {
+   "question_version": "9c9f6a69704df22d75cbef67168ef8da61add5bd0da2f414c77aba5f93bfdb5a",
+   "objective_id": "O04"
+  },
+  "v7:ee3f9add-5964-5dec-ad3d-54e23e5b42f1": {
+   "question_version": "bc8075eb9666ea423c63de68eab8bb6919a6fcc883801350edeb0004131ec55d",
+   "objective_id": "O03"
+  },
+  "v7:bc5fb7b3-ab88-5e7e-9789-c22c24046322": {
+   "question_version": "09a543a79007c1480cccf909d1571aebc4c4d129c3904d47285e058dc5843e2e",
+   "objective_id": "O01"
+  },
+  "v7:03fa7534-9a97-594a-9302-0c8dfbe7c881": {
+   "question_version": "a613f321f6d98f1ba963189147de45704bdc4be20dc8b431486387209b4e097c",
+   "objective_id": "O02"
+  },
+  "v7:fc1aa2b6-660c-5945-9765-a90852fce3c1": {
+   "question_version": "6c54cfdef74b3413950dcd30174ab66d4905086ca969a8daa4cdf38a043394a3",
+   "objective_id": "O06"
+  }
+ },
+ "pool_binding_digest": "ee34825899da18bf36fe73e4f36c31ac39976ce55b44f09fdebff418e64d0b1f",
+ "generation_scope_id": "7d9608f5-e9c8-44f4-ab37-2bcfb09f5acc",
+ "policy_adopted": false,
+ "fielding_authorized": false,
+ "adaptive_application": true,
+ "application_prompt_version": "AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-STRICTDEP-1",
+ "application_prompt_sha256": "85665d339ea9fffe8f05d465ae0b1d2f1af8a3dafb55c119b32dd3e3f675ea72",
+ "derived_fact_count": 1,
+ "adaptive_evaluation": {
+  "evaluation": {
+   "category": "VALID_CONDITIONAL_DESIGN",
+   "recovery_path": "NONE",
+   "reasoning": [
+    "AR produced a validator-accepted conditional design for the expected follow-up."
+   ],
+   "unknown_outcome": false,
+   "accepted_proposal_id": "PROP-O05-WORKSPACE-WIFI",
+   "provider_failures": 0
+  },
+  "recovery": {
+   "evaluation_category": "VALID_CONDITIONAL_DESIGN",
+   "path": "PATH_1_INITIAL_GENERATION",
+   "automatic_action": "PREPARE_EGD_CS_INTEGRATION",
+   "targeted_qg_dispatch": false,
+   "ar_reevaluation": false,
+   "full_regeneration": false,
+   "owner_intervention_required": false,
+   "unknown_outcome_accounted": false,
+   "remaining_confirmed_pool_capacity": 6,
+   "policy": {
+    "max_confirmed_questions": 15,
+    "max_targeted_qg_questions": 1,
+    "max_ar_reevaluations": 1,
+    "stop_on_unknown_outcome": true,
+    "allow_full_regeneration": false,
+    "require_owner_classification": false
+   }
+  }
+ },
+ "persisted_candidate_ids": [
+  "ebd83afb-e2db-4bff-8021-b1f9e63f0741",
+  "893ce6bd-5ac3-4a48-854d-5edbb89fa214",
+  "fc5fcee9-d3fd-4cff-9074-c7d07af93153",
+  "4fd63e2f-e3a6-4777-aabd-30659b52eb19",
+  "db158a21-2006-403a-93d7-6050fcada694",
+  "4d88e0bb-c20f-4a59-8158-1d361530853b",
+  "a23f0bd3-ab55-4e4e-98b3-3dc6c11c6508",
+  "01518f14-bebb-46cc-a4f3-9293d61d2a87",
+  "9540ee26-d402-46e3-bd19-c1ac5bb3e104"
+ ]
+}

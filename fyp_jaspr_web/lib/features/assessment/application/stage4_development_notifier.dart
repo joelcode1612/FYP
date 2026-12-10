@@ -500,6 +500,12 @@ final class Stage4DevelopmentState {
             : Stage4ExecutionState.failed;
       case 'NOT_STARTED':
         return Stage4ExecutionState.notStarted;
+      // CP11: the attempt stopped after the authorization was issued and before
+      // it was reserved. Nothing was sent and no budget was spent, so the
+      // authorization is still spendable and a retry reuses it. This is an
+      // action the owner can take, not an unknown outcome and not a failure.
+      case 'INTERRUPTED_BEFORE_DISPATCH':
+        return Stage4ExecutionState.actionRequired;
       // Tracking stopped without a terminal verdict. This is recoverable by
       // reading the server again, so it is "action required", not "failed":
       // calling it failed would claim the generation itself failed, which the
@@ -1379,6 +1385,20 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     final accounting = Map<String, dynamic>.from(
       data['accounting'] as Map? ?? {},
     );
+    // Durable evidence that a governed execution was authorized. `accounting`
+    // above is the *campaign* receipt and carries no reservation counts, so it
+    // cannot answer "was this ever authorized". These two can:
+    // `reserved_attempts` counts the authorizations issued for this
+    // assessment/confirmation/context, and `dispatch_accounting` counts how many
+    // of them reached the provider.
+    final dispatchAccounting = Map<String, dynamic>.from(
+      data['dispatch_accounting'] as Map? ?? {},
+    );
+    final authorizedExecutions =
+        (data['reserved_attempts'] as num?)?.toInt() ?? 0;
+    final attemptedDispatches =
+        (dispatchAccounting['confirmed_attempted_dispatches'] as num?)?.toInt() ??
+        0;
     final rawScope = data['generation_scope'];
     final scope = QgGenerationScope.fromJson(
       rawScope is Map ? Map<String, dynamic>.from(rawScope) : null,
@@ -1488,12 +1508,19 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         questionsReturned: saved,
         shortfall: remaining,
         objectivesAttempted: 0,
-        dispatchesModel: false,
+        // A status read is the only evidence that survives a reload. Reporting
+        // `false` here made the completion checklist lose its authorization tick
+        // the moment reconciliation ran — immediately after a successful grant —
+        // so the owner was asked for the same consent again on the next action.
+        dispatchesModel: authorizedExecutions > 0 || attemptedDispatches > 0,
       ),
       generationFailed:
           data['status'] == 'COMPLETED_WITH_ERRORS' ||
           data['status'] == 'STATUS_READ_FAILED',
-      clearConsentGrantedFor: true,
+      // `consentGrantedFor` is deliberately *not* cleared here. A status read
+      // reports what an execution did; it is not evidence that the owner's grant
+      // was revoked. Clearing it made the recorded grant vanish one poll after it
+      // was given — the consent that appeared to withdraw itself.
       clearConsentQuantity: true,
       generationMessage: busy
           ? 'Checking the existing execution. No repeat request will be sent.'
@@ -1776,6 +1803,12 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       confirmLines: const [],
       confirmed: false,
     );
+    // Only a run that actually persisted rows can have moved the assessment
+    // record. A run that returned nothing changes no stage, so it announces
+    // nothing and costs the workspace no read.
+    if (batch.questionsReturned > 0) {
+      _announcePersistedChange('qg-generation-finished');
+    }
   }
 
   Future<void> _generateCanonical(
@@ -1875,12 +1908,18 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       state = state.copyWith(
         generating: false,
         generationFailed: true,
-        generationMessage:
-            'No objective in this selection has a current authority and '
-            'measurement for generation. The disclosure reports the '
-            'holds.',
-        consentRequired: manifest,
-        consentQuantity: requestedQuantity,
+        executionStatus: 'NOT_READY',
+        generationMessage: _refusalSentence(
+          manifest,
+          'No objective in this selection has a current authority and '
+              'measurement for generation.',
+        ),
+        // A refusal is not a consent request. Opening the disclosure here
+        // offered a decision the server had just reported as unavailable, so
+        // the owner read it, confirmed it, and the next read opened it again:
+        // a consent that appeared to withdraw itself.
+        clearConsentRequired: true,
+        clearConsentQuantity: true,
       );
       return;
     }
@@ -2026,6 +2065,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           'saved in this campaign. Reconciling the cumulative scope…',
       generationFailed: false,
     );
+    // A finished run has persisted question rows, and the assessment record the
+    // workspace derives from them can have moved with it — the stage counters
+    // and the stepper ticks come from the record, never from the candidate list
+    // re-read above. Without this announcement the run finishes inside
+    // Riverpod and the step keeps the class it was painted with until the
+    // reader reloads the page.
+    _announcePersistedChange('qg-generation-finished');
     // The dispatch receipt is a campaign, not the cumulative account. When the
     // backend emits a cumulative scope (the only case where a retry happened),
     // re-read status so the dashboard returns to whole-scope counts. Older
@@ -2149,8 +2195,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       state = state.copyWith(
         generationFailed: true,
         executionStatus: 'RECOVERY_NOT_READY',
-        consentRequired: manifest,
-        consentQuantity: requested,
+        // Same rule as the first disclosure: nothing to authorize means no
+        // authorization form. The holds are named in the message instead, so
+        // the owner is told why rather than asked again.
+        clearConsentRequired: true,
+        clearConsentQuantity: true,
         consentAcknowledged: false,
         generationMessage: _retryNotReadyMessage(manifest),
       );
@@ -2255,49 +2304,35 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           generationFailed: true,
           generationMessage:
               'Retry is not available for the remaining slots. '
-              '${_retryBlockReason(state)}',
+              '${retryBlockReason(state)}',
         );
         return;
       }
     } else {
-      // Older deployments may not expose the cumulative scope. Keep the
-      // campaign-verdict fallback, but never claim backend slot authority.
-      if (report == null) {
-        state = state.copyWith(
-          generationFailed: true,
-          generationMessage:
-              'No campaign could be reconciled, so there is no '
-              'authoritative retry scope.',
-        );
-        return;
-      }
-      objectiveIds = <String>[];
-      for (final round in report.rounds.reversed) {
-        for (final verdict in round.verdicts) {
-          final id = verdict.objectiveId.trim();
-          if (verdict.recoverable &&
-              id.isNotEmpty &&
-              !objectiveIds.contains(id)) {
-            objectiveIds.add(id);
-          }
-        }
-      }
-      objectiveIds.sort();
-      questionCounts = null;
-      requestPurposes = null;
-      recoveryOf = null;
-      requested = report.remaining < objectiveIds.length
-          ? report.remaining
-          : objectiveIds.length;
-      if (objectiveIds.isEmpty) {
-        state = state.copyWith(
-          generationFailed: true,
-          generationMessage:
-              'Retry is not available for the remaining '
-              'questions. ${_retryBlockReason(state)}',
-        );
-        return;
-      }
+      // No cumulative scope. That is not a licence to retry without one.
+      //
+      // The backend's recovery contract requires the scope. `rebind_requests`
+      // pins each request to the slot the server says is eligible, and
+      // `assert_plan_matches_scope` refuses a recovery whose campaign is not in
+      // the server's own scope. A plan sent without it is therefore *not* a
+      // narrower retry: it is a new generation campaign carrying
+      // `recovery_of_campaign_id: null`, with its ordinals never rebound. The
+      // campaign is unlinked from the original's cumulative account, and the
+      // wrong ordinal can be presented for a slot — spending budget on work
+      // that is already saved.
+      //
+      // Reporting the unavailable scope is the only honest outcome. The owner
+      // can refresh, which either restores the scope or states that this
+      // deployment does not publish one. Nothing is dispatched here.
+      state = state.copyWith(
+        generationFailed: true,
+        executionStatus: 'RECOVERY_SCOPE_UNAVAILABLE',
+        generationMessage:
+            'The server did not publish a recovery scope for this campaign, so '
+            'a targeted retry cannot be authorised. Refresh to re-read the '
+            'campaign. No request was sent and no budget was spent.',
+      );
+      return;
     }
 
     _pendingExecutionKind = Stage4ExecutionKind.manualRecovery;
@@ -2365,8 +2400,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         generating: false,
         generationFailed: true,
         executionStatus: 'RETRY_NOT_READY',
-        consentRequired: manifest,
-        consentQuantity: requested,
+        // Retry is refused, not pending authorization. Presenting the
+        // disclosure here is what made Retry look like it had forgotten the
+        // consent just recorded.
+        clearConsentRequired: true,
+        clearConsentQuantity: true,
         consentAcknowledged: false,
         generationMessage: _retryNotReadyMessage(manifest),
       );
@@ -2419,7 +2457,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     );
   }
 
-  String _retryBlockReason(Stage4DevelopmentState state) {
+  String retryBlockReason(Stage4DevelopmentState state) {
     final scope = state.generationScope;
     if (scope != null) {
       final reasons = <String>{};
@@ -2462,6 +2500,36 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       return 'The server reported no eligible remaining scope.';
     }
     return reasons.join('; ');
+  }
+
+  /// Names why the server refused the disclosure, without showing a form.
+  ///
+  /// `execution_preview` reports the holds at the top level (`blockers`) and per
+  /// call (`manifest.held`). Both are read here so a refusal explains itself in
+  /// the same words the server used, instead of falling back to a generic
+  /// sentence the owner cannot act on.
+  String _refusalSentence(Map<String, dynamic> preview, String fallback) {
+    final reasons = <String>{};
+    for (final row in (preview['blockers'] as List?) ?? const []) {
+      if (row is Map) {
+        final text = (row['reason'] ?? row['code'])?.toString().trim();
+        if (text != null && text.isNotEmpty) reasons.add(text);
+      } else if (row is String && row.trim().isNotEmpty) {
+        reasons.add(row.trim());
+      }
+    }
+    final disclosure = Map<String, dynamic>.from(
+      preview['manifest'] as Map? ?? {},
+    );
+    for (final row in (disclosure['held'] as List?) ?? const []) {
+      if (row is! Map) continue;
+      final text = (row['reason'] ?? row['code'] ?? row['scope'])
+          ?.toString()
+          .trim();
+      if (text != null && text.isNotEmpty) reasons.add(text);
+    }
+    if (reasons.isEmpty) return '$fallback Nothing was sent.';
+    return '$fallback Held by: ${reasons.join('; ')}. Nothing was sent.';
   }
 
   String _retryNotReadyMessage(Map<String, dynamic> preview) {

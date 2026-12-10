@@ -139,6 +139,73 @@ const _catalogue = <String, ReadinessBlockerCopy>{
         'Review the prepared policy for this revision and adopt that exact '
         'manifest. A prepared policy is never an adopted one.',
   ),
+  'RD_ADAPTIVE_OUTCOME_UNKNOWN': ReadinessBlockerCopy(
+    code: 'RD_ADAPTIVE_OUTCOME_UNKNOWN',
+    title: 'The last call has no recorded outcome',
+    incomplete:
+        'A consented call was spent and never returned an answer before its own '
+        'timeout ran out. The request may have reached the provider, so the '
+        'result may already exist somewhere and be unreadable here.',
+    affects:
+        'A new generation only. Any design recorded from an earlier, completed '
+        'call is unaffected, and nothing already adopted is withdrawn.',
+    nextStep:
+        'Reconcile the earlier attempt before generating again. Re-dispatching '
+        'would be a second paid call for work that may already have happened.',
+  ),
+  'RD_POOL_AUTHORIZATION_EXPIRED': ReadinessBlockerCopy(
+    code: 'RD_POOL_AUTHORIZATION_EXPIRED',
+    title: 'The recorded consent expired',
+    incomplete:
+        'The consent was recorded but not executed within its one-hour window. '
+        'Nothing was sent to the provider, so nothing was lost.',
+    affects:
+        'One new dispatch. Recorded designs, their review and their adoption '
+        'are untouched, and any completed result stays current.',
+    nextStep:
+        'Re-read the disclosure and record a fresh consent. A renewal is a new '
+        'decision, not an extension of the old one.',
+  ),
+  'RD_POOL_AUTHORIZATION_OUTDATED': ReadinessBlockerCopy(
+    code: 'RD_POOL_AUTHORIZATION_OUTDATED',
+    title: 'The recorded consent no longer matches this pool',
+    incomplete:
+        'The pool, a question version, the prompt or the research context moved '
+        'after the consent was recorded, so the grant no longer describes what '
+        'would be sent.',
+    affects:
+        'One new dispatch. Results recorded for the earlier pool are kept for '
+        'reference and are not treated as authority for this one.',
+    nextStep:
+        'Re-read the disclosure — it now describes the current pool — and '
+        'record a fresh consent.',
+  ),
+  'RD_ADAPTIVE_EXECUTION_FAILED': ReadinessBlockerCopy(
+    code: 'RD_ADAPTIVE_EXECUTION_FAILED',
+    title: 'The last call returned no usable design',
+    incomplete:
+        'The provider call completed but the answer failed schema, validation '
+        'or provider checks, so no design was recorded from it. The consent '
+        'that authorised it is spent.',
+    affects:
+        'One new dispatch. The single-use grant is consumed, so a retry needs '
+        'its own permission rather than a reuse of the old one.',
+    nextStep:
+        'Re-read the disclosure and record a fresh consent to retry, or resolve '
+        'the recorded failure first.',
+  ),
+  'RD_POOL_AUTHORIZATION_SUPERSEDED': ReadinessBlockerCopy(
+    code: 'RD_POOL_AUTHORIZATION_SUPERSEDED',
+    title: 'The recorded consent was retired',
+    incomplete:
+        'This grant was superseded by a later one for the same pool. It is kept '
+        'on file so the calls it dispatched stay readable, but it can never '
+        'authorise another call.',
+    affects:
+        'One new dispatch only. Nothing already executed or adopted changes.',
+    nextStep:
+        'Use the current consent, or record a fresh one if none is live.',
+  ),
 };
 
 /// Explains [code]. [questionIds] and [count] only add a concrete subject line;

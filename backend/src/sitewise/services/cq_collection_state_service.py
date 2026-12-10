@@ -80,6 +80,73 @@ RESEARCH_MODE_TO_SCOPE = {
     'CUSTOMER_DEMAND_SURVEY': 'CUSTOMER_RESEARCH',
 }
 
+#: The one fixed slot the legacy instrument used for eligibility. Read only when
+#: a release genuinely contains it; never assumed for a generated questionnaire.
+LEGACY_SCREENING_SLOT = 'Q01'
+
+#: Per-slot measurement states (CP-R06). The vocabulary is fixed so a report
+#: cannot say "measured" about a slot whose measurement failed, was refused, or
+#: came from a different release.
+MEASUREMENT_UNMEASURED = 'UNMEASURED'
+MEASUREMENT_OUTDATED = 'OUTDATED'
+MEASUREMENT_FAILED = 'MEASUREMENT_FAILED'
+MEASUREMENT_NOT_SHOWN = 'NOT_SHOWN'
+MEASUREMENT_NOT_ESTIMABLE = 'NOT_ESTIMABLE'
+MEASUREMENT_WITHHELD = 'WITHHELD'
+MEASUREMENT_MEASURED = 'MEASURED'
+MEASUREMENT_VERIFIED = 'VERIFIED'
+MEASUREMENT_REPORT_ADMITTED = 'REPORT_ADMITTED'
+
+#: States that mean the slot has an explicit outcome. ``UNMEASURED`` and
+#: ``OUTDATED`` are the two that leave a released question unaccounted for, so
+#: they are the ones completeness must exclude.
+_EXPLICIT_MEASUREMENT_STATES = frozenset({
+    MEASUREMENT_FAILED, MEASUREMENT_NOT_SHOWN, MEASUREMENT_NOT_ESTIMABLE,
+    MEASUREMENT_WITHHELD, MEASUREMENT_MEASURED, MEASUREMENT_VERIFIED,
+    MEASUREMENT_REPORT_ADMITTED,
+})
+
+#: Snapshot statuses that describe an outcome rather than a drawable funnel.
+_STATUS_STATES = {
+    'NOT_SHOWN': MEASUREMENT_NOT_SHOWN,
+    'NOT_ESTIMABLE': MEASUREMENT_NOT_ESTIMABLE,
+    'WITHHELD': MEASUREMENT_WITHHELD,
+    'WITHHELD_NOT_AUTHORIZED': MEASUREMENT_WITHHELD,
+    'FAILED': MEASUREMENT_FAILED,
+    'MEASUREMENT_FAILED': MEASUREMENT_FAILED,
+    'ERROR': MEASUREMENT_FAILED,
+}
+
+_HEX_DIGITS = frozenset('0123456789abcdef')
+
+
+def _is_hex64(value):
+    return isinstance(value, str) and len(value) == 64 and set(value) <= _HEX_DIGITS
+
+
+def _slot_state(*, measured, identity_ok, integrity_ok, status, authority,
+                admitted, v):
+    """One released slot's measurement state, and why.
+
+    Order matters: a snapshot that does not belong to this release is
+    ``OUTDATED`` before it is anything else, so a stale row can never be counted
+    as this release's evidence.
+    """
+    if not measured:
+        return MEASUREMENT_UNMEASURED, 'NO_SNAPSHOT_FOR_SLOT'
+    if not identity_ok:
+        return MEASUREMENT_OUTDATED, 'SNAPSHOT_QUESTION_VERSION_NOT_RELEASED'
+    if not integrity_ok:
+        return MEASUREMENT_FAILED, 'SNAPSHOT_INTEGRITY_UNVERIFIED'
+    mapped = _STATUS_STATES.get(str(status or '').upper())
+    if mapped is not None:
+        return mapped, f'SNAPSHOT_STATUS_{str(status).upper()}'
+    if str(admitted).lower() == 'true':
+        return MEASUREMENT_REPORT_ADMITTED, 'A10_REPORT_ADMISSION_RECORDED'
+    if str(authority) == 'AUTHORITY_VERIFIED':
+        return MEASUREMENT_VERIFIED, None
+    return MEASUREMENT_MEASURED, None
+
 
 def _iso(value):
     if value is None:
@@ -117,9 +184,28 @@ class CollectionStateService:
             yield c
 
     def _campaign(self, c, actor, assessment_id):
+        """The owner's current campaign for this assessment.
+
+        The query had no ordering and no owner predicate, so it returned an
+        arbitrary row: on an assessment that has been republished, PostgreSQL
+        returned whichever campaign was physically first — in practice the
+        oldest. Every progress, target, measurement and eligibility figure was
+        then computed against a superseded release, and the result looked like a
+        genuine collection that had barely started. The reference assessment in
+        this session has three campaigns; the read was landing on the first.
+
+        "Current" means the most recently published campaign, ordered by
+        creation with the id as a tie-break so the choice is deterministic. The
+        owner predicate matches the module's own documented intent ("published
+        by somebody else" is reported as not found), which the previous query
+        did not enforce.
+        """
         row = c.execute(text(
-            'SELECT id, assessment_id, owner_user_id, release_id '
-            'FROM cq_campaigns WHERE assessment_id = :aid'), {'aid': str(assessment_id)}
+            'SELECT id, assessment_id, owner_user_id, release_id, created_at '
+            'FROM cq_campaigns WHERE assessment_id = :aid '
+            '  AND owner_user_id::text = :uid '
+            'ORDER BY created_at DESC, id DESC LIMIT 1'),
+            {'aid': str(assessment_id), 'uid': str(actor)}
         ).mappings().first()
         if row is None:
             # Not published, or published by somebody else. The policy makes the
@@ -280,6 +366,122 @@ class CollectionStateService:
             'scope': row['scope'],
         }
 
+    def _measurement_inventory(self, c, campaign):
+        """Every released question's actual measurement state.
+
+        ``_ee01`` answers "which snapshot is newest", which is not the same
+        question as "is this release measured". A campaign with eleven released
+        questions and one snapshot for one of them is not prepared, and reading
+        the newest row as though it spoke for the release would say it was.
+
+        Existence is not enough either. A snapshot is accepted for a slot only
+        when it matches the release *and* the slot's own question version and
+        carries an integrity fingerprint: a row for the same slot id from a
+        different release, or a version the release no longer ships, is
+        ``OUTDATED`` rather than counted. The join is therefore on
+        ``(slot_id, release_id)``, never on ``slot_id`` alone, so two
+        incompatible snapshots can never be combined into a fabricated
+        completion.
+
+        Every accepted measurement carries one of the fixed states below.
+        ``NOT_SHOWN`` or ``NOT_ESTIMABLE`` is an *inventoried* outcome -- the
+        measurement ran and found nothing showable, which an adaptive
+        questionnaire may legitimately do -- so completeness means every
+        released question has an explicit state, not that every question has a
+        drawable chart.
+        """
+        rows = c.execute(text("""
+            WITH released AS (
+                SELECT slot_id, question_id, question_version
+                  FROM cq_question_assignments
+                 WHERE release_id = :rid
+            ), latest AS (
+                SELECT DISTINCT ON (slot_id)
+                       slot_id, release_id, id, status, q, s, a, v, cutoff,
+                       question_version, fingerprint, source_hash,
+                       metadata_json->>'authority' AS authority,
+                       metadata_json->>'report_admission_granted' AS admitted
+                  FROM ee01_measurement_snapshots
+                 WHERE campaign_id = :cid
+                 ORDER BY slot_id, cutoff DESC, created_at DESC
+            )
+            SELECT r.slot_id, r.question_id, r.question_version AS released_version,
+                   l.id AS snapshot_id, l.status, l.q, l.s, l.a, l.v, l.cutoff,
+                   l.question_version AS snapshot_version, l.release_id AS snapshot_release,
+                   l.authority, l.admitted, l.fingerprint, l.source_hash
+              FROM released r
+              LEFT JOIN latest l ON l.slot_id = r.slot_id
+             ORDER BY r.slot_id
+        """), {'rid': campaign['release_id'], 'cid': campaign['id']}).mappings().all()
+
+        slots = []
+        for r in rows:
+            released_version = str(r['released_version'] or '')
+            snapshot_version = (str(r['snapshot_version'])
+                                if r['snapshot_version'] is not None else None)
+            identity_ok = (snapshot_version is not None
+                           and snapshot_version == released_version)
+            integrity_ok = (_is_hex64(r['fingerprint'])
+                            and _is_hex64(r['source_hash']))
+            state, reason = _slot_state(
+                measured=r['snapshot_id'] is not None,
+                identity_ok=identity_ok,
+                integrity_ok=integrity_ok,
+                status=r['status'],
+                authority=r['authority'],
+                admitted=r['admitted'],
+                v=r['v'])
+            slots.append({
+                'slot_id': r['slot_id'],
+                'question_id': r['question_id'],
+                'question_version': released_version or None,
+                'state': state,
+                'state_reason': reason,
+                'snapshot_id': str(r['snapshot_id']) if r['snapshot_id'] else None,
+                'measurement_status': r['status'],
+                'authority': r['authority'],
+                'identity_matches_release': bool(identity_ok) if r['snapshot_id'] else None,
+                'integrity_ok': bool(integrity_ok) if r['snapshot_id'] else None,
+                'q': r['q'], 's': r['s'], 'a': r['a'], 'v': r['v'],
+                'cutoff': _iso(r['cutoff']),
+            })
+
+        by_state: dict[str, int] = {}
+        for slot in slots:
+            by_state[slot['state']] = by_state.get(slot['state'], 0) + 1
+
+        released = len(slots)
+        explicit = sum(1 for s in slots if s['state'] in _EXPLICIT_MEASUREMENT_STATES)
+        return {
+            'release_id': str(campaign['release_id']),
+            'released_questions': released,
+            # ``inventoried`` keeps its old meaning -- the slot has an outcome,
+            # explicit or not -- so no existing consumer silently changes.
+            'inventoried_questions': sum(1 for s in slots
+                                         if s['state'] != MEASUREMENT_UNMEASURED),
+            'authorized_questions': sum(1 for s in slots
+                                        if s['authority'] == 'AUTHORITY_VERIFIED'),
+            'report_admitted_questions': sum(1 for s in slots
+                                             if s['state'] == MEASUREMENT_REPORT_ADMITTED),
+            'drawable_questions': sum(1 for s in slots
+                                      if s['state'] in (MEASUREMENT_MEASURED,
+                                                        MEASUREMENT_VERIFIED,
+                                                        MEASUREMENT_REPORT_ADMITTED)),
+            'by_state': dict(sorted(by_state.items())),
+            'unmeasured_questions': [s['slot_id'] for s in slots
+                                     if s['state'] == MEASUREMENT_UNMEASURED],
+            'outdated_questions': [s['slot_id'] for s in slots
+                                   if s['state'] == MEASUREMENT_OUTDATED],
+            # No released question means nothing to inventory; that is not
+            # completeness and must not read as a prepared release. Completeness
+            # is "every released question has an outcome", never "every question
+            # has a drawable chart".
+            'complete': released > 0 and explicit == released,
+            'states': sorted(_EXPLICIT_MEASUREMENT_STATES | {
+                MEASUREMENT_UNMEASURED, MEASUREMENT_OUTDATED}),
+            'slots': slots,
+        }
+
     def _scope_of(self, c, campaign_id):
         modes = [r[0] for r in c.execute(text("""
             SELECT DISTINCT ctl.research_mode
@@ -301,8 +503,67 @@ class CollectionStateService:
                     else 'CUSTOMER_RESEARCH' if cls else 'UNKNOWN')
         return scopes[0] if len(scopes) == 1 else 'MIXED'
 
-    def _eligibility_cross_check(self, c, campaign_id):
-        """Compare the stored eligibility with what the Q01 answer actually says.
+    def _screening_slot(self, c, release_id):
+        """Which released item, if any, decides a respondent's eligibility.
+
+        The legacy instrument expressed eligibility as one fixed screening slot,
+        ``Q01``. A V7 release has no such fixed slot: a generated questionnaire
+        may be independent, may screen adaptively, or may contain no screening
+        item at all.
+
+        The authoritative signal is the **routing design**, not question wording.
+        A questionnaire screens only when its adopted transition design declares
+        a ``SCREEN_OUT`` terminal, and the screening item is the question whose
+        transition routes to it. ``question_purpose`` is deliberately not
+        consulted: the release contract admits only ``VALIDATION`` and
+        ``EXPLORATION`` there, so a purpose-based test could never fire and would
+        silently misclassify a real screening design.
+
+        Returns ``(slot_id, basis)``. ``slot_id`` is ``None`` when the release
+        declares no screening item, and the caller must then report that the
+        comparison does not apply rather than counting every session as a
+        missing screening answer.
+        """
+        row = c.execute(text(
+            'SELECT manifest_json, policy_json FROM cq_manifest_releases WHERE id=:r'
+        ), {'r': release_id}).mappings().first()
+        if row is None:
+            return None, 'RELEASE_NOT_FOUND'
+        manifest = row['manifest_json'] or {}
+        policy = row['policy_json'] or {}
+        questions = [q for q in (manifest.get('questions') or []) if q.get('id')]
+        slots = [q['id'] for q in questions]
+
+        design = (policy.get('confirmed_pool_transitions') or {}).get('design') or {}
+        terminals = {str(t.get('terminal_id')): t for t in (design.get('terminals') or [])
+                     if t.get('terminal_id')}
+        screen_terminals = {tid for tid, t in terminals.items()
+                            if str(t.get('kind') or '').upper() == 'SCREEN_OUT'}
+        if screen_terminals:
+            sources = sorted({str(tr.get('source')) for tr in (design.get('transitions') or [])
+                              if tr.get('source')
+                              and str(tr.get('destination')) in screen_terminals})
+            if sources:
+                return sources[0], 'TRANSITION_DESIGN_SCREEN_OUT'
+            # A declared screen-out with no source question is an independent
+            # qualification policy: eligibility is decided before the first
+            # item, so no released slot carries it.
+            return None, 'INDEPENDENT_QUALIFICATION_POLICY'
+
+        # An item may declare its own screen-out in the release contract, which
+        # is checked before falling back to the legacy fixed slot.
+        for q in questions:
+            if (q.get('validation') or {}).get('screen_out'):
+                return q['id'], 'RELEASE_SCREEN_OUT_DECLARATION'
+
+        # Historical compatibility: only when the release genuinely carries the
+        # legacy slot does a Q01 reading mean anything.
+        if LEGACY_SCREENING_SLOT in slots:
+            return LEGACY_SCREENING_SLOT, 'LEGACY_FIXED_SLOT'
+        return None, 'RELEASE_HAS_NO_SCREENING_ITEM'
+
+    def _eligibility_cross_check(self, c, campaign):
+        """Compare the stored eligibility with the release's screening answer.
 
         ``cq_session_controls.eligibility`` is the persisted contract and the
         column EE-01's own qualification reads, so it is what the headline counts
@@ -313,31 +574,60 @@ class CollectionStateService:
         was screened out", when what it means is "nobody is *recorded* as
         screened out".
 
+        The comparison is only meaningful against an item the release actually
+        uses for screening. A dynamic questionnaire without one reports
+        ``applies: False`` and no screening counts, so an absent legacy ``Q01``
+        is never read as an eligibility failure.
+
         This is a comparison, not a second source of truth: it does not change a
         single count, it states whether the two agree.
         """
+        slot, basis = self._screening_slot(c, campaign['release_id'])
+        if slot is None:
+            stored = c.execute(text("""
+                SELECT count(*) FILTER (WHERE ctl.eligibility = 'ELIGIBLE') AS stored_eligible,
+                       count(*)                                             AS sessions
+                  FROM cq_sessions s
+                  LEFT JOIN cq_session_controls ctl ON ctl.session_id = s.id
+                 WHERE s.campaign_id = :cid
+            """), {'cid': campaign['id']}).mappings().one()
+            return {
+                'applies': False,
+                'screening_slot': None,
+                'basis': basis,
+                'sessions': stored['sessions'],
+                'stored_eligible': stored['stored_eligible'],
+                # No screening item means no agreement can be asserted either way.
+                'agrees': None,
+                'note': ('This release declares no screening item, so stored '
+                         'eligibility is not compared against a screening answer.'),
+            }
+
         row = c.execute(text("""
             WITH scope AS (
                 SELECT s.id, ctl.eligibility,
                        (SELECT e.state FROM cq_effective_answers e
-                         WHERE e.session_id = s.id AND e.slot_id = 'Q01') AS q01_state
+                         WHERE e.session_id = s.id AND e.slot_id = :slot) AS screen_state
                   FROM cq_sessions s
                   LEFT JOIN cq_session_controls ctl ON ctl.session_id = s.id
                  WHERE s.campaign_id = :cid
             )
             SELECT
               count(*) FILTER (WHERE eligibility = 'ELIGIBLE')                    AS stored_eligible,
-              count(*) FILTER (WHERE q01_state = 'ANSWERED_SUBSTANTIVE')          AS q01_substantive,
-              count(*) FILTER (WHERE q01_state IS NULL)                           AS q01_absent,
+              count(*) FILTER (WHERE screen_state = 'ANSWERED_SUBSTANTIVE')       AS screening_substantive,
+              count(*) FILTER (WHERE screen_state IS NULL)                        AS screening_absent,
               count(*) FILTER (WHERE eligibility = 'ELIGIBLE'
-                                 AND q01_state IS DISTINCT FROM 'ANSWERED_SUBSTANTIVE')
+                                 AND screen_state IS DISTINCT FROM 'ANSWERED_SUBSTANTIVE')
                                                                                   AS eligible_but_not_substantive,
               count(*) FILTER (WHERE eligibility <> 'ELIGIBLE'
-                                 AND q01_state = 'ANSWERED_SUBSTANTIVE')
+                                 AND screen_state = 'ANSWERED_SUBSTANTIVE')
                                                                                   AS substantive_but_not_eligible
               FROM scope
-        """), {'cid': campaign_id}).mappings().one()
+        """), {'cid': campaign['id'], 'slot': slot}).mappings().one()
         out = dict(row)
+        out['applies'] = True
+        out['screening_slot'] = slot
+        out['basis'] = basis
         out['agrees'] = (out['eligible_but_not_substantive'] == 0
                          and out['substantive_but_not_eligible'] == 0)
         return out
@@ -407,7 +697,9 @@ class CollectionStateService:
             # -- why the open sessions are open, and whether the stored
             #    eligibility agrees with the answers it should reflect ------
             'open_session_reasons': self._open_reasons(c, campaign['id']),
-            'eligibility_cross_check': self._eligibility_cross_check(c, campaign['id']),
+            'eligibility_cross_check': self._eligibility_cross_check(c, campaign),
+            # -- release-level measurement state, not one arbitrary slot ---
+            'measurement_inventory': self._measurement_inventory(c, campaign),
             # -- the operational target ----------------------------------
             'respondent_target': target,
             'remaining_respondents': remaining,
@@ -417,7 +709,17 @@ class CollectionStateService:
             'evidence_scope': scope,
             'synthetic_sessions': counts['synthetic_sessions'],
             'genuine_sessions': counts['genuine_sessions'],
-            'real_reportable': scope != 'SYNTHETIC_DEVELOPER_PREVIEW',
+            # ``real_reportable`` means: these counts describe real, non-preview
+            # evidence, AND there is at least one valid submitted respondent to
+            # report. The earlier expression tested only the scope, so a
+            # customer-research campaign with zero valid responses reported
+            # ``True`` while there was nothing to report (CP-R00H #15).
+            #
+            # Access is unchanged: ``report_access`` already required a reached
+            # target (which implies ``actual >= 1``), so this narrows the claim
+            # the field makes without moving any access decision.
+            'real_reportable': (scope != 'SYNTHETIC_DEVELOPER_PREVIEW'
+                                and actual > 0),
             'note': ('Valid completed respondents are distinct eligible '
                      'SUBMITTED sessions whose stored receipt passes integrity '
                      'checks. Reaching the target satisfies only the '
@@ -498,6 +800,12 @@ class CollectionStateService:
 
             concepts = {}
             reasons = []
+            # CP-R03 §5.1: an access blocker and a disclosure limitation are
+            # different sentences. `reasons` stops the document being opened;
+            # `limitations` is carried into the document and narrows what a
+            # section may say. Conflating them is what let one unmeasured
+            # question withhold an otherwise readable report.
+            limitations = []
 
             # 1. respondent-count requirement
             target = progress['respondent_target']
@@ -528,12 +836,21 @@ class CollectionStateService:
                 'evidence_cutoff': _iso(state['evidence_cutoff']) if closed else None,
             }
 
-            # 3. measurement computed
-            computed = snapshot.get('snapshot_id') is not None
+            # 3. measurement computed. "Prepared" means every released question
+            #    has an explicit measurement state; one snapshot for one slot
+            #    does not speak for a release, and an arbitrary or stale snapshot
+            #    must not be able to open the report on its own.
+            inventory = self._measurement_inventory(c, campaign)
+            computed = inventory['complete']
             concepts['measurement_computed'] = {
                 'value': computed,
                 'reason': None if computed else 'MEASUREMENT_NOT_COMPUTED',
                 'detail': None if computed else snapshot.get('reason'),
+                'released_questions': inventory['released_questions'],
+                'inventoried_questions': inventory['inventoried_questions'],
+                'unmeasured_questions': inventory['unmeasured_questions'],
+                # The newest snapshot is reported for provenance only. It is not
+                # the basis of the verdict above.
                 'snapshot_id': snapshot.get('snapshot_id'),
                 'slot_id': snapshot.get('slot_id'),
                 'cutoff': snapshot.get('cutoff'),
@@ -541,48 +858,66 @@ class CollectionStateService:
                 'status': snapshot.get('status'),
             }
             if not computed:
-                reasons.append('MEASUREMENT_NOT_COMPUTED')
+                limitations.append('MEASUREMENT_NOT_COMPUTED')
 
-            # 4. scientific evidence accepted. Read from persisted metadata.
+            # 4. scientific evidence accepted. Read from persisted metadata, and
+            #    counted over the release rather than over one arbitrary slot: a
+            #    verified measurement of Q7 does not authorise a report whose
+            #    newest snapshot happens to be an unshown Q3.
             authority = None
             gaps = []
             readback = None
-            if computed:
+            # Read from the newest snapshot whenever one exists, not only when
+            # the whole release is measured. Gating this on `computed` made
+            # report context unreachable for a partially measured release: no
+            # readback meant no context, and no context closed the report —
+            # the same all-or-nothing coupling the disclosure levels remove.
+            # `computed` still governs `measurement_computed` and the
+            # completeness limitation; it no longer gates these two reads.
+            if snapshot.get('snapshot_id'):
                 row = c.execute(text("""
                     SELECT metadata_json FROM ee01_measurement_snapshots WHERE id = :id
                 """), {'id': snapshot['snapshot_id']}).mappings().one()
                 authority = row['metadata_json'].get('authority')
                 gaps = list(row['metadata_json'].get('scientific_gaps') or [])
                 readback = c.execute(text("""
-                    SELECT status FROM ee01_report_readbacks WHERE snapshot_id = :id
+                    SELECT status FROM ee01_report_readbacks
+                     WHERE snapshot_id = :id
+                     ORDER BY created_at DESC LIMIT 1
                 """), {'id': snapshot['snapshot_id']}).mappings().first()
 
-            accepted = authority == 'AUTHORITY_VERIFIED'
+            accepted = inventory['authorized_questions'] > 0
             concepts['scientific_evidence_accepted'] = {
                 'value': accepted,
                 'reason': (None if accepted
                            else ('MEASUREMENT_NOT_COMPUTED' if not computed
                                  else 'SCIENTIFIC_AUTHORITY_UNVERIFIED')),
                 'authority': authority,
+                'authorized_questions': inventory['authorized_questions'],
                 'scientific_gaps': gaps,
             }
             if computed and not accepted:
-                reasons.append('SCIENTIFIC_AUTHORITY_UNVERIFIED')
+                limitations.append('SCIENTIFIC_AUTHORITY_UNVERIFIED')
 
-            # 5. findings authorized. The existing readback status is the
-            #    authority and is passed through unchanged, never re-derived.
+            # 5. findings authorized. Descriptive findings follow the
+            #    measurement's own derived authority, not the explanation
+            #    engine's readback: that readback is a *disclosure* artifact and
+            #    is deliberately pinned to the withheld state (see
+            #    `Ee01Service._store_held_context`). Coupling report access to it
+            #    made the report depend on a subsystem that refuses an adopted
+            #    authority by design. Claim-level admission remains A10's.
             readback_status = readback['status'] if readback else None
-            authorised = readback_status is not None and 'WITHHELD' not in readback_status
+            authorised = accepted
             concepts['findings_authorized'] = {
                 'value': authorised,
-                'reason': None if authorised else (readback_status
-                                                   or 'REPORT_CONTEXT_UNAVAILABLE'),
-                'readback_status': readback_status,
+                'reason': None if authorised else 'NO_AUTHORIZED_MEASUREMENT',
+                'basis': 'MEASUREMENT_AUTHORITY',
+                'authorized_questions': inventory['authorized_questions'],
+                # Provenance only; not the basis of the verdict above.
+                'explanation_readback_status': readback_status,
             }
-            if readback_status is None:
-                reasons.append('REPORT_CONTEXT_UNAVAILABLE')
-            elif not authorised:
-                reasons.append(readback_status)
+            if computed and not authorised:
+                limitations.append('NO_AUTHORIZED_MEASUREMENT')
 
             # 6. report context is present. This preserves the older preview
             #    distinction without treating it as owner report access.
@@ -592,26 +927,87 @@ class CollectionStateService:
                 'reason': None if context_present else 'REPORT_CONTEXT_UNAVAILABLE',
                 'readback_status': readback_status,
             }
+            if not context_present:
+                reasons.append('REPORT_CONTEXT_UNAVAILABLE')
 
-            # 7. owner-facing report access. Every gate must pass. Closure is
-            #    deliberately absent; an accepted snapshot remains usable while
-            #    collection continues.
+            # 7. owner-facing report access, and the four disclosure levels
+            #    beneath it (CP-R03 §5.1). Opening the document is one decision;
+            #    disclosing a finding is another.
             reportable_scope = progress['real_reportable']
-            viewable = bool(
-                count_value is True
-                and computed
-                and accepted
-                and authorised
-                and context_present
-                and reportable_scope
-            )
             if not reportable_scope:
                 reasons.append('DEVELOPER_PREVIEW_EVIDENCE_NOT_REPORTABLE')
+
+            # Level 1 — may the entrepreneur open the report?
+            #
+            #    Required: the saved respondent-count requirement, at least one
+            #    accepted snapshot carrying report context, and evidence that is
+            #    not developer-preview-only. Deliberately NOT required: every
+            #    released question measured, measurement authority, or claim
+            #    admission. A release with ten of eleven questions measured is a
+            #    report with one stated limitation, not an unopenable document —
+            #    requiring completeness let one unrelated question withhold the
+            #    whole report, which is the defect this separation removes.
+            has_measurement = inventory['inventoried_questions'] > 0
+            access = bool(count_value is True and has_measurement
+                          and context_present and reportable_scope)
+            concepts['report_access'] = {
+                'value': access,
+                'reason': (None if access
+                           else (reasons[0] if reasons else 'CQ_REPORT_NOT_ELIGIBLE')),
+                'mode': 'FINAL' if access else None,
+                'measured_questions': inventory['inventoried_questions'],
+                'released_questions': inventory['released_questions'],
+            }
+
+            # Level 2 — is any question measurement available at all?
+            concepts['measurement_available'] = {
+                'value': has_measurement,
+                'reason': None if has_measurement else 'NO_MEASUREMENT_SNAPSHOT',
+                'measured_questions': inventory['inventoried_questions'],
+                'unmeasured_questions': inventory['unmeasured_questions'],
+                'complete': computed,
+            }
+
+            # Level 3 — may a descriptive distribution be drawn?
+            concepts['chart_disclosure'] = {
+                'value': bool(accepted and access),
+                'reason': (None if (accepted and access)
+                           else ('REPORT_NOT_OPEN' if not access
+                                 else 'SCIENTIFIC_AUTHORITY_UNVERIFIED')),
+                'basis': 'MEASUREMENT_AUTHORITY',
+                'authorized_questions': inventory['authorized_questions'],
+            }
+
+            # Level 4 — may an analytical finding be disclosed?
+            concepts['finding_disclosure'] = {
+                'value': bool(authorised and access),
+                'reason': (None if (authorised and access)
+                           else ('REPORT_NOT_OPEN' if not access
+                                 else 'NO_AUTHORIZED_MEASUREMENT')),
+                'basis': 'MEASUREMENT_AUTHORITY',
+                'claim_admission': 'A10_REPORT_ADMISSION_REQUIRED_PER_CLAIM',
+            }
+
+            # Level 5 — is a business recommendation supported?
+            #
+            #    Nothing in this instrument supports one. A10 admits descriptive
+            #    claims only; no recommendation evidence is admitted anywhere,
+            #    and this service is not the place to invent that authority.
+            concepts['recommendation_support'] = {
+                'value': False,
+                'reason': 'NO_ADMITTED_RECOMMENDATION_EVIDENCE',
+                'requires': 'A10_REPORT_ADMISSION',
+            }
+
+            # Wire-compatible alias. `report_viewable` was the single gate
+            # before the levels were separated; it now means exactly level 1,
+            # so the direct report-context API and the Stage 5 button keep
+            # reading the same value they always did.
             concepts['report_viewable'] = {
-                'value': viewable,
-                'reason': None if viewable else (reasons[0] if reasons else 'CQ_REPORT_NOT_ELIGIBLE'),
-                'mode': 'FINAL' if viewable else None,
-                'findings_included': authorised and viewable,
+                'value': access,
+                'reason': concepts['report_access']['reason'],
+                'mode': concepts['report_access']['mode'],
+                'findings_included': bool(authorised and access),
             }
 
             return {
@@ -620,18 +1016,30 @@ class CollectionStateService:
                 'campaign_id': str(campaign['id']),
                 'release_id': str(campaign['release_id']),
                 'concepts': concepts,
-                'view_report_available': viewable,
+                'view_report_available': access,
+                # The five levels, stated separately so no consumer has to infer
+                # one from another. Access never implies disclosure.
+                'report_access': access,
+                'measurement_available': has_measurement,
+                'chart_disclosure': concepts['chart_disclosure']['value'],
+                'finding_disclosure': concepts['finding_disclosure']['value'],
+                'recommendation_support': False,
                 'report_preview_available': context_present,
-                'findings_available': authorised and viewable,
+                'findings_available': bool(authorised and access),
                 'collection_closure_required': False,
+                # Access blockers only. A limitation narrows what a section may
+                # say; it does not close the document.
                 'reasons': reasons,
+                'limitations': limitations,
                 'evidence_scope': progress['evidence_scope'],
                 'real_reportable': progress['real_reportable'],
                 'progress': progress,
                 'note': ('The saved respondent target is a respondent-count '
                          'requirement, not scientific sufficiency. Collection '
                          'closure is not required to open an already admissible '
-                         'report.'),
+                         'report. Report access, chart disclosure, finding '
+                         'disclosure and recommendation support are separate '
+                         'levels: access does not imply any of the others.'),
             }
 
     # -- write: target ----------------------------------------------------

@@ -188,40 +188,25 @@ STAGE_3_RULE = (
     "(fail closed on a missing or superseded ruleset/prompt identity)."
 )
 
-#: Stage 4's completion rule. Until 2026-11-24 stage 4 had an implementation but
-#: no written rule, so its verdict could only be read out of the branch order in
-#: :func:`evaluate` -- and a reader could not tell a deliberate predicate from an
-#: accident. This constant is that rule, and the branch below is its only
-#: implementation.
+#: Stage 4 has no completion rule, and deliberately so.
 #:
-#: Deliberately *not* "a candidate was generated". Generating a question is not
-#: constructing a questionnaire, and treating it as progress is how a bar moves
-#: without work. It is also not "the fixed core is complete": Q01-Q13 carries no
-#: approval at all, so it can never be the evidence that stage 4 is done.
-STAGE_4_RULE = (
-    "Stage 4 completes when all four hold for the current confirmation: (a) "
-    "Stage 3 is COMPLETE by its own contract verdict; (b) at least one research "
-    "objective is verified; (c) every in-scope research objective is covered by "
-    "at least one approved, validated and entrepreneur-confirmed current "
-    "question **or** by an approved catalogue measurement item mapped to it "
-    "-- a review alone never admitted a question -- verified per objective by "
-    "sitewise-question-coverage/2, not by an aggregate count; the six fixed "
-    "objectives are permanent scope whatever the M2V2-09 declaration selects, "
-    "and an additional objective is never merged into the fixed objective it "
-    "links to; and (d) the composed questionnaire "
-    "validates (composition_status = VALID), so the document does not contain a "
-    "duplicate stem, a colliding option code or an item claiming authority. "
-    "Generation alone is not completion, and an unapproved fixed item is never "
-    "evidence: none of Q01-Q13 is approved today. Fielding and publication stay "
-    "false at every stage -- completion is not authorisation. "
-    "ADOPTED and APPLIED 2026-11-24; (c) AMENDED 2026-11-29 (CP-INT-04) from "
-    "'approved >= verified' to per-objective coverage, and (d) ENFORCED "
-    "2026-11-29 (CP-INT-03) after having been written but unapplied; (c) "
-    "RE-ADOPTED 2026-11-30 by owner decision: permanent six-objective scope, the "
-    "catalogue-item path, and coverage contract /2; AMENDED 2026-12-01 (Phase 2) "
-    "so APPROVE_FOR_REVIEW alone is not questionnaire admission (see "
-    "deliverables/STAGE34_STAGE5_INTEGRATION_RECOVERY/"
-    "18_COVERAGE_PREDICATE_ADOPTED_20261130.md)."
+#: Until 2026-12-10 there was a ``STAGE_4_RULE``: a composite predicate over a
+#: verified objective, per-objective questionnaire coverage and a VALID composed
+#: questionnaire. The owner removed it (CP21) because it was a second, aggregate
+#: validator standing in front of the individual operations that already have
+#: their own gates -- question generation, Adaptive Design, EGD-CS, composition
+#: and publication each refuse what they should refuse, on their own evidence.
+#:
+#: It was not replaced by a weaker predicate and not replaced by a constant:
+#: Stage 4 keeps its place in the journey and its tick is a *progress indicator*
+#: read from rows that already exist (see the stage-4 branch in
+#: :func:`evaluate`). Nothing reads that tick to decide whether an operation may
+#: run, and Stage 5 no longer consults it.
+STAGE_4_RULE_REMOVED = (
+    "REMOVED 2026-12-10 by owner decision (CP21). Stage 4 has no completion "
+    "rule. The individual QG, Adaptive Design, EGD-CS, questionnaire "
+    "composition and publication validators are unchanged and remain enforced "
+    "by their own services."
 )
 
 #: Composition verdict codes used by the stage-4 rule.
@@ -438,104 +423,46 @@ def evaluate(evidence: dict) -> dict:
 
     stage_3_done = stages[2]["complete"]
 
-    # -- stage 4: an approved current question per verified objective ------
+    # -- stage 4: question development, reported not enforced ---------------
     #
-    # Implementation of ``STAGE_4_RULE``. The order of these branches *is* the
-    # rule, which is why the rule is also written down as a constant: a reader
-    # must be able to check one against the other.
+    # CP21 (owner decision, 2026-12-10). The standalone "Authoritative Stage 4
+    # readiness" requirement is removed, superseding the same day's earlier
+    # simplification. There is no ``STAGE_4_RULE`` and no aggregate predicate
+    # here any more.
+    #
+    # What Stage 4 keeps is a *progress indicator*: the tick is read from rows
+    # that already exist (a candidate on this confirmation, or a question in the
+    # confirmed pool). It is not a validator -- it gates nothing, it blocks
+    # nothing, and no operation consults it:
+    #   * question generation, Adaptive Design, routing adoption, EGD-CS,
+    #     composition and publication each refuse what they should refuse, on
+    #     their own evidence, in their own services;
+    #   * Stage 5 no longer reads this verdict at all (see below).
+    # It is also not a constant: a record with no candidate and an empty pool
+    # reads IN_PROGRESS, which is what "no question development yet" is.
     candidates = evidence["candidates"]
     composition = evidence.get("composition") or {}
     coverage = evidence.get("coverage") or {}
-    if not stage_3_done:
-        add("ai_explanation", 4, BLOCKED, "STAGE_3_INCOMPLETE")
-    elif composition.get("status") == COMPOSITION_INVALID:
-        # The document contradicts itself (duplicate stem, colliding option
-        # code, or an item claiming authority). Reviewing more questions cannot
-        # fix that, so it is a hold rather than progress.
-        add("ai_explanation", 4, BLOCKED, REASON_COMPOSITION_INVALID)
-    elif composition.get("status") != COMPOSITION_VALID:
-        # Rule (d), enforced as of CP-INT-03. It had been *written* since
-        # 2026-11-24 but never applied: the branch below completed stage 4 on the
-        # candidate counts alone, so a document that contradicted itself -- or
-        # one that was never composed at all, which is every record before this
-        # change -- still read as complete.
-        #
-        # Fail closed: an absent composition blocks rather than passes. That is
-        # the same discipline T3-04 applies to a missing fingerprint, and it is
-        # why ``_attach_composition`` records an explicit UNAVAILABLE verdict
-        # instead of leaving the key empty.
-        add("ai_explanation", 4, BLOCKED,
-            composition.get("reason") or REASON_COMPOSITION_NOT_VALID)
-    elif not coverage or coverage.get("reason") == REASON_COVERAGE_UNAVAILABLE:
-        # Rule (c) has no input. Reported separately from "not covered" because
-        # the owner action is different: nothing is wrong with their questions,
-        # the resolver could not be read.
-        add("ai_explanation", 4, BLOCKED, REASON_COVERAGE_UNAVAILABLE)
-    elif objectives["verified"] == 0:
-        # Rule (b). Kept explicit even though coverage would also be incomplete:
-        # "no objective has been established" and "an objective has no question"
-        # are different states, and the first is not the owner's questionnaire to
-        # fix.
-        add("ai_explanation", 4, BLOCKED, REASON_NO_RESEARCH_OBJECTIVE)
-    elif coverage.get("complete") is True:
-        # Rule (c), per objective (CP-INT-04). The previous test was
-        # ``approved >= verified``, an aggregate count that is satisfied by two
-        # approvals on one objective and none on another. Coverage asks the
-        # question the rule is actually about: does *this* objective have an
-        # approved, validated question.
-        add("ai_explanation", 4, COMPLETE,
-            completed_at=candidates.get("completed_at"))
-    elif _requirement_unresolved(coverage):
-        # An objective whose evidence requirement could not be determined. No
-        # amount of review or generation closes this: the authority record is
-        # incomplete. Reported before the review-pending branch, because
-        # "review your questions" would be the wrong instruction.
-        add("ai_explanation", 4, BLOCKED, _first_coverage_blocker(coverage))
-    elif coverage.get("blockers"):
-        # Objectives that are in scope and questionnaire-measurable but not yet
-        # covered. Reported as the coverage blocker itself: it names either an
-        # approved question or an approved catalogue item as the way to close
-        # the gap, so this is not a demand to generate more questions.
-        #
-        # Once at least one valid owner-confirmed question is in the pool, the
-        # gap is a research limitation rather than a barrier: Stage 5
-        # continuation and Adaptive Routing preparation read the confirmed
-        # pool, which is non-empty. The stage still is not COMPLETE -- full
-        # coverage of applicable objectives remains the adopted measurement
-        # contract -- but it no longer claims a block the owner can walk past.
-        if (evidence.get("confirmed_question_pool") or {}).get("accepted", 0) > 0:
-            add("ai_explanation", 4, IN_PROGRESS, REASON_RESEARCH_SCOPE_PARTIAL)
-        else:
-            add("ai_explanation", 4, BLOCKED, _first_coverage_blocker(coverage))
-    elif candidates["current"] > 0:
-        # Questions exist but coverage is still incomplete, so the owner's next
-        # action is a review, not a generation.
-        add("ai_explanation", 4, IN_PROGRESS,
-            REASON_CANDIDATE_REJECTED if candidates["approved"] == 0 and candidates["rejected"] > 0
-            else REASON_CANDIDATE_REVIEW_PENDING)
+    stage_4_worked = (candidates.get("current", 0) > 0
+                      or (evidence.get("confirmed_question_pool") or {}).get("accepted", 0) > 0)
+    if stage_4_worked:
+        add("ai_explanation", 4, COMPLETE, completed_at=candidates.get("completed_at"))
     else:
-        # Nothing approved and nothing to review: name the coverage blocker, which
-        # is more specific than "generation required" when an objective is
-        # unmeasured for a reason other than a missing question.
-        blocker = _first_coverage_blocker(coverage)
-        add("ai_explanation", 4, BLOCKED,
-            blocker or REASON_QUESTION_GENERATION_REQUIRED)
+        add("ai_explanation", 4, IN_PROGRESS, REASON_QUESTION_GENERATION_REQUIRED)
 
-    stage_4_done = stages[3]["complete"]
-
-    # -- stage 5: sitewise-stage5-completion/2 ----------------------------
+    # -- stage 5: sitewise-stage5-completion/3 ----------------------------
     #
     # The previous branch completed on ``preview["status"] == "READY"``, and
     # ``preview_status`` has no path that returns READY: the stage was blocked by
     # a constant, not by evidence. The /1 contract replaced that constant with
-    # four assembly predicates; /2 adds S5-05 because an assembled but unpublished
-    # questionnaire is a draft, not a completed assessment. Publication readiness
-    # and release authorization stay in their own blocks so completion can never
-    # be read as fielding authority.
+    # four assembly predicates; /2 added S5-05 because an assembled but
+    # unpublished questionnaire is a draft, not a completed assessment. /3 drops
+    # S5-01 (``stage4_complete``) with the Stage 4 readiness requirement itself.
+    # Publication readiness and release authorization stay in their own blocks so
+    # completion can never be read as fielding authority.
     from sitewise.services import stage5_completion
 
     stage5 = stage5_completion.decide(
-        stage4_complete=stage_4_done,
         composition=composition,
         coverage=coverage,
         publication=evidence.get("publication") or {},
@@ -545,12 +472,11 @@ def evaluate(evidence: dict) -> dict:
     evidence["stage5"] = stage5
     if stage5["complete"] is True:
         add("assessment_report", 5, COMPLETE)
-    elif stage_4_done:
-        # Stage 4 is done and stage 5 is not: the reason names which of S5-02..04
-        # is outstanding, so the next action is not guessed.
-        add("assessment_report", 5, BLOCKED, stage5.get("reason"))
     else:
-        add("assessment_report", 5, BLOCKED, "STAGE_4_INCOMPLETE")
+        # The reason names which of S5-02..S5-05 is outstanding, so the next
+        # action is not guessed. There is no "wait for stage 4" branch: stage 4
+        # is no longer a prerequisite.
+        add("assessment_report", 5, BLOCKED, stage5.get("reason"))
 
     completed = sum(1 for stage in stages if stage["complete"])
     current_index = next((i for i, stage in enumerate(stages) if not stage["complete"]),
@@ -1104,34 +1030,6 @@ def _attach_canonical_objectives(result: dict, session, actor_id, linked: list) 
                                       "completed_at": None}
             evidence["objective_authority"] = {
                 "source": "RESTORED_V3_CANONICAL_REGISTRY", "readable": False}
-
-
-def _requirement_unresolved(coverage: dict) -> bool:
-    """True when an objective's evidence requirement could not be determined.
-
-    The code is imported from ``question_coverage`` rather than repeated, so the
-    branch cannot silently stop matching if the vocabulary changes.
-    """
-    from sitewise.services.question_coverage import BLOCK_REQUIREMENT_UNRESOLVED
-
-    return any(b.get("code") == BLOCK_REQUIREMENT_UNRESOLVED
-               for b in (coverage.get("blockers") or []))
-
-
-def _first_coverage_blocker(coverage: dict) -> str | None:
-    """The first per-objective blocker code, or ``None``.
-
-    Returned as the stage reason so the payload names the *specific* gap
-    (``OBJECTIVE_NOT_MEASURED`` / ``OBJECTIVE_REQUIREMENT_UNRESOLVED``) instead of
-    a generic "not complete". The code vocabulary belongs to
-    ``question_coverage``; this function only selects one.
-    """
-    blockers = coverage.get("blockers") or []
-    for blocker in blockers:
-        code = blocker.get("code")
-        if code:
-            return str(code)
-    return None
 
 
 def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:

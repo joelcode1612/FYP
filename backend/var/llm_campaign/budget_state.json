@@ -429,6 +429,36 @@
       "at": "2026-12-09T20:19:58.403567+00:00",
       "n": 85,
       "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-09T23:13:12.627821+00:00",
+      "n": 86,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-09T23:27:37.220870+00:00",
+      "n": 87,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-10T00:11:20.606772+00:00",
+      "n": 88,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-10T03:25:52.120108+00:00",
+      "n": 89,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-10T05:29:00.259008+00:00",
+      "n": 90,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-10T06:15:39.197348+00:00",
+      "n": 91,
+      "scenario": "AR-LT synthetic routing-design evaluation"
     }
   ],
   "limit": 120,
@@ -436,12 +466,16 @@
   "limit_raised_by": "PROJECT1-DIRECT-QG-V3.0-CP-03",
   "requests": {
     "08464a24-1a28-5848-bad4-28efa3bcf5a4:c649efca0ac9ffa20b6e04006bd6fbf844fc6314089275ade835e6371cb1bfb7": 74,
+    "0fb16d28-702f-5ee8-80f0-27f4b7ee96f9:85665d339ea9fffe8f05d465ae0b1d2f1af8a3dafb55c119b32dd3e3f675ea72": 88,
     "181edd3d-b9dc-500b-97f5-c30e81fc1126:4a32a14254b26e9e364c5cebd92dfc34c0cf39037e0243abd5f0e6a6cd7887f1": 79,
+    "1ec52836-d6c4-5955-a89e-ca6427c04e16:7844e087cf4dc7350c921fb4ed81adccedf7ed018da160379f49e038b1a329d3": 91,
     "3af4914d-a27a-557b-ae15-82ca1666c6e7:8d4f1a08a3240bfd5f570a550107ee379a6182cb4200d240f599dcb49ffde545": 78,
     "3ccd9e7a-5ad0-567f-84e5-6117815f94ab:62ff4b68717c161f024165a7b5ac0fc6a526995547e4e1a7ecef96d7fcad899e": 73,
     "4a9fa5ec-4775-56b4-9876-1a5ffbae0203:ace64e1e7c58af0435476521d626394df9d5371580efdc910c005ae5d04a827c": 70,
+    "521929a7-b6c9-558d-b58c-03f9faa50242:a89dcbf095109c7a27c65663e88cc75abaae2c0c9fefbb3a2e476c20ec2ffb61": 86,
     "5d911331-7c37-540f-8f00-cfbea35b02b1:8d4f1a08a3240bfd5f570a550107ee379a6182cb4200d240f599dcb49ffde545": 76,
     "626e0714-8f64-54cd-b605-74316d2d36bf:67298c2cf059f443677edd05a6b0fba69233367c40fea73111a954ff77c1f2c1": 75,
+    "6286b2af-0688-5916-bec1-98a1e02b3220:23a0dce400e03f5a62a5c4d441fbce3bce602b80ceb74c5588a9238b67dd8334": 89,
     "6637e784-1f23-5fd6-ace2-1a2a56147171:1860b56a4158bf3ed3d2395440688c38b5ba51e28ff13851a5dbd626aa3bfa34": 80,
     "6edc083a-af2a-571c-a40a-d3baf8e88954:0e80c3b3be284c64cd28fc10a23f84f96b6cf3219e50aa7dbeea031d076aea02": 84,
     "82063251-3026-5f24-bf8f-4ad37674ef08:411f5aac07bcc5af228271b7854610fb6275dc575ae0a9e54bb39e76d92b44b1": 82,
@@ -459,6 +493,8 @@
     "a4ffa648-2df0-58e2-baac-e5984de7f05f:c649efca0ac9ffa20b6e04006bd6fbf844fc6314089275ade835e6371cb1bfb7": 77,
     "ac1998a1-688e-5ca8-9502-e9480cd3c94f:51eef4e2d2a1918870701fda42409f70a7da5403607631675f99950570caae9f": 85,
     "accc9b06-c5e6-5700-b667-2470c288f338:4a32a14254b26e9e364c5cebd92dfc34c0cf39037e0243abd5f0e6a6cd7887f1": 81,
+    "b00959e7-be24-521e-ae1e-1c8309586bdc:a870d6766339c36ce45549282ac9d4d0e4e17c8215bc78fb44576addb4cc0fb0": 90,
+    "b5d7c318-14b1-5ef2-b998-fe2919d7a88d:cc5cfa90fa79d153791020072bee82d48ec27a4987fb6cc58211fc3caa0d0db9": 87,
     "cc68282a-721a-55cb-971d-fd437bbb2cbd:eca420e2093cd50e272c33ae724d7da62f59b8db6365f9ac8f3eab2da934d855": 72,
     "fd2e990b-7634-583e-8b56-cfcc63d05d39:411f5aac07bcc5af228271b7854610fb6275dc575ae0a9e54bb39e76d92b44b1": 83
   },
@@ -478,5 +514,5 @@
       }
     }
   },
-  "spent": 85
+  "spent": 91
 }

@@ -4,7 +4,17 @@ from sqlalchemy import text
 from sitewise.project1.contracts import WorkflowHeld
 from sitewise.services.qg_v7_generation import _bind
 
-IMPLEMENTATION = 'QG-RECONCILIATION-UNKNOWN-OUTCOME/6'
+IMPLEMENTATION = 'QG-RECONCILIATION-UNKNOWN-OUTCOME/7'
+
+#: How long an issued authorization may exist with no execution run **and** no
+#: consumption before it is treated as an interrupted attempt rather than a live
+#: one.
+#:
+#: ``qg_v7_execution.issue()`` and ``qg_attempt.reserve()`` are consecutive
+#: statements in one request, so the real window is milliseconds. This bound is
+#: two orders of magnitude above it and far below any provider timeout, so a
+#: genuinely live request is never reported as interrupted.
+PRE_DISPATCH_GRACE_SECONDS = 30
 
 
 def runtime_implementation():
@@ -51,6 +61,67 @@ def recorded_dispatch_accounting(rows):
             'authority_note':'Reservation counts do not grant another campaign or refund failed attempts.'}
 
 
+def classify_interrupted(rows, *, now, grace_seconds=PRE_DISPATCH_GRACE_SECONDS):
+    """Split no-run authorizations into interrupted-before-dispatch and live.
+
+    CP11. The interruption window is the gap between
+    ``qg_v7_execution.issue()`` committing an authorization and
+    ``qg_attempt.reserve()`` consuming it. A process that dies inside that gap
+    leaves an authorization with no execution run and ``consumed_at IS NULL``.
+
+    Such a row is *provably* pre-dispatch: the provider client is constructed
+    only after ``reserve()`` returns, so no paid call can have happened. It is
+    therefore recoverable, and it is not an unknown outcome.
+
+    A row that is consumed but has no run is the opposite case — the call may be
+    on the wire — and stays live.
+
+    Fails closed: a row with no ``issued_at`` cannot be aged, so it is treated as
+    live rather than declared interrupted.
+
+    Pure and DB-free so the window can be exercised without a cluster.
+    """
+    interrupted, live = [], []
+    for row in rows or []:
+        consumed = row.get('consumed_at')
+        issued = row.get('issued_at')
+        if consumed is None and issued is not None:
+            if (now - issued).total_seconds() >= grace_seconds:
+                interrupted.append(row)
+                continue
+        live.append(row)
+    return interrupted, live
+
+
+def status_verdict(*, blocking_unknown, pending, interrupted, unknown,
+                   acknowledged, rows, now=None):
+    """The one status verdict, pure so every branch can be exercised directly.
+
+    Precedence is deliberate and is the whole point of CP11:
+
+    1. a terminal unknown outcome outranks everything, because it needs the
+       owner's decision;
+    2. a genuinely live attempt is next;
+    3. an interrupted attempt is reported as interrupted — *not* as UNKNOWN. The
+       provider was never called, so claiming an unknown outcome would ask the
+       owner to abandon authority they still hold;
+    4. only then do the accounting outcomes apply.
+    """
+    now = now or datetime.now(timezone.utc)
+    if blocking_unknown:
+        return 'UNKNOWN'
+    if pending:
+        age = max((now - r['issued_at']).total_seconds() for r in pending)
+        return 'GENERATING' if age < 120 else 'UNKNOWN'
+    if interrupted:
+        return 'INTERRUPTED_BEFORE_DISPATCH'
+    if unknown and len(acknowledged) >= len(unknown):
+        return 'ACKNOWLEDGED_UNAVAILABLE_OUTPUTS'
+    if rows:
+        return 'COMPLETED_WITH_ERRORS' if any(r['result'] != 'VALID' for r in rows) else 'COMPLETED'
+    return 'NOT_STARTED'
+
+
 def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
     with engine.connect() as c:
         _bind(c,actor_id)
@@ -72,6 +143,29 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
         rows=[r for r in all_rows if not r['run_id'] or r.get('is_latest', True)
               or classify('PROVIDER_EXECUTION_FAILED',r['reason'])['disposition']==RECONCILE_FIRST]
         pending=[r for r in rows if not r['run_id']]
+        # A no-run authorization is two different facts, and ``consumed_at`` is
+        # what tells them apart.
+        #
+        # ``qg_attempt.reserve()`` sets ``consumed_at`` and runs *before* the
+        # provider client is constructed, so:
+        #
+        # * no run and no consumption -> nothing was reserved and nothing was
+        #   sent. The provider provably was not called, so this is a confirmed
+        #   pre-dispatch interruption, not an unknown outcome. It must not hold
+        #   the workflow: the authorization is still spendable, a retry reuses
+        #   the same one, and ``reserve()``'s conditional UPDATE
+        #   (``consumed_at IS NULL``) lets exactly one attempt win. Reuse
+        #   therefore cannot duplicate a paid call.
+        # * no run but consumed -> the dispatch may be on the wire right now. It
+        #   keeps blocking, and past the timeout it becomes an unknown outcome
+        #   that only the owner's acknowledgement may release.
+        #
+        # Collapsing the two is what made an interrupted attempt look like a
+        # running one for ever: the authorization was never consumed, so it
+        # never aged into a terminal state, and ``prepare()`` refused every
+        # retry with ``QG_EXECUTION_UNRESOLVED_CHECK_STATUS``. The only escape
+        # was a new assessment.
+        interrupted,pending=classify_interrupted(pending,now=datetime.now(timezone.utc))
         unknown=[r for r in rows if r['run_id'] and classify(
             'PROVIDER_EXECUTION_FAILED', r['reason'])['disposition']==RECONCILE_FIRST]
         acknowledged=set()
@@ -107,14 +201,9 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
             '''),{'a':str(assessment_id),'u':str(actor_id),'cf':str(confirmation_id),
                   'ctx':str(context_id)}).scalars()}
         blocking_unknown=[r for r in unknown if str(r['authorization_id']) not in acknowledged|recovered]
-        status='NOT_STARTED'
-        if blocking_unknown:
-            status='UNKNOWN'
-        elif pending:
-            age=max((datetime.now(timezone.utc)-r['issued_at']).total_seconds() for r in pending)
-            status='GENERATING' if age<120 else 'UNKNOWN'
-        elif unknown and len(acknowledged)>=len(unknown):status='ACKNOWLEDGED_UNAVAILABLE_OUTPUTS'
-        elif rows:status='COMPLETED_WITH_ERRORS' if any(r['result']!='VALID' for r in rows) else 'COMPLETED'
+        status=status_verdict(blocking_unknown=blocking_unknown,pending=pending,
+            interrupted=interrupted,unknown=unknown,acknowledged=acknowledged,
+            rows=rows)
         result={'status':status,'unresolved':bool(pending or blocking_unknown),'reserved_attempts':len(rows),
             'implementation':IMPLEMENTATION,
             # Named ids, not only counts. A recovery acknowledgement has to state
@@ -122,6 +211,13 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
             # read that scope instead of reconstructing it from ``attempts``
             # (which also contains already-acknowledged and revalidated rows).
             'pending_authorization_ids':sorted(str(r['authorization_id']) for r in pending),
+            # CP11: attempts interrupted between issuance and reservation. They
+            # are named so the owner can see what was recovered, and they are
+            # deliberately absent from ``pending_authorization_ids`` so they can
+            # never hold the workflow again.
+            'interrupted_authorization_ids':sorted(str(r['authorization_id']) for r in interrupted),
+            'interrupted_before_dispatch':len(interrupted),
+            'interrupted_recovery':'REUSE_EXISTING_AUTHORIZATION',
             'blocking_unknown_authorization_ids':sorted(str(r['authorization_id']) for r in blocking_unknown),
             'dispatch_accounting':recorded_dispatch_accounting(all_rows),
             'active_recovery_acknowledgement':active_acknowledgement,

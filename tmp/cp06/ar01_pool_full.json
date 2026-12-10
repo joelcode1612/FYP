@@ -1,0 +1,261 @@
+[
+ {
+  "id": "3a5354c6",
+  "objective": "O01",
+  "state": "APPROVED",
+  "sha": "b5e0c7a61ba43fefe4f71244876773a7e148d88885891a9b840e2f028980f825",
+  "stem": "How interested would you be in this fast food concept for meal-break visits, with takeaway and dine-in, as described above? Select one.",
+  "format": "SINGLE_CHOICE",
+  "purpose": "VALIDATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "INT_VERY",
+   "INT_SOMEWHAT",
+   "NEITHER",
+   "UNINT_SOMEWHAT",
+   "UNINT_NOT_AT_ALL",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "NEITHER": "END",
+   "INT_VERY": "END",
+   "CANNOT_JUDGE": "END",
+   "INT_SOMEWHAT": "END",
+   "UNINT_SOMEWHAT": "END",
+   "UNINT_NOT_AT_ALL": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "bc5fb7b3",
+  "objective": "O01",
+  "state": "APPROVED",
+  "sha": "09a543a79007c1480cccf909d1571aebc4c4d129c3904d47285e058dc5843e2e",
+  "stem": "If a fast food outlet matching the concept described above opened at this location, for which one occasion would it be most useful to you? Select one.",
+  "format": "SINGLE_CHOICE",
+  "purpose": "EXPLORATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "MEAL_BREAK",
+   "FAMILY_MEAL",
+   "FRIENDS_GATHERING",
+   "QUICK_SOLO_STOP",
+   "NONE_OF_THESE",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "MEAL_BREAK": "END",
+   "FAMILY_MEAL": "END",
+   "CANNOT_JUDGE": "END",
+   "NONE_OF_THESE": "END",
+   "QUICK_SOLO_STOP": "END",
+   "FRIENDS_GATHERING": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "861f5934",
+  "objective": "O02",
+  "state": "APPROVED",
+  "sha": "bb3de7f12f275cf44f9d7ea8444c341d6bf84cc385458de289529676e99da341",
+  "stem": "The proposed fast food outlet plans to serve these two drink categories. If you wanted a drink there, which category would you prefer?",
+  "format": "SINGLE_CHOICE",
+  "purpose": "VALIDATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "COFFEE_AND_TEA",
+   "OTHER_BEVERAGES",
+   "NO_PREFERENCE",
+   "NEITHER",
+   "NOT_SURE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "NEITHER": "END",
+   "NOT_SURE": "END",
+   "NO_PREFERENCE": "END",
+   "COFFEE_AND_TEA": "END",
+   "OTHER_BEVERAGES": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "03fa7534",
+  "objective": "O02",
+  "state": "APPROVED",
+  "sha": "a613f321f6d98f1ba963189147de45704bdc4be20dc8b431486387209b4e097c",
+  "stem": "For a takeaway meal break from the proposed fast food outlet, which of the planned drink categories would you prefer to have with your food? Select one.",
+  "format": "SINGLE_CHOICE",
+  "purpose": "EXPLORATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "COFFEE_TEA",
+   "OTHER_BEVERAGES",
+   "NO_PREFERENCE",
+   "NEITHER",
+   "NOT_SURE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "NEITHER": "END",
+   "NOT_SURE": "END",
+   "COFFEE_TEA": "END",
+   "NO_PREFERENCE": "END",
+   "OTHER_BEVERAGES": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "ee3f9add",
+  "objective": "O03",
+  "state": "APPROVED",
+  "sha": "bc8075eb9666ea423c63de68eab8bb6919a6fcc883801350edeb0004131ec55d",
+  "stem": "Before deciding whether a fast-food meal is worth the price, which price or mandatory-charge information do you most need to see? Select one.",
+  "format": "SINGLE_CHOICE",
+  "purpose": "EXPLORATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "ITEM_PRICE",
+   "PORTION_SIZE",
+   "MANDATORY_CHARGES",
+   "TOTAL_PAYABLE",
+   "DELIVERY_FEE",
+   "SERVICE_CHARGE",
+   "PROMO_CONDITIONS",
+   "TAX_INCLUSIVE",
+   "NONE_NEEDED",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "ITEM_PRICE": "END",
+   "NONE_NEEDED": "END",
+   "CANNOT_JUDGE": "END",
+   "DELIVERY_FEE": "END",
+   "PORTION_SIZE": "END",
+   "TAX_INCLUSIVE": "END",
+   "TOTAL_PAYABLE": "END",
+   "SERVICE_CHARGE": "END",
+   "PROMO_CONDITIONS": "END",
+   "MANDATORY_CHARGES": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "6fcfa106",
+  "objective": "O04",
+  "state": "APPROVED",
+  "sha": "aceced2a2cdc48f8a1c10683a4751c0472e088fcf7fd25ec91c921df5167c070",
+  "stem": "Thinking about the proposed fast food outlet, which service format would you most likely choose for a meal break?",
+  "format": "SINGLE_CHOICE",
+  "purpose": "EXPLORATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "DINE_IN",
+   "TAKEAWAY",
+   "EITHER_EQUALLY",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "DINE_IN": "END",
+   "TAKEAWAY": "END",
+   "CANNOT_JUDGE": "END",
+   "EITHER_EQUALLY": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "0e514025",
+  "objective": "O04",
+  "state": "APPROVED",
+  "sha": "9c9f6a69704df22d75cbef67168ef8da61add5bd0da2f414c77aba5f93bfdb5a",
+  "stem": "For the proposed fast food outlet, which service format would you mainly choose?",
+  "format": "SINGLE_CHOICE",
+  "purpose": "VALIDATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "TAKEAWAY",
+   "DINE_IN",
+   "EITHER_EQUALLY",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "DINE_IN": "END",
+   "TAKEAWAY": "END",
+   "CANNOT_JUDGE": "END",
+   "EITHER_EQUALLY": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "d72d2b77",
+  "objective": "O05",
+  "state": "APPROVED",
+  "sha": "f1dd9c3d7498851a193647151ceb908fd488434b3265c13c3c8bc72dcefe038b",
+  "stem": "When choosing a caf\u00e9 for a takeaway or dine-in meal break, how important is having a workspace with Wi-Fi to you?",
+  "format": "ORDERED_SCALE",
+  "purpose": "VALIDATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "NOT_AT_ALL",
+   "SLIGHTLY",
+   "MODERATELY",
+   "VERY",
+   "EXTREMELY",
+   "NOT_APPLICABLE",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "legacy_routing": {
+   "VERY": "END",
+   "SLIGHTLY": "END",
+   "EXTREMELY": "END",
+   "MODERATELY": "END",
+   "NOT_AT_ALL": "END",
+   "CANNOT_JUDGE": "END",
+   "NOT_APPLICABLE": "END",
+   "PREFER_NOT_TO_ANSWER": "END"
+  }
+ },
+ {
+  "id": "fc1aa2b6",
+  "objective": "O06",
+  "state": "APPROVED",
+  "sha": "6c54cfdef74b3413950dcd30174ab66d4905086ca969a8daa4cdf38a043394a3",
+  "stem": "How interested would you be in a fast food outlet offering takeaway and dine-in for meal-break visits, if it opened in this area? Select one.",
+  "format": "SINGLE_CHOICE",
+  "purpose": "VALIDATION",
+  "min": 1,
+  "max": 1,
+  "codes": [
+   "VI",
+   "SI",
+   "NE",
+   "SU",
+   "VU",
+   "CJ",
+   "PNA"
+  ],
+  "legacy_routing": {
+   "CJ": "END",
+   "NE": "END",
+   "SI": "END",
+   "SU": "END",
+   "VI": "END",
+   "VU": "END",
+   "PNA": "END"
+  }
+ }
+]

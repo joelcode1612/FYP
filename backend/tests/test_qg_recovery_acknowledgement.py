@@ -202,7 +202,16 @@ def test_valid_acknowledgement_releases_the_hold_and_discloses_the_ceiling(monke
     assert len(manifest['calls']) == 1 * (1 + qg_v7_execution.MAX_RECOVERY_ROUNDS)
     assert manifest['cumulative_dispatch_ceiling'] == 16 + len(manifest['calls'])
     assert manifest['prior_reserved_dispatches'] == 16
-    assert manifest['execution_limits']['maximum_provider_calls'] == len(manifest['calls'])
+    # The disclosed call ceiling covers every consented slot, not just the primary
+    # ones: when this deployment has authorized an alternate QG model, the paired
+    # backup slots are consented slots too and a rescue spends real allowance, so
+    # a ceiling that ignored them would be exceeded by the first rescued slot.
+    # Reading the backup list rather than assuming it is empty keeps this true in
+    # both configurations instead of pinning the single-model case.
+    disclosed_backups = len(manifest.get('backup_calls') or [])
+    assert manifest['execution_limits']['maximum_provider_calls'] == \
+        len(manifest['calls']) + disclosed_backups
+    assert manifest['execution_limits'].get('maximum_backup_calls') == disclosed_backups
     assert result['ready_for_consent'] is True
     # The acknowledgement is normalised to the server's binding, not the
     # caller's, and carried into the manifest the owner then grants.

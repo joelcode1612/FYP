@@ -1328,6 +1328,7 @@ class _CustomerQuestionnaireStep5State
           if (!pending) _respondentTargetSection(published),
           if (!pending) _publicationDiagnosticsCard(),
           if (!pending && published) _distributionStatusCard(),
+          if (!pending && published) _scientificAuthorityCard(),
         ]),
       ],
     );
@@ -2055,106 +2056,11 @@ class _CustomerQuestionnaireStep5State
         // CP-01: scientific acceptance and report mapping are separate
         // authorizations. They are shown even while fielding is held, because
         // their absence is a legitimate blocker rather than a UI error.
-        h4([Component.text('Scientific acceptance and report mapping')]),
-        for (final scope in const ['MEASUREMENT', 'REPORT_MAPPING'])
-          _scopeStatusRow(scope),
-        if (_scientificNote != null)
-          p(classes: 'cqr-participation__note', [
-            Component.text(_scientificNote!),
-          ]),
-        if (!_scopeAuthorized('MEASUREMENT')) ...[
-          label(classes: 'cqr-participation__ack', [
-            input(
-              attributes: {
-                'type': 'checkbox',
-                if (_measurementAck) 'checked': '',
-              },
-              events: events(
-                onChange: (_) =>
-                    setState(() => _measurementAck = !_measurementAck),
-              ),
-            ),
-            span([
-              Component.text(
-                'I have reviewed the measurement policy computed from this '
-                'release and authorize it for evidence processing.',
-              ),
-            ]),
-          ]),
-          button(
-            classes: 'cq-secondary',
-            attributes: {
-              'type': 'button',
-              if (!_measurementAck || _participationBusy) 'disabled': '',
-            },
-            events: events(
-              onClick: !_measurementAck || _participationBusy
-                  ? null
-                  : () => _authorizeScientificScope(
-                      campaignId,
-                      scope: 'MEASUREMENT',
-                    ),
-            ),
-            [Component.text('Authorize measurement policy')],
-          ),
-        ],
-        if (!_scopeAuthorized('REPORT_MAPPING')) ...[
-          for (final qid in _publication?.authorizedQuestionIds ?? const [])
-            div(classes: 'cqr-participation__map', [
-              span([Component.text(qid)]),
-              div(classes: 'cqr-participation__sections', [
-                for (final section in _canonicalSections)
-                  label(classes: 'cqr-participation__chip', [
-                    input(
-                      attributes: {
-                        'type': 'checkbox',
-                        if ((_reportSections[qid] ?? const []).contains(section))
-                          'checked': '',
-                      },
-                      events: events(
-                        onChange: (_) => _toggleSection(qid, section),
-                      ),
-                    ),
-                    span([Component.text(section)]),
-                  ]),
-              ]),
-            ]),
-          label(classes: 'cqr-participation__ack', [
-            input(
-              attributes: {
-                'type': 'checkbox',
-                if (_mappingAck) 'checked': '',
-              },
-              events: events(
-                onChange: (_) => setState(() => _mappingAck = !_mappingAck),
-              ),
-            ),
-            span([
-              Component.text(
-                'I confirm these canonical report sections for the selected '
-                'questions. This does not grant report admission.',
-              ),
-            ]),
-          ]),
-          button(
-            classes: 'cq-secondary',
-            attributes: {
-              'type': 'button',
-              if (!_mappingAck || _participationBusy || !_mappingComplete)
-                'disabled': '',
-            },
-            events: events(
-              onClick: !_mappingAck || _participationBusy || !_mappingComplete
-                  ? null
-                  : () => _authorizeScientificScope(
-                      campaignId,
-                      scope: 'REPORT_MAPPING',
-                      mappings: _reportSections,
-                    ),
-            ),
-            [Component.text('Authorize report mapping')],
-          ),
-        ],
+        //
+        // CP-R03 (F04): the markup moved to `_scientificAuthorityCard`, which
+        // is also mounted in the publication rail. Keeping one implementation
+        // is what stops the mounted copy from drifting away from this one.
+        _scientificAuthorityCard(),
       ]),
     ]);
   }
@@ -2591,6 +2497,156 @@ class _CustomerQuestionnaireStep5State
             [Component.text('Retry Distribution')],
           ),
       ],
+    ]);
+  }
+
+  /// CP-01 / CP-R03 (F04): the two scientific authorisations, on a mounted
+  /// surface.
+  ///
+  /// The three scopes share one owner-scoped ledger, and only FIELDING is
+  /// written by publishing itself. MEASUREMENT pins the measurement policy the
+  /// server computed from this release; REPORT_MAPPING binds released questions
+  /// to canonical report sections. Both require an explicit owner receipt, and
+  /// neither grants report admission.
+  ///
+  /// Until this card existed, the only markup that could write either scope
+  /// lived in `_participationSection`, which is not mounted. The ledger was
+  /// therefore readable from the product and writable only by hand: the two
+  /// campaigns that carry a MEASUREMENT event predate the simplified Stage 5,
+  /// and every campaign published since has FIELDING alone. The consequence is
+  /// visible downstream — a release with no REPORT_MAPPING event cannot satisfy
+  /// the historical mapping check, which is why report access now derives the
+  /// mapping from the release instead of requiring an event nobody could write.
+  ///
+  /// Nothing here decides whether a scope is authorised: every row and every
+  /// button state comes from the server's own ledger.
+  Component _scientificAuthorityCard() {
+    final campaignId = _publication?.campaignId;
+    if (campaignId == null) return const Component.empty();
+    final measurementOk = _scopeAuthorized('MEASUREMENT');
+    final mappingOk = _scopeAuthorized('REPORT_MAPPING');
+    final busy = _participationBusy;
+    return section(classes: 'cqr-card cqr-science', [
+      div(classes: 'cqr-card__head', [
+        h3([Component.text('Scientific Authority')]),
+        span(classes: 'cqr-card__state', [
+          Component.text(
+            measurementOk && mappingOk
+                ? 'Both authorized'
+                : measurementOk || mappingOk
+                ? 'Partly authorized'
+                : 'Not authorized',
+          ),
+        ]),
+      ]),
+      div(classes: 'cqr-pad', [
+        p([
+          Component.text(
+            'Separate from publication. Measurement authorises the policy the '
+            'server computed for this release; report mapping names the '
+            'canonical sections each released question may feed. Neither one '
+            'admits a finding into a report.',
+          ),
+        ]),
+        for (final scope in const ['FIELDING', 'MEASUREMENT', 'REPORT_MAPPING'])
+          _scopeStatusRow(scope),
+        if (_scientificNote != null)
+          p(classes: 'cqr-participation__note', [
+            Component.text(_scientificNote!),
+          ]),
+        if (!measurementOk) ...[
+          label(classes: 'cqr-participation__ack', [
+            input(
+              attributes: {
+                'type': 'checkbox',
+                if (_measurementAck) 'checked': '',
+              },
+              events: events(
+                onChange: (_) =>
+                    setState(() => _measurementAck = !_measurementAck),
+              ),
+            ),
+            span([
+              Component.text(
+                'I have reviewed the measurement policy computed from this '
+                'release and authorize it for evidence processing.',
+              ),
+            ]),
+          ]),
+          button(
+            classes: 'cq-secondary',
+            attributes: {
+              'type': 'button',
+              if (!_measurementAck || busy) 'disabled': '',
+            },
+            events: events(
+              onClick: !_measurementAck || busy
+                  ? null
+                  : () => _authorizeScientificScope(
+                      campaignId,
+                      scope: 'MEASUREMENT',
+                    ),
+            ),
+            [Component.text('Authorize measurement policy')],
+          ),
+        ],
+        if (!mappingOk) ...[
+          for (final qid in _publication?.authorizedQuestionIds ?? const [])
+            div(classes: 'cqr-participation__map', [
+              span([Component.text(qid)]),
+              div(classes: 'cqr-participation__sections', [
+                for (final section in _canonicalSections)
+                  label(classes: 'cqr-participation__chip', [
+                    input(
+                      attributes: {
+                        'type': 'checkbox',
+                        if ((_reportSections[qid] ?? const []).contains(section))
+                          'checked': '',
+                      },
+                      events: events(
+                        onChange: (_) => _toggleSection(qid, section),
+                      ),
+                    ),
+                    span([Component.text(section)]),
+                  ]),
+              ]),
+            ]),
+          label(classes: 'cqr-participation__ack', [
+            input(
+              attributes: {
+                'type': 'checkbox',
+                if (_mappingAck) 'checked': '',
+              },
+              events: events(
+                onChange: (_) => setState(() => _mappingAck = !_mappingAck),
+              ),
+            ),
+            span([
+              Component.text(
+                'I confirm these canonical report sections for the selected '
+                'questions. This does not grant report admission.',
+              ),
+            ]),
+          ]),
+          button(
+            classes: 'cq-secondary',
+            attributes: {
+              'type': 'button',
+              if (!_mappingAck || busy || !_mappingComplete) 'disabled': '',
+            },
+            events: events(
+              onClick: !_mappingAck || busy || !_mappingComplete
+                  ? null
+                  : () => _authorizeScientificScope(
+                      campaignId,
+                      scope: 'REPORT_MAPPING',
+                      mappings: _reportSections,
+                    ),
+            ),
+            [Component.text('Authorize report mapping')],
+          ),
+        ],
+      ]),
     ]);
   }
 

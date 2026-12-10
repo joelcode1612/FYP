@@ -955,6 +955,12 @@ def _chart_previews(service, actor, assessment_id, campaign_id) -> dict:
         'selection_policy': SELECTION_POLICY,
         'synthetic': True,
         'reportable': False,
+        # A retained constant, not an assertion about a measurement. This route
+        # forces ``render_state_override='SYNTHETIC_PREVIEW_ONLY'`` on every
+        # slot, so ``from_ee01`` can only emit a held admission here: no slot in
+        # this response can be ADMITTED, and the envelope says so once instead of
+        # per slot. The question-charts envelope (the production route) derives
+        # its status from its rows; this one has nothing to derive from.
         'admission': {'status': 'HELD', 'real_reportable': False},
         'slots': slots,
     }
@@ -1473,6 +1479,16 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                     row['state'] = 'MEASURED_HELD'
                     row['reason_code'] = render or 'PUBLICATION_WITHHELD'
                 row['spec'] = spec.model_dump(mode='json')
+                # F02 / CP-R03: the row's admission is the one the spec carries,
+                # not the literal asserted when the row was created. A converted
+                # spec always names its own admission and the gates that hold
+                # it; leaving the literal beside it meant every fixed item
+                # reported a bare `HELD` with no reason, which reads the same
+                # whether the section is not reportable, the floor is unset or
+                # the gate is open.
+                spec_admission = (row['spec'] or {}).get('admission')
+                if isinstance(spec_admission, dict) and spec_admission.get('status'):
+                    row['admission'] = spec_admission
                 row['denominator'] = {
                     'q': snapshot.get('q'), 's': snapshot.get('s'),
                     'a': snapshot.get('a'), 'v': snapshot.get('v'),
@@ -1493,6 +1509,7 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
     # Resolve the frozen release, never the current Stage 4 design pool. A pool
     # may change after fielding; it is not the instrument respondents answered.
     dynamic_binding={'status':'UNAVAILABLE','reason_code':binding_code}
+    released_inventory_provenance=None
     research_limitations=[]
     technical_summary=None
     objective_explanations={'state':'UNAVAILABLE','objectives':[]}
@@ -1677,8 +1694,15 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                 if dynamic['explanation'].get('entrepreneur_explanation'):
                     dynamic['entrepreneur_explanation'] = dynamic['explanation']['entrepreneur_explanation']
                 questions.append(dynamic)
-            from sitewise.services.report_question_inventory import released_report_rows
-            questions = released_report_rows(released['questions'], questions)
+            from sitewise.services import report_inventory_provenance as provenance
+            # The released inventory is built from the verified release manifest
+            # through the existing ``released_report_rows`` ordering (reused
+            # verbatim inside ``build_inventory``). Every row it returns is a
+            # released question, so the design/evidence distinction is explicit
+            # rather than inferred by a consumer.
+            released_inventory_provenance = provenance.build_inventory(
+                released_questions=released['questions'], measured_rows=questions)
+            questions = released_inventory_provenance['released_questions']
             dynamic_binding={'status':'READ','released_question_count':len(released['questions']),
                              'assessment_id':str(m2_id),
                              'release_id':str(release['id']),'manifest_hash':release['manifest_hash'],
@@ -1708,6 +1732,31 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
     # its fixed inventory as a release when the actual release was unreadable.
     if dynamic_binding['status'] != 'READ':
         questions = []
+    # The envelope must not assert a verdict its own rows contradict. Each row
+    # already carries the admission the measurement produced; the envelope
+    # summarises them instead of stating HELD unconditionally. Today A10 holds
+    # every claim, so this reads HELD -- but it reads it rather than asserting
+    # it, and a row that is later admitted is no longer invisible here.
+    row_admissions = [q.get('admission') for q in questions
+                      if isinstance(q.get('admission'), dict)]
+    admitted_rows = [a for a in row_admissions if a.get('status') == 'ADMITTED']
+    if not row_admissions:
+        envelope_admission = {'status': 'HELD', 'real_reportable': False,
+                              'reason_code': 'NO_RELEASED_QUESTION_ADMITTED',
+                              'admitted_rows': 0, 'rows': 0}
+    elif len(admitted_rows) == len(row_admissions):
+        envelope_admission = {'status': 'ADMITTED', 'real_reportable': True,
+                              'admitted_rows': len(admitted_rows),
+                              'rows': len(row_admissions)}
+    elif admitted_rows:
+        # Some sections may be shown while others are held. That is a partial
+        # report, not a blocked one and not a complete one.
+        envelope_admission = {'status': 'PARTIAL', 'real_reportable': False,
+                              'admitted_rows': len(admitted_rows),
+                              'rows': len(row_admissions)}
+    else:
+        envelope_admission = {'status': 'HELD', 'real_reportable': False,
+                              'admitted_rows': 0, 'rows': len(row_admissions)}
     return {
         'contract_version': QUESTION_CHARTS_VERSION,
         'dynamic_question_binding':dynamic_binding,
@@ -1723,7 +1772,7 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                     'reason_code': None if preview_enabled
                     else 'SYNTHETIC_PREVIEW_DISABLED'},
         'selection_policy': SELECTION_POLICY,
-        'admission': {'status': 'HELD', 'real_reportable': False},
+        'admission': envelope_admission,
         # Stated once at the envelope as well as per row: a section that shows
         # thirteen "held" rows without saying why reads as thirteen separate
         # defects rather than one governance decision.
@@ -1735,4 +1784,8 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                         else EXPLANATION_MODULE_MESSAGE),
         },
         'questions': questions,
+        # The provenance of every identity this section shows. Kept beside the
+        # rows so a consumer does not re-derive (and drift from) the
+        # released-vs-design classification the backend already made.
+        'released_inventory_provenance': released_inventory_provenance,
     }

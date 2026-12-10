@@ -1,0 +1,172 @@
+[
+ {
+  "id": "3a5354c6-ba5e-5341-bd79-f0de1228409c",
+  "objective": "O01",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "b5e0c7a61ba4",
+  "text": "",
+  "option_codes": [
+   "INT_VERY",
+   "INT_SOMEWHAT",
+   "NEITHER",
+   "UNINT_SOMEWHAT",
+   "UNINT_NOT_AT_ALL",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 7
+ },
+ {
+  "id": "bc5fb7b3-ab88-5e7e-9789-c22c24046322",
+  "objective": "O01",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "09a543a79007",
+  "text": "",
+  "option_codes": [
+   "MEAL_BREAK",
+   "FAMILY_MEAL",
+   "FRIENDS_GATHERING",
+   "QUICK_SOLO_STOP",
+   "NONE_OF_THESE",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 7
+ },
+ {
+  "id": "861f5934-5aa4-5718-aeec-1e79c14eaf8c",
+  "objective": "O02",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "bb3de7f12f27",
+  "text": "",
+  "option_codes": [
+   "COFFEE_AND_TEA",
+   "OTHER_BEVERAGES",
+   "NO_PREFERENCE",
+   "NEITHER",
+   "NOT_SURE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 6
+ },
+ {
+  "id": "03fa7534-9a97-594a-9302-0c8dfbe7c881",
+  "objective": "O02",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "a613f321f6d9",
+  "text": "",
+  "option_codes": [
+   "COFFEE_TEA",
+   "OTHER_BEVERAGES",
+   "NO_PREFERENCE",
+   "NEITHER",
+   "NOT_SURE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 6
+ },
+ {
+  "id": "ee3f9add-5964-5dec-ad3d-54e23e5b42f1",
+  "objective": "O03",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "bc8075eb9666",
+  "text": "",
+  "option_codes": [
+   "ITEM_PRICE",
+   "PORTION_SIZE",
+   "MANDATORY_CHARGES",
+   "TOTAL_PAYABLE",
+   "DELIVERY_FEE",
+   "SERVICE_CHARGE",
+   "PROMO_CONDITIONS",
+   "TAX_INCLUSIVE",
+   "NONE_NEEDED",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 11
+ },
+ {
+  "id": "6fcfa106-8d3e-54fd-82f6-62fa3ce2b33b",
+  "objective": "O04",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "aceced2a2cdc",
+  "text": "",
+  "option_codes": [
+   "DINE_IN",
+   "TAKEAWAY",
+   "EITHER_EQUALLY",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 5
+ },
+ {
+  "id": "0e514025-730d-50ac-af00-1054188abe46",
+  "objective": "O04",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "9c9f6a69704d",
+  "text": "",
+  "option_codes": [
+   "TAKEAWAY",
+   "DINE_IN",
+   "EITHER_EQUALLY",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 5
+ },
+ {
+  "id": "d72d2b77-b9c6-5ad3-bf2e-68da045b3b4b",
+  "objective": "O05",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "f1dd9c3d7498",
+  "text": "",
+  "option_codes": [
+   "NOT_AT_ALL",
+   "SLIGHTLY",
+   "MODERATELY",
+   "VERY",
+   "EXTREMELY",
+   "NOT_APPLICABLE",
+   "CANNOT_JUDGE",
+   "PREFER_NOT_TO_ANSWER"
+  ],
+  "n_options": 8
+ },
+ {
+  "id": "fc1aa2b6-660c-5945-9765-a90852fce3c1",
+  "objective": "O06",
+  "state": "APPROVED",
+  "revision": 19,
+  "confirmation": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "sha": "6c54cfdef74b",
+  "text": "",
+  "option_codes": [
+   "VI",
+   "SI",
+   "NE",
+   "SU",
+   "VU",
+   "CJ",
+   "PNA"
+  ],
+  "n_options": 7
+ }
+]

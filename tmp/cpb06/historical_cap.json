@@ -1,0 +1,80 @@
+{
+ "4000": {
+  "receipts": 342,
+  "truncated": 33,
+  "truncation_pct": 9.6,
+  "completion": {
+   "n": 239,
+   "min": 184,
+   "p50": 2290,
+   "p90": 4000,
+   "p95": 4000,
+   "max": 4000,
+   "mean": 2210.5
+  },
+  "duration": {
+   "n": 342,
+   "min": 4.804,
+   "p50": 27.292,
+   "p90": 36.958,
+   "p95": 38.853,
+   "max": 47.827,
+   "mean": 25.9
+  },
+  "completions_above_4000": 0,
+  "completions_above_4000_pct": 0.0,
+  "completions_pinned_at_cap": 35
+ },
+ "8000": {
+  "receipts": 44,
+  "truncated": 0,
+  "truncation_pct": 0.0,
+  "completion": {
+   "n": 42,
+   "min": 709,
+   "p50": 4256,
+   "p90": 6000,
+   "p95": 6467,
+   "max": 7262,
+   "mean": 4267.1
+  },
+  "duration": {
+   "n": 44,
+   "min": 10.006,
+   "p50": 28.222,
+   "p90": 37.923,
+   "p95": 40.315,
+   "max": 49.993,
+   "mean": 27.2
+  },
+  "completions_above_4000": 25,
+  "completions_above_4000_pct": 59.5,
+  "completions_pinned_at_cap": 0
+ },
+ "12000": {
+  "receipts": 2,
+  "truncated": 0,
+  "truncation_pct": 0.0,
+  "completion": {
+   "n": 2,
+   "min": 2684,
+   "p50": 5486,
+   "p90": 5486,
+   "p95": 5486,
+   "max": 5486,
+   "mean": 4085.0
+  },
+  "duration": {
+   "n": 1,
+   "min": 77.424,
+   "p50": 77.424,
+   "p90": 77.424,
+   "p95": 77.424,
+   "max": 77.424,
+   "mean": 77.4
+  },
+  "completions_above_4000": 1,
+  "completions_above_4000_pct": 50.0,
+  "completions_pinned_at_cap": 0
+ }
+}

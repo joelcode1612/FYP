@@ -35,10 +35,12 @@ completed Stage 5. That distinction is what keeps a 100% progress bar honest.
 
 Predicates
 ----------
-``S5-01`` Stage 4 complete
-    Read from ``evidence["stage4_complete"]``, which the caller takes from the
-    Stage 4 verdict itself. Never re-derived here: two derivations of one rule
-    eventually disagree, and then the bar moves without work.
+S5-01 removed
+    It was "Stage 4 complete", read from the Stage 4 readiness verdict. The
+    owner removed that requirement (CP21, 2026-12-10), so this contract no
+    longer has a predicate over it and ``decide`` no longer takes the argument.
+    Stage 5 is now decided entirely by its own assembly and publication
+    evidence -- S5-02..S5-05 -- which is what it was always really about.
 
 ``S5-02`` Composition valid
     ``composition_status == VALID``. The document does not contradict itself
@@ -70,12 +72,11 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-CONTRACT_VERSION = 'sitewise-stage5-completion/2'
+CONTRACT_VERSION = 'sitewise-stage5-completion/3'
 
-PREDICATES = ('S5-01', 'S5-02', 'S5-03', 'S5-04', 'S5-05')
+PREDICATES = ('S5-02', 'S5-03', 'S5-04', 'S5-05')
 
 PREDICATE_TITLES = {
-    'S5-01': 'Stage 4 complete',
     'S5-02': 'Composition valid',
     'S5-03': 'No blocking composition requirement',
     'S5-04': 'Every applicable objective covered',
@@ -89,7 +90,6 @@ UNAVAILABLE = 'UNAVAILABLE'
 
 #: Reason codes. Each names a different owner action, which is why they are not
 #: collapsed into one "not complete".
-REASON_STAGE_4_INCOMPLETE = 'STAGE_4_INCOMPLETE'
 REASON_COMPOSITION_INVALID = 'QUESTIONNAIRE_COMPOSITION_INVALID'
 REASON_COMPOSITION_UNAVAILABLE = 'QUESTIONNAIRE_COMPOSITION_UNAVAILABLE'
 REASON_BLOCKING_REQUIREMENT = 'QUESTIONNAIRE_REQUIREMENT_UNRESOLVED'
@@ -148,13 +148,12 @@ def _publication_predicate(publication: Mapping) -> dict:
                  question_count=publication.get('question_count'))
 
 
-def decide(*, stage4_complete: bool,
-           composition: Mapping | None,
+def decide(*, composition: Mapping | None,
            coverage: Mapping | None,
            publication: Mapping | None = None,
            readiness: Mapping | None = None,
            report: Mapping | None = None) -> dict:
-    """Apply S5-01..S5-05. No I/O, no clock, no randomness.
+    """Apply S5-02..S5-05. No I/O, no clock, no randomness.
 
     ``readiness`` and ``report`` are carried through as reported evidence; neither
     can change ``complete``. ``publication`` is different: Stage 5 completion now
@@ -165,11 +164,6 @@ def decide(*, stage4_complete: bool,
     composition = composition or {}
     coverage = coverage or {}
     predicates: dict[str, dict] = {}
-
-    # ---- S5-01 -----------------------------------------------------------
-    predicates['S5-01'] = _pred(
-        'S5-01', stage4_complete,
-        None if stage4_complete else REASON_STAGE_4_INCOMPLETE)
 
     # ---- S5-02 -----------------------------------------------------------
     status = composition.get('status')
@@ -299,7 +293,6 @@ __all__ = [
     'REASON_PUBLICATION_NOT_CURRENT',
     'REASON_PUBLICATION_NOT_PERSISTED',
     'REASON_PUBLICATION_UNAVAILABLE',
-    'REASON_STAGE_4_INCOMPLETE',
     'UNAVAILABLE',
     'decide',
 ]

@@ -1,0 +1,32 @@
+fix(qg): make question generation and selection actually executable
+
+Four defects blocked the real QG workflow; each was reproduced on
+fa3f8b7b-92df-45bb-9a38-e58e0764e40b before being corrected.
+
+1. The QG adapter never received the configured identity policy.
+   legacy_qg_generation built TokenHarbor without identity_exception, so the
+   documented tolerance for the free-tier alias never applied to the one path
+   that generates questions. Every dispatch to deepseek-v4.1-flash:free was
+   answered by deepseek-v4.1-flash and refused PROVIDER_MODEL_MISMATCH before
+   the body was persisted. Five slots, five refusals, zero questions.
+
+2. An inherited recovery acknowledgement could never satisfy the ceiling check:
+   the inherited ceiling is the previous plan's envelope, while the check
+   requires one derived from the current plan, so the two rules contradict each
+   other once any slot is spent. The first recovery succeeded and every later
+   campaign on the assessment died QG_RECOVERY_ACK_CEILING_MISMATCH. An
+   inherited, server-derived ceiling is now re-derived for the current plan.
+
+3. Selection refusals reported compatibility() reasons instead of the reasons
+   that actually blocked, so a question that was compatible but not yet
+   approved refused with an empty message after the colon.
+
+4. _semantic_prerequisite skipped anything whose role was not PRIMARY, but the
+   pool vocabulary is INDEPENDENT / CONDITIONAL_FOLLOW_UP, so it rejected every
+   candidate it was handed. Any pool with a genuine conditional follow-up failed
+   AR_APPLICATION_PREREQUISITE_SOURCE_NOT_FOUND even when its primary was
+   present.
+
+Adds tests/test_cq_collection_closure_gate.py covering the End Collection
+session boundary: a new respondent is refused, an existing session is returned
+before the closure predicate, and the shared advisory lock is taken first.

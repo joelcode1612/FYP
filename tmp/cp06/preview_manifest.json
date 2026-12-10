@@ -1,0 +1,26 @@
+{
+  "manifest_sha256": "3b8db19e9ef20f87718942414c0095cfbeb0aea512eeb69b430f93b2b6f72af5",
+  "body": {
+    "objective_ids": [
+      "O01",
+      "O02",
+      "O03",
+      "O04",
+      "O05",
+      "O06"
+    ],
+    "quantity": 10,
+    "model": "deepseek-v4.1-flash:free",
+    "recovery_acknowledgement": {
+      "decision": "ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY",
+      "authorization_ids": [
+        "056f2901-6a1f-4cd8-99fb-4de6f7b07eb3",
+        "9a7c0a9e-c5a5-4dcf-bfb6-2d25306e91e2",
+        "b4fc520a-0b42-4fb4-97c6-83a76cd47c90",
+        "bb256127-3af0-4b40-b74e-ba10a07bd1fa",
+        "d0cc8bb1-03f3-494b-8ece-fc38acdefe5b",
+        "fae73c60-a703-48c9-9398-ecb3fef0806d"
+      ]
+    }
+  }
+}

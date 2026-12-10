@@ -189,12 +189,26 @@ def _run(monkeypatch, tmp_path, *, script, quantity=3, rounds=2, objectives=('O0
     ['VALID', 'VALID', 'VALID'],
 ])
 def test_every_attempt_is_budgeted_even_on_provider_failure(monkeypatch, tmp_path, script):
+    from sitewise.services import qg_v7_execution
+
     summary, provider = _run(monkeypatch, tmp_path, script=script, rounds=0)
     budget = summary['execution']['budget']
     assert budget['provider_calls_used'] == provider.calls == 3
     assert budget['attempted_calls'] == 3
     assert budget['pending_reservations'] == 0
-    assert budget['provider_calls_remaining'] == 0
+    # The three primary slots are spent and no primary capacity is left. This
+    # deployment's budget also carries one paired slot per primary slot when an
+    # alternate QG model is authorized, and those remain unspent here because a
+    # rescue only runs after a conclusive provider refusal — so asserting a flat
+    # zero encoded the single-model envelope rather than the invariant. The
+    # invariant is that the ceiling is exactly the primary slots, doubled only
+    # when a backup is genuinely authorized, and that every primary slot is
+    # budgeted rather than free.
+    expected_backup = 3 if qg_v7_execution.qg_backup_model() else 0
+    assert budget['maximum_provider_calls'] == 3 + expected_backup
+    assert budget['provider_calls_remaining'] == expected_backup
+    assert (provider.calls + budget['provider_calls_remaining']
+            == budget['maximum_provider_calls'])
     assert budget['known_usage']['total_tokens'] == 300
     # Scripted usage lacks completion_tokens, so output is conservatively held.
     assert budget['total_tokens_used'] == 12000

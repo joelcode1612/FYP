@@ -206,13 +206,17 @@ def _payload(assessment, evidence: dict, *, link, source) -> dict:
         # implementation but no written rule until the same date, and its
         # predicate (d) was written then but only applied on 2026-11-29; stage
         # 5's was a proposal until 2026-11-29, when it was replaced by the
-        # implemented sitewise-stage5-completion/1. The two keys are kept apart
-        # so a rule that is merely reported can never read as one that is
+        # implemented sitewise-stage5-completion contract. The two keys are kept
+        # apart so a rule that is merely reported can never read as one that is
         # enforced -- `proposed_completion_rules` is now empty rather than
         # deleted, so a client that reads it needs no special case.
+        #
+        # ``stage_4`` is absent, not empty: the owner removed the Stage 4
+        # readiness requirement outright (CP21, 2026-12-10), so there is no rule
+        # to report. Emitting an empty string or a "no rule" placeholder would
+        # read as a rule that exists and passes nothing.
         "applied_completion_rules": {
             "stage_3": assessment_progress.STAGE_3_RULE,
-            "stage_4": assessment_progress.STAGE_4_RULE,
             "stage_5": STAGE_5_RULE,
         },
         # Empty by design: no stage is left with a rule that is reported but not

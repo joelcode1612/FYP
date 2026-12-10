@@ -141,8 +141,92 @@ def require_measurement(conn,*,campaign_id,release,cutoff):
     return row
 
 
+REPORT_MAPPING_DERIVED_VERSION = 'CQ_REPORT_MAPPING_DERIVED_V1'
+
+#: The same six objectives are written two ways in this codebase: the QG
+#: generator emits the zero-padded canonical form (``O01``..``O06``, see
+#: ``api/v1/qg_v7_generation``), and ``objective_registry`` keys them unpadded
+#: (``O1``..``O6``). A released manifest carries the padded form, so a direct
+#: lookup misses every question. Normalising here keeps one registry rather than
+#: maintaining a second copy of the mapping under a second spelling.
+_OBJECTIVE_ALIASES = {f'O0{n}': f'O{n}' for n in range(1, 10)}
+
+
+def objective_registry_key(objective_id):
+    """Map a released ``objective_id`` onto the registry's own key."""
+    value = str(objective_id or '').strip().upper()
+    return _OBJECTIVE_ALIASES.get(value, value)
+
+
+def derived_report_mapping(release, *, question_id, question_version):
+    """The report section a released question feeds, from the adopted contract.
+
+    F01. Production charting required a ``REPORT_MAPPING`` authority event, and
+    the only producer of that event was the retired Stage 5 approval form. The
+    entrepreneur therefore had to complete an interface that no longer exists.
+
+    The mapping itself is not a per-campaign decision: it is the adopted
+    objective-to-report contract in ``objective_registry`` (versioned
+    ``P1-OBJECTIVE-REGISTRY-1.0``), and every V7 question carries the
+    ``objective_id`` it was generated for. This derives the mapping from those
+    two records, so the preparation step is automatic and auditable.
+
+    Two cases still refuse, deliberately:
+
+    * an objective the registry marks with ``report_section = None`` (O4, O6).
+      Assigning an R-number to them would invent a mapping the contract says
+      does not exist;
+    * a question whose ``objective_id`` is absent or unknown.
+
+    An explicit ``REPORT_MAPPING`` event, where one exists, is still preferred by
+    ``require_report_mapping``. Historical authority is never overridden by a
+    derivation.
+    """
+    manifest = release.get('manifest_json') or {}
+    question = next((q for q in (manifest.get('questions') or [])
+                     if q.get('id') == question_id), None)
+    if question is None or str(question.get('version')) != str(question_version):
+        raise CqRefused('CQ_REPORT_MAPPING_BINDING_INVALID', 409)
+
+    objective_id = str(question.get('objective_id') or '')
+    if not objective_id:
+        raise CqRefused('CQ_REPORT_MAPPING_NOT_ESTABLISHED', 409)
+    from sitewise.project1 import objective_registry
+    key = objective_registry_key(objective_id)
+    try:
+        objective = objective_registry.get(key)
+    except KeyError:
+        raise CqRefused('CQ_REPORT_MAPPING_NOT_ESTABLISHED', 409) from None
+    if not objective.report_section:
+        raise CqRefused('CQ_REPORT_MAPPING_NOT_ESTABLISHED', 409)
+
+    return {
+        # Named, not generated: the identifier says which contract supplied the
+        # mapping, so a stored proof can be re-derived and compared.
+        'event_id': f'OBJECTIVE_REGISTRY:{objective_registry.REGISTRY_VERSION}:{objective_id}',
+        'derived': True,
+        'policy_json': {
+            'version': REPORT_MAPPING_DERIVED_VERSION,
+            'source': 'OBJECTIVE_REGISTRY',
+            'registry_version': objective_registry.REGISTRY_VERSION,
+            'objective_id': objective_id,
+            'question_versions': {question_id: str(question_version)},
+            'report_sections': {question_id: [objective.report_section]},
+        },
+    }
+
+
 def require_report_mapping(conn,*,campaign_id,release,question_id,question_version):
-    row=current(conn,campaign_id=campaign_id,scope='REPORT_MAPPING',release=release)
+    try:
+        row=current(conn,campaign_id=campaign_id,scope='REPORT_MAPPING',release=release)
+    except CqRefused as exc:
+        if not exc.code.endswith('_AUTHORIZATION_REQUIRED'):
+            raise
+        # No explicit owner mapping exists for this campaign. Derive it from the
+        # adopted objective contract rather than sending the entrepreneur back to
+        # a retired form.
+        return derived_report_mapping(release,question_id=question_id,
+                                      question_version=question_version)
     policy=row['policy_json']
     from sitewise.project1.chart_spec import CANONICAL_REPORT_SECTIONS
     sections=policy.get('report_sections',{}).get(question_id)

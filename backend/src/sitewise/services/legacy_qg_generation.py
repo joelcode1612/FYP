@@ -581,8 +581,19 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     previous=execution_status(engine,actor_id=actor_id,assessment_id=assessment_id,
         confirmation_id=confirmation_id,context_id=context_id)
     if previous['unresolved']:raise WorkflowHeld('QG_EXECUTION_UNRESOLVED_CHECK_STATUS')
+    # A manual retry completes named slots of the parent scope, so every plan it
+    # builds -- its first round and any automatic recovery round -- must be
+    # numbered in the parent's ordinal space. ``None`` for an ordinary campaign,
+    # which then keeps the local 0..n-1 enumeration it has always used.
+    recovery_slot_ordinals=None
+    if recovery_of_campaign_id:
+        from sitewise.services.qg_generation_scope import slot_ordinals_from_scope
+        recovery_slot_ordinals=slot_ordinals_from_scope(previous.get('generation_scope'))
     requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
                                   objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes,feedback=feedback)
+    if recovery_slot_ordinals is not None:
+        from sitewise.services.qg_generation_scope import rebind_requests
+        requests=rebind_requests(requests,recovery_slot_ordinals)
     if not requests: raise WorkflowHeld('LEGACY_QG_NO_EXECUTABLE_REQUESTS')
     if recovery_of_campaign_id:
         # A retry may only spend the eligible slots the server derived. The
@@ -596,6 +607,11 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     # qg_v7_execution.default_qg_model().
     model=model or permissions.default_qg_model()
     if model not in ALLOWED_MODELS: raise WorkflowHeld('LEGACY_QG_MODEL_NOT_AUTHORIZED')
+    # The authorized alternate, when this deployment has one. ``None`` is the
+    # normal case and leaves every dispatch exactly as it was: no sibling
+    # adapter is built, no backup slot is minted and no rescue is advertised
+    # that the disclosure would refuse one gate later.
+    backup_model=permissions.qg_backup_model()
     if not config.tokenharbor_available(): raise WorkflowHeld('PROVIDER_NOT_CONFIGURED')
     adaptive=adaptive_enabled()
     prompt=PROMPTS[active_prompt_key()]
@@ -613,7 +629,12 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     limits=permissions.execution_limits(output_token_limit)
     # One slot per planned request per authorized round. The budget is expressed
     # in the units this deployment can actually enforce; cost is not invented.
-    capacity=max(1,len(requests))*(1+max_rounds)
+    # One slot per planned request per authorized round. A rescue on the
+    # alternate model consumes its own reservation, so when one is authorized
+    # the worst case is twice the plan -- exactly the ``backup_calls`` the
+    # manifest discloses. With no backup authorized this is byte-for-byte the
+    # number it always was, so no existing envelope or acknowledgement moves.
+    capacity=max(1,len(requests))*(1+max_rounds)*(2 if backup_model else 1)
     if previous.get('acknowledged_unavailable_outputs'):
         ceiling=(previous.get('active_recovery_acknowledgement') or {}).get('cumulative_dispatch_ceiling',33)
         capacity=min(capacity,max(0,ceiling-previous['dispatch_accounting']['reserved_dispatches']))
@@ -736,10 +757,103 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
                     authority=authority,model=model,consent_id=explicit,
                     objective_id=info['objective_id'],round_index=round_index,
                     purpose=info['purpose'],ordinal=info.get('ordinal',0))
-                prepared.append((source,p,info,adapter,messages,payload,auth))
+                # The sibling adapter is identical in credentials, endpoint,
+                # structured mode, timeout and identity policy, and differs only
+                # in the model identity -- so a rescue cannot become a second,
+                # silently differently-configured provider. It is carried, not
+                # dispatched: the authorization for it is issued only if the
+                # primary ends in a conclusive refusal.
+                #
+                # ``with_model`` is asked for rather than assumed. An adapter that
+                # cannot produce a sibling has no alternate identity to rescue on,
+                # so the slot simply has no backup -- which is the documented
+                # no-backup shape rather than a hard failure of a generation that
+                # would otherwise have succeeded on the primary. Assuming it was
+                # present turned every scripted/diagnostic adapter into an
+                # AttributeError the moment the deployment switched the fallback on.
+                backup=None
+                if backup_model and hasattr(adapter,'with_model'):
+                    backup={'adapter':adapter.with_model(backup_model),'model':backup_model,
+                            'authority':authority,'source':source,'provenance':p}
+                prepared.append((source,p,info,adapter,messages,payload,auth,backup))
         return prepared
+    def dispatch_authorized_backup(*,primary_exc,adapter,directory,backup,messages,record,source,info):
+        """At most one attempt on the disclosed alternate model, or ``None``.
+
+        ``None`` means the primary's failure stands unchanged. Eligibility is
+        the shared policy (``model_fallback.decide``): only a conclusive provider
+        refusal qualifies. An unknown outcome -- a timeout whose request may
+        already have been processed -- is *never* retried on another model,
+        because that would be a second generation rather than a recovery.
+
+        Returns ``(raw, answering_adapter)`` on success so the caller can record
+        which model actually answered.
+        """
+        from sitewise.project1 import model_fallback
+        # Read the model off the adapter rather than assuming it: a test double
+        # need not carry one, and an adapter built by ``with_model`` carries its
+        # own. ``getattr`` also keeps a fake from turning a provider refusal into
+        # an AttributeError, which would disguise the real failure classification.
+        primary_model=getattr(adapter,'model',None)
+        if backup is None:
+            record['fallback']={'attempted':False,'reason':'NO_AUTHORIZED_BACKUP',
+                                'primary_model':primary_model}
+            return None
+        decision=model_fallback.decide(primary_exc)
+        record['fallback']={'attempted':False,'decision':decision.as_dict(),
+                            'primary_model':primary_model}
+        if not decision.eligible:
+            # Unknown outcomes, credential/payment refusals and validation
+            # failures all leave the primary's failure standing. A fallback is
+            # not a way around a refusal.
+            return None
+        backup_adapter=backup['adapter'];backup_name=backup['model']
+        backup_adapter.evidence_path=directory/'provider_response_fallback.json'
+        try:
+            backup_auth=permissions.issue(engine,actor_id=actor_id,source=backup['source'],
+                provenance=backup['provenance'],authority=backup['authority'],
+                model=backup_name,consent_id=None,objective_id=info['objective_id'],
+                round_index=info.get('round',0),purpose=info['purpose'],
+                ordinal=info.get('ordinal',0))
+        except WorkflowHeld as refused:
+            record['fallback'].update({'outcome':'REFUSED',
+                'refusal':getattr(refused,'code',str(refused))})
+            return None
+        with budget_lock:
+            allowed,blocked=budget.reserve(str(backup_auth['authorization_id']),
+                objective_id=info['objective_id'],
+                estimated_tokens=source.execution_limits['maximum_output_tokens'])
+        if not allowed:
+            record['fallback'].update({'outcome':'REFUSED',
+                'refusal':blocked or 'QG_EXECUTION_BUDGET_EXHAUSTED'})
+            return None
+        try:
+            qg_attempt.reserve(engine,actor_id=actor_id,authorization_id=backup_auth['authorization_id'],
+                assessment_id=assessment_id,confirmation_id=confirmation_id,
+                assessment_revision=backup['provenance']['revision'],objective_decision_id=None,
+                v7_consent_id=backup_auth['v7_consent_id'])
+        except WorkflowHeld as refused:
+            # The slot could not be claimed, so nothing is dispatched and the
+            # reservation is given back rather than left spent.
+            with budget_lock:
+                budget.reconcile(str(backup_auth['authorization_id']),None,attempted=False)
+            record['fallback'].update({'outcome':'REFUSED',
+                'refusal':getattr(refused,'code',str(refused))})
+            return None
+        started=perf_counter()
+        try:
+            raw=backup_adapter.complete(messages,CompactFixedOptionCandidate)
+        except Exception as failed:
+            record['fallback'].update({'outcome':'FAILED','model':backup_name,
+                'detail':getattr(failed,'code',str(failed)),'error_type':type(failed).__name__,
+                'seconds':round(perf_counter()-started,3)})
+            return None
+        record['fallback'].update({'outcome':'RETURNED','model':backup_name,
+            'seconds':round(perf_counter()-started,3),
+            'authorization_id':str(backup_auth['authorization_id'])})
+        return raw,backup_adapter
     def execute_one(item):
-        source,p,info,adapter,messages,payload,auth=item
+        source,p,info,adapter,messages,payload,auth,backup=item
         start=perf_counter();stamp=datetime.now(timezone.utc).isoformat()
         record={**info,'prompt_version':prompt.version,'prompt_sha256':prompt.fingerprint,
             'bcb_revision':p['revision'],'bcb_fingerprint':p['bcb_fingerprint'],'started_at':stamp,
@@ -754,6 +868,11 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         save(directory/'started.json',record)
         adapter.evidence_path=directory/'provider_response.json'
         raw=None;question=None;provider_started=None
+        # Which adapter actually answered. It starts as the primary and is
+        # replaced only when an authorized backup returns a body, so the
+        # execution receipt names the model that produced the answer rather
+        # than the one that was attempted first.
+        dispatch_adapter=adapter
         try:
             # Revalidate the current persisted context immediately before dispatch.
             fresh,fp=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,
@@ -781,7 +900,20 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             with _PROVIDER_SLOTS:
                 provider_started=perf_counter();record['cloud_attempted']=True
                 record['provider_started_campaign_seconds']=provider_started-campaign_start
-                raw=adapter.complete(messages,CompactFixedOptionCandidate)
+                try:
+                    raw=adapter.complete(messages,CompactFixedOptionCandidate)
+                except WorkflowHeld as primary_exc:
+                    # One bounded recovery on the disclosed alternate model, and
+                    # only for a conclusive provider refusal. Anything else --
+                    # including an unknown outcome -- re-raises the original
+                    # failure unchanged, so the primary's attempt keeps its own
+                    # receipt and no duplicate generation is triggered.
+                    rescued=dispatch_authorized_backup(primary_exc=primary_exc,adapter=adapter,
+                        directory=directory,backup=backup,messages=messages,record=record,
+                        source=source,info=info)
+                    if rescued is None:
+                        raise
+                    raw,dispatch_adapter=rescued
             raw=json.loads(json.dumps(raw,default=str))
             record['provider_seconds']=round(perf_counter()-provider_started,3)
             save(directory/'candidate.json',raw)
@@ -819,8 +951,15 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
                         if record['cloud_attempted'] else None,attempted=record['cloud_attempted'])
         if provider_started is not None and 'provider_seconds' not in record:
             record['provider_seconds']=round(perf_counter()-provider_started,3)
-        execution=dict(adapter.last_execution or {},execution_mode='LIVE',model_provider='tokenharbor',
+        execution=dict(dispatch_adapter.last_execution or {},execution_mode='LIVE',model_provider='tokenharbor',
                        duration_seconds=record.get('provider_seconds'))
+        # Model provenance: the adapter that answered, plus the fallback
+        # decision itself (attempted / eligible / outcome). An auditor can then
+        # tell a primary answer from a rescued one without reading the artifacts.
+        if record.get('fallback') is not None:
+            execution['fallback']=record['fallback']
+            if record['fallback'].get('outcome')=='RETURNED':
+                execution['answered_by_fallback']=True
         record['execution']=execution
         output=SimpleNamespace(generated_questions=[question] if question else [],model_dump=lambda **kw:{'candidate':raw,'validation_result':record['validation_result'],'reason':record.get('reason')})
         if record['cloud_attempted']:
@@ -872,12 +1011,18 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             slot+=1
             info['slot']=slot
             info['round']=round_index
+            if recovery_slot_ordinals is not None:
+                # A retry's slot identity belongs to the parent scope and does
+                # not move between its rounds: the envelope granted one slot per
+                # round *per ordinal*. Renumbering from zero here would address a
+                # different granted slot than the one the preview disclosed.
+                continue
             key=(info['objective_id'],info['purpose'])
             info['ordinal']=ordinals.get(key,0)
             ordinals[key]=info['ordinal']+1
         prepared=prepare_round(round_requests,round_index)
         plan_rows=[{**info,'authorization_id':auth['authorization_id'],'round':round_index}
-                   for _,_,info,_,_,_,auth in prepared]
+                   for _,_,info,_,_,_,auth,_ in prepared]
         campaign_plan.extend(plan_rows)
         save(root/'plan.json',{'campaign_id':campaign_id,'assessment_id':str(assessment_id),
             'confirmation_id':str(confirmation_id),'context_id':str(context_id),
@@ -1012,6 +1157,13 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             recovery_requests,recovery_held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
                 objective_ids=list(targets),quantity=sum(targets.values()),question_counts=targets,
                 request_purposes=purposes,feedback=feedback)
+            if recovery_slot_ordinals is not None:
+                # Same ordinal space as the retry's first round. A recovery round
+                # inside a retry re-asks a subset of the scope's slots, so it must
+                # not mint numbers the scope does not own; addressing it from zero
+                # is what would let it present a descriptor no consent covers.
+                from sitewise.services.qg_generation_scope import rebind_requests
+                recovery_requests=rebind_requests(recovery_requests,recovery_slot_ordinals)
         except WorkflowHeld as exc:
             rounds[-1]['stopped_because']='RECOVERY_PLAN_REFUSED'
             rounds[-1]['detail']=getattr(exc,'code',str(exc))

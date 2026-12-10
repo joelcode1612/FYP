@@ -1,0 +1,51 @@
+{
+ "manifest": {
+  "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "assessment_id": "696d4b6c-f035-4c95-a2b4-d41aecdf5d40",
+  "assessment_revision": 19,
+  "confirmation_id": "79f05879-e83f-4f74-9aa2-ec297515410f",
+  "context_digest": "c3bb83c00b66ca9d51c4b83d5fd439ac5ce15cd95ca9f9e19dd4f34194a747ec",
+  "pool_binding_digest": "ee34825899da18bf36fe73e4f36c31ac39976ce55b44f09fdebff418e64d0b1f",
+  "prompt_version": "AR-LT-PROMPT-4-POOL-2-ADAPTIVE-APPLICATION-STRICTDEP-1",
+  "request_prompt_sha256": "85665d339ea9fffe8f05d465ae0b1d2f1af8a3dafb55c119b32dd3e3f675ea72",
+  "adaptive_application": true,
+  "packet_sha256": "3d5966517f740a50d0828fe84d66f370920f721ce39f64e789d14cbfd1a23652",
+  "provider": "tokenharbor",
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "model": "deepseek-v4.1-flash:free",
+  "maximum_calls": 1,
+  "maximum_input_bytes": 4000000,
+  "maximum_output_tokens": 10000,
+  "timeout_seconds": 120,
+  "automatic_retries": false,
+  "entire_confirmed_pool": true,
+  "question_count": 9,
+  "confirmed_pool_maximum": 15,
+  "disclosure": {
+   "contract_version": "ai-processing-consent-rd-pool/1",
+   "provider": "tokenharbor",
+   "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+   "model": "deepseek-v4.1-flash:free",
+   "purpose": "Propose routing dependencies for the entire owner-confirmed questionnaire pool. Question wording may contain confirmed business facts and explicitly hypothetical alternatives. No customer answers are sent. Generated routing is a draft requiring separate review and adoption.",
+   "data_shared": [
+    "confirmed_question_versions",
+    "response_codes_and_labels",
+    "question_measurement_specifications",
+    "research_objective_associations",
+    "answer_fact_domains",
+    "questionnaire_and_bcb_provenance"
+   ],
+   "entire_context_packet": false,
+   "single_attempt": true,
+   "max_attempts": 1
+  },
+  "disclosure_digest": "8e970068d1cdec25388a6e0d97119ff48d5f24cb2a84d09603441bd687409156",
+  "cost_estimate": null,
+  "spending_limit_enforced": false
+ },
+ "manifest_sha256": "65ae1c0ccf94d25d29558aa668e6cbd4d429eb5fee8883ae533d1649cf9d83f7",
+ "blockers": [],
+ "serialized_request_bytes": 41825,
+ "ready_for_consent": true,
+ "execution_consent_required": true
+}
