@@ -1,6 +1,7 @@
 import uuid
 from typing import Optional
 
+from sqlalchemy import func
 from sqlmodel import Session, select
 
 from sitewise.db.models.assessment import Assessment
@@ -55,9 +56,43 @@ class AssessmentRepository:
         )
         return list(self.session.exec(statement).all())
 
-    def count_by_user(self, user_id: uuid.UUID) -> int:
-        from sqlalchemy import func
+    def list_by_ids_for_user(
+        self, user_id: uuid.UUID, assessment_ids
+    ) -> list[Assessment]:
+        """One owner-scoped read for a supplementary page of records."""
+        ids = list(assessment_ids)
+        if not ids:
+            return []
+        statement = (
+            select(Assessment)
+            .where(
+                Assessment.user_id == user_id,
+                Assessment.assessment_id.in_(ids),
+            )
+            .order_by(Assessment.updated_at.desc(), Assessment.created_at.desc())
+        )
+        return list(self.session.exec(statement).all())
 
+    def summary_counts_by_user(self, user_id: uuid.UUID) -> dict[str, int]:
+        """Replace three separate list-metadata scans with one grouped read."""
+        row = self.session.exec(
+            select(
+                func.count().label('total'),
+                func.count().filter(
+                    Assessment.report_generated_at.is_not(None)
+                ).label('reports_total'),
+                func.count().filter(
+                    Assessment.property_selected_at.is_not(None)
+                ).label('reports_openable_total'),
+            ).select_from(Assessment).where(Assessment.user_id == user_id)
+        ).one()
+        return {
+            'total': int(row[0]),
+            'reports_total': int(row[1]),
+            'reports_openable_total': int(row[2]),
+        }
+
+    def count_by_user(self, user_id: uuid.UUID) -> int:
         return int(
             self.session.exec(
                 select(func.count()).select_from(Assessment).where(Assessment.user_id == user_id)

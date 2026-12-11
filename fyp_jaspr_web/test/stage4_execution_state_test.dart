@@ -42,7 +42,6 @@ Stage4DevelopmentState stateWith({
   bool generationFailed = false,
   bool consentBusy = false,
   Map<String, dynamic>? consentRequired,
-  List<String> blockingUnknown = const [],
 }) => Stage4DevelopmentState(
   generating: generating,
   executionStatus: executionStatus,
@@ -52,7 +51,6 @@ Stage4DevelopmentState stateWith({
   generationFailed: generationFailed,
   consentBusy: consentBusy,
   consentRequired: consentRequired,
-  blockingUnknownDispatchIds: blockingUnknown,
 );
 
 QgBatchResult batchWith({
@@ -102,10 +100,8 @@ void main() {
       final state = stateWith(
         generating: false,
         executionStatus: 'UNKNOWN',
-        blockingUnknown: const ['a', 'b'],
       );
       expect(state.executionState, Stage4ExecutionState.unknown);
-      expect(state.hasBlockingUnknownDispatches, isTrue);
     });
 
     test('an unreadable status is Unavailable, never Processing', () {

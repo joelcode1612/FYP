@@ -45,18 +45,10 @@ int qgRecoveryEligibleQuantity({
 /// counts, the outcome, the recovery rounds and the failure mix. A different
 /// campaign is a different decision and must be shown on its own merits; the
 /// same campaign re-read after a rebuild must not reopen an answered notice.
-///
-/// An unconfirmed dispatch is its own decision, identified by the exact set of
-/// ids the server named, because the owner is being asked about authority that
-/// may already have been spent rather than about work that did not happen.
 String qgRecoveryOutcomeIdentity({
-  List<String> blockingUnknownDispatchIds = const [],
   String campaignId = '',
   QgRecoveryReport? report,
 }) {
-  if (blockingUnknownDispatchIds.isNotEmpty) {
-    return 'unconfirmed|${blockingUnknownDispatchIds.join(',')}';
-  }
   if (report == null) return '';
   final categories = report.failureCategories.entries
       .map((entry) => '${entry.key}=${entry.value}')
@@ -75,17 +67,13 @@ String qgRecoveryOutcomeIdentity({
 
 /// Whether this state warrants a recovery popup at all.
 ///
-/// A hold on an unconfirmed dispatch is not a shortfall — nothing can be retried
-/// until the owner answers it — so it opens on its own rather than waiting to be
-/// found. A shortfall opens only when the server says at least one remaining
-/// slot is eligible and no other operation owns the surface.
+/// A shortfall opens only when the server says at least one remaining slot is
+/// eligible and no other operation owns the surface.
 bool shouldAutoOpenQgRecovery({
-  required bool hasBlockingUnknownDispatches,
   required bool canStartRecovery,
   QgRecoveryReport? report,
   int eligible = 0,
 }) {
-  if (hasBlockingUnknownDispatches) return true;
   if (report == null || report.remaining <= 0) return false;
   if (eligible <= 0) return false;
   return canStartRecovery;
@@ -151,14 +139,12 @@ final class QgRecoveryPopupGate {
   /// returns false and changes nothing.
   bool offer({
     required String identity,
-    required bool hasBlockingUnknownDispatches,
     required bool canStartRecovery,
     QgRecoveryReport? report,
     required int eligible,
   }) {
     if (_open) return false;
     if (!shouldAutoOpenQgRecovery(
-      hasBlockingUnknownDispatches: hasBlockingUnknownDispatches,
       canStartRecovery: canStartRecovery,
       report: report,
       eligible: eligible,

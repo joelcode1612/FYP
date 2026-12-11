@@ -1038,6 +1038,20 @@ final class AssessmentApi {
     parse: AssessmentHistory.fromJson,
   );
 
+  /// Evidence-based progress for the same page, read after the list is shown.
+  ///
+  /// The initial `/me` read no longer waits for M2, CQ publication or the
+  /// model capability probe. This endpoint carries exactly those deferred
+  /// fields in the same row shape, so the page can merge by `assessment_id`
+  /// without replacing the mounted cards or introducing a second list.
+  Future<ApiResult<AssessmentHistory>> historyProgress({
+    int limit = 50,
+    int offset = 0,
+  }) => _call(
+    '/api/v1/assessments/me/progress?limit=$limit&offset=$offset',
+    parse: AssessmentHistory.fromJson,
+  );
+
   /// Parses the `{"assessment": {...}}` envelope the write endpoints answer
   /// with. DEF-01: saveRequirements()/completeStage() previously fed this
   /// wrapper straight into [AssessmentRecord.fromJson]; every non-nullable

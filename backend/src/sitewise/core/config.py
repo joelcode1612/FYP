@@ -164,6 +164,14 @@ class Settings(BaseSettings):
     m2_pool_size: int = 5
     m2_pool_max_overflow: int = 5
     m2_pool_recycle_seconds: int = 1800
+    # Bounded database access for every engine used by an assessment read.
+    # CP26: the list endpoint used to wait on an unbounded chain of optional
+    # M2/CQ reads. A short, explicit statement budget keeps a slow dependency
+    # from holding a request open until the browser gives up. These are read
+    # budgets, not API timeouts: the client ceiling is unchanged.
+    db_statement_timeout_ms: int = 8000
+    db_connect_timeout_seconds: int = 5
+    db_pool_timeout_seconds: int = 5
     # There is no respondent-runtime switch. Owner decision 2026-12-10: the
     # former `cq_runtime_enabled` flag is retired, because it made customer
     # participation depend on a deployment toggle rather than on the release's

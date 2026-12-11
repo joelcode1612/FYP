@@ -597,6 +597,19 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// from a rebuild and from simultaneous change-bus notifications.
   bool _listingInFlight = false;
 
+  /// Incrementing token for the current list generation. A response from an
+  /// older generation must never replace newer cards, even if it arrives later.
+  int _listingGeneration = 0;
+
+  /// The independent, evidence-based progress read for the current page.
+  ///
+  /// It is deliberately separate from [_historyFuture]: the initial cards are
+  /// rendered from `/me` alone, while this read is merged in when it answers.
+  AssessmentHistory? _supplementSnapshot;
+  bool _supplementInFlight = false;
+  int _supplementGeneration = -1;
+  AssessmentFailure? _supplementFailure;
+
   /// `all` | `in-progress` | `completed` — the listing's status filter.
   String _listFilter = 'all';
 
@@ -758,6 +771,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _listingSnapshot = null;
     _listingFailure = null;
     _listingInFlight = false;
+    _listingGeneration++;
+    _supplementSnapshot = null;
+    _supplementInFlight = false;
+    _supplementGeneration = -1;
+    _supplementFailure = null;
     _listFilter = 'all';
     _listSearch = '';
     _createOpen = false;
@@ -1540,11 +1558,19 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     // A rebuild reuses the completed future; only an explicit retry starts a
     // new read, and even then a read already in flight is never duplicated.
     if (existing != null && (!force || _listingInFlight)) return existing;
+    final generation = ++_listingGeneration;
+    // A new page invalidates the previous page's supplementary answer. The
+    // cards stay mounted until the new summary answers; its progress arrives
+    // independently afterwards.
+    _supplementSnapshot = null;
+    _supplementInFlight = false;
+    _supplementGeneration = -1;
+    _supplementFailure = null;
     final future = _loadListing();
     _listingInFlight = true;
     _historyFuture = future;
     future.then((result) {
-      if (!mounted) return;
+      if (!mounted || generation != _listingGeneration) return;
       _listingInFlight = false;
       setState(() {
         if (result.ok) {
@@ -1554,9 +1580,98 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           _listingFailure = result.failure;
         }
       });
+      // Do not await this read: the cards are already renderable.
+      if (result.ok) _beginSupplementaryLoad(generation);
     });
     return future;
   }
+
+  /// Starts the deferred progress/count/capability read once per generation.
+  ///
+  /// Single-flight and generation-checked for the same reasons as the summary
+  /// read: a rebuild cannot start a duplicate, and a late answer from an older
+  /// page cannot overwrite the current cards.
+  void _beginSupplementaryLoad(int generation) {
+    if (!mounted || generation != _listingGeneration || _supplementInFlight) return;
+    if (_supplementGeneration == generation && _supplementSnapshot != null) {
+      return;
+    }
+    _supplementInFlight = true;
+    _supplementGeneration = generation;
+    final future = _api.historyProgress(limit: 50);
+    future.then((result) {
+      if (!mounted) return;
+      // A new generation already reset this flag; a stale answer must not
+      // clear the flag belonging to the newer in-flight read.
+      if (generation != _listingGeneration) return;
+      _supplementInFlight = false;
+      if (!result.ok) {
+        setState(() => _supplementFailure = result.failure);
+        return;
+      }
+      setState(() {
+        _supplementFailure = null;
+        final base = _listingSnapshot;
+        if (base != null) {
+          _listingSnapshot = _mergeListingSupplement(base, result.value!);
+        }
+        _supplementSnapshot = result.value;
+      });
+    });
+  }
+
+  /// Replaces only the deferred fields, keeping the summary's identity,
+  /// catalogue decoration and timestamps so the mounted cards keep their keys.
+  static AssessmentHistory _mergeListingSupplement(
+    AssessmentHistory base,
+    AssessmentHistory supplement,
+  ) {
+    final byId = {
+      for (final record in supplement.items) record.assessmentId: record,
+    };
+    return AssessmentHistory(
+      total: base.total,
+      reportsTotal: base.reportsTotal,
+      reportsOpenableTotal: base.reportsOpenableTotal,
+      items: [
+        for (final record in base.items)
+          byId[record.assessmentId] == null
+              ? record
+              : _mergeAssessmentRecord(record, byId[record.assessmentId]!),
+      ],
+    );
+  }
+
+  static AssessmentRecord _mergeAssessmentRecord(
+    AssessmentRecord base,
+    AssessmentRecord supplementary,
+  ) => AssessmentRecord(
+    assessmentId: base.assessmentId,
+    propertyId: base.propertyId,
+    m2AssessmentId: supplementary.m2AssessmentId ?? base.m2AssessmentId,
+    status: supplementary.status,
+    currentStage: supplementary.currentStage,
+    currentStageKey: supplementary.currentStageKey,
+    completedStages: supplementary.completedStages,
+    remainingStages: supplementary.remainingStages,
+    totalStages: supplementary.totalStages,
+    progressPercent: supplementary.progressPercent,
+    reportAvailable: supplementary.reportAvailable,
+    reportAccess: supplementary.reportAccess ?? base.reportAccess,
+    respondentCount: supplementary.respondentCount,
+    responseCount: supplementary.responseCount,
+    externalSourceCount: supplementary.externalSourceCount,
+    requirements: base.requirements,
+    requirementsVersion: base.requirementsVersion,
+    stages: supplementary.stages,
+    capabilities: supplementary.capabilities,
+    nextAction: supplementary.nextAction,
+    // The catalogue listing belongs to the summary read; do not re-read or
+    // overwrite it with the progress response's empty decoration.
+    property: base.property,
+    createdAt: base.createdAt,
+    updatedAt: base.updatedAt,
+  );
 
   void _reloadListing() {
     setState(() {
@@ -1968,6 +2083,13 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
                 span(classes: 'small asw-muted', [
                   Component.text('Refreshing assessments…'),
                 ]),
+              if (_supplementFailure != null)
+                span(classes: 'small asw-muted', [
+                  Component.text(
+                    'Progress details could not be refreshed. The cards '
+                    'show the last available progress.',
+                  ),
+                ]),
             ]);
           }
           if (snapshot.connectionState != ConnectionState.done) {
@@ -2209,6 +2331,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     final property = record.property;
     final title = property?.title ?? 'Property ${record.propertyId}';
     return div(
+      // A stable key keeps this card mounted across a background progress
+      // merge, preserving scroll position and any in-place component state.
+      key: ValueKey('asw-card-${record.assessmentId}'),
       classes: 'asw-ecard${selected ? ' is-selected' : ''}',
       attributes: {
         'role': 'button',

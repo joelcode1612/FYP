@@ -154,7 +154,6 @@ void main() {
       expect(report!.remaining, 0);
       expect(
         shouldAutoOpenQgRecovery(
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: report,
           eligible: qgRecoveryEligibleQuantity(scope: scope, report: report),
@@ -189,7 +188,6 @@ void main() {
     test('no popup is opened for work that cannot be retried', () {
       expect(
         shouldAutoOpenQgRecovery(
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: report,
           eligible: 0,
@@ -221,7 +219,6 @@ void main() {
           campaignId: 'camp-1',
           report: report,
         ),
-        hasBlockingUnknownDispatches: false,
         canStartRecovery: true,
         report: report,
         eligible: 1,
@@ -246,7 +243,6 @@ void main() {
       );
       gate.offer(
         identity: identity,
-        hasBlockingUnknownDispatches: false,
         canStartRecovery: true,
         report: report,
         eligible: 1,
@@ -273,7 +269,6 @@ void main() {
       for (var i = 0; i < 10; i++) {
         if (gate.offer(
           identity: identity,
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: report,
           eligible: 1,
@@ -294,7 +289,6 @@ void main() {
             campaignId: 'camp-1',
             report: report,
           ),
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: report,
           eligible: 1,
@@ -317,7 +311,6 @@ void main() {
       expect(
         gate.offer(
           identity: identity,
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: report,
           eligible: 1,
@@ -339,7 +332,6 @@ void main() {
             campaignId: 'camp-1',
             report: reloaded,
           ),
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: reloaded,
           eligible: 1,
@@ -356,7 +348,6 @@ void main() {
           campaignId: 'camp-1',
           report: report,
         ),
-        hasBlockingUnknownDispatches: false,
         canStartRecovery: true,
         report: report,
         eligible: 1,
@@ -369,7 +360,6 @@ void main() {
             campaignId: 'camp-2',
             report: report,
           ),
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: report,
           eligible: 1,
@@ -398,7 +388,6 @@ void main() {
           campaignId: 'camp-1',
           report: report,
         ),
-        hasBlockingUnknownDispatches: false,
         canStartRecovery: true,
         report: report,
         eligible: 1,
@@ -412,7 +401,6 @@ void main() {
             campaignId: 'camp-1',
             report: report,
           ),
-          hasBlockingUnknownDispatches: false,
           canStartRecovery: true,
           report: report,
           eligible: 1,
@@ -421,23 +409,6 @@ void main() {
       );
     });
 
-    test('a hold on an unconfirmed dispatch always opens, even while busy', () {
-      // The owner cannot act on anything else until the hold is answered, so
-      // the notice is not suppressible by the busy flag.
-      final gate = QgRecoveryPopupGate();
-      expect(
-        gate.offer(
-          identity: qgRecoveryOutcomeIdentity(
-            blockingUnknownDispatchIds: const ['slot-a', 'slot-b'],
-          ),
-          hasBlockingUnknownDispatches: true,
-          canStartRecovery: false,
-          report: null,
-          eligible: 0,
-        ),
-        isTrue,
-      );
-    });
   });
 
   group('scenario 7 — no dispatch is implied by the surface', () {
@@ -451,7 +422,6 @@ void main() {
           campaignId: 'camp-1',
           report: report,
         ),
-        hasBlockingUnknownDispatches: false,
         canStartRecovery: true,
         report: report,
         eligible: 1,

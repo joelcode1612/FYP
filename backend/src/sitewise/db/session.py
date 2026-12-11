@@ -2,8 +2,14 @@ from sqlalchemy import inspect
 from sqlmodel import SQLModel, create_engine, Session
 
 from sitewise.core.config import settings
+from sitewise.db.pooling import engine_timeouts
 
-engine = create_engine(settings.database_url, pool_pre_ping=True, echo=False)
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    echo=False,
+    **engine_timeouts(settings.database_url),
+)
 
 
 def get_db():

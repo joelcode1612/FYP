@@ -43,6 +43,7 @@ from sitewise.services import assessment_progress
 from sitewise.services.assessment_progress import (
     BLOCKED as progress_blocked,
     COMPLETE as progress_complete,
+    IN_PROGRESS as progress_in_progress,
     NOT_AVAILABLE as progress_not_available,
 )
 
@@ -858,6 +859,43 @@ class AssessmentService:
                 getattr(assessment, "property_selected_at", None))
         return assessment_progress.evaluate(evidence)
 
+    def _persisted_progress(self, assessment) -> dict:
+        """A list-first progress view built only from persisted stage stamps.
+
+        This is deliberately NOT the evidence-based verdict: stages 2-5 need
+        the M2/CQ chain, and reading that chain for every row is what held the
+        list open. A timestamp that exists is a real persisted fact; one that
+        does not is reported as not complete. The separate progress read
+        replaces this projection with the authoritative evidence verdict, so
+        nothing is fabricated and no completion claim is widened here.
+        """
+        stages = []
+        for number, (key, title, column) in enumerate(STAGES, start=1):
+            completed_at = getattr(assessment, column, None)
+            stages.append({
+                'key': key,
+                'number': number,
+                'title': title,
+                'state': progress_complete if completed_at is not None else progress_in_progress,
+                'complete': completed_at is not None,
+                'reason': None,
+                'completed_at': completed_at,
+            })
+        completed = sum(1 for stage in stages if stage['complete'])
+        current_index = next(
+            (index for index, stage in enumerate(stages) if not stage['complete']),
+            TOTAL_STAGES - 1,
+        )
+        return {
+            'completed_stages': completed,
+            'remaining_stages': TOTAL_STAGES - completed,
+            'total_stages': TOTAL_STAGES,
+            'progress_percent': round(completed / TOTAL_STAGES * 100),
+            'current_stage': current_index + 1,
+            'current_stage_key': STAGES[current_index][0],
+            'stages': stages,
+        }
+
     # -- serialization ------------------------------------------------------
 
     def payload(
@@ -866,7 +904,17 @@ class AssessmentService:
         *,
         prop: dict | None = None,
         capabilities: dict | None = None,
+        progress: dict | None = None,
+        stage_2_basis: str | None = None,
+        confirmation: dict | None = None,
     ) -> dict:
+        """Serialise one owned record.
+
+        Callers that need the fast list pass an explicit persisted-only
+        [progress] and empty [capabilities]; the default path keeps the
+        evidence-based verdict and capability probe for single-record routes.
+        The wire shape is identical in both modes.
+        """
         if prop is None:
             # Catalogue decoration is optional to the *record*: a transient
             # analytics-side failure must not hide a persisted assessment.
@@ -907,14 +955,17 @@ class AssessmentService:
         # this payload, the history list and /workflow-readiness -- evaluates the
         # same evidence with the same predicate, so the dashboard card and the
         # workspace stepper cannot print different numbers.
-        confirmation = self._m2_confirmation(assessment)
-        stage_2_basis = 'M2_CONFIRMATION' if confirmation is not None else None
-        if confirmation is None and assessment.requirements_saved_at is not None:
-            # The legacy requirements form is still a supported way to reach
-            # stage 2; it is not, however, a way to skip it.
+        if progress is None:
+            confirmation = self._m2_confirmation(assessment)
+            stage_2_basis = 'M2_CONFIRMATION' if confirmation is not None else None
+            if confirmation is None and assessment.requirements_saved_at is not None:
+                # The legacy requirements form is still a supported way to reach
+                # stage 2; it is not, however, a way to skip it.
+                stage_2_basis = 'REQUIREMENTS'
+            progress = self._progress(assessment)
+        elif stage_2_basis is None and assessment.requirements_saved_at is not None:
             stage_2_basis = 'REQUIREMENTS'
 
-        progress = self._progress(assessment)
         completed = progress["completed_stages"]
         current_index = progress["current_stage"] - 1
 
@@ -1106,82 +1157,179 @@ class AssessmentService:
             counts.setdefault(assessment_id, {})["response_count"] = int(response_count)
         return counts
 
-    def history_payload(self, user_id: uuid.UUID, limit: int = 50, offset: int = 0) -> dict:
-        records = self.repo.list_by_user(user_id, limit=limit, offset=offset)
+    @staticmethod
+    def _optional_read(label: str, read, fallback):
+        """An enrichment failure must not hide an already-read record."""
+        try:
+            return read()
+        except Exception as exc:  # noqa: BLE001 - optional dependency
+            logger.warning(
+                'Assessment history %s is unavailable (%s); the records are '
+                'returned without that decoration.',
+                label, type(exc).__name__,
+            )
+            return fallback
 
-        # Every enrichment below is optional evidence about a record that has
-        # already been read from the owner-scoped table. None of them may turn
-        # a successful history read into a 500: the client renders a missing
-        # property as "Property <id>", absent counts as "-", and unavailable
-        # capabilities as an honest verdict. This is the list-survival rule
-        # that keeps an unrelated store outage from looking like data loss.
+    def history_payload(
+        self,
+        user_id: uuid.UUID,
+        limit: int = 50,
+        offset: int = 0,
+        *,
+        include_supplementary: bool = False,
+    ) -> dict:
+        """Owner-scoped assessment list.
+
+        CP26: the initial read returns the persisted records plus one batched
+        catalogue decoration and one combined count query. The M2 evidence
+        chain, model capability probe and CQ participation counts are moved to
+        the independent progress read, so an optional store cannot hold the
+        cards open. ``include_supplementary=True`` keeps the former full read
+        available for an explicit caller without changing the wire shape.
+        """
+        records = self.repo.list_by_user(user_id, limit=limit, offset=offset)
+        counts = self.repo.summary_counts_by_user(user_id)
+        properties = self._optional_read(
+            'catalogue properties',
+            lambda: self.catalog.get_properties([r.property_id for r in records]),
+            {},
+        ) or {}
+
+        if include_supplementary:
+            capabilities = self._optional_read(
+                'capabilities',
+                lambda: decision_support_capabilities(
+                    records[0].property_id if records else "", self.session),
+                {},
+            ) or {}
+            participation = self._optional_read(
+                'participation counts',
+                lambda: self._participation_counts([r.assessment_id for r in records]),
+                {},
+            ) or {}
+            self._optional_read(
+                'stage progress', lambda: self._load_progress(user_id, records), None)
+        else:
+            # No model load and no M2/CQ reads on the critical list path.
+            capabilities = {}
+            participation = {}
+
+        rows = []
+        for record in records:
+            if include_supplementary:
+                row = self.payload(
+                    record,
+                    prop=properties.get(record.property_id),
+                    capabilities=capabilities,
+                )
+            else:
+                basis = (
+                    'REQUIREMENTS'
+                    if record.requirements_saved_at is not None else None
+                )
+                row = self.payload(
+                    record,
+                    prop=properties.get(record.property_id),
+                    capabilities={},
+                    progress=self._persisted_progress(record),
+                    stage_2_basis=basis,
+                    confirmation=None,
+                )
+            row.update(participation.get(record.assessment_id, {}))
+            rows.append(row)
+
+        return {
+            "data": rows,
+            "meta": {
+                **counts,
+                "limit": limit,
+                "offset": offset,
+                # A client may use this to know that a later progress read is
+                # still outstanding. Old clients ignore unknown meta keys.
+                "progress_deferred": not include_supplementary,
+            },
+        }
+
+    def history_progress_payload(
+        self,
+        user_id: uuid.UUID,
+        limit: int = 50,
+        offset: int = 0,
+        assessment_ids=None,
+    ) -> dict:
+        """Evidence-based progress for the page, read after the list is shown.
+
+        The supplementary read reuses the same owner-scoped records and the
+        same batched progress query as the full history path. The M2
+        confirmation is derived from that batched evidence instead of issuing
+        a second confirmation query, so the two surfaces cannot disagree and
+        the list is not charged twice for the same link read.
+        """
+        if assessment_ids is None:
+            records = self.repo.list_by_user(user_id, limit=limit, offset=offset)
+        else:
+            records = self.repo.list_by_ids_for_user(user_id, assessment_ids)
+        if not records:
+            return {
+                'data': [],
+                'meta': {'total': 0, 'limit': limit, 'offset': offset},
+            }
+
         def _optional(label: str, read, fallback):
             try:
                 return read()
             except Exception as exc:  # noqa: BLE001 - optional dependency
                 logger.warning(
-                    'Assessment history %s is unavailable (%s); the records '
-                    'are returned without that decoration.',
+                    'Assessment progress %s is unavailable (%s); the records '
+                    'keep their persisted-only progress.',
                     label, type(exc).__name__,
                 )
                 return fallback
 
-        properties = _optional(
-            'catalogue properties',
-            lambda: self.catalog.get_properties([r.property_id for r in records]),
-            {},
-        )
-        # Model availability is a server-wide property, so probe it once for
-        # the page rather than once per row.
+        # Server-wide capability probe, once for the page. Its result is part
+        # of the supplementary read and never blocks the initial list.
         capabilities = _optional(
             'capabilities',
             lambda: decision_support_capabilities(
-                records[0].property_id if records else "", self.session),
+                records[0].property_id, self.session),
             {},
         )
         participation = _optional(
             'participation counts',
-            lambda: self._participation_counts([r.assessment_id for r in records]),
+            lambda: self._participation_counts(
+                [r.assessment_id for r in records]),
             {},
         )
-        # Same idea for the M2 confirmations that decide stage 2: one read for
-        # the page, not one per row.
-        _optional(
-            'M2 confirmations',
-            lambda: self._load_m2_confirmations(
-                user_id, [r.assessment_id for r in records]),
-            None,
-        )
-        # And the same once-per-page read for the evidence behind stages 3-5.
         _optional('stage progress', lambda: self._load_progress(user_id, records), None)
-        properties = properties or {}
-        capabilities = capabilities or {}
-        participation = participation or {}
+
         rows = []
         for r in records:
+            evidence = self._progress_evidence.get(str(r.assessment_id)) or {}
+            declaration = evidence.get('declaration')
+            confirmation = None
+            basis = None
+            if declaration is not None:
+                basis = 'M2_CONFIRMATION'
+                confirmation = {
+                    'id': declaration.get('confirmation_id'),
+                    'm2_id': evidence.get('m2_assessment_id'),
+                    'assessment_revision': declaration.get('assessment_revision'),
+                }
+            elif r.requirements_saved_at is not None:
+                basis = 'REQUIREMENTS'
             row = self.payload(
                 r,
-                prop=properties.get(r.property_id),
-                capabilities=capabilities,
+                # The summary read already decorated the property. Avoiding a
+                # second catalogue read keeps this phase independent.
+                prop={},
+                capabilities=capabilities or {},
+                progress=self._progress(r),
+                stage_2_basis=basis,
+                confirmation=confirmation,
             )
-            # Optional participation counts. Absent when no questionnaire
-            # campaign exists yet — the web UI renders "—" for absent fields,
-            # never a fabricated 0.
             row.update(participation.get(r.assessment_id, {}))
             rows.append(row)
         return {
-            "data": rows,
-            "meta": {
-                "total": self.repo.count_by_user(user_id),
-                # Frozen snapshots. Kept under its original key so deployed
-                # clients keep working; it is *not* the number of reports a
-                # reader can open.
-                "reports_total": self.repo.count_reports_by_user(user_id),
-                # Reports whose page can render. A rendering count: it says
-                # nothing about evidence presence or research authorization.
-                "reports_openable_total": self.repo.count_openable_reports_by_user(
-                    user_id),
-                "limit": limit,
-                "offset": offset,
-            },
+            'data': rows,
+            'meta': {'total': len(rows), 'limit': limit, 'offset': offset},
         }

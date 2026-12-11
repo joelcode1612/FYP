@@ -85,10 +85,44 @@ def list_own_assessments(
     response: Response,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
+    include_progress: bool = Query(default=False),
 ) -> dict:
-    """Assessment history, most recently updated first."""
+    """Assessment history, most recently updated first.
+
+    The default is the CP26 list-first read: persisted records, one batched
+    catalogue decoration and one grouped count query. Evidence-based progress,
+    capabilities and participation counts are available from
+    ``/me/progress`` and are merged by the client. ``include_progress=true``
+    preserves the former all-in-one read for an explicit caller.
+    """
     response.headers['Cache-Control'] = 'private, no-store'
-    return _service(session, analytics).history_payload(user.user_id, limit=limit, offset=offset)
+    return _service(session, analytics).history_payload(
+        user.user_id,
+        limit=limit,
+        offset=offset,
+        include_supplementary=include_progress,
+    )
+
+
+@router.get("/me/progress")
+def list_own_assessment_progress(
+    session: AppSession,
+    analytics: AnalyticsSession,
+    user: EntrepreneurUser,
+    response: Response,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> dict:
+    """Supplementary, evidence-based progress for the same page of records.
+
+    This endpoint is intentionally separate: it may read M2, CQ publication
+    metadata and the model capability probe, while the initial list must not
+    wait for any of them. The response shape matches ``/me`` so the web client
+    can merge it row by row without a second list implementation.
+    """
+    response.headers['Cache-Control'] = 'private, no-store'
+    return _service(session, analytics).history_progress_payload(
+        user.user_id, limit=limit, offset=offset)
 
 
 @router.get("/me/current")

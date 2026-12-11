@@ -310,7 +310,6 @@ final class Stage4DevelopmentState {
     this.consentAcknowledged = false,
     this.consentError,
     this.requiredInputs,
-    this.blockingUnknownDispatchIds = const [],
   });
 
   static const initial = Stage4DevelopmentState();
@@ -440,18 +439,6 @@ final class Stage4DevelopmentState {
 
   final String? consentError;
   final Map<String, dynamic>? requiredInputs;
-
-  /// Dispatches whose provider outcome was never confirmed, as named by the
-  /// server (`blocking_unknown_authorization_ids`).
-  ///
-  /// These are the only ids an acknowledgement may name, and they are the only
-  /// reason the workflow can be held with nothing left to retry: a timed-out
-  /// dispatch may or may not have been billed, so its output cannot be claimed
-  /// and its consumed authority cannot be refunded. Non-empty means the owner
-  /// must decide, explicitly, to abandon them before generation can continue.
-  final List<String> blockingUnknownDispatchIds;
-
-  bool get hasBlockingUnknownDispatches => blockingUnknownDispatchIds.isNotEmpty;
 
   bool get hasBatch => batch != null;
 
@@ -635,7 +622,6 @@ final class Stage4DevelopmentState {
     String? consentError,
     Map<String, dynamic>? requiredInputs,
     bool clearConsentError = false,
-    List<String>? blockingUnknownDispatchIds,
   }) => Stage4DevelopmentState(
     marketplaceAssessmentId:
         marketplaceAssessmentId ?? this.marketplaceAssessmentId,
@@ -696,8 +682,6 @@ final class Stage4DevelopmentState {
     consentError: clearConsentError
         ? null
         : (consentError ?? this.consentError),
-    blockingUnknownDispatchIds:
-        blockingUnknownDispatchIds ?? this.blockingUnknownDispatchIds,
   );
 }
 
@@ -757,12 +741,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   Map<String, int>? _consentQuestionCounts;
   Map<String, List<String>>? _consentRequestPurposes;
 
-  /// The dispatches this consent is being prepared to abandon, if any.
-  ///
-  /// Carried from the abandonment decision through the disclosure to the grant,
-  /// so the exact ids the owner saw are the exact ids the consent block records.
-  /// Cleared as soon as the decision is no longer being prepared.
-  List<String>? _recoveryAcknowledgementIds;
   Stage4ExecutionKind? _pendingExecutionKind;
   int _pollEpoch = 0;
 
@@ -1481,13 +1459,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       recovery: report,
       generationScope: scope,
       executionStatus: status,
-      // The server names exactly which dispatches are still blocking. The
-      // surface offers the abandonment decision from this list and nowhere
-      // else, so it can never name an authorization the workflow does not own.
-      blockingUnknownDispatchIds:
-          (data['blocking_unknown_authorization_ids'] as List? ?? const [])
-              .map((entry) => '$entry')
-              .toList(growable: false),
       batch: QgBatchResult(
         contractVersion: 'generation-status/1',
         accounting: accounting,
@@ -1841,10 +1812,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       if (!ref.mounted || state.binding != args) return;
       // A silent return here left the Generate control looking broken: it was
       // offered, the press did nothing, and nothing said why.
-      if (state.hasBlockingUnknownDispatches) {
-        await abandonUnavailableDispatches();
-        return;
-      }
       state = state.copyWith(
         generationFailed: !state.generating,
         generationMessage: state.generating
@@ -2081,150 +2048,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     }
   }
 
-  /// The owner's explicit decision about dispatches whose outcome never arrived.
-  ///
-  /// A dispatch that timed out may or may not have been billed. Its output
-  /// cannot be claimed and its consumed authority cannot be refunded, so
-  /// without this decision the assessment is held forever: the server refuses
-  /// every later preview with `QG_EXECUTION_UNRESOLVED_CHECK_STATUS`, and the
-  /// retry scope reports nothing eligible, so no control on this page can
-  /// clear it.
-  ///
-  /// Recording the decision releases that hold. It authorizes nothing: the
-  /// ordinary disclosure follows, and no request is dispatched until the owner
-  /// grants it. The abandoned dispatches keep their receipts and their place in
-  /// the dispatch accounting.
-  Future<void> abandonUnavailableDispatches() async {
-    final args = state.binding;
-    if (args == null || state.consentBusy || _dispatchInFlight) return;
-    final abandoned = List<String>.of(state.blockingUnknownDispatchIds);
-    if (abandoned.isEmpty) {
-      state = state.copyWith(
-        generationFailed: true,
-        generationMessage:
-            'There is no dispatch with an unconfirmed outcome to abandon.',
-      );
-      return;
-    }
-    // The scope is deliberately not consulted here. It still describes the
-    // pre-decision world, where these slots are `RECONCILE_FIRST` and therefore
-    // ineligible; gating on it would refuse the only action that can change it.
-    // The campaign report is the authority for what was asked for.
-    final report = state.recovery;
-    final objectives = <String>[];
-    if (report != null) {
-      for (final round in report.rounds.reversed) {
-        for (final verdict in round.verdicts) {
-          final id = verdict.objectiveId.trim();
-          if (id.isNotEmpty && !objectives.contains(id)) objectives.add(id);
-        }
-      }
-    }
-    if (objectives.isEmpty) objectives.addAll(state.selectedObjectiveIds);
-    objectives.sort();
-    final outstanding =
-        report?.remaining ?? state.generationScope?.outstanding ?? 0;
-    final requested = outstanding > 0
-        ? (outstanding < objectives.length ? objectives.length : outstanding)
-        : objectives.length;
-    if (objectives.isEmpty || requested <= 0) {
-      state = state.copyWith(
-        generationFailed: true,
-        generationMessage:
-            'The previous campaign names no objective to recover. Refresh the '
-            'page and try again.',
-      );
-      return;
-    }
-    _recoveryAcknowledgementIds = abandoned;
-    _pendingExecutionKind = Stage4ExecutionKind.manualRecovery;
-    state = state.copyWith(
-      generating: false,
-      generationFailed: false,
-      executionStatus: 'PREPARING_RECOVERY',
-      generationMessage:
-          'Acknowledging ${abandoned.length} unresolved attempt'
-          '${abandoned.length == 1 ? '' : 's'} whose outcome was never '
-          'confirmed. Their consumed authority is retained. Preparing the '
-          'replacement request…',
-    );
-    ApiResult<Map<String, dynamic>> preview;
-    try {
-      preview = await _ports.generation.executionPreview(
-        assessmentId: args.assessmentId,
-        objectiveIds: objectives,
-        quantity: requested,
-        recoveryAcknowledgementAuthorizationIds: abandoned,
-      );
-    } catch (error) {
-      _recoveryAcknowledgementIds = null;
-      _pendingExecutionKind = null;
-      if (ref.mounted && state.binding == args) {
-        state = state.copyWith(
-          generating: false,
-          generationFailed: true,
-          executionStatus: 'RECOVERY_REFUSED',
-          generationMessage:
-              'The recovery request could not be prepared: $error. '
-              'Nothing was dispatched and nothing was acknowledged.',
-        );
-      }
-      return;
-    }
-    if (!ref.mounted || state.binding != args) return;
-    if (!preview.ok) {
-      _recoveryAcknowledgementIds = null;
-      _pendingExecutionKind = null;
-      state = state.copyWith(
-        generationFailed: true,
-        executionStatus: 'RECOVERY_REFUSED',
-        generationMessage:
-            preview.failure?.message ??
-            'The recovery request was refused. Nothing was dispatched.',
-      );
-      return;
-    }
-    final manifest = preview.value!;
-    final disclosure = Map<String, dynamic>.from(
-      manifest['manifest'] as Map? ?? {},
-    );
-    final calls = (disclosure['calls'] as List? ?? const []).length;
-    if (manifest['ready_for_consent'] != true || calls == 0) {
-      _recoveryAcknowledgementIds = null;
-      _pendingExecutionKind = null;
-      state = state.copyWith(
-        generationFailed: true,
-        executionStatus: 'RECOVERY_NOT_READY',
-        // Same rule as the first disclosure: nothing to authorize means no
-        // authorization form. The holds are named in the message instead, so
-        // the owner is told why rather than asked again.
-        clearConsentRequired: true,
-        clearConsentQuantity: true,
-        consentAcknowledged: false,
-        generationMessage: _retryNotReadyMessage(manifest),
-      );
-      return;
-    }
-    final dispatchable = calls < requested ? calls : requested;
-    _consentBinding = args;
-    _consentObjectives = List<String>.unmodifiable(objectives);
-    _consentQuantity = dispatchable;
-    _consentRequestId = _newRequestId();
-    _consentRecoveryOfCampaignId = null;
-    _consentQuestionCounts = null;
-    _consentRequestPurposes = null;
-    state = state.copyWith(
-      generating: false,
-      consentRequired: manifest,
-      consentQuantity: dispatchable,
-      consentAcknowledged: false,
-      clearConsentGrantedFor: true,
-      clearConsentError: true,
-      generationFailed: false,
-      executionStatus: 'AWAITING_CONSENT',
-    );
-  }
-
   /// Prepares a bounded retry of the outstanding eligible scope.
   ///
   /// Nothing is dispatched here. The current campaign is re-read first, the
@@ -2258,10 +2081,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       // Returning silently here is what made Retry look like a dead button: the
       // control was offered, the press did nothing, and no message explained
       // why. Each unresolved condition now names its own next step.
-      if (state.hasBlockingUnknownDispatches) {
-        await abandonUnavailableDispatches();
-        return;
-      }
       state = state.copyWith(
         generationFailed: !state.generating,
         generationMessage: state.generating
@@ -2351,11 +2170,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         recoveryOfCampaignId: recoveryOf,
         questionCounts: questionCounts,
         requestPurposes: requestPurposes,
-        recoveryAcknowledgementAuthorizationIds: _recoveryAcknowledgementIds,
       );
     } catch (error) {
       _pendingExecutionKind = null;
-      _recoveryAcknowledgementIds = null;
       if (ref.mounted && state.binding == args) {
         state = state.copyWith(
           generating: false,
@@ -2598,7 +2415,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     _consentQuestionCounts = null;
     _consentRequestPurposes = null;
     _pendingExecutionKind = null;
-    _recoveryAcknowledgementIds = null;
     state = state.copyWith(
       clearConsentRequired: true,
       executionStatus: 'NOT_STARTED',
@@ -2666,7 +2482,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       recoveryOfCampaignId: _consentRecoveryOfCampaignId,
       questionCounts: _consentQuestionCounts,
       requestPurposes: _consentRequestPurposes,
-      recoveryAcknowledgementAuthorizationIds: _recoveryAcknowledgementIds,
     );
     if (!ref.mounted || state.binding != args) return;
     if (!result.ok ||
@@ -2689,10 +2504,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       clearGenerationMessage: true,
       generationFailed: false,
     );
-    // The decision is now recorded in the consent block itself; carrying it
-    // forward would let a later campaign abandon dispatches the owner never
-    // reviewed.
-    _recoveryAcknowledgementIds = null;
     await _dispatchCanonical(
       args,
       objectiveIds,

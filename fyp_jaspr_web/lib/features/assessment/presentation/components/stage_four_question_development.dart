@@ -220,7 +220,6 @@ class _StageFourQuestionDevelopmentState
   void _scheduleRecoveryPopup(Stage4DevelopmentState state) {
     final opened = _recoveryGate.offer(
       identity: _recoveryOutcomeIdentity(state),
-      hasBlockingUnknownDispatches: state.hasBlockingUnknownDispatches,
       canStartRecovery: _canStartRecovery(state),
       report: state.recovery,
       eligible: _recoveryEligibleQuantity(state),
@@ -1199,105 +1198,19 @@ class _StageFourQuestionDevelopmentState
 
   String _recoveryOutcomeIdentity(Stage4DevelopmentState state) =>
       qgRecoveryOutcomeIdentity(
-        blockingUnknownDispatchIds: state.blockingUnknownDispatchIds,
         campaignId: state.batch?.campaignId ?? '',
         report: state.recovery,
       );
 
-  /// The owner's decision about dispatches whose outcome never arrived.
-  ///
-  /// Deliberately separate from the shortfall dialog. A shortfall is work that
-  /// did not happen; this is work that may have happened and cannot be proven.
-  /// The two need different words, because only one of them costs the owner
-  /// authority they cannot get back.
-  Component _abandonmentDialog(Stage4DevelopmentState state) {
-    final count = state.blockingUnknownDispatchIds.length;
-    return SitewiseDialog(
-      title: 'An earlier request was not confirmed',
-      ariaLabel: 'Unconfirmed provider outcome',
-      panelClass: 's4d-recovery-dialog',
-      onClose: _closeRecoveryPopup,
-      body: div(classes: 's4d-recovery', [
-        div(classes: 's4d-recovery__header', [
-          div(classes: 's4d-recovery__heading', [
-            h3([Component.text('An earlier request was not confirmed')]),
-            span(classes: 's4d-recovery__status', [
-              Component.text('$count unconfirmed'),
-            ]),
-          ]),
-          button(
-            classes: 'btn btn--ghost s4d-recovery__close',
-            attributes: const {
-              'type': 'button',
-              'aria-label': 'Close dialog',
-            },
-            events: events(onClick: _closeRecoveryPopup),
-            [const Icon('close', label: 'Close dialog')],
-          ),
-        ]),
-        p(classes: 's4d-recovery__description', [
-          Component.text(
-            '$count provider request${count == 1 ? '' : 's'} ended without a '
-            'confirmed outcome. The provider may have produced — and charged '
-            'for — a response that never reached us.',
-          ),
-        ]),
-        p([
-          Component.text(
-            'That output cannot be claimed, so it is not counted as a question, '
-            'and the dispatch authority those requests consumed is not '
-            'refunded. Generation cannot continue until you decide what happens '
-            'to them.',
-          ),
-        ]),
-        p([
-          Component.text(
-            'Acknowledging them records that decision, keeps every receipt and '
-            'every consumed dispatch on the record, and prepares a replacement '
-            'request. Nothing is sent until you review and authorize that '
-            'replacement.',
-          ),
-        ]),
-        div(classes: 's4d-recovery__actions', [
-          button(
-            classes: 'btn btn--ghost',
-            attributes: const {'type': 'button'},
-            events: events(onClick: _closeRecoveryPopup),
-            [Component.text('Decide later')],
-          ),
-          button(
-            classes: 'primary',
-            attributes: const {'type': 'button'},
-            events: events(
-              onClick: () {
-                _closeRecoveryPopup();
-                _notifier.abandonUnavailableDispatches();
-              },
-            ),
-            [
-              // "Abandon" read as "throw the work away". What the control
-              // actually does is acknowledge an unconfirmed outcome and keep
-              // every receipt and consumed dispatch, so the label now says so.
-              Component.text(
-                'Acknowledge unresolved attempts',
-              ),
-            ],
-          ),
-        ]),
-      ]),
-    );
-  }
-
   Component _recoveryDialog(Stage4DevelopmentState state) {
-    if (state.hasBlockingUnknownDispatches) return _abandonmentDialog(state);
     final report = state.recovery;
     if (report == null) {
       // No campaign exists: this failure happened before generation
       // initialized, so question recovery is neither possible nor honest to
       // offer. The previous branch here rendered an empty div, which read to
       // the owner as a dead Fix button. Offer the initialization retry
-      // instead: the refusal happened before any provider dispatch, so there
-      // is no unknown provider outcome to reconcile and no budget was spent.
+      // instead: the refusal happened before any provider dispatch, so no
+      // budget was spent.
       return SitewiseDialog(
         title: 'Generation did not start',
         ariaLabel: 'Adaptive generation initialization failure',
